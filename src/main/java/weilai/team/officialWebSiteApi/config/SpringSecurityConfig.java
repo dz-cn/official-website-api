@@ -1,0 +1,79 @@
+package weilai.team.officialWebSiteApi.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.builders.WebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import weilai.team.officialWebSiteApi.config.securityComponent.DIYAccessDeniedHandler;
+import weilai.team.officialWebSiteApi.config.securityComponent.DIYAuthenticationEntryPoint;
+import weilai.team.officialWebSiteApi.config.securityComponent.DIYJwtAuthenticationTokenFilter;
+
+import javax.annotation.Resource;
+
+@Configuration
+public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
+
+    @Resource
+    private DIYJwtAuthenticationTokenFilter jwtAuthenticationTokenFilter;
+
+    @Resource
+    private DIYAuthenticationEntryPoint authenticationEntryPoint;
+
+    @Resource
+    private DIYAccessDeniedHandler accessDeniedHandler;
+
+    @Override
+    protected void configure(HttpSecurity http) throws Exception {
+        //配置需要授权的对象
+        http.authorizeRequests()
+                .anyRequest().authenticated();
+
+        //配置自定义的过滤器
+        http.addFilterBefore(jwtAuthenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
+
+        //配置自定义异常处理器
+        http.exceptionHandling()
+                .authenticationEntryPoint(authenticationEntryPoint)
+                .accessDeniedHandler(accessDeniedHandler);
+
+        //关闭session的使用（前后端分离项目，session就不管用了）
+        http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
+
+        //禁用csrf防御
+        http.csrf().disable();
+
+        //允许跨域
+        http.cors();
+    }
+
+    //配置放行接口
+    @Override
+    public void configure(WebSecurity web) throws Exception {
+        web.ignoring()
+                .antMatchers("/swagger-ui.html/**")
+                .antMatchers("/swagger-ui/**")
+                .antMatchers("/webjars/**")
+                .antMatchers("/swagger-resources/**")
+                .antMatchers("/v2/**");
+    }
+
+
+    //设置加密方式
+    @Bean
+    public PasswordEncoder bCryptPasswordEncoder() {
+        return new BCryptPasswordEncoder(10);
+    }
+
+    //暴露 AuthenticationManager bean 实例
+    @Bean
+    @Override
+    public AuthenticationManager authenticationManagerBean() throws Exception {
+        return super.authenticationManagerBean();
+    }
+}

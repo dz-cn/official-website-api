@@ -1,0 +1,16 @@
+spring:
+  # MySQL配置文件
+  datasource:
+    url: jdbc:mysql://localhost:3306/protect_record?serverTimezone=UTC
+    username: root
+    password: test
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+# SQL日志
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# tomcat配置
+server:
+  port: 8080
