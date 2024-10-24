@@ -10,12 +10,12 @@
     </parent>
     <groupId>weilai.team</groupId>
     <artifactId>official-website-api</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>V1.0</version>
     <name>official-website-api</name>
     <description>official-website-api</description>
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>8</java.version>
     </properties>
 
     <dependencies>
