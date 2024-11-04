@@ -1,10 +1,16 @@
 spring:
   # MySQL配置文件
   datasource:
-    url: jdbc:mysql://localhost:3306/protect_record?serverTimezone=UTC
+    url: jdbc:mysql://49.232.183.67:3306/wlgzs_official_website_api?serverTimezone=UTC
     username: root
-    password: test
+    password: zjx123456
     driver-class-name: com.mysql.cj.jdbc.Driver
+  redis:
+    host: 49.232.183.67
+    port: 6379
+    password: love_wlgzs
+    database: 3
+    timeout: 10000
 
 # SQL日志
 mybatis-plus:
