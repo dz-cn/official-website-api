@@ -5,25 +5,36 @@
 <mapper namespace="weilai.team.officialWebSiteApi.mapper.admin.UserMapper">
 
     <resultMap id="BaseResultMap" type="weilai.team.officialWebSiteApi.entity.admin.DO.User">
-            <id property="id" column="id" jdbcType="INTEGER"/>
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="dingUserId" column="ding_user_id" jdbcType="VARCHAR"/>
             <result property="username" column="username" jdbcType="VARCHAR"/>
+            <result property="email" column="email" jdbcType="VARCHAR"/>
             <result property="password" column="password" jdbcType="VARCHAR"/>
-            <result property="nickname" column="nickname" jdbcType="VARCHAR"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+            <result property="sex" column="sex" jdbcType="VARCHAR"/>
+            <result property="clazz" column="clazz" jdbcType="VARCHAR"/>
+            <result property="grade" column="grade" jdbcType="VARCHAR"/>
+            <result property="group" column="group" jdbcType="VARCHAR"/>
+            <result property="direction" column="direction" jdbcType="VARCHAR"/>
+            <result property="studyId" column="study_id" jdbcType="VARCHAR"/>
             <result property="headPortrait" column="head_portrait" jdbcType="VARCHAR"/>
-            <result property="sex" column="sex" jdbcType="CHAR"/>
-            <result property="age" column="age" jdbcType="INTEGER"/>
-            <result property="role" column="role" jdbcType="VARCHAR"/>
-            <result property="isLegitimate" column="is_legitimate" jdbcType="INTEGER"/>
-            <result property="money" column="money" jdbcType="INTEGER"/>
-            <result property="version" column="version" jdbcType="INTEGER"/>
+            <result property="phone" column="phone" jdbcType="VARCHAR"/>
+            <result property="qq" column="qq" jdbcType="VARCHAR"/>
+            <result property="graduationDestination" column="graduation_destination" jdbcType="VARCHAR"/>
+            <result property="lifePhoto" column="life_photo" jdbcType="VARCHAR"/>
+            <result property="lastLoginTime" column="last_login_time" jdbcType="TIMESTAMP"/>
+            <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
 
     <sql id="Base_Column_List">
         <if test="true">
-            id,username,password,
-            nickname,head_portrait,sex,
-            age,role,is_legitimate,
-            money,version
+            id,ding_user_id,username,
+            email,password,name,
+            sex,clazz,grade,
+            group,direction,study_id,
+            head_portrait,phone,qq,
+            graduation_destination,life_photo,last_login_time,
+            delete_flag
         </if>
     </sql>
 

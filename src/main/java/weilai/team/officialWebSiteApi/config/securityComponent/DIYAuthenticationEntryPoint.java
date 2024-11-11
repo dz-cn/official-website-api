@@ -21,7 +21,7 @@ public class DIYAuthenticationEntryPoint implements AuthenticationEntryPoint {
             result = ResponseResult.Unauthorized;
         } else {
             //密码、用户名错误
-            result = ResponseResult.Unauthorized;
+            result = ResponseResult.LOGIN_FILE;
         }
         WebUtil.sendResponse(httpServletResponse,result);
     }

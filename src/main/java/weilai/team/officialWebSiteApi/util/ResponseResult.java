@@ -20,6 +20,13 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> NOT_FOUND = new ResponseResult<>(404,"资源未找到","");
     public static final ResponseResult<?> SERVICE_ERROR = new ResponseResult<>(500,"服务器内部错误","");
 
+    /*
+    登录逻辑状态码
+     */
+    public static final ResponseResult<?> LOGIN_SUCCESS = new ResponseResult<>(1000,"登录成功","");
+    public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1001,"登录失败","");
+
+
 
     private ResponseResult(Integer code, String message, T data) {
         this.code = code;
