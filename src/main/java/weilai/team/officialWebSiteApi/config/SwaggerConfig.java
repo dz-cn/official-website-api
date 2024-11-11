@@ -25,7 +25,7 @@ public class SwaggerConfig {
         String tokenParamName = Values.TOKEN_PARAM_NAME;
         return new Docket(DocumentationType.SWAGGER_2)
                 //设置分组名
-                .groupName("ProtectRecord")
+                .groupName("official-website-api")
 
                 // 是否开启 swagger：true -> 开启，false -> 关闭
                 .enable(true)
@@ -36,7 +36,7 @@ public class SwaggerConfig {
                 // 配置接口信息，配置如何扫描接口
                 .select() //设置扫描接口
                 .apis(RequestHandlerSelectors
-                                .basePackage("cn.dz.protectrecord.controller") // 扫描指定包下的接口，最为常用
+                                .basePackage("weilai.team.officialWebSiteApi.controller") // 扫描指定包下的接口，最为常用
                 ).build()
 
                 //token配置
@@ -73,12 +73,12 @@ public class SwaggerConfig {
      */
     // 基本信息设置
     private ApiInfo apiInfo() {
-        Contact contact = new Contact("作者姓名", // 作者姓名
+        Contact contact = new Contact("未来23届", // 作者姓名
                 "https://baidu", // 作者网址
                 "作者邮箱"); // 作者邮箱
 
         return new ApiInfoBuilder()
-                .title("多加辣-接口文档") // 标题
+                .title("未来官网接口") // 标题
                 .description("众里寻他千百度，慕然回首那人却在灯火阑珊处") // 描述
                 .termsOfServiceUrl("https://www.baidu.com") // 跳转连接
                 .version("1.0") // 版本
