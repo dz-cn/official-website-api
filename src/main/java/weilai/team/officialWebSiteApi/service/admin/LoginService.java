@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
-import weilai.team.officialWebSiteApi.entity.admin.DTO.UsernamePasswordDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.TokenVO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 /**
@@ -12,8 +13,8 @@ public interface LoginService {
 
     /**
      * 用户名密码登录
-     * @param usernamePasswordDTO 用户名密码
+     * @param accountPasswordDTO 用户名密码
      * @return 登录结果
      */
-    ResponseResult<?> loginByUsername(UsernamePasswordDTO usernamePasswordDTO);
+    ResponseResult<TokenVO> login(AccountPasswordDTO accountPasswordDTO);
 }

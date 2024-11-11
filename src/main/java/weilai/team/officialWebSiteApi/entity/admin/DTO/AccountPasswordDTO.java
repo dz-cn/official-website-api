@@ -9,10 +9,10 @@ import lombok.Data;
  * @Create:2024/11/11 11:55
  */
 @Data
-public class UsernamePasswordDTO {
+public class AccountPasswordDTO {
 
-    @ApiModelProperty("用户名")
-    private String username;
+    @ApiModelProperty("用户名/邮箱")
+    private String account;
 
     @ApiModelProperty("密码")
     private String password;

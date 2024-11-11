@@ -15,7 +15,9 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Component;
 import weilai.team.officialWebSiteApi.mapper.admin.UserPermissionMapper;
+import weilai.team.officialWebSiteApi.service.admin.impl.LoginServiceImpl;
 
 import javax.annotation.Resource;
 
@@ -122,16 +124,18 @@ public class User implements Serializable, UserDetails {
      */
     private Integer deleteFlag;
 
+    /**
+     * 权限（连表查询）
+     */
+    @TableField(exist = false)
+    private List<String> auth;
+
     @TableField(exist = false)
     private static final long serialVersionUID = 785462356473748392L;
 
-    //获取权限的接口
-    @Resource
-    UserPermissionMapper userPermissionMapper;
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<String> authority= userPermissionMapper.getAuthorityByUserId(id);
-        return AuthorityUtils.createAuthorityList(authority.toArray(new String[0]));
+       return AuthorityUtils.createAuthorityList(auth.toArray(new String[0]));
     }
 
     @Override

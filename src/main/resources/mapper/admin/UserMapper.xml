@@ -31,18 +31,18 @@
             id,ding_user_id,username,
             email,password,name,
             sex,clazz,grade,
-            group,direction,study_id,
+            'group',direction,study_id,
             head_portrait,phone,qq,
             graduation_destination,life_photo,last_login_time,
             delete_flag
         </if>
     </sql>
 
-    <select id="selectAllByUsername" resultMap="BaseResultMap">
+    <select id="selectAllByUsernameOrEmail" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
         from user
         where
-        username = #{username,jdbcType=VARCHAR}
+        username = #{account,jdbcType=VARCHAR} or email = #{account,jdbcType=VARCHAR}
     </select>
 </mapper>

@@ -24,7 +24,9 @@ public class ResponseResult<T>{
     登录逻辑状态码
      */
     public static final ResponseResult<?> LOGIN_SUCCESS = new ResponseResult<>(1000,"登录成功","");
-    public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1001,"登录失败","");
+    public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1001,"用户名或密码错误","");
+    public static final ResponseResult<?> LOGIN_FAIL_USER_NOT_EXIST = new ResponseResult<>(1002,"用户不存在","");
+    public static final ResponseResult<?> LOGIN_FAIL_NOT_ONE = new ResponseResult<>(1003,"账号已在别处登录。请重新登录","");
 
 
 

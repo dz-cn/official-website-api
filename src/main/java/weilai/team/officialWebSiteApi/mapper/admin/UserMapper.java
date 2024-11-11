@@ -15,10 +15,10 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 public interface UserMapper extends BaseMapper<User> {
     /**
      * 根据用户名(账号)查询用户信息
-     * @param username 用户名(账号)
+     * @param account 用户名(账号)
      * @return 单个用户
      */
-    User selectAllByUsername(@Param("username") String username);
+    User selectAllByUsernameOrEmail(@Param("account") String account);
 }
 
 
