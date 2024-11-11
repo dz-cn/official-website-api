@@ -1,5 +1,8 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UsernamePasswordDTO;
+import weilai.team.officialWebSiteApi.util.ResponseResult;
+
 /**
 * @author 王科林
 * @description 针对表【user(用户表)】的数据库操作Service
@@ -7,4 +10,10 @@ package weilai.team.officialWebSiteApi.service.admin;
 */
 public interface LoginService {
 
+    /**
+     * 用户名密码登录
+     * @param usernamePasswordDTO 用户名密码
+     * @return 登录结果
+     */
+    ResponseResult<?> loginByUsername(UsernamePasswordDTO usernamePasswordDTO);
 }

@@ -222,7 +222,7 @@ create table user_permission
     id      bigint auto_increment comment '主键自增'
         primary key,
     user_id bigint      null comment '用户id',
-    role    varchar(15) null comment '最高级管理员(老师):admin_plus |普通用户(学生):user |面试官:interviewer |管理面试官:admin_inter'
+    role    varchar(15) null comment 'community:社区 |admin:概况+通讯录 |community_admin:社区管理 |recruit:招新管理 |admin_plus:权限管理'
 )
     comment '角色表';
 

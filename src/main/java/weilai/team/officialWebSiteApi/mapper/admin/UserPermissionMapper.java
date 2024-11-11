@@ -1,0 +1,28 @@
+package weilai.team.officialWebSiteApi.mapper.admin;
+import java.util.List;
+import org.apache.ibatis.annotations.Param;
+
+import org.apache.ibatis.annotations.Mapper;
+import weilai.team.officialWebSiteApi.entity.admin.DO.UserPermission;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+/**
+* @author 王科林
+* @description 针对表【user_permission(角色表)】的数据库操作Mapper
+* @createDate 2024-11-11 10:14:01
+* @Entity weilai.team.officialWebSiteApi.entity.admin.DO.UserPermission
+*/
+@Mapper
+public interface UserPermissionMapper extends BaseMapper<UserPermission> {
+
+    /**
+     * 根据用户id获取权限
+     * @param userId 用户id
+     * @return 权限列表
+     */
+    List<String> getAuthorityByUserId(@Param("userId") Long userId);
+}
+
+
+
+

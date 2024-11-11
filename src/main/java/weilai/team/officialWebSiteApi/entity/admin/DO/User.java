@@ -12,8 +12,12 @@ import java.util.List;
 
 import lombok.Data;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import weilai.team.officialWebSiteApi.mapper.admin.UserPermissionMapper;
+
+import javax.annotation.Resource;
 
 /**
  * 用户表
@@ -121,11 +125,13 @@ public class User implements Serializable, UserDetails {
     @TableField(exist = false)
     private static final long serialVersionUID = 785462356473748392L;
 
+    //获取权限的接口
+    @Resource
+    UserPermissionMapper userPermissionMapper;
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-//        List<SimpleGrantedAuthority> list  = new ArrayList<>();
-//        list.add(new SimpleGrantedAuthority("ROLE_" + role));
-        return null;
+        List<String> authority= userPermissionMapper.getAuthorityByUserId(id);
+        return AuthorityUtils.createAuthorityList(authority.toArray(new String[0]));
     }
 
     @Override
