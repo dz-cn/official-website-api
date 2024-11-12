@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper">
+
+    <resultMap id="BaseResultMap" type="weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations">
+            <id property="relationId" column="relation_id" jdbcType="BIGINT"/>
+            <result property="tagId" column="tag_id" jdbcType="INTEGER"/>
+            <result property="postId" column="post_id" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        relation_id,tag_id,post_id
+    </sql>
+    <insert id="addPostTag">
+        INSERT INTO community_tag_post_relations (post_id, tag_id)
+        VALUES (#{postId}, #{tid})
+    </insert>
+</mapper>

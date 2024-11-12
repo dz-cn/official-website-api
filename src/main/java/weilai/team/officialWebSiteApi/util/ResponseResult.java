@@ -34,6 +34,19 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1007,"验证码错误","");
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1007,"验证码错误","");
 
+    /**
+     * 标签功能状态码
+     * @param code
+     * @param message
+     * @param data
+     */
+    public static final ResponseResult<?> ADD_SUCCESS=new ResponseResult<>(5000,"帖子标签添加成功","");
+    public static final ResponseResult<?> ADD_FAILURE=new ResponseResult<>(5005,"帖子标签添加失败","");
+
+
+
+
+
 
     private ResponseResult(Integer code, String message, T data) {
         this.code = code;
