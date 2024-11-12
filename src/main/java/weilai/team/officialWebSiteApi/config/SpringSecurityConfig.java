@@ -33,7 +33,7 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
         //配置需要授权的对象
         http.authorizeRequests()
                 .antMatchers("/index/**").anonymous()
-                .anyRequest().authenticated();
+                .anyRequest().permitAll();
 
         //配置自定义的过滤器
         http.addFilterBefore(jwtAuthenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
