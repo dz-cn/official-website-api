@@ -20,6 +20,19 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> NOT_FOUND = new ResponseResult<>(404,"资源未找到","");
     public static final ResponseResult<?> SERVICE_ERROR = new ResponseResult<>(500,"服务器内部错误","");
 
+    /**
+     * 标签功能状态码
+     * @param code
+     * @param message
+     * @param data
+     */
+    public static final ResponseResult<?> ADD_SUCCESS=new ResponseResult<>(5000,"帖子标签添加成功","");
+    public static final ResponseResult<?> ADD_FAILURE=new ResponseResult<>(5005,"帖子标签添加失败","");
+
+
+
+
+
 
     private ResponseResult(Integer code, String message, T data) {
         this.code = code;

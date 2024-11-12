@@ -32,7 +32,7 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
         //配置需要授权的对象
         http.authorizeRequests()
-                .anyRequest().authenticated();
+                .anyRequest().permitAll();
 
         //配置自定义的过滤器
         http.addFilterBefore(jwtAuthenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
