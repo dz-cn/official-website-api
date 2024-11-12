@@ -1,23 +1,40 @@
 package weilai.team.officialWebSiteApi.controller.admin;
 
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.*;
+import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TokenVO;
 import weilai.team.officialWebSiteApi.service.admin.LoginService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 
 @RestController
+@Api(tags = "登录页面相关操作",description = " ")
 @RequestMapping("/index")
 public class LoginController {
 
     @Resource
     private LoginService loginService;
 
+    @ApiOperation("登录")
     @PostMapping("/login")
-    public ResponseResult<TokenVO> login(AccountPasswordDTO accountPasswordDTO){
+    public ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO){
         return loginService.login(accountPasswordDTO);
+    }
+
+    @ApiOperation("获取验证码")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "email",value = "邮箱",dataType = "String",paramType = "path")
+    })
+    @GetMapping("/sendEmailCode/{email}")
+    public ResponseResult<?> sendEmailCode(@PathVariable String email){
+        return loginService.sendEmailCode(email);
+    }
+
+    @ApiOperation("找回密码")
+    @PutMapping("/findPassword")
+    public ResponseResult<?> findPassword(FindPasswordDTO findPasswordDTO){
+        return loginService.findPassword(findPasswordDTO);
     }
 }

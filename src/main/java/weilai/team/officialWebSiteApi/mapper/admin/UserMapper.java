@@ -19,6 +19,14 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 单个用户
      */
     User selectAllByUsernameOrEmail(@Param("account") String account);
+
+    /**
+     * 根据邮箱修改密码
+     * @param password 密码
+     * @param email 邮箱
+     * @return 影响行数
+     */
+    int updatePasswordByEmail(@Param("password") String password, @Param("email") String email);
 }
 
 

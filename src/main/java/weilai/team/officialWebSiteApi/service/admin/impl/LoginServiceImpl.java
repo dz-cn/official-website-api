@@ -1,19 +1,19 @@
 package weilai.team.officialWebSiteApi.service.admin.impl;
 
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.EmailCodeVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TokenVO;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.service.admin.LoginService;
 import org.springframework.stereotype.Service;
-import weilai.team.officialWebSiteApi.util.JWTUtil;
-import weilai.team.officialWebSiteApi.util.RedisUtil;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
-import weilai.team.officialWebSiteApi.util.Values;
+import weilai.team.officialWebSiteApi.util.*;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -36,12 +36,15 @@ public class LoginServiceImpl implements LoginService {
     @Resource
     private AuthenticationManager authenticationManager;
 
+    @Resource
+    JavaMailSender javaMailSender;
+
     @Override
-    public ResponseResult<TokenVO> login(AccountPasswordDTO accountPasswordDTO) {
+    public ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO) {
         //获取用户信息
         User tempUser = userMapper.selectAllByUsernameOrEmail(accountPasswordDTO.getAccount());
         if(tempUser == null){
-            return ResponseResult.LOGIN_FAIL_USER_NOT_EXIST.put(null);
+            return ResponseResult.LOGIN_FAIL_USER_NOT_EXIST;
         }
 
         //防护，判断是否存在有效token，如果不存在，就继续发送token，
@@ -49,7 +52,7 @@ public class LoginServiceImpl implements LoginService {
         User t = redisUtil.getRedisObject(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername(), User.class);
         if(t != null){
             boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername());
-            return b ? ResponseResult.LOGIN_FAIL_NOT_ONE.put(null) : ResponseResult.SERVICE_ERROR.put(null);
+            return b ? ResponseResult.LOGIN_FAIL_NOT_ONE : ResponseResult.SERVICE_ERROR;
         }
 
         //创建认证对象
@@ -59,7 +62,7 @@ public class LoginServiceImpl implements LoginService {
         Authentication authenticate = authenticationManager.authenticate(authenticationToken);
 
         if(Objects.isNull(authenticate)){
-            return ResponseResult.LOGIN_FILE.put(null);
+            return ResponseResult.LOGIN_FILE;
         }
 
         //认证通过，获取用户信息
@@ -76,7 +79,58 @@ public class LoginServiceImpl implements LoginService {
         //封装返回数据信息
         TokenVO tokenVO = new TokenVO(token);
 
-        return b ? ResponseResult.LOGIN_SUCCESS.put(tokenVO) : ResponseResult.SERVICE_ERROR.put(null);
+        return b ? ResponseResult.LOGIN_SUCCESS.put(tokenVO) : ResponseResult.SERVICE_ERROR;
+    }
+
+    @Override
+    public ResponseResult<?> sendEmailCode(String email) {
+        //判断邮箱格式
+        if(email == null || !email.matches(Values.EMAIL_FORMAT)){
+            return ResponseResult.EMAIL_FORMAT_ERROR;
+        }
+
+        //判断验证码是否过期
+        String isExistenceCode = redisUtil.getRedisString(Values.REDIS_CAPTCHA_PREFIX + email);
+        if(isExistenceCode != null){
+            return ResponseResult.EMAIL_CAPTCHA_FOUND;
+        }
+
+
+        //发送并获取验证码
+        String code = EmailUtil.getCode(email,javaMailSender);
+        EmailCodeVO emailCode = new EmailCodeVO(code);
+
+        //存入redis中，以 email为键，验证码为值，设置验证码为 1 分钟
+        redisUtil.setRedisStringWithOutTime(Values.REDIS_CAPTCHA_PREFIX + email,code,60000L);
+
+        return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS.put(emailCode);
+    }
+
+    @Override
+    public ResponseResult<?> findPassword(FindPasswordDTO findPasswordDTO) {
+        String email = findPasswordDTO.getEmail();
+        String code = findPasswordDTO.getCode();
+        String newPassword = findPasswordDTO.getNewPassword();
+
+        //判断邮箱格式
+        if(!email.matches(Values.EMAIL_FORMAT)){
+            return ResponseResult.EMAIL_FORMAT_ERROR;
+        }
+
+        //验证码是否超时
+        String realCode = redisUtil.getRedisString(Values.REDIS_CAPTCHA_PREFIX + email);
+        if(realCode == null){
+            return ResponseResult.EMAIL_CAPTCHA_NOT_FOUND;
+        }
+
+        //判断验证码是否正确
+        if(!realCode.equals(code)){
+            return ResponseResult.EMAIL_CAPTCHA_FILE;
+        }
+
+        int i = userMapper.updatePasswordByEmail(newPassword, email);
+
+        return i >= 1 ? ResponseResult.UPDATE_PASSWORD_SUCCESS : ResponseResult.LOGIN_FAIL_USER_NOT_EXIST;
     }
 }
 

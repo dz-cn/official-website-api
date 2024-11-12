@@ -67,9 +67,9 @@ create table post
     id            bigint auto_increment comment '主键自增'
         primary key,
     user_id       bigint            null comment '发帖用户id',
-    like_count    int               null comment '点赞数',
-    comment_count int               null comment '评论数',
-    view_count    int               null comment '访问量',
+    like_count    int     default 0 null comment '点赞数',
+    comment_count int     default 0 null comment '评论数',
+    view_count    int     default 0 null comment '访问量',
     post_time     datetime          null comment '发布时间,格式为YYYY-MM-DD HH:MM:SS',
     title         varchar(30)       null comment '贴子标题(字符 <= 30)',
     post_txt      text              null comment '贴子文本内容(文本 <= 65535)',
@@ -146,7 +146,7 @@ create table recruit_user
         primary key,
     name             varchar(10)                                null comment '姓名',
     grade            varchar(10)                                null comment '年级',
-    class            varchar(15)                                null comment '班级',
+    clazz            varchar(15)                                null comment '班级',
     student_id       varchar(15)                                null comment '学号',
     sex              varchar(2)                                 null comment '性别',
     qq_number        varchar(15)                                null comment 'QQ',
@@ -167,8 +167,8 @@ create table user
         primary key,
     ding_user_id           varchar(200)      null comment '对应钉钉中的用户id',
     username               varchar(15)       null comment '学号[账号]',
-    email                  varchar(25)       null comment '邮箱',
-    password               varchar(10)       null comment '密码,最大10位',
+    email                  varchar(25)       null comment '邮箱(<=25)',
+    password               varchar(80)       null comment '密码',
     name                   varchar(18)       null comment '姓名 <= 5',
     sex                    varchar(2)        null comment '性别',
     clazz                  varchar(15)       null comment '班级<= 10',
@@ -185,6 +185,8 @@ create table user
     delete_flag            tinyint default 0 null comment '是否删除,0:未删除,1:已删除',
     constraint ding_user_id
         unique (ding_user_id),
+    constraint email
+        unique (email),
     constraint username
         unique (username)
 )
@@ -219,10 +221,10 @@ create table user_course
 
 create table user_permission
 (
-    id      bigint auto_increment comment '主键自增'
+    id        bigint auto_increment comment '主键自增'
         primary key,
-    user_id bigint      null comment '用户id',
-    role    varchar(15) null comment 'community:社区 |admin:概况+通讯录 |community_admin:社区管理 |recruit:招新管理 |admin_plus:权限管理'
+    user_id   bigint      null comment '用户id',
+    authority varchar(15) null comment 'community:社区 |admin:概况+通讯录 |community_admin:社区管理 |recruit:招新管理 |admin_plus:权限管理'
 )
     comment '角色表';
 
