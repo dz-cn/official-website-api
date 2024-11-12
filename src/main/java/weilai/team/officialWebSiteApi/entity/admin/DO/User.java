@@ -51,12 +51,15 @@ public class User implements Serializable, UserDetails {
 
     /**
      * 密码,最大10位
+     * 用于替换保留字
      */
+    @TableField(value = "`password`")
     private String password;
 
     /**
      * 姓名 <= 5
      */
+    @TableField(value = "`name`")
     private String name;
 
     /**
@@ -77,6 +80,7 @@ public class User implements Serializable, UserDetails {
     /**
      * 组别<= 5
      */
+    @TableField(value = "`group`")
     private String group;
 
     /**

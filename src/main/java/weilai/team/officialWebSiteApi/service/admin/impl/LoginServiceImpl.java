@@ -4,19 +4,16 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.EmailCodeVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TokenVO;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.service.admin.LoginService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.util.*;
-
 import javax.annotation.Resource;
-import java.util.List;
+import java.util.Date;
 import java.util.Objects;
 
 /**
@@ -68,6 +65,11 @@ public class LoginServiceImpl implements LoginService {
         //认证通过，获取用户信息
         User user = (User) authenticate.getPrincipal();
 
+        //向redis中存入用户的登录时间
+        user.setLastLoginTime(new Date());
+
+        //更新数据库中的登录时间
+
         //通过 username 生成 token 并返回给前端
         String username = user.getUsername();
         String token = JWTUtil.createToken(username);
@@ -89,6 +91,12 @@ public class LoginServiceImpl implements LoginService {
             return ResponseResult.EMAIL_FORMAT_ERROR;
         }
 
+        //判断用户是否存在
+        User tempUser = userMapper.selectAllByUsernameOrEmail(email);
+        if(tempUser == null){
+            return ResponseResult.LOGIN_FAIL_USER_NOT_EXIST;
+        }
+
         //判断验证码是否过期
         String isExistenceCode = redisUtil.getRedisString(Values.REDIS_CAPTCHA_PREFIX + email);
         if(isExistenceCode != null){
@@ -98,12 +106,11 @@ public class LoginServiceImpl implements LoginService {
 
         //发送并获取验证码
         String code = EmailUtil.getCode(email,javaMailSender);
-        EmailCodeVO emailCode = new EmailCodeVO(code);
 
         //存入redis中，以 email为键，验证码为值，设置验证码为 1 分钟
         redisUtil.setRedisStringWithOutTime(Values.REDIS_CAPTCHA_PREFIX + email,code,60000L);
 
-        return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS.put(emailCode);
+        return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS;
     }
 
     @Override

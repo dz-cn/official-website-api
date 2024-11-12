@@ -21,7 +21,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> SERVICE_ERROR = new ResponseResult<>(500,"服务器内部错误","");
 
     /*
-    登录逻辑状态码
+    登录修改密码逻辑状态码
      */
     public static final ResponseResult<?> LOGIN_SUCCESS = new ResponseResult<>(1000,"登录成功","");
     public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1001,"用户名或密码错误","");
@@ -33,7 +33,6 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> EMAIL_CAPTCHA_SEND_SUCCESS = new ResponseResult<>(1007,"验证码发送成功","");
     public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1007,"验证码错误","");
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1007,"验证码错误","");
-
 
     private ResponseResult(Integer code, String message, T data) {
         this.code = code;
