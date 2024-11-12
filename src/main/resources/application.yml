@@ -19,6 +19,23 @@ spring:
       #控制单个文件的大小，默认为1MB
       max-file-size: 10MB
 
+  # 邮箱配置
+  mail:
+    host: smtp.163.com
+    port: 465
+    password: FOAPSFOUQBZBYMXN
+    username: wkldzwq@163.com
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          enable: true
+          from: wkldzwq@163.com
+          ssl:
+            enable: true
+          socketFactoryClass: javax.net.ssl.SSLSocketFactory
+
 # SQL日志
 mybatis-plus:
   configuration:

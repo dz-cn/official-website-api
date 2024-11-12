@@ -1,92 +1,143 @@
 package weilai.team.officialWebSiteApi.entity.admin.DO;
 
-import com.baomidou.mybatisplus.annotation.*;
-import lombok.Data;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Component;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 
+import lombok.Data;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Component;
+import weilai.team.officialWebSiteApi.mapper.admin.UserPermissionMapper;
+import weilai.team.officialWebSiteApi.service.admin.impl.LoginServiceImpl;
+
+import javax.annotation.Resource;
+
+/**
+ * 用户表
+ * @TableName user
+ */
 @TableName(value ="user")
 @Data
-@Component
 public class User implements Serializable, UserDetails {
     /**
      * 主键自增
      */
     @TableId(type = IdType.AUTO)
-    private Integer id;
+    private Long id;
 
     /**
-     * 账户 （约束：不可重复
+     * 对应钉钉中的用户id
+     */
+    private String dingUserId;
+
+    /**
+     * 学号[账号]
      */
     private String username;
 
     /**
-     * 密码
+     * 邮箱
+     */
+    private String email;
+
+    /**
+     * 密码,最大10位
      */
     private String password;
 
     /**
-     * 昵称，（约束：不可重复）
+     * 姓名 <= 5
      */
-    private String nickname;
+    private String name;
 
     /**
-     * 用户头像
-     */
-    private String headPortrait;
-
-    /**
-     * 性别 男/女，（默认 男）
+     * 性别
      */
     private String sex;
 
     /**
-     * 年龄，（默认 18岁）
+     * 班级<= 10
      */
-    private Integer age;
+    private String clazz;
 
     /**
-     * user  限制访问接口，（默认 user）
+     * 年级 <= 5
      */
-    private String role;
+    private String grade;
 
     /**
-     * 是否违规： 0 没有违规 ；1 举报违规；2 违规，（默认 0）
+     * 组别<= 5
      */
-    private Integer isLegitimate;
+    private String group;
 
     /**
-     * 虚拟货币，（默认 0）
+     * 方向<= 10
      */
-    private Integer money;
+    private String direction;
 
     /**
-     * 版本号
+     * 学号<= 15
      */
-    @Version
-    private Integer version;
+    private String studyId;
+
+    /**
+     * 头像
+     */
+    private String headPortrait;
+
+    /**
+     * 手机号
+     */
+    private String phone;
+
+    /**
+     * qq号
+     */
+    private String qq;
+
+    /**
+     * 毕业去向
+     */
+    private String graduationDestination;
+
+    /**
+     * 生活照(文本为json格式的集合)
+     */
+    private String lifePhoto;
+
+    /**
+     * 最后登录时间,格式为YYYY-MM-DD HH:MM:SS
+     */
+    private Date lastLoginTime;
+
+    /**
+     * 是否删除,0:未删除,1:已删除
+     */
+    private Integer deleteFlag;
+
+    /**
+     * 权限（连表查询）
+     */
+    @TableField(exist = false)
+    private List<String> auth;
 
     @TableField(exist = false)
-    private static final long serialVersionUID = 75894375L;
-
-    public User() {
-    }
+    private static final long serialVersionUID = 785462356473748392L;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        /*这里要自己拼接 ROLE_ + role
-         * ROLE_ ： 是固定的
-         * */
-        List<SimpleGrantedAuthority> list  = new ArrayList<>();
-        list.add(new SimpleGrantedAuthority("ROLE_" + role));
-        return list;
+       return AuthorityUtils.createAuthorityList(auth.toArray(new String[0]));
     }
+
     @Override
     public boolean isAccountNonExpired() {
         return true;

@@ -20,6 +20,20 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> NOT_FOUND = new ResponseResult<>(404,"资源未找到","");
     public static final ResponseResult<?> SERVICE_ERROR = new ResponseResult<>(500,"服务器内部错误","");
 
+    /*
+    登录逻辑状态码
+     */
+    public static final ResponseResult<?> LOGIN_SUCCESS = new ResponseResult<>(1000,"登录成功","");
+    public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1001,"用户名或密码错误","");
+    public static final ResponseResult<?> LOGIN_FAIL_USER_NOT_EXIST = new ResponseResult<>(1002,"用户不存在","");
+    public static final ResponseResult<?> LOGIN_FAIL_NOT_ONE = new ResponseResult<>(1003,"账号已在别处登录。请重新登录","");
+    public static final ResponseResult<?> EMAIL_FORMAT_ERROR = new ResponseResult<>(1004,"邮箱格式错误","");
+    public static final ResponseResult<?> EMAIL_CAPTCHA_FOUND = new ResponseResult<>(1005,"验证码未过期","");
+    public static final ResponseResult<?> EMAIL_CAPTCHA_NOT_FOUND = new ResponseResult<>(1006,"验证码已过期","");
+    public static final ResponseResult<?> EMAIL_CAPTCHA_SEND_SUCCESS = new ResponseResult<>(1007,"验证码发送成功","");
+    public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1007,"验证码错误","");
+    public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1007,"验证码错误","");
+
 
     /*
     3000以上的状态码
