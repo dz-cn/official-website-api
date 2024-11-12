@@ -11,9 +11,9 @@ import lombok.Data;
 @Data
 public class AccountPasswordDTO {
 
-    @ApiModelProperty("用户名/邮箱")
+    @ApiModelProperty(value = "用户名/邮箱",required = true)
     private String account;
 
-    @ApiModelProperty("密码")
+    @ApiModelProperty(value = "密码",required = true)
     private String password;
 }

@@ -45,4 +45,10 @@
         where
         username = #{account,jdbcType=VARCHAR} or email = #{account,jdbcType=VARCHAR}
     </select>
+
+    <update id="updatePasswordByEmail">
+        update user
+        set password = #{password,jdbcType=VARCHAR}
+        where email = #{email,jdbcType=VARCHAR}
+    </update>
 </mapper>

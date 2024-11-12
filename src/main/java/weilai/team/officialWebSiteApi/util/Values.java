@@ -10,7 +10,13 @@ public final class Values {
      */
     public static final String KEY = "dx5frb8yn67klop2dzqpmdiencsurv5*";
     public static final String JWT_KEY = "81e78eac24ab4a2d8eb28fd8038eaf42";
-    public static final Long OUT_TIME = 1800000L; //token的过期时间30分钟
-    public static final String TOKEN_PARAM_NAME = "token";
+    public static final Long OUT_TIME = 1800000L; //token的过期时间30分钟(redis 和 jwt 的过期时间一致)
+    public static final String TOKEN_PARAM_NAME = "token"; //获取token的参数名
     public static final String REDIS_TOKEN_PREFIX = "token: "; // 存储在redis中的token的前缀
+
+    //邮箱格式
+    public static final String EMAIL_FORMAT = "^\\w{3,}(\\.\\w+)*@[A-z0-9]+(\\.[A-z]{2,5}){1,2}$";
+
+    //邮箱验证码前缀
+    public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
 }

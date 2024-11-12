@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TokenVO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -16,5 +17,19 @@ public interface LoginService {
      * @param accountPasswordDTO 用户名密码
      * @return 登录结果
      */
-    ResponseResult<TokenVO> login(AccountPasswordDTO accountPasswordDTO);
+    ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO);
+
+    /**
+     * 发送邮箱验证码
+     * @param email 邮箱
+     * @return 发送结果
+     */
+    ResponseResult<?> sendEmailCode(String email);
+
+    /**
+     * 找回密码
+     * @param findPasswordDTO 找回密码验证信息
+     * @return 找回结果
+     */
+    ResponseResult<?> findPassword(FindPasswordDTO findPasswordDTO);
 }
