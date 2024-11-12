@@ -19,7 +19,7 @@ public class LoginController {
 
     @ApiOperation("登录")
     @PostMapping("/login")
-    public ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO){
+    public synchronized ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO){
         return loginService.login(accountPasswordDTO);
     }
 
@@ -28,13 +28,13 @@ public class LoginController {
             @ApiImplicitParam(name = "email",value = "邮箱",dataType = "String",paramType = "path")
     })
     @GetMapping("/sendEmailCode/{email}")
-    public ResponseResult<?> sendEmailCode(@PathVariable String email){
+    public synchronized ResponseResult<?> sendEmailCode(@PathVariable String email){
         return loginService.sendEmailCode(email);
     }
 
     @ApiOperation("找回密码")
     @PutMapping("/findPassword")
-    public ResponseResult<?> findPassword(FindPasswordDTO findPasswordDTO){
+    public synchronized ResponseResult<?> findPassword(FindPasswordDTO findPasswordDTO){
         return loginService.findPassword(findPasswordDTO);
     }
 }
