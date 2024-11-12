@@ -11,6 +11,13 @@ spring:
     password: love_wlgzs
     database: 3
     timeout: 10000
+#    设置最大的文件上传
+  servlet:
+    multipart:
+      #控制整个请求的大小，包括所有表单字段和文件数据。默认为10MB
+      max-request-size: 50MB
+      #控制单个文件的大小，默认为1MB
+      max-file-size: 10MB
 
 # SQL日志
 mybatis-plus:
@@ -20,3 +27,10 @@ mybatis-plus:
 # tomcat配置
 server:
   port: 8080
+
+#minio的配置
+minio:
+  secret-key: minioadmin
+  access-key: minioadmin
+  bucket-name: wlgzs-official-website
+  endpoint: http://49.232.183.67:19000
