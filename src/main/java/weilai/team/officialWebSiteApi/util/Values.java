@@ -8,7 +8,8 @@ public final class Values {
      *   outTime:设置每个账号的超时时间
      *   tokenParamName: 'token' # 用户令牌验证的参数名
      */
-    public static final String KEY = "dx5frb8yn67klop2dzqpmdiencsurv5*";
+//    public static final String KEY = "dx5frb8yn67klop2dzqpmdiencsurv5*";
+    public static final String KEY = "dxf867lodqdisr5*";
     public static final String JWT_KEY = "81e78eac24ab4a2d8eb28fd8038eaf42";
     public static final Long OUT_TIME = 1800000L; //token的过期时间30分钟(redis 和 jwt 的过期时间一致)
     public static final String TOKEN_PARAM_NAME = "token"; //获取token的参数名
