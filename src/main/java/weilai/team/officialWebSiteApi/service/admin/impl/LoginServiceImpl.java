@@ -13,6 +13,7 @@ import weilai.team.officialWebSiteApi.service.admin.LoginService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.Date;
 import java.util.Objects;
 
@@ -34,7 +35,10 @@ public class LoginServiceImpl implements LoginService {
     private AuthenticationManager authenticationManager;
 
     @Resource
-    JavaMailSender javaMailSender;
+    private JavaMailSender javaMailSender;
+
+    @Resource
+    private UserUtil userUtil;
 
     @Override
     public ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO) {
@@ -68,7 +72,15 @@ public class LoginServiceImpl implements LoginService {
         //向redis中存入用户的登录时间
         user.setLastLoginTime(new Date());
 
+        //销毁密码
+        user.setPassword(null);
+
         //更新数据库中的登录时间
+        int i = userMapper.updateLastLoginTimeByUsernameOrEmail(new Date(),accountPasswordDTO.getAccount());
+        if(i <= 0){
+            return ResponseResult.SERVICE_ERROR;
+        }
+
 
         //通过 username 生成 token 并返回给前端
         String username = user.getUsername();
@@ -138,6 +150,19 @@ public class LoginServiceImpl implements LoginService {
         int i = userMapper.updatePasswordByEmail(newPassword, email);
 
         return i >= 1 ? ResponseResult.UPDATE_PASSWORD_SUCCESS : ResponseResult.LOGIN_FAIL_USER_NOT_EXIST;
+    }
+
+    @Override
+    public ResponseResult<?> logout(HttpServletRequest request) {
+        User userInfo = userUtil.getUserInfo(request);
+        if(userInfo != null){
+            boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + userInfo.getUsername());
+            if(!b){
+                return ResponseResult.SERVICE_ERROR;
+            }
+        }
+        return ResponseResult.OK;
+
     }
 }
 

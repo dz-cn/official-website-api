@@ -31,7 +31,6 @@ public class UserServiceImpl implements UserService {
             return ResponseResult.Unauthorized;
         }
         UserInfoVO userInfoVO = new UserInfoVO(
-                userInfo.getUsername(),
                 userInfo.getEmail(),
                 userInfo.getName(),
                 userInfo.getSex(),

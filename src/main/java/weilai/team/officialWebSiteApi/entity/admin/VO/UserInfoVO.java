@@ -16,11 +16,6 @@ import java.util.List;
 @AllArgsConstructor
 public class UserInfoVO {
     /**
-     * 学号[账号]
-     */
-    private String username;
-
-    /**
      * 邮箱
      */
     private String email;
