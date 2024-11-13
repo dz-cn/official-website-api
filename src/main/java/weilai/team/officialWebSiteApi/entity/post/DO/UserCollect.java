@@ -1,10 +1,11 @@
-package weilai.team.officialWebSiteApi.entity.admin.DO;
+package weilai.team.officialWebSiteApi.entity.post.DO;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.Date;
 import lombok.Data;
 
@@ -34,7 +35,7 @@ public class UserCollect implements Serializable {
     /**
      * 收藏时间,格式为YYYY-MM-DD HH:MM:SS
      */
-    private Date collectTime;
+    private LocalDateTime collectTime;
 
     /**
      * 是否删除,0:未删除,1:已删除
@@ -42,5 +43,5 @@ public class UserCollect implements Serializable {
     private Integer deleteFlag;
 
     @TableField(exist = false)
-    private static final long serialVersionUID = 462046239837578L;
+    private static final long serialVersionUID = 1L;
 }

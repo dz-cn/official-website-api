@@ -34,6 +34,22 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1007,"验证码错误","");
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1007,"验证码错误","");
 
+    /*
+      帖子状态码
+     */
+    public static final ResponseResult<?> POST_PUT_SUCCESS =  new ResponseResult<>(2000,"发表成功","");
+    public static final ResponseResult<?> POST_PUT_FAIL =  new ResponseResult<>(2001,"发表失败","");
+    public static final ResponseResult<?> POST_DELETE_SUCCESS =  new ResponseResult<>(2002,"删除成功","");
+    public static final ResponseResult<?> POST_DELETE_FAIL =  new ResponseResult<>(2003,"删除失败","");
+    public static final ResponseResult<?> POST_ID_ISNULL= new ResponseResult<>(2004,"该帖子不存在","");
+    public static final ResponseResult<?> UPDATE_FAIL = new ResponseResult<>(2005,"修改失败","");
+    public static final ResponseResult<?> UPDATE_SUCCESS = new ResponseResult<>(2006,"修改成功","");
+    public static final ResponseResult<?> GET_POST_SUCCESS = new ResponseResult<>(2007,"查询成功","");
+    public static final ResponseResult<?> GET_POST_FAIL= new ResponseResult<>(2008,"查询失败","");
+    public static final ResponseResult<?> POST_LIKE_SUCCESS = new ResponseResult<>(2009,"点赞成功","");
+    public static final ResponseResult<?> POST_LIKE_FAIL = new ResponseResult<>(2010,"点赞失败","");
+    public static final ResponseResult<?> UN_LIKE_SUCCESS = new ResponseResult<>(2011,"取消点赞成功","");
+    public static final ResponseResult<?> UN_LIKE_FAIL = new ResponseResult<>(2012,"取消点赞失败","");
     /**
      * 标签功能状态码
      * @param code
