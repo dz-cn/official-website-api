@@ -4,6 +4,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
@@ -40,6 +41,9 @@ public class LoginServiceImpl implements LoginService {
     @Resource
     private UserUtil userUtil;
 
+    @Resource
+    private PasswordEncoder passwordEncoder;
+
     @Override
     public ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO) {
         //获取用户信息
@@ -52,8 +56,9 @@ public class LoginServiceImpl implements LoginService {
         //如果存在，说明已经登录过了，该账号已经储存在redis里面了，因此，删除有效的token，重新登录
         User t = redisUtil.getRedisObject(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername(), User.class);
         if(t != null){
+            boolean a = redisUtil.deleteRedis(Values.REDIS_TOKEN_ID + tempUser.getUsername());
             boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername());
-            return b ? ResponseResult.LOGIN_FAIL_NOT_ONE : ResponseResult.SERVICE_ERROR;
+            return a || b ? ResponseResult.LOGIN_FAIL_NOT_ONE : ResponseResult.SERVICE_ERROR;
         }
 
         //创建认证对象
@@ -84,8 +89,11 @@ public class LoginServiceImpl implements LoginService {
 
         //通过 username 生成 token 并返回给前端
         String username = user.getUsername();
-        String token = JWTUtil.createToken(username);
+        String tokenId = Long.toString(System.currentTimeMillis());
+        String token = JWTUtil.createToken(username + "$" + tokenId);
 
+        //存入token的唯一表示
+        boolean a = redisUtil.setRedisStringWithOutTime(Values.REDIS_TOKEN_ID + username,tokenId,Values.OUT_TIME);
         //将用户信息存入redis中，以 token为键，用户信息对象的json为值
         boolean b = redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + username, user, Values.OUT_TIME);
 
@@ -93,7 +101,7 @@ public class LoginServiceImpl implements LoginService {
         //封装返回数据信息
         TokenVO tokenVO = new TokenVO(token);
 
-        return b ? ResponseResult.LOGIN_SUCCESS.put(tokenVO) : ResponseResult.SERVICE_ERROR;
+        return a && b ? ResponseResult.LOGIN_SUCCESS.put(tokenVO) : ResponseResult.SERVICE_ERROR;
     }
 
     @Override
@@ -147,7 +155,7 @@ public class LoginServiceImpl implements LoginService {
             return ResponseResult.EMAIL_CAPTCHA_FILE;
         }
 
-        int i = userMapper.updatePasswordByEmail(newPassword, email);
+        int i = userMapper.updatePasswordByEmail(passwordEncoder.encode(newPassword), email);
 
         return i >= 1 ? ResponseResult.UPDATE_PASSWORD_SUCCESS : ResponseResult.LOGIN_FAIL_USER_NOT_EXIST;
     }
@@ -156,8 +164,9 @@ public class LoginServiceImpl implements LoginService {
     public ResponseResult<?> logout(HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         if(userInfo != null){
+            boolean a = redisUtil.deleteRedis(Values.REDIS_TOKEN_ID + userInfo.getUsername());
             boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + userInfo.getUsername());
-            if(!b){
+            if(!b || !a){
                 return ResponseResult.SERVICE_ERROR;
             }
         }
