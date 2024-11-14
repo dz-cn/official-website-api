@@ -18,9 +18,9 @@ public enum FileTypeEnum {
          */
         PDF("application/pdf"),
         /*
-            word
+            word  (就是.docx文件)
          */
-        WORD("application/msword"),
+        WORD("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
         /*
             excel
          */

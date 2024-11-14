@@ -1,19 +1,20 @@
 package weilai.team.officialWebSiteApi.util;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.tika.exception.TikaException;
-import org.apache.tika.metadata.HttpHeaders;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaMetadataKeys;
 import org.apache.tika.mime.MediaType;
 import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
-import java.io.IOException;
-import java.io.InputStream;
+
+import java.io.*;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.regex.Matcher;
 
@@ -29,7 +30,7 @@ public class FileUtil {
      * @param file 文件
      * @return 返回mime类型
      */
-    public static String getMimeType(MultipartFile file) {
+    public static String getMimeType(File file) {
         //创建自动检测解析器
         AutoDetectParser parser = new AutoDetectParser();
         //设置解析器
@@ -39,7 +40,7 @@ public class FileUtil {
         //添加文件名
         metadata.add(TikaMetadataKeys.RESOURCE_NAME_KEY, file.getName());
         //因为tika判断的是file，所以要将multipartFile转化成输入流
-        try (InputStream stream = file.getInputStream()) {
+        try (InputStream stream = Files.newInputStream(file.toPath())) {
             // 解析文件流，获取文件的元数据信息
             parser.parse(stream, new DefaultHandler(), metadata, new ParseContext());
         } catch (IOException e) {
@@ -57,13 +58,36 @@ public class FileUtil {
         return metadata.get(HttpHeaders.CONTENT_TYPE);
     }
 
+
+    /**
+     * 将MultipartFile转化为File
+     * @param multipartFile 文件
+     * @return 返回file文件
+     */
+    public static File convertMultipartFileToFile(MultipartFile multipartFile) {
+        File file = new File(multipartFile.getOriginalFilename());
+        try (FileOutputStream fos = new FileOutputStream(file);
+             InputStream is = multipartFile.getInputStream()) {
+            int len;
+            byte[] buffer = new byte[1024];
+            while ((len = is.read(buffer)) != -1) {
+                fos.write(buffer, 0, len);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return file;
+    }
+
     /**
      * 判断是否是我们想要的文件类型
-     * @param file 文件
+     * @param multipartFile 文件
      * @param fileType 文件类型的枚举
      * @return true 是   false 否
      */
-    public static boolean isExpectedFileType(MultipartFile file,FileTypeEnum fileType) {
+    public static boolean isExpectedFileType(MultipartFile multipartFile,FileTypeEnum fileType) {
+        //将MultipartFile转化为File
+        File file = convertMultipartFileToFile(multipartFile);
         String type = getMimeType(file);
         LogUtil.info(FileUtil.class + "文件类型识别结果：" + type);
         //对比对应的文件类型的mime

@@ -1,10 +1,9 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.annotations.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.dto.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
@@ -27,15 +26,21 @@ public class RecruitRegisterController {
 
     @PostMapping("/register")
     @ApiOperation(value = "招新报名")
-    public ResponseResult<?> recruitRegister(@ApiParam(required = true)RecruitFormDTO recruitFormDTO) {
+    public ResponseResult<?> recruitRegister(@Validated RecruitFormDTO recruitFormDTO) {
         return recruitRegisterService.recruitRegister(recruitFormDTO);
     }
 
 
-    @PostMapping("sendEmailCode/{email}")
+    @GetMapping("sendEmailCode/{email}")
     @ApiOperation("报名发送验证码")
     public ResponseResult<?> sendCaptcha(@ApiParam(value = "邮箱",required = true)@PathVariable String email) {
         return recruitRegisterService.sendCaptcha(email);
+    }
+
+    @GetMapping("listAllClass")
+    @ApiOperation("获取所有支持报名的班级")
+    public ResponseResult<?> listAllClass(){
+        return recruitRegisterService.listAllClass();
     }
 
 }

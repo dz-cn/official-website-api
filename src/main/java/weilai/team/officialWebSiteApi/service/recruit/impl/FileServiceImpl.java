@@ -38,29 +38,6 @@ public class FileServiceImpl implements FileService {
 
 
     /**
-     * 文件上传
-     *
-     * @param file        要上传的文件
-     * @param fileType    文件的类型，枚举类
-     * @param fileDirEnum 文件存放的目录，枚举类
-     * @return 返回上传的结果，上传成功返回文件的url
-     */
-    @Override
-    public ResponseResult<?> uploadFile(MultipartFile file, FileTypeEnum fileType, FileDirEnum fileDirEnum) {
-        //参数校验,文件不能为空
-        if (file == null || file.isEmpty() || fileType == null) {
-            LogUtil.info("参数为空");
-            return ResponseResult.FILE_IS_NULL;
-        }
-        if (!FileUtil.isExpectedFileType(file, fileType)) {
-            LogUtil.info("文件类型不匹配");
-            return ResponseResult.FILE_TYPE_ERROR;
-        }
-        String url = uploadFileMethod(fileDirEnum, file);
-        return ResponseResult.OK.put(url);
-    }
-
-    /**
      * 文件下载
      * 比如http://49.232.183.67:19000/wlgzs-official-website/recruit/2024-11-11/
      * f094cdd2-2360-40b1-b6b3-33b22860d307eff668cd10369b30551f4029bc311cff.jpeg
@@ -105,7 +82,8 @@ public class FileServiceImpl implements FileService {
      * @param file    文件
      * @return 文件的url
      */
-    private String uploadFileMethod(FileDirEnum fileDir, MultipartFile file) {
+    @Override
+    public String uploadFile(MultipartFile file,FileDirEnum fileDir) {
         try {
             //先判断bucket是否存在，不存在就创建一个
             boolean bucketExists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(minioConfigProperties.getBucketName()).build());

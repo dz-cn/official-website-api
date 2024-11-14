@@ -10,12 +10,12 @@ public enum FileDirEnum {
     /*
      招新模块
      */
-    RECRUIT_DIR("recruit"),
+    RECRUIT("recruit"),
 
     /*
     帖子模块
      */
-    POST_DIR("post");
+    POST("post");
 
 
     private final String dirName;

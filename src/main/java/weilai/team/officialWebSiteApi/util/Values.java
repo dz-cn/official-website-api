@@ -21,20 +21,20 @@ public final class Values {
     //邮箱格式
     public static final String EMAIL_FORMAT = "^\\w{3,}(\\.\\w+)*@[A-z0-9]+(\\.[A-z]{2,5}){1,2}$";
     //学号验证（11位的学号）
-    public static final String STUDENT_ID_FORMAT = "^[0-9]\\d{11}$";
+    public static final String STUDENT_ID_FORMAT = "^\\d{11}$";
     //性别验证，男或女
-    public static final String SEX_FORMAT = "^[男|女]$";
+    public static final String SEX_FORMAT = "^(男|女)$";
 
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
     /*
      * 招新报名的验证码前缀
      */
-    public static final String REDIS_RECRUIT_CAPTCHA_PREFIX = "recruit:";
+    public static final String REDIS_RECRUIT_CAPTCHA_PREFIX = "recruit: ";
     /*
      * 招新报名的验证码过期时间（毫秒）
      */
-    public static Long REDIS_RECRUIT_EXPIRE_TIME = 6000L;
+    public static Long REDIS_RECRUIT_EXPIRE_TIME = 60000L;
 
 
 }

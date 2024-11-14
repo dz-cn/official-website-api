@@ -51,10 +51,19 @@ public class ResponseResult<T>{
     /*
     3000以上的状态码
      */
-    public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3000,"文件的类型不匹配","");
     public static final ResponseResult<?> FILE_IS_NULL = new ResponseResult<>(3001,"文件不能为空","");
     public static final ResponseResult<?> PARAM_IS_NOT_VALID = new ResponseResult<>(3002,"请求参数不合法","");
-    public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3003,"已经报过名了","");
+
+    /*
+    3100以上的状态码 : 招新报名的返回验证
+     */
+    public static final ResponseResult<?> STUDENT_ID_IS_NOT_VALID = new ResponseResult<>(3100,"学号应该为11位数字","");
+    public static final ResponseResult<?> SEX_IS_NOT_VALID = new ResponseResult<>(3101,"性别只能是男或女","");
+    public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
+    public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配","");
+
+
+
 
 
 

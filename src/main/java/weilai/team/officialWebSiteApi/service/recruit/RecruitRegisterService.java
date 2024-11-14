@@ -1,6 +1,6 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
-import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.dto.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 /**
@@ -25,4 +25,10 @@ public interface RecruitRegisterService {
      * @return 返回验证码
      */
     ResponseResult<?> sendCaptcha(String email);
+
+    /**
+     * 获取所有支持报名的班级
+     * @return 返回所有的班级
+     */
+    ResponseResult<?> listAllClass();
 }
