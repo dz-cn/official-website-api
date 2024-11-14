@@ -1,7 +1,10 @@
 package weilai.team.officialWebSiteApi.entity.admin.VO;
 
-import lombok.AllArgsConstructor;
+import com.alibaba.fastjson2.JSON;
 import lombok.Data;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
+
 import java.util.Date;
 import java.util.List;
 
@@ -13,8 +16,26 @@ import java.util.List;
  * @Create:2024/11/12 20:21
  */
 @Data
-@AllArgsConstructor
 public class UserInfoVO {
+
+    public UserInfoVO(User user,UserCourse userCourse) {
+        email = user.getEmail();
+        name = user.getName();
+        sex = user.getSex();
+        clazz = user.getClazz();
+        grade = user.getGrade();
+        group = user.getGroup();
+        direction = user.getDirection();
+        studyId = user.getStudyId();
+        headPortrait = user.getHeadPortrait();
+        phone = user.getPhone();
+        qq = user.getQq();
+        graduationDestination = user.getGraduationDestination();
+        lifePhoto = JSON.parseArray(user.getLifePhoto(), String.class);
+        lastLoginTime = user.getLastLoginTime();
+        userCourseDTO = new UserCourseDTO(userCourse);
+    }
+
     /**
      * 邮箱
      */
@@ -84,4 +105,57 @@ public class UserInfoVO {
      * 最后登录时间,格式为YYYY-MM-DD HH:MM:SS
      */
     private Date lastLoginTime;
+
+    private UserCourseDTO userCourseDTO;
+
+    @Data
+    private static class UserCourseDTO{
+
+        private UserCourseDTO(UserCourse userCourse){
+            if(userCourse != null){
+                monday = userCourse.getMonday();
+                tuesday = userCourse.getTuesday();
+                wednesday = userCourse.getWednesday();
+                thursday = userCourse.getThursday();
+                friday = userCourse.getFriday();
+                saturday = userCourse.getSaturday();
+                sunday = userCourse.getSunday();
+            }
+        }
+
+        /**
+         * 星期一的课表（<=300）
+         */
+        private String monday;
+
+        /**
+         * 星期二的课表（<=300）
+         */
+        private String tuesday;
+
+        /**
+         * 星期三的课表（<=300）
+         */
+        private String wednesday;
+
+        /**
+         * 星期四的课表（<=300）
+         */
+        private String thursday;
+
+        /**
+         * 星期五的课表（<=300）
+         */
+        private String friday;
+
+        /**
+         * 星期六的课表（<=300）
+         */
+        private String saturday;
+
+        /**
+         * 星期日的课表（<=300）
+         */
+        private String sunday;
+    }
 }
