@@ -55,18 +55,25 @@ public class ResponseResult<T>{
     public static final ResponseResult<?>PARAM_ERROR =new ResponseResult<>(50010,"传入的参数无效或不符合预期","");
     public static final ResponseResult<?>RECOMMEND_SUCCESS =new ResponseResult<>(50011,"标签推荐成功","");
 
+    /*
+    3000以上的状态码
+     */
+    public static final ResponseResult<?> FILE_IS_NULL = new ResponseResult<>(3001,"文件不能为空","");
+    public static final ResponseResult<?> PARAM_IS_NOT_VALID = new ResponseResult<>(3002,"请求参数不合法","");
 
-    public ResponseResult(Integer code, String message, T data) {
+    /*
+    3100以上的状态码 : 招新报名的返回验证
+     */
+    public static final ResponseResult<?> STUDENT_ID_IS_NOT_VALID = new ResponseResult<>(3100,"学号应该为11位数字","");
+    public static final ResponseResult<?> SEX_IS_NOT_VALID = new ResponseResult<>(3101,"性别只能是男或女","");
+    public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
+    public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配","");
+
+    private ResponseResult(Integer code, String message, T data) {
         this.code = code;
         this.message = message;
         this.data = data;
     }
-
-
-    public static ResponseResult error(HttpStatus internalServerError, String internal_server_error) {
-        return null;
-    }
-
 
     public <K> ResponseResult<K> put(K data) {
         return new ResponseResult<>(this.code,this.message,data);
