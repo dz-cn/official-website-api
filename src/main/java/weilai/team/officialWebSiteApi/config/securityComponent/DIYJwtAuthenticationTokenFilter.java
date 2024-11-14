@@ -6,10 +6,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
-import weilai.team.officialWebSiteApi.util.JWTUtil;
-import weilai.team.officialWebSiteApi.util.MyString;
-import weilai.team.officialWebSiteApi.util.RedisUtil;
-import weilai.team.officialWebSiteApi.util.Values;
+import weilai.team.officialWebSiteApi.util.*;
+
 import javax.annotation.Resource;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -36,12 +34,27 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
             return;
         }
 
-        String username = null;
+        String info = null;
         try{
             //解析token
-            username = JWTUtil.getInformation(token);
+            info = JWTUtil.getInformation(token);
         } catch (ExpiredJwtException e){
             //如果token超时，就直接放行
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        //根据解析的内容，继续解析分离出信息
+        String[] split = info.split("\\$");
+        String username = split[0];
+        String currentTokenId = split[1];
+
+        //从redis中获取token的id
+        String tokenId = redisUtil.getRedisString(Values.REDIS_TOKEN_ID + username);
+
+        //判断tokenId是否存在相同
+        if(!currentTokenId.equals(tokenId)){
+            //如果tokenId不相同，说明已将有账号登录过了，不予许访问
             filterChain.doFilter(request, response);
             return;
         }
@@ -52,7 +65,7 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
 
         //判断用户是否存在
         if(Objects.isNull(user)){
-            //如果用户不存在，直接放行
+            //如果用户不存在，不予许访问，未认证
             filterChain.doFilter(request, response);
             return;
         }

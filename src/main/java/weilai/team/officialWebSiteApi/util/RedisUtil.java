@@ -30,9 +30,10 @@ public class RedisUtil {
      * @param value String 类型的值
      * @param outTime 有效时间（毫秒）
      */
-    public void setRedisStringWithOutTime (String key,String value,long outTime){
+    public boolean setRedisStringWithOutTime (String key,String value,long outTime){
         ValueOperations<String, String> str = redis.opsForValue();
         str.set(key,value, Duration.ofMillis(outTime));
+        return true;
     }
 
     /**
@@ -52,10 +53,11 @@ public class RedisUtil {
      * @param key 键
      * @param obj 值
      */
-    public void setRedisObject (String key,Object obj){
+    public boolean setRedisObject (String key,Object obj){
         ValueOperations<String, String> str = redis.opsForValue();
         String jsonString = JSON.toJSONString(obj);
         str.set(key,jsonString);
+        return true;
     }
 
     /**

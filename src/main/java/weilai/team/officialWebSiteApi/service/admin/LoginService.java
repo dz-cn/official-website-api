@@ -5,6 +5,8 @@ import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TokenVO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
+import javax.servlet.http.HttpServletRequest;
+
 /**
 * @author 王科林
 * @description 针对表【user(用户表)】的数据库操作Service
@@ -32,4 +34,11 @@ public interface LoginService {
      * @return 找回结果
      */
     ResponseResult<?> findPassword(FindPasswordDTO findPasswordDTO);
+
+    /**
+     * 退出登录
+     * @param request 当前用户的信息
+     * @return 退出结果
+     */
+    ResponseResult<?> logout(HttpServletRequest request);
 }
