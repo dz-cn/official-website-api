@@ -32,8 +32,10 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
         //配置需要授权的对象
         http.authorizeRequests()
-                .antMatchers("/index/**").anonymous()
-                .anyRequest().permitAll();
+                .antMatchers("/index/logout").authenticated() //登出接口只允许登录访问
+                .antMatchers("/index/**").anonymous() //登录接口只允许匿名访问
+                .anyRequest().authenticated();
+
 
         //配置自定义的过滤器
         http.addFilterBefore(jwtAuthenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);

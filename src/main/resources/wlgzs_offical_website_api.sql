@@ -12,8 +12,8 @@ create table community_tag_post_relations
 (
     relation_id bigint auto_increment comment '关联id'
         primary key,
-    tag_id      int not null comment '标签id',
-    post_id     int not null comment '帖子id',
+    tag_id      bigint not null comment '标签id',
+    post_id     bigint not null comment '帖子id',
     constraint tag_id
         unique (tag_id, post_id)
 );

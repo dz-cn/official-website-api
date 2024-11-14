@@ -8,6 +8,7 @@ import weilai.team.officialWebSiteApi.entity.admin.VO.TokenVO;
 import weilai.team.officialWebSiteApi.service.admin.LoginService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 
 @RestController
 @Api(tags = "登录页面相关操作",description = " ")
@@ -36,5 +37,11 @@ public class LoginController {
     @PutMapping("/findPassword")
     public synchronized ResponseResult<?> findPassword(FindPasswordDTO findPasswordDTO){
         return loginService.findPassword(findPasswordDTO);
+    }
+
+    @ApiOperation("注销登录")
+    @DeleteMapping("/logout")
+    public ResponseResult<?> logout(HttpServletRequest request){
+        return loginService.logout(request);
     }
 }

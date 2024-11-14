@@ -29,9 +29,9 @@
     <sql id="Base_Column_List">
         <if test="true">
             id,ding_user_id,username,
-            email,password,name,
+            email,`password`,`name`,
             sex,clazz,grade,
-            'group',direction,study_id,
+            `group`,direction,study_id,
             head_portrait,phone,qq,
             graduation_destination,life_photo,last_login_time,
             delete_flag
@@ -50,5 +50,12 @@
         update user
         set password = #{password,jdbcType=VARCHAR}
         where email = #{email,jdbcType=VARCHAR}
+    </update>
+
+    <update id="updateLastLoginTimeByUsernameOrEmail">
+        update user
+        set last_login_time = #{lastLoginTime}
+        where username = #{account,jdbcType=VARCHAR}
+           OR email = #{account,jdbcType=VARCHAR}
     </update>
 </mapper>

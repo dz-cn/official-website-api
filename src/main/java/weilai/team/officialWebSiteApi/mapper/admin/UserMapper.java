@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.mapper.admin;
+import java.util.Date;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -27,6 +28,14 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 影响行数
      */
     int updatePasswordByEmail(@Param("password") String password, @Param("email") String email);
+
+    /**
+     * 根据用户的账号或邮箱修改最后登录时间
+     * @param lastLoginTime 最后的登录时间
+     * @param account 账号或邮箱
+     * @return 影响行数
+     */
+    int updateLastLoginTimeByUsernameOrEmail(@Param("lastLoginTime") Date lastLoginTime, @Param("account") String account);
 }
 
 
