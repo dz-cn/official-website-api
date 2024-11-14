@@ -24,6 +24,7 @@ create table message
         primary key,
     sender_id    bigint       not null comment '发送者用户ID',
     receiver_id  bigint       not null comment '接收者用户ID',
+    post_id      bigint       not null comment '文章ID',
     message_type int          not null comment '消息类型ID',
     content      varchar(100) null comment '消息内容',
     status       tinyint      null comment '消息状态（已读、未读）',
