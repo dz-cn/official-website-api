@@ -7,6 +7,7 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
 * @author Administrator
@@ -17,4 +18,9 @@ import java.util.List;
 public interface CommunityTagPostRelationsService extends IService<CommunityTagPostRelations> {
 
     ResponseResult addTagById(Integer postId, String[] tagNames);
+
+    ResponseResult deleteByIdAndTagName(Integer postId, String tagName);
+
+
+    ResponseResult recommendByUserId(Long[] postIds);
 }
