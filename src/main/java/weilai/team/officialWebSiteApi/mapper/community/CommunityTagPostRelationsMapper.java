@@ -5,6 +5,8 @@ import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
+import java.util.List;
+
 /**
 * @author Administrator
 * @description 针对表【community_tag_post_relations】的数据库操作Mapper
@@ -14,6 +16,10 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 public interface CommunityTagPostRelationsMapper extends BaseMapper<CommunityTagPostRelations> {
 //@Mapper
     void addPostTag(@Param("postId") Integer postId,@Param("tid") Long tid);
+
+    void deleteByPostIdAndTid(@Param("tid")Long tid, @Param("postId")Integer postId);
+
+    List<Long> findTagIds(@Param("postId")Long postId);
 }
 
 

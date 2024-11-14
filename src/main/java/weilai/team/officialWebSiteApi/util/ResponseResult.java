@@ -1,9 +1,16 @@
 package weilai.team.officialWebSiteApi.util;
 
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+import java.util.List;
+import java.util.Map;
 
 @Getter
 public class ResponseResult<T>{
+
+
+
     private final Integer code; //状态码
 
     private final String message;  //信息
@@ -42,17 +49,24 @@ public class ResponseResult<T>{
      */
     public static final ResponseResult<?> ADD_SUCCESS=new ResponseResult<>(5000,"帖子标签添加成功","");
     public static final ResponseResult<?> ADD_FAILURE=new ResponseResult<>(5005,"帖子标签添加失败","");
+    public static final ResponseResult<?> DELETE_SUCCESS =new ResponseResult<>(5006,"帖子标签删除成功","");
+    public static final ResponseResult<?> DELETE_FAILURE =new ResponseResult<>(5008,"帖子标签删除失败","");
+    public static final ResponseResult<?> TAG_NOT_FOUND =new ResponseResult<>(5009,"未找到需要删除的标签","");
+    public static final ResponseResult<?>PARAM_ERROR =new ResponseResult<>(50010,"传入的参数无效或不符合预期","");
+    public static final ResponseResult<?>RECOMMEND_SUCCESS =new ResponseResult<>(50011,"标签推荐成功","");
 
 
-
-
-
-
-    private ResponseResult(Integer code, String message, T data) {
+    public ResponseResult(Integer code, String message, T data) {
         this.code = code;
         this.message = message;
         this.data = data;
     }
+
+
+    public static ResponseResult error(HttpStatus internalServerError, String internal_server_error) {
+        return null;
+    }
+
 
     public <K> ResponseResult<K> put(K data) {
         return new ResponseResult<>(this.code,this.message,data);

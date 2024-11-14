@@ -17,4 +17,10 @@
         INSERT INTO community_tag_post_relations (post_id, tag_id)
         VALUES (#{postId}, #{tid})
     </insert>
+    <delete id="deleteByPostIdAndTid">
+        delete from community_tag_post_relations where tag_id=#{tid} and post_id=#{postId}
+    </delete>
+    <select id="findTagIds" resultType="java.lang.Long">
+        select tag_id from community_tag_post_relations where post_id=#{postId}
+    </select>
 </mapper>
