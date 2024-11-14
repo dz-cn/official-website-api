@@ -35,7 +35,7 @@ public class UserController {
 
     @ApiOperation("获取其他用户信息")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "userId",value = "用户id",dataType = "ref",paramType = "path",required = true)
+            @ApiImplicitParam(name = "userId",value = "用户id",paramType = "path",required = true)
     })
     @GetMapping("/getUserInfoByUserId/{userId}")
     public ResponseResult<?> getUserInfoByUserId(@PathVariable Long userId){
