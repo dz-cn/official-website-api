@@ -32,7 +32,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> EMAIL_CAPTCHA_NOT_FOUND = new ResponseResult<>(1006,"验证码已过期","");
     public static final ResponseResult<?> EMAIL_CAPTCHA_SEND_SUCCESS = new ResponseResult<>(1007,"验证码发送成功","");
     public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1008,"验证码错误","");
-    public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1009,"验证码错误","");
+    public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1009,"密码修改成功","");
 
     /**
      * 标签功能状态码
