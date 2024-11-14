@@ -11,7 +11,11 @@ spring:
     password: love_wlgzs
     database: 3
     timeout: 10000
-
+  rabbitmq:
+    host: 49.232.183.67
+    port: 5672
+    username: guest
+    password: guest
   # 邮箱配置
   mail:
     host: smtp.163.com

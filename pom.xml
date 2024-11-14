@@ -58,6 +58,12 @@
             <version>8.0.30</version>
         </dependency>
 
+        <!-- Spring AMQP -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+
         <!--简化实体类开发-->
         <dependency>
             <groupId>org.projectlombok</groupId>
