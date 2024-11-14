@@ -46,15 +46,15 @@ public class FileServiceImpl implements FileService {
      * @return 返回上传的结果，上传成功返回文件的url
      */
     @Override
-    public ResponseResult<String> uploadFile(MultipartFile file, FileTypeEnum fileType, FileDirEnum fileDirEnum) {
+    public ResponseResult<?> uploadFile(MultipartFile file, FileTypeEnum fileType, FileDirEnum fileDirEnum) {
         //参数校验,文件不能为空
         if (file == null || file.isEmpty() || fileType == null) {
             LogUtil.info("参数为空");
-            return ResponseResult.FILE_IS_NULL.put("");
+            return ResponseResult.FILE_IS_NULL;
         }
         if (!FileUtil.isExpectedFileType(file, fileType)) {
             LogUtil.info("文件类型不匹配");
-            return ResponseResult.FILE_TYPE_ERROR.put("");
+            return ResponseResult.FILE_TYPE_ERROR;
         }
         String url = uploadFileMethod(fileDirEnum, file);
         return ResponseResult.OK.put(url);
@@ -70,7 +70,7 @@ public class FileServiceImpl implements FileService {
      * @return 返回下载的结果   暂时不使用
      */
     @Override
-    public ResponseResult<Void> downloadFile(String filePath, HttpServletResponse response) {
+    public ResponseResult<?> downloadFile(String filePath, HttpServletResponse response) {
         //判断文件是不是为空
         if (StringUtils.isEmpty(filePath)) {
             return ResponseResult.NOT_FOUND.put(null);

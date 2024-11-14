@@ -40,6 +40,9 @@ public class ResponseResult<T>{
      */
     public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3000,"文件的类型不匹配","");
     public static final ResponseResult<?> FILE_IS_NULL = new ResponseResult<>(3001,"文件不能为空","");
+    public static final ResponseResult<?> PARAM_IS_NOT_VALID = new ResponseResult<>(3002,"请求参数不合法","");
+    public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3003,"已经报过名了","");
+
 
 
     private ResponseResult(Integer code, String message, T data) {
