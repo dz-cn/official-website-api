@@ -2,7 +2,6 @@ package weilai.team.officialWebSiteApi.mapper.post;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import weilai.team.officialWebSiteApi.entity.post.DO.PostCommentOne;
 
 /**
 * @author 35543

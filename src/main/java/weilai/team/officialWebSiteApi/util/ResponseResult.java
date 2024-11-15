@@ -50,6 +50,14 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> POST_LIKE_FAIL = new ResponseResult<>(2010,"点赞失败","");
     public static final ResponseResult<?> UN_LIKE_SUCCESS = new ResponseResult<>(2011,"取消点赞成功","");
     public static final ResponseResult<?> UN_LIKE_FAIL = new ResponseResult<>(2012,"取消点赞失败","");
+    public static final ResponseResult<?> COLLECTION_SUCCESS = new ResponseResult<>(2013,"收藏成功","");
+    public static final ResponseResult<?> COLLECTION_FAIL = new ResponseResult<>(2014,"收藏失败","");
+    public static final ResponseResult<?> COLLECTION_IS_EXIST = new ResponseResult<>(2015,"已收藏","");
+    public static final ResponseResult<?> DELETE_COLLECTION_SUCCESS = new ResponseResult<>(2016,"删除收藏成功","");
+    public static final ResponseResult<?> DELETE_COLLECTION_FAIL = new ResponseResult<>(2017,"删除收藏失败","");
+    public static final ResponseResult<?> LIKED_COLLECTION=new ResponseResult<>(2018,"您已点赞","");
+
+
     /**
      * 标签功能状态码
      * @param code

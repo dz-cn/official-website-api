@@ -26,7 +26,7 @@ public interface PostService extends IService<Post> {
      * 软删除帖子
      * @param id
      */
-    ResponseResult<?> deletePostById(Long id);
+    ResponseResult<?> deletePostById(Long id,HttpServletRequest request);
 
     /**
      * 查看帖子的详细信息
@@ -39,7 +39,7 @@ public interface PostService extends IService<Post> {
      * 根据id修改帖子
      * @param postDto
      */
-    ResponseResult<?> updatePostById(UpdatePostDto postDto);
+    ResponseResult<?> updatePostById(UpdatePostDto postDto,HttpServletRequest request);
 
     /**
      * 分页条件查询帖子
@@ -50,12 +50,12 @@ public interface PostService extends IService<Post> {
      * 对帖子进行点赞
      * @param id
      */
-    ResponseResult<?> like(Long id);
+    ResponseResult<?> like(Long id,HttpServletRequest request);
 
     /**
      * 取消点赞
      * @param id
      * @return
      */
-    ResponseResult<?> unLike(Long id);
+    ResponseResult<?> unLike(Long id,HttpServletRequest request);
 }

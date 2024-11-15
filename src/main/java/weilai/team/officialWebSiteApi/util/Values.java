@@ -20,4 +20,13 @@ public final class Values {
 
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
+    //帖子
+    public static final Long POST_OUT_TIME1=60*60*24*1000*3L; //3天后过期
+    public static final Long POST_OUT_TIME2=60*1000L;//一分钟后过期
+    public static final String KEY_POST_VO="postVo:";
+    public static final String KEY_POST_LIKE="postLike:";
+    public static final String KEY_VIEW_COUNT ="ViewCount:";
+    public static final String KEY_LIKED="Liked";
+    public static final String KEY_CANCELED = "cancelLike:";
+
 }
