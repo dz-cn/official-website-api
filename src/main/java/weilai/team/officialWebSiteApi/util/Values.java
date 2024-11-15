@@ -15,11 +15,28 @@ public final class Values {
     public static final String TOKEN_PARAM_NAME = "token"; //获取token的参数名
     public static final String REDIS_TOKEN_PREFIX = "token: "; // 存储在redis中的token的前缀
 
+    // 存储在redis中的token的唯一标识，保证同一时间，只能有一个账号登录
+    public static final String REDIS_TOKEN_ID = "token_id: ";
+
     //邮箱格式
     public static final String EMAIL_FORMAT = "^\\w{3,}(\\.\\w+)*@[A-z0-9]+(\\.[A-z]{2,5}){1,2}$";
+    //学号验证（11位的学号）
+    public static final String STUDENT_ID_FORMAT = "^\\d{11}$";
+    //性别验证，男或女
+    public static final String SEX_FORMAT = "^(男|女)$";
 
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
+    /*
+     * 招新报名的验证码前缀
+     */
+    public static final String REDIS_RECRUIT_CAPTCHA_PREFIX = "recruit: ";
+    /*
+     * 招新报名的验证码过期时间（毫秒）
+     */
+    public static Long REDIS_RECRUIT_EXPIRE_TIME = 60000L;
+
+
     //帖子
     public static final Long POST_OUT_TIME1=60*60*24*1000*3L; //3天后过期
     public static final Long POST_OUT_TIME2=60*1000L;//一分钟后过期

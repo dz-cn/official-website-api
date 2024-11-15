@@ -1,15 +1,15 @@
 package weilai.team.officialWebSiteApi.controller.admin;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * ClassName:UserController
@@ -30,5 +30,20 @@ public class UserController {
     @GetMapping("/getUserInfo")
     public ResponseResult<?> getUserInfo(HttpServletRequest request){
         return userService.getUserInfo(request);
+    }
+
+    @ApiOperation("获取其他用户信息")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "userId",value = "用户id",paramType = "path",required = true)
+    })
+    @GetMapping("/getUserInfoByUserId/{userId}")
+    public ResponseResult<?> getUserInfoByUserId(@PathVariable Long userId){
+        return userService.getUserInfoByUserId(userId);
+    }
+
+    @ApiOperation("更新用户信息")
+    @PutMapping("/updateUserInfo")
+    public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
+        return userService.updateUserInfo(updateUserInfoDTO,request);
     }
 }

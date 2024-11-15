@@ -4,6 +4,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
@@ -13,6 +14,7 @@ import weilai.team.officialWebSiteApi.service.admin.LoginService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.Date;
 import java.util.Objects;
 
@@ -34,7 +36,13 @@ public class LoginServiceImpl implements LoginService {
     private AuthenticationManager authenticationManager;
 
     @Resource
-    JavaMailSender javaMailSender;
+    private JavaMailSender javaMailSender;
+
+    @Resource
+    private UserUtil userUtil;
+
+    @Resource
+    private PasswordEncoder passwordEncoder;
 
     @Override
     public ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO) {
@@ -48,8 +56,9 @@ public class LoginServiceImpl implements LoginService {
         //如果存在，说明已经登录过了，该账号已经储存在redis里面了，因此，删除有效的token，重新登录
         User t = redisUtil.getRedisObject(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername(), User.class);
         if(t != null){
+            boolean a = redisUtil.deleteRedis(Values.REDIS_TOKEN_ID + tempUser.getUsername());
             boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername());
-            return b ? ResponseResult.LOGIN_FAIL_NOT_ONE : ResponseResult.SERVICE_ERROR;
+            return a || b ? ResponseResult.LOGIN_FAIL_NOT_ONE : ResponseResult.SERVICE_ERROR;
         }
 
         //创建认证对象
@@ -68,12 +77,23 @@ public class LoginServiceImpl implements LoginService {
         //向redis中存入用户的登录时间
         user.setLastLoginTime(new Date());
 
+        //销毁密码
+        user.setPassword(null);
+
         //更新数据库中的登录时间
+        int i = userMapper.updateLastLoginTimeByUsernameOrEmail(new Date(),accountPasswordDTO.getAccount());
+        if(i <= 0){
+            return ResponseResult.SERVICE_ERROR;
+        }
+
 
         //通过 username 生成 token 并返回给前端
         String username = user.getUsername();
-        String token = JWTUtil.createToken(username);
+        String tokenId = Long.toString(System.currentTimeMillis());
+        String token = JWTUtil.createToken(username + "$" + tokenId);
 
+        //存入token的唯一表示
+        boolean a = redisUtil.setRedisStringWithOutTime(Values.REDIS_TOKEN_ID + username,tokenId,Values.OUT_TIME);
         //将用户信息存入redis中，以 token为键，用户信息对象的json为值
         boolean b = redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + username, user, Values.OUT_TIME);
 
@@ -81,7 +101,7 @@ public class LoginServiceImpl implements LoginService {
         //封装返回数据信息
         TokenVO tokenVO = new TokenVO(token);
 
-        return b ? ResponseResult.LOGIN_SUCCESS.put(tokenVO) : ResponseResult.SERVICE_ERROR;
+        return a && b ? ResponseResult.LOGIN_SUCCESS.put(tokenVO) : ResponseResult.SERVICE_ERROR;
     }
 
     @Override
@@ -135,9 +155,23 @@ public class LoginServiceImpl implements LoginService {
             return ResponseResult.EMAIL_CAPTCHA_FILE;
         }
 
-        int i = userMapper.updatePasswordByEmail(newPassword, email);
+        int i = userMapper.updatePasswordByEmail(passwordEncoder.encode(newPassword), email);
 
         return i >= 1 ? ResponseResult.UPDATE_PASSWORD_SUCCESS : ResponseResult.LOGIN_FAIL_USER_NOT_EXIST;
+    }
+
+    @Override
+    public ResponseResult<?> logout(HttpServletRequest request) {
+        User userInfo = userUtil.getUserInfo(request);
+        if(userInfo != null){
+            boolean a = redisUtil.deleteRedis(Values.REDIS_TOKEN_ID + userInfo.getUsername());
+            boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + userInfo.getUsername());
+            if(!b || !a){
+                return ResponseResult.SERVICE_ERROR;
+            }
+        }
+        return ResponseResult.OK;
+
     }
 }
 
