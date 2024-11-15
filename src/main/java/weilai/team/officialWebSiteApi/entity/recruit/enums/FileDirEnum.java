@@ -15,7 +15,17 @@ public enum FileDirEnum {
     /*
     帖子模块
      */
-    POST("post");
+    POST("post"),
+
+    /*
+    头像文件夹
+     */
+    HEAD_PORTRAIT("headPortrait"),
+
+    /*
+    评论图片文件夹
+     */
+    COMMENT("comment");
 
 
     private final String dirName;
