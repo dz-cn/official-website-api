@@ -99,6 +99,9 @@ public class UserServiceImpl implements UserService {
         if (updateUserInfoDTO.getHeadPortrait() != null && FileUtil.isExpectedFileType(updateUserInfoDTO.getHeadPortrait(), FileTypeEnum.IMAGE)) {
             //更新头像
             String headPortraitPath = fileService.uploadFile(updateUserInfoDTO.getHeadPortrait(), FileDirEnum.HEAD_PORTRAIT);
+            if(headPortraitPath == null){
+                return ResponseResult.SERVICE_ERROR;
+            }
             user.setHeadPortrait(headPortraitPath);
         }
         if (updateUserInfoDTO.getLifePhoto() != null && updateUserInfoDTO.getLifePhoto().length() <= 1000) {

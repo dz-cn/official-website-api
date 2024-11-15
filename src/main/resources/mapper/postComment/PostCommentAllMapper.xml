@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="weilai.team.officialWebSiteApi.mapper.postComment.PostCommentAllMapper">
+
+    <resultMap id="BaseResultMap" type="weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentAll">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="commentId" column="comment_id" jdbcType="BIGINT"/>
+            <result property="commentUser" column="comment_user" jdbcType="BIGINT"/>
+            <result property="pointUser" column="point_user" jdbcType="BIGINT"/>
+            <result property="commentTxt" column="comment_txt" jdbcType="VARCHAR"/>
+            <result property="commentTime" column="comment_time" jdbcType="TIMESTAMP"/>
+            <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        <if test="true">
+            id,comment_id,comment_user,
+            point_user,comment_txt,comment_time,
+            delete_flag
+        </if>
+    </sql>
+</mapper>

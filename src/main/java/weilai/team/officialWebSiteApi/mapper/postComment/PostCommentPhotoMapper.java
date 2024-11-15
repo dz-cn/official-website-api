@@ -1,0 +1,16 @@
+package weilai.team.officialWebSiteApi.mapper.postComment;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
+import weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentPhoto;
+
+/**
+ * ClassName:PostCommentPhotoMapper
+ * Description:
+ *
+ * @Author:独酌
+ * @Create:2024/11/15 17:38
+ */
+@Mapper
+public interface PostCommentPhotoMapper extends BaseMapper<PostCommentPhoto> {
+}
