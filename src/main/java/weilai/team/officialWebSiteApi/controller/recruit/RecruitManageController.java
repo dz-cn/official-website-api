@@ -10,6 +10,8 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
+import javax.annotation.Resource;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:04
@@ -24,11 +26,11 @@ public class RecruitManageController {
     /*
         招新管理的service，对应管理候选人
      */
-    @Autowired
+    @Resource
     private RecruitManageService recruitManageService;
 
 
-    @Autowired
+    @Resource
     private FileService fileService;
 
 

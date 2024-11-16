@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.util;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
@@ -28,6 +29,7 @@ public class FileUtil {
 
     /**
      * 获取文件对应的mime类型
+     *
      * @param file 文件
      * @return 返回mime类型
      */
@@ -61,11 +63,14 @@ public class FileUtil {
 
 
     /**
-     * 将MultipartFile转化为File
+     * 判断是否是我们想要的文件类型
+     *
      * @param multipartFile 文件
-     * @return 返回file文件
+     * @param fileType      文件类型的枚举
+     * @return true 是   false 否
      */
-    public static File convertMultipartFileToFile(MultipartFile multipartFile) {
+    public static boolean isExpectedFileType(MultipartFile multipartFile, FileTypeEnum fileType) {
+        //将MultipartFile转化为File
         File file = new File(Objects.requireNonNull(multipartFile.getOriginalFilename()));
         try (FileOutputStream fos = new FileOutputStream(file);
              InputStream is = multipartFile.getInputStream()) {
@@ -75,30 +80,26 @@ public class FileUtil {
                 fos.write(buffer, 0, len);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LogUtil.Error("文件从MultipartFile转化为File转换失败", e);
         }
-        return file;
-    }
 
-    /**
-     * 判断是否是我们想要的文件类型
-     * @param multipartFile 文件
-     * @param fileType 文件类型的枚举
-     * @return true 是   false 否
-     */
-    public static boolean isExpectedFileType(MultipartFile multipartFile,FileTypeEnum fileType) {
-        //将MultipartFile转化为File
-        File file = convertMultipartFileToFile(multipartFile);
         String type = getMimeType(file);
         LogUtil.info(FileUtil.class + "文件类型识别结果：" + type);
         //对比对应的文件类型的mime
         Matcher m = fileType.getPattern().matcher(type);
+        //最后删除文件
+        try {
+            Files.deleteIfExists(file.toPath());
+        } catch (IOException e) {
+            LogUtil.Error("文件删除失败", e);
+        }
         return m.matches();
     }
 
 
     /**
      * 获取文件后缀
+     *
      * @param fileName 文件名
      * @return 返回后缀名称
      */

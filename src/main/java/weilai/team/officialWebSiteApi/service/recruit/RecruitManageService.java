@@ -16,4 +16,5 @@ public interface RecruitManageService {
      */
     ResponseResult<?> listAllRecruitUser(RecruitQueryDTO recruitQueryDTO);
 
+
 }

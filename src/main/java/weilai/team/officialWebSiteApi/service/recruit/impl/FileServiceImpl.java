@@ -95,7 +95,7 @@ public class FileServiceImpl implements FileService {
             String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
             UUID uuid = UUID.randomUUID();
             //加一个/表示创建一个文件夹
-            String filename = fileDir.getDirName() + "/" + theCurrentTime + "/" + uuid + file.getOriginalFilename();
+            String filename = fileDir.getDirName() + "/" + theCurrentTime + "/" + uuid + "." + FileUtil.getFileSuffix(file.getOriginalFilename());
             LogUtil.info("生成文件的名称为" + filename);
             minioClient.putObject(PutObjectArgs.builder().
                     bucket(minioConfigProperties.getBucketName())
@@ -107,7 +107,6 @@ public class FileServiceImpl implements FileService {
             String url = minioConfigProperties.getEndpoint() + "/" + minioConfigProperties.getBucketName() + "/" + filename;
             return url;
         } catch (Exception e) {
-            e.printStackTrace();
             LogUtil.Error("文件上传失败", e);
             return null;
         }
