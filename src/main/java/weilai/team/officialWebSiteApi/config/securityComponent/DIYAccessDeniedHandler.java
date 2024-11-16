@@ -14,6 +14,6 @@ public class DIYAccessDeniedHandler implements AccessDeniedHandler {
     @Override
     public void handle(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, AccessDeniedException e) throws IOException, ServletException {
         //异常处理
-        WebUtil.sendResponse(httpServletResponse, ResponseResult.Forbidden);
+        WebUtil.sendResponse(httpServletResponse, ResponseResult.FORBIDDEN);
     }
 }

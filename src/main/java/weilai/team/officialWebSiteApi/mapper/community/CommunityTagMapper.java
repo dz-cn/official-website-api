@@ -15,6 +15,10 @@ public interface CommunityTagMapper extends BaseMapper<CommunityTag> {
 
 //@Mapper
     CommunityTag findByName(@Param("tagName") String tagName);
+
+    void updateByName(@Param("tagName")String tagName);
+
+    void subByTid(@Param("tid") Long tid,@Param("tagUses") Integer tagUses);
 }
 
 
