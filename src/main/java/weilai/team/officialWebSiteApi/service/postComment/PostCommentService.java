@@ -36,5 +36,36 @@ public interface PostCommentService {
      * @param request 当前登录用户信息
      * @return 删除结果
      */
-    ResponseResult<?> deleteComment(Integer commentId, HttpServletRequest request);
+    ResponseResult<?> deleteComment(Long commentId, HttpServletRequest request);
+
+    /**
+     * 评论点赞
+     *
+     * @param commentId 评论id
+     * @param request 用户信息
+     * @return 点赞结果
+     */
+    ResponseResult<?> likeOption(Long commentId, HttpServletRequest request);
+
+    /**
+     * 获取一级评论
+     *
+     * @param postId     贴子id
+     * @param pageNumber 当前页码
+     * @param pageSize   每页显示条数
+     * @param request    用户信息
+     * @return 一级评论
+     */
+    ResponseResult<?> getCommentOne(Long postId, Integer pageNumber, Integer pageSize, HttpServletRequest request);
+
+    /**
+     * 获取指定一级评论下的二级评论
+     *
+     * @param commentId  一级评论id
+     * @param pageNumber 当前页码
+     * @param pageSize   每页显示条数
+     * @param request    用户信息
+     * @return 一级评论下的二级评论
+     */
+    ResponseResult<?> getCommentTow(Long commentId, Integer pageNumber, Integer pageSize, HttpServletRequest request);
 }

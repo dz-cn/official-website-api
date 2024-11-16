@@ -21,6 +21,6 @@ public class WritePostCommentDTO {
     @ApiModelProperty("评论")
     private String commentTxt;
 
-    @ApiModelProperty("评论")
+    @ApiModelProperty("评论图片, 最多3张")
     private List<MultipartFile> photoUrls;
 }

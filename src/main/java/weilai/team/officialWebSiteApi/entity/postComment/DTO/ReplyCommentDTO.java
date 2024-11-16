@@ -24,6 +24,6 @@ public class ReplyCommentDTO {
     @ApiModelProperty("回复评论内容")
     private String commentTxt;
 
-    @ApiModelProperty("回复图片")
+    @ApiModelProperty("回复图片,最多3张")
     private List<MultipartFile> photoUrls;
 }

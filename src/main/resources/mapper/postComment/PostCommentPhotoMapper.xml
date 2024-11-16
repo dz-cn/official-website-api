@@ -5,10 +5,10 @@
 <mapper namespace="weilai.team.officialWebSiteApi.mapper.postComment.PostCommentPhotoMapper">
 
     <resultMap id="BaseResultMap" type="weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentPhoto">
-            <id property="id" column="id" jdbcType="BIGINT"/>
-            <result property="commentId" column="comment_id" jdbcType="BIGINT"/>
-            <result property="photoUrl" column="photo_url" jdbcType="VARCHAR"/>
-            <result property="deleteFlag" column="delete_flag" jdbcType="VARCHAR"/>
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="commentId" column="comment_id" jdbcType="BIGINT"/>
+        <result property="photoUrl" column="photo_url" jdbcType="VARCHAR"/>
+        <result property="deleteFlag" column="delete_flag" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -16,4 +16,20 @@
             id,comment_id,photo_url,delete_flag
         </if>
     </sql>
+
+    <update id="updateDeleteFlagByCommentId">
+        update post_comment_photo
+        set delete_flag = #{deleteFlag,jdbcType=NUMERIC}
+        where comment_id = #{commentId,jdbcType=NUMERIC}
+    </update>
+
+    <update id="updateDeleteFlagByCommentIdIn">
+        update post_comment_photo
+        set delete_flag = #{deleteFlag,jdbcType=NUMERIC}
+        where
+        comment_id in
+        <foreach collection="commentIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </update>
 </mapper>

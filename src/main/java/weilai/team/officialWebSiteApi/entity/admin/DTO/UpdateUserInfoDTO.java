@@ -3,6 +3,7 @@ package weilai.team.officialWebSiteApi.entity.admin.DTO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
 
 /**
  * ClassName:UpdateUserInfoDTO
@@ -48,5 +49,5 @@ public class UpdateUserInfoDTO {
     private String graduationDestination;
 
     @ApiModelProperty(value = "生活照片[数据类型暂时不确定]")
-    private String lifePhoto;
+    private List<MultipartFile> lifePhoto;
 }

@@ -1,12 +1,16 @@
 package weilai.team.officialWebSiteApi.util;
 
 import com.alibaba.fastjson2.JSON;
+import org.apache.poi.ss.formula.functions.T;
+import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.time.Duration;
+import java.util.Map;
+
 @Component  //将 RedisUtil 类交给 IOC 容器管理，这样再使用是，就可以不用 new 而是注入的方式使用
 public class RedisUtil {
     @Resource  // 注入 StringRedisTemplate 类
@@ -81,9 +85,9 @@ public class RedisUtil {
      * @param key 键
      * @param clazz 指定对象的 <class>
      * @return 返回指定 <class> 的对象
-     * @param <T> 表示泛型，用于指定任意类型的对象
+     * @param <K> 表示泛型，用于指定任意类型的对象
      */
-    public <T> T getRedisObject(String key,Class<T> clazz){
+    public <K> K getRedisObject(String key,Class<K> clazz){
         ValueOperations<String, String> str = redis.opsForValue();
         String jsonString = str.get(key);
         return JSON.parseObject(jsonString,clazz);

@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.service.admin.impl;
 
+import com.alibaba.fastjson2.JSON;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
@@ -15,6 +16,8 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * ClassName:UserServiceImpl
@@ -66,46 +69,37 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);
-        if (updateUserInfoDTO.getName() != null && updateUserInfoDTO.getName().length() <= 18) {
-            user.setName(updateUserInfoDTO.getName());
-        }
-        if (updateUserInfoDTO.getEmail() != null && updateUserInfoDTO.getEmail().length() <= 25) {
-            user.setEmail(updateUserInfoDTO.getEmail());
-        }
-        if (updateUserInfoDTO.getSex() != null && updateUserInfoDTO.getSex().length() <= 2) {
-            user.setSex(updateUserInfoDTO.getSex());
-        }
-        if (updateUserInfoDTO.getClazz() != null && updateUserInfoDTO.getClazz().length() <= 15) {
-            user.setClazz(updateUserInfoDTO.getClazz());
-        }
-        if (updateUserInfoDTO.getGrade() != null && updateUserInfoDTO.getGrade().length() <= 5) {
-            user.setGrade(updateUserInfoDTO.getGrade());
-        }
-        if (updateUserInfoDTO.getGroup() != null && updateUserInfoDTO.getGroup().length() <= 5) {
-            user.setGroup(updateUserInfoDTO.getGroup());
-        }
-        if (updateUserInfoDTO.getDirection() != null && updateUserInfoDTO.getDirection().length() <= 10) {
-            user.setDirection(updateUserInfoDTO.getDirection());
-        }
-        if (updateUserInfoDTO.getPhone() != null && updateUserInfoDTO.getPhone().length() <= 11) {
-            user.setPhone(updateUserInfoDTO.getPhone());
-        }
-        if (updateUserInfoDTO.getQq() != null && updateUserInfoDTO.getQq().length() <= 15) {
-            user.setQq(updateUserInfoDTO.getQq());
-        }
-        if (updateUserInfoDTO.getGraduationDestination() != null && updateUserInfoDTO.getGraduationDestination().length() <= 50) {
-            user.setGraduationDestination(updateUserInfoDTO.getGraduationDestination());
-        }
+        //判断并更新其他信息
+        if (!MyString.isNull(updateUserInfoDTO.getName()) && updateUserInfoDTO.getName().length() <= 18) user.setName(updateUserInfoDTO.getName());
+        if (!MyString.isNull(updateUserInfoDTO.getEmail()) && updateUserInfoDTO.getEmail().length() <= 25) user.setEmail(updateUserInfoDTO.getEmail());
+        if (!MyString.isNull(updateUserInfoDTO.getSex()) && updateUserInfoDTO.getSex().length() <= 2) user.setSex(updateUserInfoDTO.getSex());
+        if (!MyString.isNull(updateUserInfoDTO.getClazz()) && updateUserInfoDTO.getClazz().length() <= 15) user.setClazz(updateUserInfoDTO.getClazz());
+        if (!MyString.isNull(updateUserInfoDTO.getGrade()) && updateUserInfoDTO.getGrade().length() <= 5) user.setGrade(updateUserInfoDTO.getGrade());
+        if (!MyString.isNull(updateUserInfoDTO.getGroup()) && updateUserInfoDTO.getGroup().length() <= 5) user.setGroup(updateUserInfoDTO.getGroup());
+        if (!MyString.isNull(updateUserInfoDTO.getDirection()) && updateUserInfoDTO.getDirection().length() <= 10) user.setDirection(updateUserInfoDTO.getDirection());
+        if (!MyString.isNull(updateUserInfoDTO.getPhone()) && updateUserInfoDTO.getPhone().length() <= 11) user.setPhone(updateUserInfoDTO.getPhone());
+        if (!MyString.isNull(updateUserInfoDTO.getQq()) && updateUserInfoDTO.getQq().length() <= 15) user.setQq(updateUserInfoDTO.getQq());
+        if (!MyString.isNull(updateUserInfoDTO.getGraduationDestination()) && updateUserInfoDTO.getGraduationDestination().length() <= 50) user.setGraduationDestination(updateUserInfoDTO.getGraduationDestination());
+
+        //更新头像
         if (updateUserInfoDTO.getHeadPortrait() != null && FileUtil.isExpectedFileType(updateUserInfoDTO.getHeadPortrait(), FileTypeEnum.IMAGE)) {
-            //更新头像
-            String headPortraitPath = fileService.uploadFile(updateUserInfoDTO.getHeadPortrait(), FileDirEnum.HEAD_PORTRAIT);
+            String headPortraitPath = fileService.uploadFile(updateUserInfoDTO.getHeadPortrait(), FileDirEnum.USER);
             if(headPortraitPath == null){
                 return ResponseResult.SERVICE_ERROR;
             }
             user.setHeadPortrait(headPortraitPath);
         }
-        if (updateUserInfoDTO.getLifePhoto() != null && updateUserInfoDTO.getLifePhoto().length() <= 1000) {
-            user.setLifePhoto(updateUserInfoDTO.getLifePhoto());
+
+        //更新生活照片
+        if (updateUserInfoDTO.getLifePhoto() != null) {
+            List<MultipartFile> lifePhoto = updateUserInfoDTO.getLifePhoto();
+            List<String> ls = new ArrayList<>();
+            for(MultipartFile l : lifePhoto){
+                String s = fileService.uploadFile(l, FileDirEnum.USER);
+                if(s == null) return ResponseResult.SERVICE_ERROR;
+                ls.add(s);
+            }
+            user.setLifePhoto(JSON.toJSONString(ls));
         }
 
         //更新数据库
@@ -113,6 +107,8 @@ public class UserServiceImpl implements UserService {
         if(i <= 0){
             return ResponseResult.Bad_Request;
         }
+
+
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(),user,Values.OUT_TIME);
         return ResponseResult.OK;
