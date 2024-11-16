@@ -1,13 +1,11 @@
 package weilai.team.officialWebSiteApi.util;
 
 import com.alibaba.fastjson2.JSON;
-import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
-
 import javax.annotation.Resource;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -88,9 +86,9 @@ public class RedisUtil {
      * @param key 键
      * @param clazz 指定对象的 <class>
      * @return 返回指定 <class> 的对象
-     * @param <T> 表示泛型，用于指定任意类型的对象
+     * @param <K> 表示泛型，用于指定任意类型的对象
      */
-    public <T> T getRedisObject(String key,Class<T> clazz){
+    public <K> K getRedisObject(String key,Class<K> clazz){
         ValueOperations<String, String> str = redis.opsForValue();
         String jsonString = str.get(key);
         return JSON.parseObject(jsonString,clazz);

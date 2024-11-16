@@ -15,6 +15,12 @@
         tid,tag_name,tag_uses,
         is_deleted
     </sql>
+    <update id="updateByName">
+        update community_tag set  tag_uses=tag_uses+1 where tag_name=#{tagName}
+    </update>
+    <update id="subByTid">
+        update community_tag set  tag_uses=#{tagUses} where tid=#{tid}
+    </update>
 
     <select id="findByName" resultType="weilai.team.officialWebSiteApi.entity.community.DO.CommunityTag">
         SELECT tid, tag_name, tag_uses, is_deleted
