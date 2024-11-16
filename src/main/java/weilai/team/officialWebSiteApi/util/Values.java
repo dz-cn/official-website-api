@@ -35,7 +35,7 @@ public final class Values {
     public static final String REDIS_COMMENT_PREFIX="comment: ";
 
     //redis存储点赞和收藏信息前缀
-    public static final String REDIS_LIKEORCOLLECT_PREFIX="like or collect: ";
+    public static final String REDIS_LIKE_OR_COLLECT_PREFIX="like or collect: ";
     /*
      * 招新报名的验证码前缀
      */
@@ -44,14 +44,4 @@ public final class Values {
      * 招新报名的验证码过期时间（毫秒）
      */
     public static Long REDIS_RECRUIT_EXPIRE_TIME = 60000L;
-
-    /*
-     * 评论点赞的前缀
-     */
-    public static final String REDIS_COMMENT_LIKE = "comment_like: ";
-
-    /*
-    评论点赞的过期时间（毫秒）
-     */
-    public static final Long REDIS_COMMENT_LIKE_OUT_TIME = 172800000L;
 }

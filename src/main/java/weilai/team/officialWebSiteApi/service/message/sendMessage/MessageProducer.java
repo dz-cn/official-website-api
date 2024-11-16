@@ -45,7 +45,7 @@ public class MessageProducer {
         switch (type){
             case 1:
             case 2:
-                ZSetName =REDIS_LIKEORCOLLECT_PREFIX+message.getReceiverId();
+                ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+message.getReceiverId();
                 break;
             case 3:
                 //插入redis
