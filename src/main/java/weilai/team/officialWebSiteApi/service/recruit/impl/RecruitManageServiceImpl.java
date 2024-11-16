@@ -1,7 +1,9 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
+import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 /**
  * @author lzw
@@ -10,4 +12,9 @@ import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
  */
 @Service
 public class RecruitManageServiceImpl implements RecruitManageService {
+
+    @Override
+    public ResponseResult<?> listAllRecruitUser(RecruitQueryDTO recruitQueryDTO) {
+        return null;
+    }
 }

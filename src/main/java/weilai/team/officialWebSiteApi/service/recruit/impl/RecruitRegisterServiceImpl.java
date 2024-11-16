@@ -7,6 +7,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitClass;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
@@ -19,6 +20,7 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
 
+import java.io.File;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -114,6 +116,7 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
         }
         //4.开始上传word文件,提交信息到数据库
         if (ObjectUtils.isEmpty(file) || file.isEmpty() || !FileUtil.isExpectedFileType(file, FileTypeEnum.WORD)){
+            LogUtil.info("文件为空或文件类型不正确");
             return ResponseResult.FILE_TYPE_ERROR;
         }
         String fileUrl = fileService.uploadFile(file,FileDirEnum.RECRUIT);

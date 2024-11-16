@@ -16,6 +16,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import java.io.*;
 import java.nio.file.Files;
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.regex.Matcher;
 
 /**
@@ -65,7 +66,7 @@ public class FileUtil {
      * @return 返回file文件
      */
     public static File convertMultipartFileToFile(MultipartFile multipartFile) {
-        File file = new File(multipartFile.getOriginalFilename());
+        File file = new File(Objects.requireNonNull(multipartFile.getOriginalFilename()));
         try (FileOutputStream fos = new FileOutputStream(file);
              InputStream is = multipartFile.getInputStream()) {
             int len;

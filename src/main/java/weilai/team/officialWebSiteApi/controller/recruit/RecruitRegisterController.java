@@ -5,7 +5,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.recruit.dto.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
-import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 /**
@@ -15,7 +14,7 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
  */
 @RestController
 @ResponseBody
-@RequestMapping("/recruit")
+@RequestMapping("/recruit/user/")
 @Api(tags = "招新报名")
 public class RecruitRegisterController {
     /*
@@ -24,7 +23,7 @@ public class RecruitRegisterController {
    @Autowired
    private RecruitRegisterService recruitRegisterService;
 
-    @PostMapping("/register")
+    @PostMapping("register")
     @ApiOperation(value = "招新报名")
     public ResponseResult<?> recruitRegister(@Validated RecruitFormDTO recruitFormDTO) {
         return recruitRegisterService.recruitRegister(recruitFormDTO);
@@ -42,5 +41,9 @@ public class RecruitRegisterController {
     public ResponseResult<?> listAllClass(){
         return recruitRegisterService.listAllClass();
     }
+
+
+
+
 
 }
