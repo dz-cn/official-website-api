@@ -33,6 +33,8 @@ public class CommentAllVO{
 
     private Integer isLike;
 
+    private Integer isMyComment;
+
     /*
     重写set方法，适应数据库中存储的格式
      */

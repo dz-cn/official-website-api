@@ -30,12 +30,15 @@
                comment_time                                                                     as commentTime,
                group_concat(photo_url SEPARATOR ',')                                            as urls,
                (select count(*) from post_comment_like where comment_id = -post_comment_all.id) as likeCount,
-               if(like_user is null, 0, 1)                                                      as isLike
+               if(like_user is null, 0, 1)                                                      as isLike,
+               if(comment_user != #{userId}, 0, 1)                                              as isMyComment
         from post_comment_all
                  left join post_comment_photo on post_comment_photo.comment_id = -post_comment_all.id
                  left join post_comment_like
-                           on -post_comment_all.id = post_comment_like.comment_id and post_comment_like.like_user = #{userId}
-        where post_comment_all.comment_id = #{commentId} and post_comment_all.delete_flag = 0
+                           on -post_comment_all.id = post_comment_like.comment_id and
+                              post_comment_like.like_user = #{userId}
+        where post_comment_all.comment_id = #{commentId}
+          and post_comment_all.delete_flag = 0
         group by post_comment_all.id
     </select>
 
