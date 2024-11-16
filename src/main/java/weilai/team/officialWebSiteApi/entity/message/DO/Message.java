@@ -57,5 +57,5 @@ public class Message implements Serializable {
     private Date createdAt;
 
     @TableField(exist = false)
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 41645621321236L;
 }

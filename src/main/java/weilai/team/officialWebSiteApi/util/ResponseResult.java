@@ -34,6 +34,13 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1008,"验证码错误","");
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1009,"密码修改成功","");
 
+
+    /**
+     * 消息状态码
+     */
+    public static final ResponseResult<?> NO_PERMISSION=new ResponseResult<>(4000,"没有权限删除信息","");
+    public static final ResponseResult<?> SSE_CONNECTION_SUCCESS=new ResponseResult<>(4001,"sse连接成功","");
+    public static final ResponseResult<?> FAILED_TO_SEND=new ResponseResult<>(4002,"发送失败","");
     /**
      * 标签功能状态码
      * @param code

@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @createDate 2024-11-10 10:43:04
 * @Entity weilai.team.officialWebSiteApi.entity.message.DO.MessageType
 */
-public interface messageTypeMapper extends BaseMapper<MessageType> {
+public interface MessageTypeMapper extends BaseMapper<MessageType> {
 
 }
 
