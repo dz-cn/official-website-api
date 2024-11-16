@@ -36,5 +36,13 @@ public final class Values {
      */
     public static Long REDIS_RECRUIT_EXPIRE_TIME = 60000L;
 
+    /*
+     * 评论点赞的前缀
+     */
+    public static final String REDIS_COMMENT_LIKE = "comment_like: ";
 
+    /*
+    评论点赞的过期时间（毫秒）
+     */
+    public static final Long REDIS_COMMENT_LIKE_OUT_TIME = 172800000L;
 }
