@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="weilai.team.officialWebSiteApi.mapper.postComment.PostCommentLikeMapper">
+
+    <resultMap id="BaseResultMap" type="weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentLike">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="commentId" column="comment_id" jdbcType="BIGINT"/>
+        <result property="likeUser" column="like_user" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        <if test="true">
+            id,comment_id,like_user
+        </if>
+    </sql>
+
+    <select id="selectAllByLikeUserAndCommentId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from post_comment_like
+        where
+        like_user = #{likeUser,jdbcType=NUMERIC}
+        AND comment_id = #{commentId,jdbcType=NUMERIC}
+    </select>
+
+    <delete id="deleteByCommentIdIn">
+        delete from post_comment_like
+        where
+        comment_id in
+        <foreach collection="commentIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </delete>
+</mapper>
