@@ -52,11 +52,9 @@ public class FileUtil {
         } catch (TikaException e) {
             // 捕获Tika异常并记录错误日志，然后抛出运行时异常
             LogUtil.Error("文件类型识别失败 - Tika异常", e);
-            throw new RuntimeException(e);
         } catch (SAXException e) {
             // 捕获SAX异常并记录错误日志，然后抛出运行时异常
             LogUtil.Error("文件类型识别失败 - SAX异常", e);
-            throw new RuntimeException(e);
         }
         return metadata.get(HttpHeaders.CONTENT_TYPE);
     }

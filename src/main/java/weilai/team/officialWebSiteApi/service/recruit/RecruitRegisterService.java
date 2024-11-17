@@ -1,6 +1,6 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
-import weilai.team.officialWebSiteApi.entity.recruit.dto.RecruitFormDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 /**

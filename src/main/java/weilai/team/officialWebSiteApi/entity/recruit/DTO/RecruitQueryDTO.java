@@ -1,5 +1,4 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
-import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
