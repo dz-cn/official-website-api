@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
+
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.apache.ibatis.annotations.Mapper;
 import org.springframework.stereotype.Component;
@@ -16,12 +18,13 @@ import org.springframework.stereotype.Component;
 @Data
 public class CommunityTag implements Serializable {
     @TableId
+    @ApiModelProperty(value="标签id",required = true)
     private Long tid;
-
+    @ApiModelProperty("标签名称")
     private String tagName;
-
+    @ApiModelProperty("标签的使用次数,默认为0")
     private Integer tagUses;
-
+    @ApiModelProperty("是否删除")
     private Integer isDeleted;
 
     private static final long serialVersionUID = 1L;

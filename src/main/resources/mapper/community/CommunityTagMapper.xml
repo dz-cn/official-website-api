@@ -12,14 +12,24 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        tid,tag_name,tag_uses,
-        is_deleted
+        <if test="true">
+            tid,tag_name,tag_uses,
+            is_deleted
+        </if>
     </sql>
+
+
     <update id="updateByName">
-        update community_tag set  tag_uses=tag_uses+1 where tag_name=#{tagName}
+        UPDATE community_tag
+        SET tag_uses = tag_uses + 1
+        WHERE tag_name = #{tagName}
     </update>
+
+
     <update id="subByTid">
-        update community_tag set  tag_uses=#{tagUses} where tid=#{tid}
+        UPDATE community_tag
+        SET tag_uses = #{tagUses}
+        WHERE tid = #{tid}
     </update>
 
     <select id="findByName" resultType="weilai.team.officialWebSiteApi.entity.community.DO.CommunityTag">
@@ -27,5 +37,35 @@
         FROM community_tag
         WHERE tag_name = #{tagName}
     </select>
+
+    <select id="findById" resultType="java.lang.String">
+        SELECT tag_name FROM community_tag WHERE tid = #{totalTagId} ORDER BY tag_uses DESC LIMIT 10;
+    </select>
+
+    <select id="findHotTagsByTagUses" resultType="java.lang.String">
+        SELECT tag_name FROM community_tag ORDER BY tag_uses DESC LIMIT 10;
+    </select>
+
+    <select id="findRecommend" resultType="java.lang.String">
+        SELECT tag_name FROM community_tag ORDER BY tag_uses DESC LIMIT 6;
+    </select>
+
+    <select id="getTagUsage" resultType="java.util.Map">
+        SELECT tag_name, tag_uses AS tag_usage_count
+        FROM community_tag
+    </select>
+
+    <select id="getAllTagNames" resultType="java.lang.String">
+        SELECT tag_name FROM community_tag
+    </select>
+    <select id="findTidByName" resultType="java.lang.Long">
+        SELECT tid
+        FROM community_tag
+        WHERE tag_name = #{tagName}
+    </select>
+    <select id="getTagNamesFuzzyMatching" resultType="java.lang.String">
+        SELECT tag_name FROM community_tag WHERE tag_name LIKE CONCAT('%', #{str}, '%')
+    </select>
+
 
 </mapper>
