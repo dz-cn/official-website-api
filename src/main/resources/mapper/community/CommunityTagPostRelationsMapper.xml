@@ -11,7 +11,9 @@
     </resultMap>
 
     <sql id="Base_Column_List">
+<if test="true">
         relation_id,tag_id,post_id
+</if>
     </sql>
     <insert id="addPostTag">
         INSERT INTO community_tag_post_relations (post_id, tag_id)
@@ -22,5 +24,11 @@
     </delete>
     <select id="findTagIds" resultType="java.lang.Long">
         select tag_id from community_tag_post_relations where post_id=#{postId}
+    </select>
+    <select id="findPostIdByTid" resultType="java.lang.Long">
+        select post_id from community_tag_post_relations where tag_id=#{tid}
+    </select>
+    <select id="selectCountByPostId" resultType="java.lang.Integer">
+        select count(tag_id) from community_tag_post_relations where post_id=#{postId}
     </select>
 </mapper>

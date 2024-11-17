@@ -11,6 +11,11 @@ spring:
     password: love_wlgzs
     database: 3
     timeout: 10000
+  rabbitmq:
+    host: 49.232.183.67
+    port: 5672
+    username: guest
+    password: guest
 #    设置最大的文件上传
   servlet:
     multipart:

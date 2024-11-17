@@ -27,6 +27,15 @@ public final class Values {
 
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
+
+    //信息过期时间 60*60*24*7*1000
+    public static final Long MESSAGE_OUT_TIME=604800000L;
+
+    //redis存储评论信息前缀
+    public static final String REDIS_COMMENT_PREFIX="comment: ";
+
+    //redis存储点赞和收藏信息前缀
+    public static final String REDIS_LIKE_OR_COLLECT_PREFIX="like or collect: ";
     /*
      * 招新报名的验证码前缀
      */

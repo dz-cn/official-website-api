@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
+
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.apache.ibatis.annotations.Mapper;
 import org.springframework.stereotype.Component;
@@ -16,11 +18,11 @@ import org.springframework.stereotype.Component;
 @Data
 public class CommunityTagPostRelations implements Serializable {
     @TableId
+    @ApiModelProperty("主键id")
     private Long relationId;
-
+    @ApiModelProperty("标签id")
     private Long tagId;
-
+    @ApiModelProperty("帖子id")
     private Long postId;
-
     private static final long serialVersionUID = 1L;
 }
