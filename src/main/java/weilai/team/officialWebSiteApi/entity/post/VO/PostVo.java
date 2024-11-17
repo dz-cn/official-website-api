@@ -1,10 +1,12 @@
 package weilai.team.officialWebSiteApi.entity.post.VO;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 前端接收的贴子内容
@@ -12,40 +14,45 @@ import java.time.LocalDateTime;
  */
 @Data
 public class PostVo implements Serializable {
-    /**
-     * 发帖用户id
-     */
+
+    @ApiModelProperty("发帖用户id")
     private Long userId;
 
-    /**
-     * 点赞数
-     */
+    @ApiModelProperty("收藏数")
+    private Integer collectCount;
+
+    @ApiModelProperty("点赞数")
     private Integer likeCount;
 
-    /**
-     * 评论数
-     */
+    @ApiModelProperty("评论数")
     private Integer commentCount;
 
-    /**
-     * 访问量
-     */
+    @ApiModelProperty("访问量")
     private Integer viewCount;
 
-    /**
-     * 发布时间,格式为YYYY-MM-DD HH:MM:SS
-     */
+
+    @ApiModelProperty("发布时间,格式为YYYY-MM-DD HH:MM:SS")
     private LocalDateTime postTime;
 
-    /**
-     * 贴子标题(字符 <= 30)
-     */
+
+    @ApiModelProperty("贴子标题(字符 <= 30)")
     private String title;
 
-    /**
-     * 贴子文本内容(文本 <= 65535)
-     */
+
+    @ApiModelProperty("贴子文本内容(文本 <= 65535)")
     private String postTxt;
+
+    @ApiModelProperty("贴子图片地址")
+    private List<String> postImg;
+
+    @ApiModelProperty("帖子标签")
+    private String[] postTags;
+
+    @ApiModelProperty("是否点赞")
+    private Boolean isLike;
+
+    @ApiModelProperty("是否收藏")
+    private Boolean isCollect;
 
     @TableField(exist = false)
     private static final long serialVersionUID = 15645625L;

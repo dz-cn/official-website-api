@@ -33,23 +33,23 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
      */
     @Override
     public ResponseResult<?> collect(Long id, HttpServletRequest request) {
+        int row=0;
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
         if (userInfo==null){
             return ResponseResult.Unauthorized;
         }
-        //得到该帖子是否收藏过
-        Integer flag = userCollectMapper.selectByPostId(id);
-        //如果查询到该帖子并且删除状态为1已删除则修改删除状态为0未删除
-        if(flag!=null&&flag==1){
-            return userCollectMapper.addCollect(id)?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
+       Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
+        //未点赞
+        if (flag!=null&&flag==1){
+            return userCollectMapper.addCollect(userInfo.getId(), id)?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
         }
-        //查询所有的帖子的id如果有则返回已收藏
-        List<Long> list = userCollectMapper.selectAllIds();
-        if (list.contains(id)){
-            return ResponseResult.COLLECTION_IS_EXIST;
-        }
-        //创建一个userCollect对象
+        //已点赞
+        if(flag!=null&&flag==0){
+           return userCollectMapper.deleteByPostId(userInfo.getId(), id)?ResponseResult.DELETE_COLLECTION_SUCCESS:ResponseResult.DELETE_COLLECTION_FAIL;
+        }else{
+            //未收藏
+            //创建一个userCollect对象
         UserCollect userCollect = new UserCollect();
         //放入收藏的帖子的id
         userCollect.setCollectPost(id);
@@ -57,22 +57,30 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         userCollect.setCollectTime(LocalDateTime.now());
         //放入点赞的用户的id
         userCollect.setUserId(userInfo.getId());
-        return userCollectMapper.insert(userCollect)>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
+        row = userCollectMapper.insert(userCollect);
+        }
+        return row>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
     }
-    /**
-     * 取消收藏
+     /**
+     * 判断是否点赞
      * @param id
      * @param request
      * @return
      */
-    @Override
-    public ResponseResult<?> unCollect(Long id, HttpServletRequest request) {
-        User userInfo = userUtil.getUserInfo(request);
-        //如果用户为空则返回未登录
-        if (userInfo==null){
-            return ResponseResult.Unauthorized;
+    public Boolean isCollect(Long id,HttpServletRequest request){
+         User userInfo = userUtil.getUserInfo(request);
+        Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
+        //未点赞
+        if (flag!=null&&flag==1){
+            return false;
         }
-        return  userCollectMapper.deleteByPostId(userInfo.getId(),id)?ResponseResult.DELETE_COLLECTION_SUCCESS:ResponseResult.DELETE_COLLECTION_FAIL;
+        //已点赞
+        if(flag!=null&&flag==0){
+            return true;
+        }else{
+            //未点赞
+            return true;
+        }
     }
 }
 

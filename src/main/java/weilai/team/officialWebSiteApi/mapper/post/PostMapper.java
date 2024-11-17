@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
+import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 
 import java.time.LocalDateTime;
@@ -32,7 +33,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param
      * @return
      */
-    List<PostVo> selectUsersByConditions(Page page, String title, LocalDateTime startTime, LocalDateTime endTime);
+    List<PagePostVo> selectUsersByConditions(Page page, String title, LocalDateTime startTime, LocalDateTime endTime);
     /**
      * 查询帖子总数
      * @param pageQueryDto

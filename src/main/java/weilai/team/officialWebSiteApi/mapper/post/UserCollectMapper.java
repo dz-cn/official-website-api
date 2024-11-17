@@ -40,17 +40,30 @@ public interface UserCollectMapper extends BaseMapper<UserCollect> {
      *
      * @return
      */
-    @Update("update user_collect set delete_flag=0 where collect_post=#{id}")
-    boolean addCollect(Long id);
+    @Update("update user_collect set delete_flag=0 where collect_post=#{id} and user_id=#{userId}")
+    boolean addCollect(Long id,Long userId);
 
     /**
-     * 查询收藏状态
-     * @param id
+     * 批量添加收藏
+     * @param userCollectsList
      * @return
      */
-    @Select("select delete_flag from user_collect where collect_post=#{id}")
-    Integer selectByPostId(Long id);
+    boolean insertAll(List<UserCollect> userCollectsList);
 
+    /**
+     * 是否收藏
+     * @param id
+     * @param userId
+     * @return
+     */
+    Integer getFlagByPostId(Long id, Long userId);
+
+    /**
+     * 查询收藏数
+     * @param id
+     */
+    @Select("select count(*) from user_collect where collect_post=#{id} and delete_flag=0")
+    Integer selectCountByPostId(Long id);
 }
 
 

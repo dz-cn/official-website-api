@@ -18,9 +18,9 @@ public class CommunityTagPostRelations implements Serializable {
     @TableId
     private Long relationId;
 
-    private Integer tagId;
+    private Long tagId;
 
-    private Integer postId;
+    private Long postId;
 
     private static final long serialVersionUID = 1L;
 }

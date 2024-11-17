@@ -24,9 +24,9 @@
         update post set view_count=#{viewCount} where id=#{id}
     </update>
 
-    <select id="selectUsersByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PostVo"
+    <select id="selectUsersByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
             parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
-        select user_id,like_count,comment_count,view_count,post_time,title,post_txt from post
+        select id,user_id,like_count,comment_count,view_count,title,post_abstract from post
         <where>
             delete_flag=0
             <if test="title != null">
@@ -39,7 +39,7 @@
                 and post_time &lt;= #{endTime}
             </if>
         </where>
-        order by like_count ,comment_count ,view_count desc
+        order by view_count+like_count+comment_count desc
     </select>
     <select id="countUsersByConditions" resultType="java.lang.Integer"
             parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
@@ -56,7 +56,5 @@
         </if>
 </where>
     </select>
-    <select id="selectViewCountById">
 
-    </select>
 </mapper>
