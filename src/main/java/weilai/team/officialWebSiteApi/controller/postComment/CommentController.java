@@ -4,6 +4,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.postComment.DTO.ReplyCommentDTO;
 import weilai.team.officialWebSiteApi.entity.postComment.DTO.WritePostCommentDTO;
@@ -29,7 +30,7 @@ public class CommentController {
 
     @PostMapping("/writePostComment")
     @ApiOperation("写一级评论")
-    public ResponseResult<?> writePostComment(WritePostCommentDTO writePostCommentDTO,HttpServletRequest request){
+    public ResponseResult<?> writePostComment(@Validated WritePostCommentDTO writePostCommentDTO, HttpServletRequest request){
         return postCommentService.writePostComment(writePostCommentDTO,request);
     }
 

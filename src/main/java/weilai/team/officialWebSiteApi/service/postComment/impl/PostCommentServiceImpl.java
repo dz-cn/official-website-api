@@ -21,6 +21,7 @@ import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentPhotoMapper;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.FileUtil;
+import weilai.team.officialWebSiteApi.util.MyString;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
 
@@ -62,6 +63,11 @@ public class PostCommentServiceImpl implements PostCommentService {
 
         //todo 判断贴子是否存在
 
+        //贴子的图片或评论的内容不能全为空
+        boolean a = writePostCommentDTO.getCommentTxt() == null || MyString.isNull(writePostCommentDTO.getCommentTxt());
+        boolean b = writePostCommentDTO.getPhotoUrls() == null || writePostCommentDTO.getPhotoUrls().isEmpty();
+        if(a && b) return ResponseResult.Bad_Request;
+
         // 1. 保存评论，并上传一级评论
         PostCommentOne comment = new PostCommentOne();
         comment.setCommentUser(userId); //设置用户
@@ -97,6 +103,11 @@ public class PostCommentServiceImpl implements PostCommentService {
         Long userId = userUtil.getUserInfo(request).getId();
 
         //todo 判断贴子是否存在
+
+        //贴子的图片或评论的内容不能全为空
+        boolean a = replyCommentDTO.getCommentTxt() == null || MyString.isNull(replyCommentDTO.getCommentTxt());
+        boolean b = replyCommentDTO.getPhotoUrls() == null || replyCommentDTO.getPhotoUrls().isEmpty();
+        if(a && b) return ResponseResult.Bad_Request;
 
         //创建多级评论的对象
         PostCommentAll commentAll = new PostCommentAll();
@@ -197,10 +208,15 @@ public class PostCommentServiceImpl implements PostCommentService {
 
     @Override
     public ResponseResult<?> getCommentOne(Long postId, Integer pageNumber, Integer pageSize, HttpServletRequest request) {
+        //分页信息
         Page<CommentOneVO> pageInfo = new Page<>(pageNumber,pageSize);
+        //获取当前登录用户id
         Long userId = userUtil.getUserInfo(request).getId();
+        //查询一级评论
         List<CommentOneVO> postCommentOnes = postCommentOneMapper.selectAllByPostId(pageInfo,postId,userId);
+        //判断是否为空
         if(postCommentOnes.isEmpty()) return ResponseResult.NOT_FOUND;
+        //返回数据
         Map<String,Object> map = new HashMap<>();
         map.put("pageInfo",pageInfo);
         map.put("postCommentOne",postCommentOnes);
@@ -209,10 +225,15 @@ public class PostCommentServiceImpl implements PostCommentService {
 
     @Override
     public ResponseResult<?> getCommentTow(Long commentId, Integer pageNumber, Integer pageSize, HttpServletRequest request) {
+        //分页信息
         Page<CommentAllVO> pageInfo = new Page<>(pageNumber,pageSize);
+        //获取当前登录用户id
         Long userId = userUtil.getUserInfo(request).getId();
+        //查询二级评论
         List<CommentAllVO> postCommentAll = postCommentAllMapper.selectAllByCommentId(pageInfo,commentId,userId);
+        //判断是否为空
         if(postCommentAll.isEmpty()) return ResponseResult.NOT_FOUND;
+        //返回数据
         Map<String,Object> map = new HashMap<>();
         map.put("pageInfo",pageInfo);
         map.put("postCommentAll",postCommentAll);
