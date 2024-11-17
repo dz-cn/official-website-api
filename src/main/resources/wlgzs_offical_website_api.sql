@@ -1,6 +1,6 @@
 create table community_tag
 (
-    tid        bigint        not null comment '标签ID'
+    tid        bigint auto_increment comment '标签ID'
         primary key,
     tag_name   varchar(20)   not null comment '标签内容',
     tag_uses   int default 0 null comment '标签使用量',
