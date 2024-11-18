@@ -13,46 +13,44 @@ import javax.servlet.http.HttpServletRequest;
 public interface MessageService {
 
     /**
-     * 根据接收用户ID来查找评论消息
+     * 根据接收用户ID来查找某类消息
+     * @param messageType 信息类型
      * @param request
      * @return
      */
-    ResponseResult<?> getCommentInfo(int page,int size,HttpServletRequest request);
+    ResponseResult<?> getMessageInfoByType(int messageType,int page,int size,HttpServletRequest request);
 
-    ResponseResult<?> getMessageInfoFromMysql(int messageType,int page,int size,HttpServletRequest request);
 
     /**
-     * 获取未读评论数量
+     * 获取某类未读信息数量
+     * @param messageType 信息类型
      * @param request
      * @return
      */
-    ResponseResult<?> getUnReadCommentCount(HttpServletRequest request);
+    ResponseResult<?> getNotReadCountByMessageType(int messageType,HttpServletRequest request);
 
     /**
-     * 将所有未读评论标记已读
+     * 将某类未读信息标记为已读
+     * @param messageType 信息类型
      * @param request
      * @return
      */
-    ResponseResult<?> markUnreadCommentsAsRead(HttpServletRequest request);
+    ResponseResult<?> markUnreadAsReadByMessageType(int messageType,HttpServletRequest request);
 
     /**
-     * 软删除该用户所有评论
+     * 删除该用户所有评论
+     * @param messageType 信息类型
      * @param request
      * @return
      */
-    ResponseResult<?> softDeleteAllComments(HttpServletRequest request);
+    ResponseResult<?> deleteAllMessages(int messageType,HttpServletRequest request);
 
     /**
-     * 根据消息ID软删除一条信息
+     * 根据消息ID删除一条信息
      * @param request
      * @return
      */
-    ResponseResult<?> softDeleteMessageByMessageId(Long MessageId,HttpServletRequest request);
-
-
-    ResponseResult<?> getLikeOrCollectInfo(int page,int size,HttpServletRequest request);
-
-
+    ResponseResult<?> deleteMessageByMessageId(Long MessageId,HttpServletRequest request);
 
 
 }

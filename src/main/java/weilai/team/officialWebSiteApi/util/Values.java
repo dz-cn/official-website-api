@@ -34,8 +34,21 @@ public final class Values {
     //redis存储评论信息前缀
     public static final String REDIS_COMMENT_PREFIX="comment: ";
 
+    //redis存储未读评论数量
+    public static  final String REDIS_NOT_READ_COMMENT_COUNT_PREFIX="not_read_comment_count: ";
+
+    //redis存储所有评论数量
+    public static  final String REDIS_ALL_COMMENT_COUNT_PREFIX="all_comment_count: ";
+
     //redis存储点赞和收藏信息前缀
-    public static final String REDIS_LIKE_OR_COLLECT_PREFIX="like or collect: ";
+    public static final String REDIS_LIKE_OR_COLLECT_PREFIX="like_or_collect: ";
+
+    //redis存储未读点赞或收藏数量
+    public static  final String REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX="not_read_like_or_collect_count: ";
+
+    //redis存储未读点赞或收藏数量
+    public static  final String REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX="all_like_or_collect_count: ";
+
     /*
      * 招新报名的验证码前缀
      */

@@ -1,4 +1,4 @@
-package weilai.team.officialWebSiteApi.entity.message.DTO;
+package weilai.team.officialWebSiteApi.entity.message.VO;
 
 import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
@@ -6,7 +6,7 @@ import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import java.util.Date;
 
 @Data
-public class MessageDTO {
+public class MessageVO {
 
     /**
      * 消息ID
@@ -34,12 +34,18 @@ public class MessageDTO {
     private Date createdAt;
 
 
-    public MessageDTO(Message message){
+
+
+    public MessageVO(Message message){
         this.content=message.getContent();
         this.senderId=message.getSenderId();
         this.createdAt=message.getCreatedAt();
         this.postId=message.getPostId();
         this.messageId=message.getMessageId();
+    }
+
+    public MessageVO(){
+
     }
 
 

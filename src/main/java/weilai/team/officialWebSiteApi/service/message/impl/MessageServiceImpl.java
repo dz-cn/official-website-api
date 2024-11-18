@@ -1,7 +1,9 @@
 package weilai.team.officialWebSiteApi.service.message.impl;
 
 
-import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
+import weilai.team.officialWebSiteApi.entity.message.DO.Message;
+import weilai.team.officialWebSiteApi.entity.message.Pagination;
+import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
 import weilai.team.officialWebSiteApi.service.message.MessageService;
 import org.springframework.stereotype.Service;
@@ -13,7 +15,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
-import static weilai.team.officialWebSiteApi.util.Values.REDIS_COMMENT_PREFIX;
+import static weilai.team.officialWebSiteApi.util.Values.*;
 
 /**
 * @author someo
@@ -34,63 +36,108 @@ public class MessageServiceImpl implements MessageService {
 
 
     @Override
-    public ResponseResult<?> getCommentInfo(int page,int size,HttpServletRequest request) {
+    public ResponseResult<?> getMessageInfoByType(int messageType, int page, int size, HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
-        String setName=REDIS_COMMENT_PREFIX+receiverId;
-        List<MessageDTO> messageDTOS=redisUtil.getMessageFromRedis(setName,page,size);
-        if(messageDTOS.size()<size){
-
+        String stringName;
+        String setName;
+        if(messageType==3){
+            stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
+            setName=REDIS_COMMENT_PREFIX+receiverId;
+        }else {
+            stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+            setName=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
         }
-        return ResponseResult.OK.put(messageDTOS);
-    }
+        List<MessageVO> messageVOS=redisUtil.getMessageFromRedis(setName,page,size);
 
-    @Override
-    public ResponseResult<?> getMessageInfoFromMysql(int messageType, int page, int size, HttpServletRequest request) {
-        return null;
-    }
+        if(messageVOS.size()<size){
+            // 计算MySQL需要补充的消息条数
+            int remainingSize = size - messageVOS.size();
+            List<MessageVO> messageVOS1=messageMapper.getMessageFromTimeStamp(receiverId,messageType,remainingSize,messageVOS.get(messageVOS.size()-1).getCreatedAt());
+            messageVOS.addAll(messageVOS1);
+        }
 
+        int totalCount= redisUtil.getMessageCount(stringName);
+        int totalPage=totalCount/size+1;
+        int totalSize=messageVOS.size();
+        // 将分页信息封装到一个Pagination对象中
+        Pagination pagination = new Pagination(page, totalSize, totalCount, totalPage);
+
+        // 返回包含消息数据和分页信息的ResponseResult
+        return ResponseResult.OK.put(pagination).put(messageVOS) ; // 返回消息列表
+    }
     @Override
-    public ResponseResult<?> getLikeOrCollectInfo(int page,int size,HttpServletRequest request) {
+    public ResponseResult<?> getNotReadCountByMessageType(int messageType,HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
-        String setName=REDIS_COMMENT_PREFIX+receiverId;
-        List<MessageDTO> messageDTOS=redisUtil.getMessageFromRedis(setName,page,size);
-        return ResponseResult.OK.put(messageDTOS);
-    }
-
-
-
-    @Override
-    public ResponseResult<?> getUnReadCommentCount(HttpServletRequest request) {
-        Long receiverId=userUtil.getUserInfo(request).getId();
-        int count=messageMapper.getNotReadCommentCountByReceiverId(receiverId);
+        //从缓存中获取
+        String stringName;
+        if(messageType==3){
+            stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
+        }else {
+            stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+        }
+        int count= redisUtil.getMessageCount(stringName);
         return ResponseResult.OK.put(count);
     }
 
     @Override
-    public ResponseResult<?> markUnreadCommentsAsRead(HttpServletRequest request) {
+    public ResponseResult<?> markUnreadAsReadByMessageType(int messageType,HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
-        messageMapper.markUnreadCommentsAsRead(receiverId);
-        return ResponseResult.OK;
-    }
-
-    @Override
-    public ResponseResult<?> softDeleteAllComments(HttpServletRequest request) {
-        Long receiverId=userUtil.getUserInfo(request).getId();
-        messageMapper.softDeleteAllComments(receiverId);
-        return ResponseResult.OK;
-    }
-
-    @Override
-    public ResponseResult<?> softDeleteMessageByMessageId(Long messageId,HttpServletRequest request) {
-        Long receiverId=userUtil.getUserInfo(request).getId();
-        //判断是否有权删除
-        if(receiverId==messageMapper.getReceiverIdByMessageId(messageId))
-        {
-            messageMapper.softDeleteMessageByMessageId(messageId);
-            return ResponseResult.OK;
+        //先将redis中的未读消息数量改为0
+        String stringName;
+        if(messageType==3){
+            stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
+        }else {
+            stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
         }
-        return ResponseResult.NO_PERMISSION;
+        redisUtil.markMessageAsRead(stringName);
+        messageMapper.markUnreadMessagesAsReadByMessageType(receiverId,messageType);
+        return ResponseResult.OK;
     }
+
+    @Override
+    public ResponseResult<?> deleteAllMessages(int messageType,HttpServletRequest request) {
+        Long receiverId=userUtil.getUserInfo(request).getId();
+        String ZSetName;
+        if(messageType==3){
+            ZSetName=REDIS_COMMENT_PREFIX+receiverId;
+        }else {
+            ZSetName=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+        }
+        //删除redis缓存中的数据
+        redisUtil.deleteAllMessageFromRedis(ZSetName);
+        messageMapper.deleteAllMessagesByMessageType(receiverId,messageType);
+        return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> deleteMessageByMessageId(Long messageId,HttpServletRequest request) {
+        Long receiverId=userUtil.getUserInfo(request).getId();
+        //先判断是否存在
+        Message message =messageMapper.selectMessageByMessageId(messageId);
+
+        if(message !=null){
+            //判断是否有权删除
+            if(receiverId== message.getMessageId())
+            {
+
+                String ZSetName;
+                if(message.getMessageType()==3){
+                    ZSetName=REDIS_COMMENT_PREFIX+receiverId;
+                }else {
+                    ZSetName=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+                }
+                //先删除redis中缓存信息
+                MessageVO messageVO=new MessageVO(message);
+                redisUtil.deleteOneMessage(ZSetName,messageVO);
+                //再删除数据库中的信息
+                messageMapper.deleteMessageByMessageId(messageId);
+                return ResponseResult.OK;
+            }
+            return ResponseResult.NO_PERMISSION;
+        }
+        return ResponseResult.NOT_FOUND_MESSAGE;
+    }
+
 
 
 
