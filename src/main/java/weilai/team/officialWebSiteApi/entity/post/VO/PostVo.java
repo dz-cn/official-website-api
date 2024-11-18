@@ -46,7 +46,7 @@ public class PostVo implements Serializable {
     private List<String> postImg;
 
     @ApiModelProperty("帖子标签")
-    private String[] postTags;
+    private List<String> postTags;
 
     @ApiModelProperty("是否点赞")
     private Boolean isLike;

@@ -26,4 +26,11 @@ public interface PostCommentOneMapper extends BaseMapper<PostCommentOne> {
      * @return 该贴子的一级评论
      */
     List<CommentOneVO> selectAllByPostId(Page<CommentOneVO> pageInfo,@Param("postId") Long postId, @Param("userId") Long userId);
+
+    /**
+     * 查询评论数量
+     * @param id
+     * @return
+     */
+    Integer selectCountByPostId(Long id);
 }

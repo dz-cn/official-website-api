@@ -19,6 +19,12 @@ public interface PostImagesMapper extends BaseMapper<PostImages> {
      * @param postId
      */
     List<String> getImagesByPostId(Long postId);
+
+    /**
+     * 根据帖子id删除图片
+     * @param postId
+     */
+    int deleteByPostId(Long postId);
 }
 
 

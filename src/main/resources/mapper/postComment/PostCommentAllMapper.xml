@@ -21,6 +21,11 @@
             delete_flag
         </if>
     </sql>
+    <update id="updateDeleteFlagByCommentId">
+        update post_comment_all
+        set delete_flag = #{deleteFlag}
+        where comment_id = #{commentId}
+    </update>
 
     <select id="selectAllByCommentId" resultType="weilai.team.officialWebSiteApi.entity.postComment.VO.CommentAllVO">
         select post_comment_all.id                                                              as commentId,
@@ -41,16 +46,20 @@
           and post_comment_all.delete_flag = 0
         group by post_comment_all.id
     </select>
-
-    <update id="updateDeleteFlagByCommentId">
-        update post_comment_all
-        set delete_flag = #{deleteFlag,jdbcType=NUMERIC}
-        where comment_id = #{commentId,jdbcType=NUMERIC}
-    </update>
-
-    <select id="selectIdByCommentId" resultType="long">
-        select id
-        from post_comment_all
-        where comment_id = #{commentId,jdbcType=NUMERIC}
+    <select id="selectCommentCount" resultType="java.lang.Integer">
+          select sum(subquery.count_id) as total_count
+   from (
+       select count(id) as count_id
+       from post_comment_all
+       where comment_id in (
+           select id from post_comment_one where post_id = #{postId}
+       )
+       group by comment_id
+   ) subquery;
     </select>
+    <select id="selectIdByCommentId" resultType="java.lang.Long">
+        select id from post_comment_all where comment_id =#{commentId}
+    </select>
+
+
 </mapper>

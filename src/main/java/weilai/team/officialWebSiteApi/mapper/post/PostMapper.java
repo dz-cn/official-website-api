@@ -25,7 +25,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param id
      * @return
      */
-    @Select("select user_id,like_count,comment_count,view_count,post_time,title,post_txt from post where id=#{id} and delete_flag=0 ")
+    @Select("select user_id,view_count,post_time,title,post_txt from post where id=#{id} and delete_flag=0 ")
     PostVo getById(Long id);
 
     /**
@@ -40,12 +40,6 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     int countUsersByConditions(PageQueryDto pageQueryDto);
-
-    /**
-     * 修改数据库中的点赞数
-     * @param likeCount
-     */
-    void updateLikeCountById(int likeCount,Long id);
 
     /**
      * 修改访问量
