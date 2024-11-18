@@ -20,6 +20,10 @@ public final class Values {
 
     //邮箱格式
     public static final String EMAIL_FORMAT = "^\\w{3,}(\\.\\w+)*@[A-z0-9]+(\\.[A-z]{2,5}){1,2}$";
+    //学号验证（11位的学号）
+    public static final String STUDENT_ID_FORMAT = "^\\d{11}$";
+    //性别验证，男或女
+    public static final String SEX_FORMAT = "^(男|女)$";
 
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
