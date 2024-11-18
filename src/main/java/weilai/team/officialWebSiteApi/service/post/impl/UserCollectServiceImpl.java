@@ -79,7 +79,7 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
             return true;
         }else{
             //未点赞
-            return true;
+            return false;
         }
     }
 }

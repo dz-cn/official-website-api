@@ -76,4 +76,10 @@ public class PostController {
         log.info("收藏帖子，帖子的id为：{}",id);
         return collectService.collect(id,request);
     }
+    @ApiOperation("用户自己所发的帖子列表")
+    @GetMapping("/userPostList/{type}")
+    public ResponseResult<?> userPostList(@PathVariable Integer type,HttpServletRequest request){
+        log.info("用户自己所发的帖子列表");
+        return postService.userPostList(type,request);
+    }
 }

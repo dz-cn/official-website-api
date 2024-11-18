@@ -59,4 +59,10 @@ public interface PostService extends IService<Post> {
      */
     ResponseResult<?> like(Long id,HttpServletRequest request);
 
+  /**
+   * 用户发布的帖子列表
+   * @param request
+   * @return
+   */
+    ResponseResult<?> userPostList(Integer type,HttpServletRequest request);
 }

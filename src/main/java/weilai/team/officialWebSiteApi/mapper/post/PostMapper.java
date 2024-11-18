@@ -8,6 +8,7 @@ import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
+import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -55,6 +56,13 @@ public interface PostMapper extends BaseMapper<Post> {
      */
     @Select("select * from post where id=#{id} and delete_flag=0")
     Post selectPostById(Long id);
+
+    /**
+     * 查询用户发帖列表
+     * @param userId
+     * @param type
+     */
+    List<UserPostVo> selectUserPostList(Long userId,Integer type);
 }
 
 
