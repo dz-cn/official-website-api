@@ -2,6 +2,9 @@ package weilai.team.officialWebSiteApi.task;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.PostMapping;
+import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
+import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 import weilai.team.officialWebSiteApi.util.RedisUtil;
 
@@ -12,10 +15,24 @@ public class PostTask {
     @Resource
     private PostService postService;
     @Resource
+    private PostMapper postMapper;
+    @Resource
     private RedisUtil redisUtil;
     @Scheduled(cron = "0 0 0 * * ?")//每天0点执行
     public void task(){
-        //每天凌晨删除所有的帖子有关的redis缓存并将缓存的内容更新到数据库中
-//        redisUtil.deleteRedis()
+        System.out.println("执行了task");
+        //每天0点将redis中保存的浏览量保存到数据库中并删除redis
+        postService.keyViewCountSet.forEach(key->{
+            if (redisUtil.isExist(key)){
+                Integer viewCount = redisUtil.getRedisObject(key, Integer.class);
+                Long id = Long.parseLong(key.split(":")[1]);
+                postMapper.updateViewCountById(viewCount,id);
+                redisUtil.deleteRedis(key);
+            }
+        });
+        //每天0点将redis中保存的帖子对象删除
+        postService.keyPostVoSet.forEach(key->{
+            redisUtil.deleteRedis(key);
+        });
     }
 }

@@ -1,6 +1,6 @@
 create table community_tag
 (
-    tid        bigint        not null comment '标签ID'
+    tid        bigint auto_increment comment '标签ID'
         primary key,
     tag_name   varchar(20)   not null comment '标签内容',
     tag_uses   int default 0 null comment '标签使用量',
@@ -18,30 +18,28 @@ create table community_tag_post_relations
         unique (tag_id, post_id)
 );
 
+create table like_record
+(
+    id          bigint auto_increment comment '主键'
+        primary key,
+    user_id     bigint            null comment '用户id',
+    post_id     bigint            null comment '帖子id',
+    delete_flag tinyint default 0 null comment '删除标记'
+);
+
 create table message
 (
     message_id   bigint auto_increment comment '消息ID'
         primary key,
-    sender_id    bigint       not null comment '发送者用户ID',
-    receiver_id  bigint       not null comment '接收者用户ID',
-    post_id      bigint       not null comment '文章ID',
-    message_type int          not null comment '消息类型ID',
-    content      varchar(100) null comment '消息内容',
-    status       tinyint      null comment '消息状态（已读、未读）',
-    created_at   datetime     not null comment '消息发送时间'
+    sender_id    bigint                             not null comment '发送者用户ID',
+    receiver_id  bigint                             not null comment '接收者用户ID',
+    post_id      bigint                             not null comment '文章ID',
+    message_type int                                not null comment '消息类型ID',
+    content      varchar(100)                       null comment '消息内容',
+    status       tinyint  default 0                 null comment '消息状态（已读1、未读0）',
+    created_at   datetime default CURRENT_TIMESTAMP not null comment '消息发送时间'
 )
     comment '消息表';
-
-create table message_notice
-(
-    id         bigint auto_increment comment '公告ID'
-        primary key,
-    title      varchar(30)  null comment '公告标题(字符 <= 30)',
-    content    varchar(255) not null comment '公告内容',
-    created_at datetime     not null comment '创建时间',
-    is_deleted tinyint      null comment '是否删除,0:未删除,1:已删除'
-)
-    comment '公告表';
 
 create table message_type
 (
@@ -93,6 +91,15 @@ create table post_comment_all
 )
     comment '无极评论';
 
+create table post_comment_like
+(
+    id         bigint auto_increment comment '主键自增'
+        primary key,
+    comment_id bigint null comment '评论id 一级评论 > 0，多级评论 < 0',
+    like_user  bigint null comment '点赞用户id'
+)
+    comment '评论的点赞';
+
 create table post_comment_one
 (
     id           bigint auto_increment comment '主键自增'
@@ -104,6 +111,16 @@ create table post_comment_one
     delete_flag  tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
 )
     comment '帖子一级评论';
+
+create table post_comment_photo
+(
+    id          bigint auto_increment comment '主键自增'
+        primary key,
+    comment_id  bigint            null comment '评论id 一级评论 > 0，多级评论 < 0',
+    photo_url   varchar(200)      null comment '图片url',
+    delete_flag tinyint default 0 null comment '是否删除0否，1是'
+)
+    comment '评论的图片';
 
 create table post_images
 (
@@ -120,7 +137,7 @@ create table recruit_class
     id          bigint auto_increment comment 'ID，主键自增'
         primary key,
     grade       varchar(10)                          null comment '年级',
-    class       varchar(15)                          null comment '班级',
+    clazz       varchar(15)                          null comment '班级',
     create_time datetime   default CURRENT_TIMESTAMP null comment '添加的时间',
     is_deleted  tinyint(1) default 0                 null comment '是否删除，0表示未删除，1表示已删除'
 )

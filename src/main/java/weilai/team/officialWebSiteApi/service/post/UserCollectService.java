@@ -19,12 +19,5 @@ public interface UserCollectService extends IService<UserCollect> {
      */
     ResponseResult<?> collect(Long id, HttpServletRequest request);
 
-    /**
-     * 取消收藏
-     * @param id
-     * @param request
-     * @return
-     */
 
-    ResponseResult<?> unCollect(Long id, HttpServletRequest request);
 }

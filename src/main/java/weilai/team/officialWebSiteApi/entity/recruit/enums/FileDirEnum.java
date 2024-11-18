@@ -18,9 +18,9 @@ public enum FileDirEnum {
     POST("post"),
 
     /*
-    头像文件夹
+    个人信息文件夹
      */
-    HEAD_PORTRAIT("headPortrait"),
+    USER("user"),
 
     /*
     评论图片文件夹

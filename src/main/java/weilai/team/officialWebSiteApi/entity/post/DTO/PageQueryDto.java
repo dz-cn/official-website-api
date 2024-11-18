@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.entity.post.DTO;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -9,24 +10,19 @@ import java.time.LocalDateTime;
  */
 @Data
 public class PageQueryDto {
-    /**
-     * 每页的条数
-     */
+
+    @ApiModelProperty(value = "每页的条数")
     private Integer pageSize;
-    /**
-     * 页数
-     */
+
+    @ApiModelProperty(value = "页数")
     private Integer page;
-    /**
-     * 帖子标题
-     */
+
+    @ApiModelProperty(value = "帖子标题")
     private String title;
-    /**
-     * 帖子的开始时间
-     */
+
+    @ApiModelProperty(value = "帖子的开始时间")
     private LocalDateTime startTime;
-    /**
-     * 帖子的结束时间
-     */
+
+    @ApiModelProperty(value = "帖子的结束时间")
     private LocalDateTime endTime;
 }

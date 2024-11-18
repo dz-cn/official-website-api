@@ -6,7 +6,9 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
+import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
+import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,7 +26,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param id
      * @return
      */
-    @Select("select user_id,like_count,comment_count,view_count,post_time,title,post_txt from post where id=#{id} and delete_flag=0 ")
+    @Select("select user_id,view_count,post_time,title,post_txt from post where id=#{id} and delete_flag=0 ")
     PostVo getById(Long id);
 
     /**
@@ -32,19 +34,13 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param
      * @return
      */
-    List<PostVo> selectUsersByConditions(Page page, String title, LocalDateTime startTime, LocalDateTime endTime);
+    List<PagePostVo> selectUsersByConditions(Page page, String title, LocalDateTime startTime, LocalDateTime endTime);
     /**
      * 查询帖子总数
      * @param pageQueryDto
      * @return
      */
     int countUsersByConditions(PageQueryDto pageQueryDto);
-
-    /**
-     * 修改数据库中的点赞数
-     * @param likeCount
-     */
-    void updateLikeCountById(int likeCount,Long id);
 
     /**
      * 修改访问量
@@ -60,6 +56,13 @@ public interface PostMapper extends BaseMapper<Post> {
      */
     @Select("select * from post where id=#{id} and delete_flag=0")
     Post selectPostById(Long id);
+
+    /**
+     * 查询用户发帖列表
+     * @param userId
+     * @param type
+     */
+    List<UserPostVo> selectUserPostList(Long userId,Integer type);
 }
 
 

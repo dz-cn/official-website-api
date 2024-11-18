@@ -17,16 +17,14 @@
             <result property="type" column="type" jdbcType="TINYINT"/>
             <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
-    <update id="updateLikeCountById">
-        update post set like_count=#{likeCount} where id=#{id}
-    </update>
+
     <update id="updateViewCountById">
         update post set view_count=#{viewCount} where id=#{id}
     </update>
 
-    <select id="selectUsersByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PostVo"
+    <select id="selectUsersByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
             parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
-        select user_id,like_count,comment_count,view_count,post_time,title,post_txt from post
+        select id,user_id,view_count,title,post_abstract from post
         <where>
             delete_flag=0
             <if test="title != null">
@@ -39,7 +37,7 @@
                 and post_time &lt;= #{endTime}
             </if>
         </where>
-        order by like_count ,comment_count ,view_count desc
+        order by view_count desc
     </select>
     <select id="countUsersByConditions" resultType="java.lang.Integer"
             parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
@@ -56,7 +54,9 @@
         </if>
 </where>
     </select>
-    <select id="selectViewCountById">
 
+    <select id="selectUserPostList" resultType="weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo">
+        select id,view_count,post_time,title,post_abstract from post where user_id=#{userId} and delete_flag=0 and type=#{type}
     </select>
+
 </mapper>

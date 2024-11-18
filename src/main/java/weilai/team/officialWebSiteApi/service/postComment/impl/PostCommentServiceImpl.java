@@ -1,0 +1,246 @@
+package weilai.team.officialWebSiteApi.service.postComment.impl;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentAll;
+import weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentLike;
+import weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentOne;
+import weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentPhoto;
+import weilai.team.officialWebSiteApi.entity.postComment.VO.CommentAllVO;
+import weilai.team.officialWebSiteApi.entity.postComment.VO.CommentOneVO;
+import weilai.team.officialWebSiteApi.entity.postComment.DTO.ReplyCommentDTO;
+import weilai.team.officialWebSiteApi.entity.postComment.DTO.WritePostCommentDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentAllMapper;
+import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentLikeMapper;
+import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentOneMapper;
+import weilai.team.officialWebSiteApi.service.postComment.PostCommentService;
+import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentPhotoMapper;
+import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.service.recruit.FileService;
+import weilai.team.officialWebSiteApi.util.FileUtil;
+import weilai.team.officialWebSiteApi.util.MyString;
+import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.UserUtil;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+* @author 王科林
+* @description 针对表【post_comment_photo(评论的图片)】的数据库操作Service实现
+* @createDate 2024-11-15 15:10:38
+*/
+@Service
+public class PostCommentServiceImpl implements PostCommentService {
+
+    @Resource
+    private UserUtil userUtil;
+
+    @Resource
+    private PostCommentOneMapper postCommentOneMapper;
+
+    @Resource
+    private PostCommentPhotoMapper postCommentPhotoMapper;
+
+    @Resource
+    private PostCommentAllMapper postCommentAllMapper;
+
+    @Resource
+    private FileService fileService;
+
+    @Resource
+    private PostCommentLikeMapper postCommentLikeMapper;
+
+    @Override
+    @Transactional
+    public ResponseResult<?> writePostComment(WritePostCommentDTO writePostCommentDTO, HttpServletRequest request) {
+        Long userId = userUtil.getUserInfo(request).getId();
+
+        //todo 判断贴子是否存在
+
+        //贴子的图片或评论的内容不能全为空
+        boolean a = writePostCommentDTO.getCommentTxt() == null || MyString.isNull(writePostCommentDTO.getCommentTxt());
+        boolean b = writePostCommentDTO.getPhotoUrls() == null || writePostCommentDTO.getPhotoUrls().isEmpty();
+        if(a && b) return ResponseResult.Bad_Request;
+
+        // 1. 保存评论，并上传一级评论
+        PostCommentOne comment = new PostCommentOne();
+        comment.setCommentUser(userId); //设置用户
+        comment.setCommentTime(new Date()); //设置时间
+        comment.setPostId(writePostCommentDTO.getPostId()); //设置贴子id
+        comment.setCommentTxt(writePostCommentDTO.getCommentTxt()); //设置评论内容
+        int i1 = postCommentOneMapper.insert(comment);
+        if(i1 <= 0) return ResponseResult.SERVICE_ERROR;
+
+        // 2. 保存图片,并上传图片
+        List<MultipartFile> photoUrls = writePostCommentDTO.getPhotoUrls();
+        if(photoUrls != null){
+            int i = 1;
+            for(MultipartFile url : photoUrls){
+                if(!FileUtil.isExpectedFileType(url, FileTypeEnum.IMAGE)) continue;
+                PostCommentPhoto commentPhoto = new PostCommentPhoto();
+                commentPhoto.setCommentId(comment.getId());
+                String s = fileService.uploadFile(url, FileDirEnum.COMMENT);
+                if(s == null) return ResponseResult.SERVICE_ERROR;
+                commentPhoto.setPhotoUrl(s);
+                int i2 = postCommentPhotoMapper.insert(commentPhoto);
+                if(i2 <= 0) return ResponseResult.SERVICE_ERROR;
+                if(i++ >= 3) break;
+            }
+        }
+
+        return ResponseResult.OK;
+    }
+
+    @Override
+    @Transactional
+    public ResponseResult<?> replyComment(ReplyCommentDTO replyCommentDTO, HttpServletRequest request) {
+        Long userId = userUtil.getUserInfo(request).getId();
+
+        //todo 判断贴子是否存在
+
+        //贴子的图片或评论的内容不能全为空
+        boolean a = replyCommentDTO.getCommentTxt() == null || MyString.isNull(replyCommentDTO.getCommentTxt());
+        boolean b = replyCommentDTO.getPhotoUrls() == null || replyCommentDTO.getPhotoUrls().isEmpty();
+        if(a && b) return ResponseResult.Bad_Request;
+
+        //创建多级评论的对象
+        PostCommentAll commentAll = new PostCommentAll();
+        commentAll.setCommentUser(userId); // 评论者id
+        commentAll.setCommentTime(new Date()); // 评论时间
+        commentAll.setCommentId(replyCommentDTO.getCommentId()); //一级评论id
+        commentAll.setPointUser(replyCommentDTO.getUserId()); // @用户的id
+        commentAll.setCommentTxt(replyCommentDTO.getCommentTxt()); //评论内容
+        int i1 = postCommentAllMapper.insert(commentAll);
+        if(i1 <= 0) return ResponseResult.SERVICE_ERROR;
+
+        //储存图片
+        List<MultipartFile> photoUrls = replyCommentDTO.getPhotoUrls();
+        if(photoUrls != null){
+            int i = 1;
+            for(MultipartFile url : photoUrls){
+                if(!FileUtil.isExpectedFileType(url, FileTypeEnum.IMAGE)) continue;
+                PostCommentPhoto commentPhoto = new PostCommentPhoto();
+                commentPhoto.setCommentId(-commentAll.getId());
+                String s = fileService.uploadFile(url, FileDirEnum.COMMENT);
+                if(s == null) return ResponseResult.SERVICE_ERROR;
+                commentPhoto.setPhotoUrl(s);
+                int i2 = postCommentPhotoMapper.insert(commentPhoto);
+                if(i2 <= 0) return ResponseResult.SERVICE_ERROR;
+                if(i++ >= 3) break;
+            }
+        }
+
+        return ResponseResult.OK;
+    }
+
+    @Override
+    @Transactional
+    public ResponseResult<?> deleteComment(Long commentId, HttpServletRequest request) {
+        //获取当前登录用户id
+        Long userId = userUtil.getUserInfo(request).getId();
+        int i;
+        if(commentId > 0){ //大于0，表示一级评论
+            //如果当前登录用户id和评论用户id不一致，说明不是自己的评论
+            PostCommentOne postCommentOne = postCommentOneMapper.selectById(commentId);
+            Long commentUser = postCommentOne.getCommentUser();
+            if(!userId.equals(commentUser)) return ResponseResult.FORBIDDEN;
+            postCommentOne.setDeleteFlag(1);
+            i = postCommentOneMapper.updateById(postCommentOne);
+
+            //查询并删除一级评论下二评论的所有图片
+            List<Long> list = postCommentAllMapper.selectIdByCommentId(commentId);
+            //运用stream流将list中的所有元素都转换成其相反数
+            list = list.stream().map(Math::negateExact).collect(Collectors.toList());
+            postCommentPhotoMapper.updateDeleteFlagByCommentIdIn(1,list);
+
+            //删除一级评论下的所有二级评论的所有点赞数
+            postCommentLikeMapper.deleteByCommentIdIn(list);
+
+            //删除一级评论下的所有二级评论
+            postCommentAllMapper.updateDeleteFlagByCommentId(1,commentId);
+
+        } else { //小于0，表示多级评论
+            //如果当前登录用户id和评论用户id不一致，说明不是自己的评论
+            PostCommentAll postCommentAll = postCommentAllMapper.selectById(-commentId);
+            Long commentUser = postCommentAll.getCommentUser();
+            if(!userId.equals(commentUser)) return ResponseResult.FORBIDDEN;
+            postCommentAll.setDeleteFlag(1);
+            i = postCommentAllMapper.updateById(postCommentAll);
+        }
+        //删除本评论对应的图片
+        postCommentPhotoMapper.updateDeleteFlagByCommentIdIn(1, Collections.singletonList(commentId));
+
+        //删除点赞数
+        postCommentLikeMapper.deleteByCommentIdIn(Collections.singleton(commentId));
+        return i <= 0 ? ResponseResult.NOT_FOUND : ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> likeOption(Long commentId, HttpServletRequest request) {
+        //获取当前用户的id
+        Long userId = userUtil.getUserInfo(request).getId();
+        //判断评论是否存在
+        boolean a = postCommentOneMapper.selectById(Math.abs(commentId)) == null;
+        boolean b = postCommentAllMapper.selectById(Math.abs(commentId)) == null;
+        if(a && b){ //点赞评论不存在
+            return ResponseResult.NOT_FOUND;
+        }
+        //判断当前用户是否点过赞
+        PostCommentLike postCommentLike = postCommentLikeMapper.selectAllByLikeUserAndCommentId(userId,commentId);
+        if(postCommentLike == null){
+            //当前用户未点过赞
+            postCommentLike = new PostCommentLike();
+            postCommentLike.setCommentId(commentId);
+            postCommentLike.setLikeUser(userId);
+            int insert = postCommentLikeMapper.insert(postCommentLike);
+            return insert <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+        } else {
+            int i = postCommentLikeMapper.deleteById(postCommentLike);
+            return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+        }
+    }
+
+    @Override
+    public ResponseResult<?> getCommentOne(Long postId, Integer pageNumber, Integer pageSize, HttpServletRequest request) {
+        //分页信息
+        Page<CommentOneVO> pageInfo = new Page<>(pageNumber,pageSize);
+        //获取当前登录用户id
+        Long userId = userUtil.getUserInfo(request).getId();
+        //查询一级评论
+        List<CommentOneVO> postCommentOnes = postCommentOneMapper.selectAllByPostId(pageInfo,postId,userId);
+        //判断是否为空
+        if(postCommentOnes.isEmpty()) return ResponseResult.NOT_FOUND;
+        //返回数据
+        Map<String,Object> map = new HashMap<>();
+        map.put("pageInfo",pageInfo);
+        map.put("postCommentOne",postCommentOnes);
+        return ResponseResult.OK.put(map);
+    }
+
+    @Override
+    public ResponseResult<?> getCommentTow(Long commentId, Integer pageNumber, Integer pageSize, HttpServletRequest request) {
+        //分页信息
+        Page<CommentAllVO> pageInfo = new Page<>(pageNumber,pageSize);
+        //获取当前登录用户id
+        Long userId = userUtil.getUserInfo(request).getId();
+        //查询二级评论
+        List<CommentAllVO> postCommentAll = postCommentAllMapper.selectAllByCommentId(pageInfo,commentId,userId);
+        //判断是否为空
+        if(postCommentAll.isEmpty()) return ResponseResult.NOT_FOUND;
+        //返回数据
+        Map<String,Object> map = new HashMap<>();
+        map.put("pageInfo",pageInfo);
+        map.put("postCommentAll",postCommentAll);
+        return ResponseResult.OK.put(map);
+    }
+}
+
+
+
+

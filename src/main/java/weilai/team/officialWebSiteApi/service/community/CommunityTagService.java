@@ -3,6 +3,7 @@ package weilai.team.officialWebSiteApi.service.community;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTag;
 import com.baomidou.mybatisplus.extension.service.IService;
+import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 /**
 * @author Administrator
@@ -11,5 +12,16 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 @Service
 public interface CommunityTagService extends IService<CommunityTag> {
-
+    /**
+     * 热门标签展示
+     */
+    ResponseResult<?> findHotTagsByTagUses();
+    /**
+     * 标签的使用统计
+     */
+    ResponseResult<?>  getTagUsageStatistics();
+    /**
+     * 标签的云展示
+     */
+    ResponseResult<?> getAllTagNames();
 }

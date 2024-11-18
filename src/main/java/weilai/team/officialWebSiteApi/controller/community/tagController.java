@@ -29,38 +29,82 @@ public class tagController {
     CommunityTagService communityTagService;
     @Resource
     CommunityTagPostRelationsService communityTagPostRelationsService;
-    @Resource
-    UserUtil userUtil;
+
 
     /**
      * 根据帖子的id给帖子添加标签
-     * @param PostId
-     * @param TagNames
-     * @return
+     * @param PostId 帖子id
+     * @param TagNames 标签名称
+     * @return  添加标签成功的信息
      */
     @PostMapping("/addTagById")
-    public ResponseResult addTagById(Integer PostId, @RequestParam String[]TagNames ){
-        ResponseResult result=communityTagPostRelationsService.addTagById(PostId,TagNames);
-        return result;
-}
+    public ResponseResult<?> addTagById(Long PostId, @RequestParam String[]TagNames ){
+        return communityTagPostRelationsService.addTagById(PostId,TagNames);
+    }
 
     /**
      * 根据帖子的id和要删除的标签的名称来删除文章的标签
-     * @param PostId
-     * @param TagName
-     * @return
+     * @param PostId  帖子id
+     * @param TagName  标签名称
+     * @return 删除成功的信息
      */
     @DeleteMapping("/deleteByIdAndTagName")
-    public ResponseResult deleteByIdAndTagName(Integer PostId,String TagName){
-        ResponseResult result=communityTagPostRelationsService.deleteByIdAndTagName(PostId,TagName);
-        return result;
+    public ResponseResult<?> deleteByIdAndTagName(Long PostId,String TagName){
+        return communityTagPostRelationsService.deleteByIdAndTagName(PostId,TagName);
     }
 
+    /**
+     * 根据用户使用过的标签进行推荐
+     * @param PostIds  帖子id
+     * @return  推荐的标签
+     */
+    @GetMapping("/recommend")
+    public ResponseResult<?> recommend(@RequestParam Long[] PostIds){
+        return  communityTagPostRelationsService.recommendByUserId(PostIds);
 
-@GetMapping("/recommend")
-    public ResponseResult recommend(@RequestParam Long[] PostIds){
-        ResponseResult result=communityTagPostRelationsService.recommendByUserId(PostIds);
-        return result;
-}
+    }
 
+    /**
+     * 热门标签展示
+     * @return 热门标签
+     */
+    @GetMapping("/hotTags")
+    public ResponseResult<?> findHotTagsByTagUses(){
+        return communityTagService.findHotTagsByTagUses();
+    }
+    /**
+     * 标签的使用统计
+     */
+    @GetMapping("/UsageStatistics")
+    public ResponseResult<?>UsageStatistics(){
+        return communityTagService. getTagUsageStatistics();
+    }
+
+    /**
+     * 标签的云展示
+     */
+    @GetMapping("/getTagNames")
+    public ResponseResult<?>getTagNames(){
+        return communityTagService.getAllTagNames();
+    }
+
+    /**
+     * 关联帖子列表
+     * @param TagName 标签名称
+     * @return 使用该标签名称的所有帖子
+     */
+    @GetMapping("/relativePost")
+    public ResponseResult<?>findPostByTagName(String TagName){
+        return communityTagPostRelationsService.findPostByTagName(TagName);
+    }
+
+    /**
+     * 标签筛选
+     * @param str 匹配的字符串
+     * @return
+     */
+    @GetMapping("/LabelFiltering")
+    public ResponseResult<?>LabelFiltering(String str){
+        return communityTagPostRelationsService.labelFiltering(str);
+    }
 }

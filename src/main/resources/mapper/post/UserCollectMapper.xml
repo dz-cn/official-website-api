@@ -20,5 +20,8 @@
     <select id="selectAllIds" resultType="java.lang.Long">
         SELECT collect_post FROM user_collect WHERE delete_flag=0
     </select>
+    <select id="getFlagByPostId" resultType="java.lang.Integer">
+        select delete_flag from user_collect where collect_post=#{id} and user_id=#{userId}
+    </select>
 
 </mapper>

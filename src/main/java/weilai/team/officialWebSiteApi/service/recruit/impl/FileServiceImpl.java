@@ -80,7 +80,7 @@ public class FileServiceImpl implements FileService {
      *
      * @param fileDir 文件存放的目录
      * @param file    文件
-     * @return 文件的url
+     * @return 文件的url,返回null的话代表出现异常
      */
     @Override
     public String uploadFile(MultipartFile file,FileDirEnum fileDir) {
@@ -95,22 +95,20 @@ public class FileServiceImpl implements FileService {
             String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
             UUID uuid = UUID.randomUUID();
             //加一个/表示创建一个文件夹
-            String filename = fileDir.getDirName() + "/" + theCurrentTime + "/" + uuid + file.getOriginalFilename();
+            String filename = fileDir.getDirName() + "/" + theCurrentTime + "/" + uuid + "." + FileUtil.getFileSuffix(file.getOriginalFilename());
             LogUtil.info("生成文件的名称为" + filename);
             minioClient.putObject(PutObjectArgs.builder().
                     bucket(minioConfigProperties.getBucketName())
                     .object(filename)
                     .stream(file.getInputStream(), file.getSize(), -1)
-                    //文件上传的类型，如果不指定，那么每次访问时都要先下载文件
-                    //.contentType(file.getContentType())
+//                    文件上传的类型，如果不指定，那么每次访问时都要先下载文件
+                    .contentType(file.getContentType())
                     .build());
             String url = minioConfigProperties.getEndpoint() + "/" + minioConfigProperties.getBucketName() + "/" + filename;
             return url;
         } catch (Exception e) {
             LogUtil.Error("文件上传失败", e);
-            throw new RuntimeException(e);
+            return null;
         }
     }
-
-
 }

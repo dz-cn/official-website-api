@@ -23,15 +23,15 @@ public final class Values {
 
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
-    //帖子
-    public static final Long POST_OUT_TIME1=60*60*24*1000*3L; //3天后过期
-    public static final Long POST_OUT_TIME2=60*1000L;//一分钟后过期
-    public static final String KEY_POST_VO="postVo:";
-    public static final String KEY_POST_LIKE="postLike:";
-    public static final String KEY_VIEW_COUNT ="ViewCount:";
-    public static final String KEY_LIKED="Liked";
-    public static final String KEY_CANCELED = "cancelLike:";
 
+    //信息过期时间 60*60*24*7*1000
+    public static final Long MESSAGE_OUT_TIME=604800000L;
+
+    //redis存储评论信息前缀
+    public static final String REDIS_COMMENT_PREFIX="comment: ";
+
+    //redis存储点赞和收藏信息前缀
+    public static final String REDIS_LIKE_OR_COLLECT_PREFIX="like or collect: ";
     /*
      * 招新报名的验证码前缀
      */
@@ -40,6 +40,17 @@ public final class Values {
      * 招新报名的验证码过期时间（毫秒）
      */
     public static Long REDIS_RECRUIT_EXPIRE_TIME = 60000L;
+
+
+    //帖子
+    public static final Long POST_OUT_TIME1=60*60*24*1000*3L; //3天后过期
+    public static final Long POST_OUT_TIME2=60*1000L;//一分钟后过期
+    public static final Long POST_ID=10000000000L;
+    public static final String KEY_POST_VO="postVo:";
+    public static final String KEY_POST_LIKE="postLike:";
+    public static final String KEY_VIEW_COUNT ="ViewCount:";
+    public static final String KEY_LIKED="Liked";
+    public static final String KEY_CANCELED = "cancelLike:";
 
 
 }
