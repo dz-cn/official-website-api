@@ -8,8 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
-import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
-import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.post.DO.LikeRecord;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
