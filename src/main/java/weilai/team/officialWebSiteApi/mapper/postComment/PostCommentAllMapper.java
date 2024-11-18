@@ -42,4 +42,12 @@ public interface PostCommentAllMapper extends BaseMapper<PostCommentAll> {
      * @return 所有的二级评论id
      */
     List<Long> selectIdByCommentId(@Param("commentId") Long commentId);
+
+    /**
+     *查询多级评论的评论数
+     * @param postId
+     * @return
+     */
+    Integer selectCommentCount(Long postId);
+
 }

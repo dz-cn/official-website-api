@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="weilai.team.officialWebSiteApi.mapper.post.PostMapper">
+
+    <resultMap id="BaseResultMap" type="weilai.team.officialWebSiteApi.entity.post.DO.Post">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="likeCount" column="like_count" jdbcType="INTEGER"/>
+            <result property="commentCount" column="comment_count" jdbcType="INTEGER"/>
+            <result property="viewCount" column="view_count" jdbcType="INTEGER"/>
+            <result property="postTime" column="post_time" jdbcType="TIMESTAMP"/>
+            <result property="title" column="title" jdbcType="VARCHAR"/>
+            <result property="postTxt" column="post_txt" jdbcType="VARCHAR"/>
+            <result property="postAbstract" column="post_abstract" jdbcType="VARCHAR"/>
+            <result property="type" column="type" jdbcType="TINYINT"/>
+            <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <update id="updateViewCountById">
+        update post set view_count=#{viewCount} where id=#{id}
+    </update>
+
+    <select id="selectUsersByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
+            parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
+        select id,user_id,view_count,title,post_abstract from post
+        <where>
+            delete_flag=0
+            <if test="title != null">
+                and title like concat('%',#{title},'%')
+            </if>
+            <if test="startTime != null">
+                and post_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                and post_time &lt;= #{endTime}
+            </if>
+        </where>
+        order by view_count desc
+    </select>
+    <select id="countUsersByConditions" resultType="java.lang.Integer"
+            parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
+        select count(*) from post
+        <where>
+        <if test="title != null">
+            and title like concat('%',#{title},'%')
+        </if>
+        <if test="startTime != null">
+            and post_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            and post_time &lt;= #{endTime}
+        </if>
+</where>
+    </select>
+
+    <select id="selectUserPostList" resultType="weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo">
+        select id,view_count,post_time,title,post_abstract from post where user_id=#{userId} and delete_flag=0 and type=#{type}
+    </select>
+
+</mapper>

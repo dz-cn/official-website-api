@@ -21,6 +21,11 @@
             delete_flag
         </if>
     </sql>
+    <update id="updateDeleteFlagByCommentId">
+        update post_comment_all
+        set delete_flag = #{deleteFlag}
+        where comment_id = #{commentId}
+    </update>
 
     <select id="selectAllByCommentId" resultType="weilai.team.officialWebSiteApi.entity.postComment.VO.CommentAllVO">
         select post_comment_all.id                                                              as commentId,
@@ -30,24 +35,31 @@
                comment_time                                                                     as commentTime,
                group_concat(photo_url SEPARATOR ',')                                            as urls,
                (select count(*) from post_comment_like where comment_id = -post_comment_all.id) as likeCount,
-               if(like_user is null, 0, 1)                                                      as isLike
+               if(like_user is null, 0, 1)                                                      as isLike,
+               if(comment_user != #{userId}, 0, 1)                                              as isMyComment
         from post_comment_all
                  left join post_comment_photo on post_comment_photo.comment_id = -post_comment_all.id
                  left join post_comment_like
-                           on -post_comment_all.id = post_comment_like.comment_id and post_comment_like.like_user = #{userId}
-        where post_comment_all.comment_id = #{commentId} and post_comment_all.delete_flag = 0
+                           on -post_comment_all.id = post_comment_like.comment_id and
+                              post_comment_like.like_user = #{userId}
+        where post_comment_all.comment_id = #{commentId}
+          and post_comment_all.delete_flag = 0
         group by post_comment_all.id
     </select>
-
-    <update id="updateDeleteFlagByCommentId">
-        update post_comment_all
-        set delete_flag = #{deleteFlag,jdbcType=NUMERIC}
-        where comment_id = #{commentId,jdbcType=NUMERIC}
-    </update>
-
-    <select id="selectIdByCommentId" resultType="long">
-        select id
-        from post_comment_all
-        where comment_id = #{commentId,jdbcType=NUMERIC}
+    <select id="selectCommentCount" resultType="java.lang.Integer">
+          select sum(subquery.count_id) as total_count
+   from (
+       select count(id) as count_id
+       from post_comment_all
+       where comment_id in (
+           select id from post_comment_one where post_id = #{postId}
+       )
+       group by comment_id
+   ) subquery;
     </select>
+    <select id="selectIdByCommentId" resultType="java.lang.Long">
+        select id from post_comment_all where comment_id =#{commentId}
+    </select>
+
+
 </mapper>

@@ -27,12 +27,18 @@
                comment_time                                                                    as commentTime,
                group_concat(photo_url SEPARATOR ',')                                           as urls,
                (select count(*) from post_comment_like where comment_id = post_comment_one.id) as likeCount,
-               if(like_user is null, 0, 1)                                                     as isLike
+               if(like_user is null, 0, 1)                                                     as isLike,
+               if(comment_user != #{userId}, 0, 1)                                              as isMyComment
         from post_comment_one
                  left join post_comment_photo on post_comment_one.id = comment_id
                  left join post_comment_like on post_comment_one.id = post_comment_like.comment_id and
                                                 post_comment_like.like_user = #{userId}
-        where post_id = #{postId} and post_comment_one.delete_flag = 0
+        where post_id = #{postId}
+          and post_comment_one.delete_flag = 0
         group by post_comment_one.id
     </select>
+    <select id="selectCountByPostId" resultType="java.lang.Integer">
+        select count(*) from post_comment_one where post_id = #{postId} and delete_flag = 0
+    </select>
+
 </mapper>

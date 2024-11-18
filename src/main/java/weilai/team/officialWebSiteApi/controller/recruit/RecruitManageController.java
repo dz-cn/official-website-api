@@ -1,7 +1,6 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
@@ -19,7 +18,7 @@ import javax.annotation.Resource;
  */
 @RestController
 @ResponseBody
-@RequestMapping("/recruit/manage/")
+@RequestMapping("/recruit/manage")
 @Api("招新管理的候选人")
 public class RecruitManageController {
 
@@ -35,13 +34,13 @@ public class RecruitManageController {
 
 
     @GetMapping("/listAllRecruitUser")
-    @ApiOperation("获取所有提交报名的人员")
+    @ApiOperation("获取所有提交报名的人员（或按条件查询）")
     public ResponseResult<?> listAllRecruitUser(RecruitQueryDTO recruitQueryDTO){
         return recruitManageService.listAllRecruitUser(recruitQueryDTO);
     }
 
 
-    @PostMapping("uploadFile")
+    @PostMapping("/uploadFile")
     @ApiOperation("上传文件")
     public String uploae(MultipartFile file){
         return fileService.uploadFile(file, FileDirEnum.RECRUIT);

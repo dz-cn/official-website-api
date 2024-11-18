@@ -41,6 +41,32 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1008,"验证码错误","");
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1009,"密码修改成功","");
 
+    /*
+      帖子状态码
+     */
+    public static final ResponseResult<?> POST_PUT_SUCCESS =  new ResponseResult<>(2000,"发表成功","");
+    public static final ResponseResult<?> POST_PUT_FAIL =  new ResponseResult<>(2001,"发表失败","");
+    public static final ResponseResult<?> POST_DELETE_SUCCESS =  new ResponseResult<>(2002,"删除成功","");
+    public static final ResponseResult<?> POST_DELETE_FAIL =  new ResponseResult<>(2003,"删除失败","");
+    public static final ResponseResult<?> POST_ID_ISNULL= new ResponseResult<>(2004,"该帖子不存在","");
+    public static final ResponseResult<?> UPDATE_FAIL = new ResponseResult<>(2005,"修改失败","");
+    public static final ResponseResult<?> UPDATE_SUCCESS = new ResponseResult<>(2006,"修改成功","");
+    public static final ResponseResult<?> GET_POST_SUCCESS = new ResponseResult<>(2007,"查询成功","");
+    public static final ResponseResult<?> GET_POST_FAIL= new ResponseResult<>(2008,"查询失败","");
+    public static final ResponseResult<?> POST_LIKE_SUCCESS = new ResponseResult<>(2009,"点赞成功","");
+    public static final ResponseResult<?> POST_LIKE_FAIL = new ResponseResult<>(2010,"点赞失败","");
+    public static final ResponseResult<?> UN_LIKE_SUCCESS = new ResponseResult<>(2011,"取消点赞成功","");
+    public static final ResponseResult<?> UN_LIKE_FAIL = new ResponseResult<>(2012,"取消点赞失败","");
+    public static final ResponseResult<?> COLLECTION_SUCCESS = new ResponseResult<>(2013,"收藏成功","");
+    public static final ResponseResult<?> COLLECTION_FAIL = new ResponseResult<>(2014,"收藏失败","");
+    public static final ResponseResult<?> COLLECTION_IS_EXIST = new ResponseResult<>(2015,"已收藏","");
+    public static final ResponseResult<?> DELETE_COLLECTION_SUCCESS = new ResponseResult<>(2016,"删除收藏成功","");
+    public static final ResponseResult<?> DELETE_COLLECTION_FAIL = new ResponseResult<>(2017,"删除收藏失败","");
+    public static final ResponseResult<?> LIKED_COLLECTION=new ResponseResult<>(2018,"您已点赞","");
+    public static final ResponseResult<?> IMAGE_OUT_LIMIT=new ResponseResult<>(2019,"图片数量超出限制","");
+
+
+
 
     /**
      * 消息状态码
@@ -51,17 +77,25 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> NOT_FOUND_MESSAGE=new ResponseResult<>(4003,"未查找信息","");
     /**
      * 标签功能状态码
-     * @param code
-     * @param message
-     * @param data
      */
     public static final ResponseResult<?> ADD_SUCCESS=new ResponseResult<>(5000,"帖子标签添加成功","");
-    public static final ResponseResult<?> ADD_FAILURE=new ResponseResult<>(5005,"帖子标签添加失败","");
+    public static final ResponseResult<?> ADD_FAILURE=new ResponseResult<>(5003,"帖子标签添加失败，已添加过该标签","");
+    public static final ResponseResult<?> ADD_FAIL = new ResponseResult<>(5005,"添加的标签不能超过5个","");
     public static final ResponseResult<?> DELETE_SUCCESS =new ResponseResult<>(5006,"帖子标签删除成功","");
     public static final ResponseResult<?> DELETE_FAILURE =new ResponseResult<>(5008,"帖子标签删除失败","");
     public static final ResponseResult<?> TAG_NOT_FOUND =new ResponseResult<>(5009,"未找到需要删除的标签","");
     public static final ResponseResult<?>PARAM_ERROR =new ResponseResult<>(50010,"传入的参数无效或不符合预期","");
     public static final ResponseResult<?>RECOMMEND_SUCCESS =new ResponseResult<>(50011,"标签推荐成功","");
+    public static final ResponseResult<?> HOT_SUCCESS = new ResponseResult<>(50012,"热门标签展示成功","");
+    public static final ResponseResult<?> USAGE_STATISTICS = new ResponseResult<>(50013,"标签使用次数统计","");
+    public static final ResponseResult<?> GET_ALL_TAG_NAMES = new ResponseResult<>(50014,"获得所有标签","");
+    public static final ResponseResult<?> ERROR = new ResponseResult<>(50015,"标签获取失败","");
+    public static final ResponseResult<?> FIND_POST =new ResponseResult<>(50016,"查找相关帖子","") ;
+    public static final ResponseResult<?> FAIL_FIND_POST = new ResponseResult<>(50017,"未找到相关帖子信息","");
+    public static final ResponseResult<?> LABILE_FILTER = new ResponseResult<>(50018,"模糊匹配成功","");
+    public static final ResponseResult<?> LABILE_FILE = new ResponseResult<>(50019,"无法检索标签名称","");
+
+
 
     /*
     3000以上的状态码
