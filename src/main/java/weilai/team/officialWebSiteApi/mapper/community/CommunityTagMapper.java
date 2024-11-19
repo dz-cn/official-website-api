@@ -75,6 +75,8 @@ public interface CommunityTagMapper extends BaseMapper<CommunityTag> {
      * @return 相匹配的所有标签集合
      */
     List<String> getTagNamesFuzzyMatching(@Param("str")String str);
+
+    void updateUsesByTid(@Param("tid")Long tid);
 }
 
 
