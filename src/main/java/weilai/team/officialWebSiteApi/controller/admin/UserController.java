@@ -27,13 +27,7 @@ public class UserController {
     @Resource
     private UserService userService;
 
-    @ApiOperation("获取登录用户的信息")
-    @GetMapping("/getUserInfo")
-    public ResponseResult<?> getUserInfo(HttpServletRequest request){
-        return userService.getUserInfo(request);
-    }
-
-    @ApiOperation("获取其他用户信息")
+    @ApiOperation("获取用户基本信息")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "userId",value = "用户id",paramType = "path",required = true)
     })
@@ -46,5 +40,11 @@ public class UserController {
     @PutMapping("/updateUserInfo")
     public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
         return userService.updateUserInfo(updateUserInfoDTO,request);
+    }
+
+    @ApiOperation("获取指定用户的课表")
+    @GetMapping("/getUserCourse/{userId}")
+    public ResponseResult<?> getUserCourse(@PathVariable Long userId){
+        return userService.getUserCourse(userId);
     }
 }
