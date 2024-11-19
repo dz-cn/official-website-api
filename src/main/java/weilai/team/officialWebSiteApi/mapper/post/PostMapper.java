@@ -71,6 +71,14 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     Long[] selectPostIdsByUid(@Param("uid") Long uid);
+
+    /**
+     * 根据帖子id查询帖子标题
+     * @param postId
+     * @return
+     */
+    @Select("select title from post where id=#{postId}")
+    String selectPostTitle(Long postId);
 }
 
 
