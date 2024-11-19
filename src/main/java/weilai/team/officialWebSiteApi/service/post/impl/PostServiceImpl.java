@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.post.DO.LikeRecord;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
@@ -31,6 +32,7 @@ import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentAllMapper;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentOneMapper;
 import weilai.team.officialWebSiteApi.service.community.CommunityTagPostRelationsService;
+import weilai.team.officialWebSiteApi.service.message.sendMessage.MessageProducer;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
@@ -83,6 +85,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     private UserCollectMapper userCollectMapper;
     @Resource
     private PostTask pageTask;
+    @Resource
+    private MessageProducer messageProducer;
     /**
      * 发布帖子
      * @param postDto
@@ -309,7 +313,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //修改标签
         //1.查询修改传过来的标签
         List<String> postTags = postDto.getPostTags();
-        //2.查询数据库中该帖子的标签
+        //2.删除帖子对应的标签
 
         //3.添加新的标签
         String[] tags = postTags.toArray(new String[0]);
@@ -381,6 +385,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (userInfo==null){
             return ResponseResult.Unauthorized;
         }
+        Post post = postMapper.selectPostById(id);
         //判断是否点过赞
         Integer flag = likeRecordMapper.getFlagByPostId(id, userInfo.getId());
         //已点赞取消点赞
@@ -391,6 +396,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //未点赞点赞
         if (flag != null&& flag==1){
              likeRecordMapper.addByPostId(userInfo.getId(),id);
+            Message message = new Message(userInfo.getId(), post.getUserId(), id,1, "点赞了您的帖子");
+            messageProducer.sendToUser(message);
             return ResponseResult.POST_LIKE_SUCCESS;
         }else {
             //将点赞数据放到数据库中
@@ -398,6 +405,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             likeRecord.setUserId(userInfo.getId());
             likeRecord.setPostId(id);
             likeRecordMapper.insert(likeRecord);
+            Message message = new Message(userInfo.getId(), post.getUserId(), id,1, "点赞了您的帖子");
+             messageProducer.sendToUser(message);
         }
         return ResponseResult.POST_LIKE_SUCCESS;
     }

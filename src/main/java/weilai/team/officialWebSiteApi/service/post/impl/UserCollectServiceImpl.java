@@ -3,9 +3,11 @@ package weilai.team.officialWebSiteApi.service.post.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DO.UserCollect;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
+import weilai.team.officialWebSiteApi.service.message.sendMessage.MessageProducer;
 import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,8 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
     private UserUtil userUtil;
     @Resource
     private PostTask postTask;
+    @Resource
+    private MessageProducer messageProducer;
     /**
      * 收藏帖子
      * @param id
@@ -54,6 +58,8 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
         //未点赞
         if (flag!=null&&flag==1){
+            Message message = new Message(userInfo.getId(), post.getUserId(), id,2, "收藏了您的帖子");
+            messageProducer.sendToUser(message);
             return userCollectMapper.addCollect(userInfo.getId(), id)>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
         }
         //已点赞
@@ -70,6 +76,8 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         //放入点赞的用户的id
         userCollect.setUserId(userInfo.getId());
         row = userCollectMapper.insert(userCollect);
+        Message message = new Message(userInfo.getId(), post.getUserId(), id,2, "收藏了您的帖子");
+        messageProducer.sendToUser(message);
         }
         if (row >0){
              //调用定时任务跟新数据库和redis
