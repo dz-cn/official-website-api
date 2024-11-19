@@ -31,7 +31,7 @@ import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentAllMapper;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentOneMapper;
-import weilai.team.officialWebSiteApi.service.community.CommunityTagPostRelationsService;
+import weilai.team.officialWebSiteApi.service.community.impl.CommunityTagPostRelationsServiceImpl;
 import weilai.team.officialWebSiteApi.service.message.sendMessage.MessageProducer;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 
@@ -70,7 +70,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     @Resource
     private FileService fileService;
     @Resource
-    private CommunityTagPostRelationsService communityTagPostRelationsService;
+    private CommunityTagPostRelationsServiceImpl communityTagPostRelationsService;
     @Resource
     private CommunityTagPostRelationsMapper communityTagPostRelationsMapper;
     @Resource
@@ -294,27 +294,28 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //再添加图片
         List<MultipartFile> images = postDto.getPostImages();
         //如果图片数量大于9，返回图片数量超出限制
-        if (images.size() >= 9) {
+         if(images!=null&&images.size() >= 9){
             return ResponseResult.IMAGE_OUT_LIMIT;
         }
-        for (MultipartFile image : images) {
-            PostImages postImages = new PostImages();
-            postImages.setPostId(postDto.getId());
-            //如果文件类型不正确，返回文件类型错误
-            if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
-               continue;
-            }
-            String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
-            postImages.setImageUrl(imageUrl);
-            //保存到数据库
-            postImagesMapper.insert(postImages);
-        }
-
+         if(images!=null){
+             for (MultipartFile image : images) {
+                 PostImages postImages = new PostImages();
+                 postImages.setPostId(postDto.getId());
+                 //如果文件类型不正确，返回文件类型错误
+                 if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
+                     continue;
+                 }
+                 String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
+                 postImages.setImageUrl(imageUrl);
+                 //保存到数据库
+                 postImagesMapper.insert(postImages);
+             }
+         }
         //修改标签
         //1.查询修改传过来的标签
         List<String> postTags = postDto.getPostTags();
         //2.删除帖子对应的标签
-
+        communityTagPostRelationsService.deleteByPostId(postDto.getId());
         //3.添加新的标签
         String[] tags = postTags.toArray(new String[0]);
         communityTagPostRelationsService.addTagById(postDto.getId(), tags);
@@ -332,7 +333,15 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     @Override
     public ResponseResult<?>  pageQuery(PageQueryDto pageQueryDto,HttpServletRequest request) {
          //调用定时任务跟新数据库和redis
-      pageTask.task();
+         pageTask.task();
+         //如果页码为空则默认为第一页
+         if (pageQueryDto.getPage()==null){
+             pageQueryDto.setPage(1);
+         }
+         //如果每页条数为空则默认为5条
+         if(pageQueryDto.getPageSize()==null){
+             pageQueryDto.setPageSize(5);
+         }
         Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
         // 查询到的该页数据
         List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getTitle(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime());
