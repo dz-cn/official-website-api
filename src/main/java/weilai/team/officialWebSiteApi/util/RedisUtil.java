@@ -5,7 +5,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
-import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
+import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
+
 import javax.annotation.Resource;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -141,7 +142,14 @@ public class RedisUtil {
     }
 
 
-    public List<MessageDTO> getMessageFromRedis(String ZSetName,int page,int size) {
+    /**
+     * 分页获取redis中的数据
+     * @param ZSetName
+     * @param page
+     * @param size
+     * @return
+     */
+    public List<MessageVO> getMessageFromRedis(String ZSetName, int page, int size) {
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
 
@@ -153,18 +161,69 @@ public class RedisUtil {
         // 获取指定 setName 的所有数据，按时间戳排序，获取最新的 15 条数据
         Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);  // 获取最新的 15 条数据
 
-        List<MessageDTO> messageDTOS = new ArrayList<>();
+        List<MessageVO> messageVOS = new ArrayList<>();
 
         if (dataSet != null) {
             // 遍历 Redis 中的所有数据
             for (String jsonString : dataSet) {
                 // 将 JSON 字符串反序列化为 MessageDTO 对象
-                MessageDTO messageDTO = JSON.parseObject(jsonString, MessageDTO.class);
-                messageDTOS.add(messageDTO);
+                MessageVO messageVO = JSON.parseObject(jsonString, MessageVO.class);
+                messageVOS.add(messageVO);
             }
         }
 
-        return messageDTOS;
+        return messageVOS;
+    }
+
+    /**
+     * 删除ZSet
+     * @param ZSetName ZSet名字
+     */
+    public void deleteAllMessageFromRedis(String ZSetName){
+        redis.delete(ZSetName);
+    }
+
+    /**
+     * 从redis中删除一条信息
+     * @param ZSetName 名字
+     * @param messageVO 信息
+     */
+    public void deleteOneMessage(String ZSetName, MessageVO messageVO){
+        // 获取 Redis 的 Sorted Set 操作接口
+        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
+        // 从 Sorted Set 中移除该成员
+        zSetOps.remove(ZSetName, JSON.toJSONString(messageVO));
+    }
+
+    /**
+     * 信息数量增加
+     * @param stringName 名字
+     */
+    public void incrementMessageCount(String stringName) {
+        // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
+        redis.opsForValue().setIfAbsent(stringName, "0");
+        redis.opsForValue().increment(stringName, 1);
+    }
+
+    /**
+     * 将未读数量变为0
+     * @param stringName 名字
+     */
+    public void markMessageAsRead(String stringName){
+        // 使用 getAndSet 方法，原子性地获取当前值并设置为 0
+         redis.opsForValue().getAndSet(stringName, "0");
+    }
+
+    /**
+     * 获取信息数量
+     * @param stringName 名字
+     * @return
+     */
+    public int getMessageCount(String stringName){
+        // 从Redis中获取未读消息数量
+        String countStr = redis.opsForValue().get(stringName);
+        // 将获取的字符串转换为整数，如果为 null 则返回 0
+        return countStr != null ? Integer.parseInt(countStr) : 0;
     }
 
 

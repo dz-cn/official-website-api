@@ -6,10 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.config.message.RabbitMQConfig;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
-import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
+import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
 import weilai.team.officialWebSiteApi.util.RedisUtil;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.annotation.Resource;
 
@@ -36,29 +35,40 @@ public class MessageProducer {
      * 给某个用户发送信息
      * @param message
      */
-    public ResponseResult<?> sendToUser(Message message) {
-        int type=message.getMessageType();
+    public boolean sendToUser(Message message) {
+        int messageType=message.getMessageType();
+        Long receiverId=message.getReceiverId();
         //插入mysql数据库
         int n=messageMapper.insert(message);
-        MessageDTO messageDTO=new MessageDTO(message);
+        MessageVO messageVO=new MessageVO(message);
+        //存入redis中
         String ZSetName ="";
-        switch (type){
+        String stringName1="";
+        String stringName2="";
+        switch (messageType){
             case 1:
             case 2:
-                ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+message.getReceiverId();
+                ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+                stringName1=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                stringName2=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+
                 break;
             case 3:
                 //插入redis
-                ZSetName =REDIS_COMMENT_PREFIX+message.getReceiverId();
+                ZSetName =REDIS_COMMENT_PREFIX+receiverId;
+                stringName1=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
+                stringName2=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                 break;
 
         }
-        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,messageDTO,MESSAGE_OUT_TIME);
+        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,messageVO,MESSAGE_OUT_TIME);
+        redisUtil.incrementMessageCount(stringName1);
+        redisUtil.incrementMessageCount(stringName2);
         if(n==1 && a){
             rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "user", message);
-            return ResponseResult.OK;
+            return true;
         }else {
-            return ResponseResult.FAILED_TO_SEND;
+            return false;
         }
 
     }

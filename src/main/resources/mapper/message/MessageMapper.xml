@@ -15,7 +15,7 @@
             <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
     </resultMap>
 
-    <resultMap id="MessageDTO" type="weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO">
+    <resultMap id="MessageVO" type="weilai.team.officialWebSiteApi.entity.message.VO.MessageVO">
         <id property="messageId" column="message_id" jdbcType="BIGINT"/>
         <result property="senderId" column="sender_id" jdbcType="BIGINT"/>
         <result property="postId" column="post_id" jdbcType="BIGINT"/>
@@ -28,35 +28,39 @@
         created_at
     </sql>
 
-    <select id="selectCommentByReceiverId" resultMap="MessageDTO">
+    <select id="selectMessageByReceiverId" resultMap="MessageVO">
         select message_id, sender_id , post_id , receiver_id
         from message
-        where receiver_id=#{receiverId} and message_type=3 and status!=2
+        where receiver_id=#{receiverId} and message_type=#{messageType}
     </select>
 
-    <select id="getNotReadCommentCountByReceiverId" resultType="int">
+    <select id="selectMessageByMessageId" resultMap="BaseResultMap">
+        select message_id, sender_id , post_id , receiver_id,message_type
+        from message
+        where message_id=#{messageId}
+    </select>
+
+    <select id="getNotReadMessageCountByMessageType" resultType="int">
         select count(*)
         from message
-        where receiver_id=#{receiverId} and message_type=3 and status=0
+        where receiver_id=#{receiverId} and message_type=#{messageType} and status=0
     </select>
 
-    <update id="markUnreadCommentsAsRead">
+    <update id="markUnreadMessagesAsReadByMessageType">
         UPDATE message
         SET status = 1
-        WHERE receiver_id = #{receiverId} AND message_type = 3 AND status = 0
+        WHERE receiver_id = #{receiverId} AND message_type = #{messageType} AND status = 0
     </update>
     
-    <update id="softDeleteAllComments">
-        UPDATE message
-        SET status = 2
-        WHERE receiver_id = #{receiverId} AND message_type = 3 AND status != 2
-    </update>
+    <delete id="deleteAllMessagesByMessageType">
+        delete message
+        WHERE receiver_id = #{receiverId} AND message_type = #{messgeType}
+    </delete>
 
-    <update id="softDeleteMessageByMessageId">
-        UPDATE message
-        SET status = 2
+    <delete id="deleteMessageByMessageId">
+        delete message
         WHERE message_id=#{messageId}
-    </update>
+    </delete>
     
     <select id="getReceiverIdByMessageId" resultType="long">
         select receiver_id
@@ -64,6 +68,15 @@
         where message_id=#{messageId}
     </select>
 
+    <select id="getMessageFromTimeStamp" resultMap="MessageVO">
+        select message_id, sender_id, post_id, receiver_id
+        from message
+        where receiver_id = #{receiverId}
+        and message_type = #{messageType}
+        and create_time > #{timeStamp}
+        order by create_time desc
+        limit #{limit}
+    </select>
 
 
 

@@ -58,4 +58,12 @@ public class Message implements Serializable {
 
     @TableField(exist = false)
     private static final long serialVersionUID = 41645621321236L;
+
+    public Message(Long senderId, Long receiverId, Long postId, Integer messageType, String content) {
+        this.senderId = senderId;
+        this.receiverId = receiverId;
+        this.postId = postId;
+        this.messageType = messageType;
+        this.content = content;
+    }
 }
