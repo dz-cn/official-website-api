@@ -25,4 +25,12 @@
             delete_flag
         </if>
     </sql>
+
+    <select id="selectAllByUseId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from user_course
+        where
+        use_id = #{useId,jdbcType=NUMERIC}
+    </select>
 </mapper>
