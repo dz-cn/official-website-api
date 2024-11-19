@@ -64,6 +64,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> DELETE_COLLECTION_FAIL = new ResponseResult<>(2017,"删除收藏失败","");
     public static final ResponseResult<?> LIKED_COLLECTION=new ResponseResult<>(2018,"您已点赞","");
     public static final ResponseResult<?> IMAGE_OUT_LIMIT=new ResponseResult<>(2019,"图片数量超出限制","");
+    public static final ResponseResult<?> NO_PERMISSION_POST=new ResponseResult<>(2020,"您没有发布公告的权限","");
 
 
 

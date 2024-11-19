@@ -25,8 +25,8 @@ public class PostTask {
         postService.keyViewCountSet.forEach(key->{
             if (redisUtil.isExist(key)){
                 Integer viewCount = redisUtil.getRedisObject(key, Integer.class);
-                Long id = Long.parseLong(key.split(":")[1]);
-                postMapper.updateViewCountById(viewCount,id);
+                Long postId = Long.parseLong(key.split(":")[1]);
+                postMapper.updateViewCountById(viewCount,postId);
                 redisUtil.deleteRedis(key);
             }
         });

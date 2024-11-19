@@ -3,10 +3,13 @@ package weilai.team.officialWebSiteApi.service.post.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DO.UserCollect;
+import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.task.PostTask;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
 import javax.annotation.Resource;
@@ -23,9 +26,13 @@ import java.util.List;
 public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserCollect>
     implements UserCollectService{
     @Resource
+    private PostMapper postMapper;
+    @Resource
     private UserCollectMapper userCollectMapper;
     @Resource
     private UserUtil userUtil;
+    @Resource
+    private PostTask postTask;
     /**
      * 收藏帖子
      * @param id
@@ -39,10 +46,15 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         if (userInfo==null){
             return ResponseResult.Unauthorized;
         }
-       Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
+        Post post = postMapper.selectPostById(id);
+        //如果查询不到该帖子则返回帖子不存在
+        if (post==null){
+            return ResponseResult.POST_ID_ISNULL;
+        }
+        Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
         //未点赞
         if (flag!=null&&flag==1){
-            return userCollectMapper.addCollect(userInfo.getId(), id)?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
+            return userCollectMapper.addCollect(userInfo.getId(), id)>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
         }
         //已点赞
         if(flag!=null&&flag==0){
@@ -58,6 +70,10 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         //放入点赞的用户的id
         userCollect.setUserId(userInfo.getId());
         row = userCollectMapper.insert(userCollect);
+        }
+        if (row >0){
+             //调用定时任务跟新数据库和redis
+            postTask.task();
         }
         return row>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
     }

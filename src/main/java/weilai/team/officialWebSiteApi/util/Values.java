@@ -48,6 +48,7 @@ public final class Values {
 
     //帖子
     public static final Long POST_OUT_TIME1=60*60*24*1000*3L; //3天后过期
+    public static final int MIN_USER_GRADE=2023;
     public static final Long POST_OUT_TIME2=60*1000L;//一分钟后过期
     public static final Long POST_ID=10000000000L;
     public static final String KEY_POST_VO="postVo:";
