@@ -3,6 +3,7 @@ package weilai.team.officialWebSiteApi.mapper.post;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
@@ -63,6 +64,13 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param type
      */
     List<UserPostVo> selectUserPostList(Long userId,Integer type);
+
+    /**
+     * 根据用户id查询用户曾发过的帖子id
+     * @param uid
+     * @return
+     */
+    Long[] selectPostIdsByUid(@Param("uid") Long uid);
 }
 
 

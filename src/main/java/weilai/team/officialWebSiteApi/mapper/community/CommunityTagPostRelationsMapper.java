@@ -41,6 +41,8 @@ public interface CommunityTagPostRelationsMapper extends BaseMapper<CommunityTag
      * 查询这篇文章的标签数目
      */
     int selectCountByPostId(@Param("postId")Long postId);
+
+    void deleteByTid(@Param("tid")Long tid);
 }
 
 

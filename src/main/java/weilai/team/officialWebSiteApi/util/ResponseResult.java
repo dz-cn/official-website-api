@@ -10,7 +10,6 @@ import java.util.Map;
 public class ResponseResult<T>{
 
 
-
     private final Integer code; //状态码
 
     private final String message;  //信息
@@ -80,7 +79,7 @@ public class ResponseResult<T>{
      */
     public static final ResponseResult<?> ADD_SUCCESS=new ResponseResult<>(5000,"帖子标签添加成功","");
     public static final ResponseResult<?> ADD_FAILURE=new ResponseResult<>(5003,"帖子标签添加失败，已添加过该标签","");
-    public static final ResponseResult<?> ADD_FAIL = new ResponseResult<>(5005,"添加的标签不能超过5个","");
+    public static final ResponseResult<?> ADD_FAIL = new ResponseResult<>(5005,"添加的标签不能超过7个","");
     public static final ResponseResult<?> DELETE_SUCCESS =new ResponseResult<>(5006,"帖子标签删除成功","");
     public static final ResponseResult<?> DELETE_FAILURE =new ResponseResult<>(5008,"帖子标签删除失败","");
     public static final ResponseResult<?> TAG_NOT_FOUND =new ResponseResult<>(5009,"未找到需要删除的标签","");
