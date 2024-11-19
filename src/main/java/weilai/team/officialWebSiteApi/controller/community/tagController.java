@@ -29,7 +29,8 @@ public class tagController {
     CommunityTagService communityTagService;
     @Resource
     CommunityTagPostRelationsService communityTagPostRelationsService;
-
+    @Resource
+    UserUtil userUtil;
 
     /**
      * 根据帖子的id给帖子添加标签
@@ -55,12 +56,17 @@ public class tagController {
 
     /**
      * 根据用户使用过的标签进行推荐
-     * @param PostIds  帖子id
      * @return  推荐的标签
      */
     @GetMapping("/recommend")
-    public ResponseResult<?> recommend(@RequestParam Long[] PostIds){
-        return  communityTagPostRelationsService.recommendByUserId(PostIds);
+    public ResponseResult<?> recommend(HttpServletRequest request){
+        User userInfo =userUtil.getUserInfo(request);
+        if (userInfo!=null) {
+            Long uid = userInfo.getId();
+            return  communityTagPostRelationsService.recommendByUserId(uid);
+        }else{
+            return ResponseResult.Unauthorized;
+        }
 
     }
 

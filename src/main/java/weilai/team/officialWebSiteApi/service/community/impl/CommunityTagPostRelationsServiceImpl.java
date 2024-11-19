@@ -3,9 +3,11 @@ package weilai.team.officialWebSiteApi.service.community.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTag;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
+import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.service.community.CommunityTagPostRelationsService;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 import org.springframework.stereotype.Service;
@@ -27,7 +29,8 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
     CommunityTagPostRelationsMapper communityTagPostRelationsMapper;
     @Resource
     CommunityTagMapper communityTagMapper;
-
+    @Resource
+    PostMapper postMapper;
 
 
 
@@ -46,9 +49,9 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             logger.info("addTagById called with postId: {} and tagNames: {}", postId, Arrays.toString(tagNames));
             //首先，通过postId查询这篇文章的标签数目，如果标签数目大于5，则不被允许继续添加标签
             int count=communityTagPostRelationsMapper.selectCountByPostId(postId);
-            if (count>=5){
+            if (count>=7||count+tagNames.length>=7){
                 return ResponseResult.ADD_FAIL;
-            }else {
+            }else{
                 // 查找或创建标签
                 for (String tagName : tagNames) {
                     CommunityTag communityTag = communityTagMapper.findByName(tagName);
@@ -98,7 +101,6 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             logger.error("Invalid parameters: postId={}, tagName={}", postId, tagName);
             return ResponseResult.PARAM_ERROR;
         }
-
         try {
             // 根据标签名称查找标签id
             CommunityTag communityTag = communityTagMapper.findByName(tagName);
@@ -128,48 +130,42 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
     }
     /**
      * 根据用户使用过的标签进行推荐
-     * @param  postIds  帖子id
+     * @param  uid  当前登录的用户id
      * @return  推荐的标签
      */
     @Override
-    public ResponseResult<?> recommendByUserId(Long[] postIds) {
-        List<Long> totalTagIds = new ArrayList<>();
-        Set<String> tagNames = new LinkedHashSet<>(); // 使用LinkedHashSet以保持顺序并避免重复
-        List<String> hotTagNames = communityTagMapper.findRecommend();
+    public ResponseResult<List<String>> recommendByUserId(Long uid) {
+        List<Long> collectedTagIds = new ArrayList<>();
+        Set<String> tagNames = new LinkedHashSet<>();
+        List<String> hotTagNames = communityTagMapper.findRecommend(); // 假设这里不会返回null
 
-        // 遍历帖子ID数组
-        for (Long postId : postIds) {
-            // 记录日志：开始查找帖子ID对应的标签ID
-            logger.info("开始查找帖子ID {} 对应的标签ID", postId);
-
-            // 获取当前帖子ID对应的标签ID列表
-            List<Long> tempTagIds = communityTagPostRelationsMapper.findTagIds(postId);
-
-            // 记录日志：找到的标签ID数量
-            logger.info("帖子ID {} 找到了 {} 个标签ID", postId, tempTagIds.size());
-
-            // 将标签ID列表添加到总标签ID列表中（去重可以在数据库查询层面或后续处理）
-            totalTagIds.addAll(tempTagIds);
+        Long[] postIds = postMapper.selectPostIdsByUid(uid);
+        if (postIds != null) {
+            for (Long postId : postIds) {
+                logger.info("Start looking for the tag ID corresponding to the post ID {}", postId);
+                List<Long> tempTagIds = communityTagPostRelationsMapper.findTagIds(postId);
+                if (tempTagIds != null) {
+                    logger.info("Post ID {} found {} Tag IDs", postId, tempTagIds.size());
+                    collectedTagIds.addAll(tempTagIds);
+                } else {
+                    logger.warn("No tag IDs found for post ID {}", postId);
+                }
+            }
+        } else {
+            logger.warn("No post IDs found for user ID {}", uid);
         }
-
-        // 根据总标签ID列表获取标签名，并添加到tagNames集合中（自动去重）
-        for (Long totalTagId : totalTagIds) {
-            String tagName = communityTagMapper.findById(totalTagId);
-            tagNames.add(tagName); // LinkedHashSet会自动处理重复项
+        for (Long tagId : collectedTagIds) {
+            String tagName = communityTagMapper.findById(tagId);
+            if (tagName != null) { // 假设findById不会返回null，或者应该处理null情况
+                tagNames.add(tagName);
+            }
         }
-
-        // 将热门标签添加到tagNames集合中（如果热门标签不在totalTagIds中，则会被添加；如果已存在，则不会重复添加）
         tagNames.addAll(hotTagNames);
-
-        // 记录日志：返回响应结果前的总标签名数量（注意这里统计的是不重复的数量）
-        logger.info("总共找到了 {} 个不重复的标签名用于推荐", tagNames.size());
-
-        // 将Set转换为List（如果需要List作为返回类型的话，通常用于前端展示等场景）
+        logger.info("A total of {} unique tag names were found for recommendations", tagNames.size());
         List<String> finalTagNames = new ArrayList<>(tagNames);
-
-        // 返回响应结果，这里假设ResponseResult.RECOMMEND_SUCCESS是一个成功的响应实例，并且put方法用于添加数据
-        return ResponseResult.RECOMMEND_SUCCESS.put(finalTagNames);
+        return ResponseResult.RECOMMEND_SUCCESS.put(finalTagNames); // 假设这里泛型已经正确指定为List<String>
     }
+
     /**
      * 关联帖子列表
      * @param tagName 标签名称
@@ -187,7 +183,6 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             logger.warn("No TID found for tag name: {}", tagName);
             return ResponseResult.FAIL_FIND_POST.put("No tag found with name: " + tagName);
         }
-
         // 根据tid获取到对应的postid
         List<Long> postIds = communityTagPostRelationsMapper.findPostIdByTid(tid);
 
@@ -196,12 +191,9 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             logger.warn("No posts found for TID: {}", tid);
             return ResponseResult.FAIL_FIND_POST.put("No posts found for tag with TID: " + tid);
         }
-
         // 根据postId获取所有的与该标签相关的帖子
-
         // 记录成功找到的文章ID
         logger.info("Found {} posts for tag name: {}", postIds.size(), tagName);
-
         // 返回响应结果，包含找到的文章ID
         return ResponseResult.FIND_POST.put(postIds);
     }
@@ -229,7 +221,18 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             return ResponseResult.LABILE_FILE.put(error);
         }
     }
-
+/**
+ * 根据帖子id删除对应的标签
+ */
+public ResponseResult<?> deleteByPostId(Long postId) {
+  List<Long>tids= communityTagPostRelationsMapper.findTagIds(postId);
+    for (Long tid : tids) {
+        communityTagPostRelationsMapper.deleteByTid(tid);
+        //更新使用次数
+        communityTagMapper.updateUsesByTid(tid);
+    }
+    return ResponseResult.DELETE_SUCCESS;
+}
 }
 
 
