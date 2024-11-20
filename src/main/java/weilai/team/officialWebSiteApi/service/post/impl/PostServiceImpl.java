@@ -23,6 +23,7 @@ import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 import weilai.team.officialWebSiteApi.mapper.post.LikeRecordMapper;
@@ -50,13 +51,13 @@ import java.util.List;
 
 
 /**
-* @author 杜昱徵
-* @description 针对表【post(用户发的贴子内容)】的数据库操作Service实现
-* @createDate 2024-11-11 17:01:02
-*/
+ * @author 杜昱徵
+ * @description 针对表【post(用户发的贴子内容)】的数据库操作Service实现
+ * @createDate 2024-11-11 17:01:02
+ */
 @Service
 public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
-    implements PostService{
+        implements PostService {
     @Resource
     private PostMapper postMapper;
     @Resource
@@ -87,63 +88,64 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     private PostTask pageTask;
     @Resource
     private MessageProducer messageProducer;
+    @Resource
+    private UserMapper userMapper;
+    ;
+
     /**
      * 发布帖子
-     * @param postDto
      *
+     * @param postDto
      */
     @Transactional
     @Override
     public ResponseResult<?> put(PostDto postDto, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
-        if (userInfo==null){
+        if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
         //设置公告权限只有大二机以上的可以发布公告
-        if(postDto.getType()==2){
+        if (postDto.getType() == 2) {
             //将奶奶级转换为数字
             int grade = Integer.parseInt(userInfo.getGrade());
             //如果当前用户不是大二及以上年纪的学生，则返回权限不足
-            if(grade<Values.MIN_USER_GRADE){
+            if (grade < Values.MIN_USER_GRADE) {
                 return ResponseResult.NO_PERMISSION_POST;
             }
         }
         Post post = new Post();
-        if (postDto.getPostAbstract().length()>100){
+        if (postDto.getPostAbstract().length() > 100) {
             //如果概要大于100个字，则截取前100个字作为概要
-            postDto.setPostAbstract(postDto.getPostAbstract().substring(0,100));
-        }
-        else if (postDto.getPostAbstract().length()==0){
+            postDto.setPostAbstract(postDto.getPostAbstract().substring(0, 100));
+        } else if (postDto.getPostAbstract().length() == 0) {
             //如果帖子的总字数小于100，则将帖子的总字数作为概要
-            if (postDto.getPostTxt().length()<=100){
+            if (postDto.getPostTxt().length() <= 100) {
                 postDto.setPostAbstract(postDto.getPostTxt());
-            }
-            else{
+            } else {
                 //如果前端未传来帖子概要则取帖子的前100个字作为概要
                 postDto.setPostAbstract(postDto.getPostTxt().substring(0, 100));
             }
         }
         //用BeanUtils 将postDto中的属性复制到post中
-        BeanUtils.copyProperties(postDto,post);
+        BeanUtils.copyProperties(postDto, post);
         post.setPostTime(LocalDateTime.now());
         //获取用户id
         post.setUserId(userInfo.getId());
-         int row = postMapper.insert(post);
-        Long postId=post.getId();
+        int row = postMapper.insert(post);
+        Long postId = post.getId();
         //添加图片
         List<MultipartFile> images = postDto.getImages();
         //如果图片数量大于9，返回图片数量超出限制
-        if(images!=null&&images.size() >= 9){
+        if (images != null && images.size() >= 9) {
             return ResponseResult.IMAGE_OUT_LIMIT;
         }
-        if (images!=null){
+        if (images != null) {
             for (MultipartFile image : images) {
                 PostImages postImages = new PostImages();
                 postImages.setPostId(postId);
                 //如果文件类型不正确，返回文件类型错误
-                if(!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE))
-                {
+                if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
                     continue;
                 }
                 String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
@@ -153,32 +155,34 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             }
         }
         //公告不添加标签
-        if(postDto.getType()!=2){
+        if (postDto.getType() != 2) {
             //添加标签
             String[] tags = postDto.getTags();
-            communityTagPostRelationsService.addTagById(postId,tags);
+            communityTagPostRelationsService.addTagById(postId, tags);
         }
-        return row>0?ResponseResult.POST_PUT_SUCCESS:ResponseResult.POST_PUT_FAIL;
+        return row > 0 ? ResponseResult.POST_PUT_SUCCESS : ResponseResult.POST_PUT_FAIL;
     }
+
     /**
      * 软删除帖子
+     *
      * @param id
      */
     @Override
-    public ResponseResult<?> deletePostById(Long id,HttpServletRequest request) {
+    public ResponseResult<?> deletePostById(Long id, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
-        if (userInfo==null){
+        if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
         //得到post对象
         Post post = postMapper.selectPostById(id);
         //如果查询不到该帖子则返回帖子id不存在
-        if (post==null){
+        if (post == null) {
             return ResponseResult.POST_ID_ISNULL;
         }
         //如果发布者id和当前用户id不相等则返回删除失败
-        if (!post.getUserId().equals(userInfo.getId())){
+        if (!post.getUserId().equals(userInfo.getId())) {
             return ResponseResult.POST_DELETE_FAIL;
         }
         //删除帖子的图片
@@ -187,71 +191,79 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         post.setDeleteFlag(1);
         //保存到数据库
         int row = postMapper.updateById(post);
-        boolean flag = row>0;
-        if (flag){
+        boolean flag = row > 0;
+        if (flag) {
             //调用定时任务跟新数据库和redis
-          pageTask.task();
+            pageTask.task();
         }
-        return flag?ResponseResult.POST_DELETE_SUCCESS:ResponseResult.POST_DELETE_FAIL;
+        return flag ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
+
     /**
      * 查看帖子的详细信息
+     *
      * @param id
      * @return
-     *
      */
     @Override
-    public ResponseResult<?> getOnePost(Long id,HttpServletRequest request) {
+    public ResponseResult<?> getOnePost(Long id, HttpServletRequest request) {
         //查看该帖子是否点赞
         Boolean like = this.isLike(id, request);
         //查看该帖子是否收藏
         Boolean collect = userCollectService.isCollect(id, request);
-        PostVo postVo =null;
-        boolean isExist = redisUtil.isExist(Values.KEY_POST_VO+id);
+        PostVo postVo = null;
+        boolean isExist = redisUtil.isExist(Values.KEY_POST_VO + id);
         //如果不存在就查询数据库
-        if (!isExist){
+        if (!isExist) {
             //获取一条帖子的详细信息
-             postVo = postMapper.getById(id);
-             if(postVo==null){
-                 return ResponseResult.POST_ID_ISNULL;
-             }
-            //每访问一次访问量加1
-             postVo.setViewCount(postVo.getViewCount()+1);
-            //设置有效期为3天
-            redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO+id,postVo, Values.POST_OUT_TIME1);
-        }else{
-            //如果存在就直接从redis中获取数据
-            postVo=(PostVo) redisUtil.getRedisObject(Values.KEY_POST_VO+id,PostVo.class);
-            postVo.setViewCount(postVo.getViewCount()+1);
-            redisUtil.setRedisObject(Values.KEY_POST_VO+id,postVo);
-        }
-        //储存到set中方便进行定时任务
-           keyPostVoSet.add(Values.KEY_POST_VO+id);
-         //添加图片
-            List<String> images = postImagesMapper.getImagesByPostId(id);
-            postVo.setPostImg(images);
-            postVo.setIsLike(like);
-            postVo.setIsCollect(collect);
-            //显示标签
-            List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(id);
-            List<String> tagNames = new ArrayList<>();
-           for (Long tagId : tagIds) {
-               String tagName = communityTagMapper.findById(tagId);
-               tagNames.add(tagName);
+            postVo = postMapper.getById(id);
+            if (postVo == null) {
+                return ResponseResult.POST_ID_ISNULL;
             }
-           postVo.setPostTags(tagNames);
+            //每访问一次访问量加1
+            postVo.setViewCount(postVo.getViewCount() + 1);
+            //设置有效期为3天
+            redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, postVo, Values.POST_OUT_TIME1);
+        } else {
+            //如果存在就直接从redis中获取数据
+            postVo = (PostVo) redisUtil.getRedisObject(Values.KEY_POST_VO + id, PostVo.class);
+            postVo.setViewCount(postVo.getViewCount() + 1);
+            redisUtil.setRedisObject(Values.KEY_POST_VO + id, postVo);
+        }
+        //添加用户信息
+        Long userId = postVo.getUserId();
+        //获取发布帖子de用户信息
+        User user = userMapper.selectById(userId);
+        //添加用户头像和昵称
+        postVo.setHeadPortrait(user.getHeadPortrait());
+        postVo.setName(user.getName());
+        //储存到set中方便进行定时任务
+        keyPostVoSet.add(Values.KEY_POST_VO + id);
+        //添加图片
+        List<String> images = postImagesMapper.getImagesByPostId(id);
+        postVo.setPostImg(images);
+        postVo.setIsLike(like);
+        postVo.setIsCollect(collect);
+        //显示标签
+        List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(id);
+        List<String> tagNames = new ArrayList<>();
+        for (Long tagId : tagIds) {
+            String tagName = communityTagMapper.findById(tagId);
+            tagNames.add(tagName);
+        }
+        postVo.setPostTags(tagNames);
         //获取评论数
         //多级评论数
         Integer commentCount = postCommentAllMapper.selectCommentCount(id);
-        if (commentCount==null){
-            commentCount=0;
+        if (commentCount == null) {
+            commentCount = 0;
         }
         //一级评论数
         Integer OneCount = commentOneMapper.selectCountByPostId(id);
-        if (OneCount==null){
-            OneCount=0;
+        if (OneCount == null) {
+            OneCount = 0;
         }
-        postVo.setCommentCount(OneCount+commentCount);
+        postVo.setCommentCount(OneCount + commentCount);
         //获取点赞量
         Integer likeCount = likeRecordMapper.selectCountByPostId(id);
         //获取收藏量
@@ -259,25 +271,26 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         postVo.setCollectCount(collectCount);
         postVo.setLikeCount(likeCount);
         //将访问量添加到redis中
-        redisUtil.setRedisObject(Values.KEY_VIEW_COUNT+id,postVo.getViewCount());
-        keyViewCountSet.add(Values.KEY_VIEW_COUNT+id);
+        redisUtil.setRedisObject(Values.KEY_VIEW_COUNT + id, postVo.getViewCount());
+        keyViewCountSet.add(Values.KEY_VIEW_COUNT + id);
         //如果访问量大于等于10000则更新数据库
         Integer redisObject = redisUtil.getRedisObject(Values.KEY_VIEW_COUNT + id, Integer.class);
-        if(redisObject%10000 ==0){
-            postMapper.updateViewCountById(postVo.getViewCount(),id);
+        if (redisObject % 10000 == 0) {
+            postMapper.updateViewCountById(postVo.getViewCount(), id);
             //更新完数据库后删除redis中的数据
-            redisUtil.deleteRedis(Values.KEY_VIEW_COUNT+id);
-            redisUtil.deleteRedis(Values.KEY_POST_VO+id);
+            redisUtil.deleteRedis(Values.KEY_VIEW_COUNT + id);
+            redisUtil.deleteRedis(Values.KEY_POST_VO + id);
         }
         return ResponseResult.GET_POST_SUCCESS.put(postVo);
     }
+
     /**
      * 根据id修改帖子的信息
-     * @param postDto
      *
+     * @param postDto
      */
     @Override
-    public ResponseResult<?> updatePostById(UpdatePostDto postDto,HttpServletRequest request) {
+    public ResponseResult<?> updatePostById(UpdatePostDto postDto, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
         if (userInfo == null) {
@@ -294,23 +307,23 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //再添加图片
         List<MultipartFile> images = postDto.getPostImages();
         //如果图片数量大于9，返回图片数量超出限制
-         if(images!=null&&images.size() >= 9){
+        if (images != null && images.size() >= 9) {
             return ResponseResult.IMAGE_OUT_LIMIT;
         }
-         if(images!=null){
-             for (MultipartFile image : images) {
-                 PostImages postImages = new PostImages();
-                 postImages.setPostId(postDto.getId());
-                 //如果文件类型不正确，返回文件类型错误
-                 if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
-                     continue;
-                 }
-                 String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
-                 postImages.setImageUrl(imageUrl);
-                 //保存到数据库
-                 postImagesMapper.insert(postImages);
-             }
-         }
+        if (images != null) {
+            for (MultipartFile image : images) {
+                PostImages postImages = new PostImages();
+                postImages.setPostId(postDto.getId());
+                //如果文件类型不正确，返回文件类型错误
+                if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
+                    continue;
+                }
+                String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
+                postImages.setImageUrl(imageUrl);
+                //保存到数据库
+                postImagesMapper.insert(postImages);
+            }
+        }
         //修改标签
         //1.查询修改传过来的标签
         List<String> postTags = postDto.getPostTags();
@@ -319,45 +332,57 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //3.添加新的标签
         String[] tags = postTags.toArray(new String[0]);
         communityTagPostRelationsService.addTagById(postDto.getId(), tags);
-            //创建一个post对象
-            Post post = new Post();
-            //将postDto中的属性复制到post中
-            BeanUtils.copyProperties(postDto, post);
-            return postMapper.updateById(post) > 0 ? ResponseResult.UPDATE_SUCCESS : ResponseResult.UPDATE_FAIL;
+        //创建一个post对象
+        Post post = new Post();
+        //将postDto中的属性复制到post中
+        BeanUtils.copyProperties(postDto, post);
+        return postMapper.updateById(post) > 0 ? ResponseResult.UPDATE_SUCCESS : ResponseResult.UPDATE_FAIL;
     }
+
     /**
      * 分页条件查询帖子列表
-     * @param pageQueryDto
      *
+     * @param pageQueryDto
      */
     @Override
-    public ResponseResult<?>  pageQuery(PageQueryDto pageQueryDto,HttpServletRequest request) {
-         //调用定时任务跟新数据库和redis
-         pageTask.task();
-         //如果页码为空则默认为第一页
-         if (pageQueryDto.getPage()==null){
-             pageQueryDto.setPage(1);
-         }
-         //如果每页条数为空则默认为5条
-         if(pageQueryDto.getPageSize()==null){
-             pageQueryDto.setPageSize(5);
-         }
+    public ResponseResult<?> pageQuery(PageQueryDto pageQueryDto, HttpServletRequest request) {
+        //调用定时任务跟新数据库和redis
+        pageTask.task();
+        //如果页码为空则默认为第一页
+        if (pageQueryDto.getPage() == null) {
+            pageQueryDto.setPage(1);
+        }
+        //如果每页条数为空则默认为5条
+        if (pageQueryDto.getPageSize() == null) {
+            pageQueryDto.setPageSize(5);
+        }
+        //如果类型为空则默认为帖子
+        if (pageQueryDto.getType() == null){
+            pageQueryDto.setType(1);
+        }
         Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
         // 查询到的该页数据
-        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getTitle(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime());
+        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getTitle(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime(), pageQueryDto.getType());
         for (PagePostVo postVo : postVos) {
+            //添加用户信息
+            Long userId = postVo.getUserId();
+            //获取发布帖子de用户信息
+            User user = userMapper.selectById(userId);
+            //添加用户头像和昵称
+            postVo.setHeadPortrait(user.getHeadPortrait());
+            postVo.setName(user.getName());
             //添加评论数
             //获取评论数
-           //多级评论数
-        Integer commentCount = postCommentAllMapper.selectCommentCount(postVo.getId());
-        if (commentCount==null){
-            commentCount=0;
-        }
-        //一级评论数
-        Integer OneCount = commentOneMapper.selectCountByPostId(postVo.getId());
-        if (OneCount==null){
-            OneCount=0;
-        }
+            //多级评论数
+            Integer commentCount = postCommentAllMapper.selectCommentCount(postVo.getId());
+            if (commentCount == null) {
+                commentCount = 0;
+            }
+            //一级评论数
+            Integer OneCount = commentOneMapper.selectCountByPostId(postVo.getId());
+            if (OneCount == null) {
+                OneCount = 0;
+            }
             postVo.setCommentCount(OneCount + commentCount);
             //查寻点赞数
             Integer likeCount = likeRecordMapper.selectCountByPostId(postVo.getId());
@@ -374,82 +399,90 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //显示标签
             List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(postVo.getId());
             List<String> tagNames = new ArrayList<>();
-           for (Long tagId : tagIds) {
-               String tagName = communityTagMapper.findById(tagId);
-               tagNames.add(tagName);
+            for (Long tagId : tagIds) {
+                String tagName = communityTagMapper.findById(tagId);
+                tagNames.add(tagName);
             }
-           postVo.setPostTags(tagNames);
+            postVo.setPostTags(tagNames);
         }
         page.setRecords(postVos);
         return ResponseResult.GET_POST_SUCCESS.put(page);
     }
+
     /**
      * 对帖子进行点赞
+     *
      * @param id
      */
     @Override
-    public ResponseResult<?> like(Long id,HttpServletRequest request) {
+    public ResponseResult<?> like(Long id, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
-        if (userInfo==null){
+        if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
         Post post = postMapper.selectPostById(id);
         //判断是否点过赞
         Integer flag = likeRecordMapper.getFlagByPostId(id, userInfo.getId());
         //已点赞取消点赞
-        if (flag != null&& flag==0){
+        if (flag != null && flag == 0) {
             Integer integer = likeRecordMapper.deleteByPostId(userInfo.getId(), id);
-            return integer>0?ResponseResult.UN_LIKE_SUCCESS:ResponseResult.UN_LIKE_FAIL;
+            return integer > 0 ? ResponseResult.UN_LIKE_SUCCESS : ResponseResult.UN_LIKE_FAIL;
         }
         //未点赞点赞
-        if (flag != null&& flag==1){
-             likeRecordMapper.addByPostId(userInfo.getId(),id);
-            Message message = new Message(userInfo.getId(), post.getUserId(), id,1, "点赞了您的帖子");
+        if (flag != null && flag == 1) {
+            likeRecordMapper.addByPostId(userInfo.getId(), id);
+            Message message = new Message(userInfo.getId(), post.getUserId(), id, 1, "点赞了您的博文");
             messageProducer.sendToUser(message);
             return ResponseResult.POST_LIKE_SUCCESS;
-        }else {
+        } else {
             //将点赞数据放到数据库中
             LikeRecord likeRecord = new LikeRecord();
             likeRecord.setUserId(userInfo.getId());
             likeRecord.setPostId(id);
             likeRecordMapper.insert(likeRecord);
-            Message message = new Message(userInfo.getId(), post.getUserId(), id,1, "点赞了您的帖子");
-             messageProducer.sendToUser(message);
+            Message message = new Message(userInfo.getId(), post.getUserId(), id, 1, "点赞了您的博文");
+            messageProducer.sendToUser(message);
         }
         return ResponseResult.POST_LIKE_SUCCESS;
     }
 
     /**
      * 用户发布的帖子（博客/公告/交流/头脑风暴）列表
+     *
      * @param request
      * @return
      */
     @Override
-    public ResponseResult<?> userPostList(Integer type,HttpServletRequest request) {
+    public ResponseResult<?> userPostList(Integer type, HttpServletRequest request) {
         //获取用户信息
         User userInfo = userUtil.getUserInfo(request);
-        if(userInfo==null){
+        if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
-         //调用定时任务跟新数据库和redis
-      pageTask.task();
+        //调用定时任务跟新数据库和redis
+        pageTask.task();
         //获取自己发布的帖子
-        List<UserPostVo> userPostVos = postMapper.selectUserPostList(userInfo.getId(),type);
+        List<UserPostVo> userPostVos = postMapper.selectUserPostList(userInfo.getId(), type);
         for (UserPostVo userPostVo : userPostVos) {
+            //添加用户头像和昵称
             userPostVo.setUserId(userInfo.getId());
+            userPostVo.setHeadPortrait(userInfo.getHeadPortrait());
+            userPostVo.setName(userInfo.getName());
+            //添加总条数
+            userPostVo.setTotal(userPostVos.size());
             //添加评论数
             //获取评论数
-           //多级评论数
-        Integer commentCount = postCommentAllMapper.selectCommentCount(userPostVo.getId());
-        if (commentCount==null){
-            commentCount=0;
-        }
-        //一级评论数
-        Integer OneCount = commentOneMapper.selectCountByPostId(userPostVo.getId());
-        if (OneCount==null){
-            OneCount=0;
-        }
+            //多级评论数
+            Integer commentCount = postCommentAllMapper.selectCommentCount(userPostVo.getId());
+            if (commentCount == null) {
+                commentCount = 0;
+            }
+            //一级评论数
+            Integer OneCount = commentOneMapper.selectCountByPostId(userPostVo.getId());
+            if (OneCount == null) {
+                OneCount = 0;
+            }
             userPostVo.setCommentCount(OneCount + commentCount);
             //查寻点赞数
             Integer likeCount = likeRecordMapper.selectCountByPostId(userPostVo.getId());
@@ -462,8 +495,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             userPostVo.setLikeCount(likeCount);
             userPostVo.setCollectCount(collectCount);
             userPostVo.setIsCollect(collect);
-            List<String> tagNames= new ArrayList<>();
-            if(type!=2){
+            List<String> tagNames = new ArrayList<>();
+            if (type != 2) {
                 //显示标签
                 //显示标签
                 List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(userPostVo.getId());
@@ -473,28 +506,29 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                     tagNames.add(tagName);
                 }
             }
-           userPostVo.setPostTags(tagNames);
+            userPostVo.setPostTags(tagNames);
         }
         return ResponseResult.GET_POST_SUCCESS.put(userPostVos);
     }
 
     /**
      * 判断是否点赞
+     *
      * @param id
      * @param request
      * @return
      */
-    public Boolean isLike(Long id,HttpServletRequest request){
-         User userInfo = userUtil.getUserInfo(request);
+    public Boolean isLike(Long id, HttpServletRequest request) {
+        User userInfo = userUtil.getUserInfo(request);
         Integer flag = likeRecordMapper.getFlagByPostId(id, userInfo.getId());
         //未点赞
-        if (flag!=null&&flag==1){
+        if (flag != null && flag == 1) {
             return false;
         }
         //已点赞
-        if(flag!=null&&flag==0){
+        if (flag != null && flag == 0) {
             return true;
-        }else{
+        } else {
             //未点赞
             return false;
         }

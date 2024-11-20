@@ -18,6 +18,12 @@ public class PostVo implements Serializable {
     @ApiModelProperty("发帖用户id")
     private Long userId;
 
+    @ApiModelProperty("用户名")
+    private String name;
+
+    @ApiModelProperty("用户头像")
+    private String headPortrait;
+
     @ApiModelProperty("收藏数")
     private Integer collectCount;
 
@@ -29,7 +35,6 @@ public class PostVo implements Serializable {
 
     @ApiModelProperty("访问量")
     private Integer viewCount;
-
 
     @ApiModelProperty("发布时间,格式为YYYY-MM-DD HH:MM:SS")
     private LocalDateTime postTime;

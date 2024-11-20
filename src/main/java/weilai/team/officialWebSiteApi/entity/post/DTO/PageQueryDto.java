@@ -25,4 +25,7 @@ public class PageQueryDto {
 
     @ApiModelProperty(value = "帖子的结束时间")
     private LocalDateTime endTime;
+
+    @ApiModelProperty("类型")
+    private Integer type;
 }
