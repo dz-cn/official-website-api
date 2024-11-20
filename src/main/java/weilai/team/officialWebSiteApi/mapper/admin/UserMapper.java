@@ -1,10 +1,14 @@
 package weilai.team.officialWebSiteApi.mapper.admin;
 import java.util.Date;
+import java.util.List;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO;
 
 /**
 * @author 王科林
@@ -36,6 +40,31 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 影响行数
      */
     int updateLastLoginTimeByUsernameOrEmail(@Param("lastLoginTime") Date lastLoginTime, @Param("account") String account);
+
+    /**
+     * 根据用户id 获取用户的帖子
+     *
+     * @param pageInfo  分页信息
+     * @param userId   用户id
+     * @return 贴子列表
+     */
+    List<UserPostVO> getPostByUserId(Page<UserPostVO> pageInfo, @Param("userId") Long userId);
+
+    /**
+     * 根据用户id获取用户的贴子的”所有“信息（所有贴子的数量，所有的点赞数，所有的评论数，所有的收藏数）
+     * @param userId 用户id
+     */
+    UserPostInfoVO getUserPostAllInfo(@Param("userId") Long userId);
+
+    /**
+     * 根据用户id 获取用户收藏的贴子
+     *
+     * @param pageInfo  分页信息
+     * @param userId   用户id
+     * @return 贴子列表
+     */
+    List<UserPostVO> geUserCollect(Page<UserPostVO> pageInfo, @Param("userId") Long userId);
+
 }
 
 
