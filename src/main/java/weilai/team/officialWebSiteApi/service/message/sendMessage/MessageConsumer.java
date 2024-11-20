@@ -5,6 +5,7 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
 
 @Slf4j
 @Service
@@ -19,7 +20,8 @@ public class MessageConsumer {
      */
     @RabbitListener(queues = "user_queue")
     public void receiveUserMessage(Message message){
-        sseService.sendToUser(message);
+        MessageDTO messageDTO =new MessageDTO(message);
+        sseService.sendToUser(messageDTO,message.getReceiverId());
     }
 
     /**

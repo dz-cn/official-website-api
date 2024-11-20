@@ -5,6 +5,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 
 import javax.annotation.Resource;
@@ -145,8 +146,8 @@ public class RedisUtil {
     /**
      * 分页获取redis中的数据
      * @param ZSetName
-     * @param page
-     * @param size
+     * @param page 页数
+     * @param size 每页的数量
      * @return
      */
     public List<MessageVO> getMessageFromRedis(String ZSetName, int page, int size) {
@@ -174,6 +175,29 @@ public class RedisUtil {
 
         return messageVOS;
     }
+
+    /**
+     * 获取最后一条信息
+     * @param ZSetName
+     * @return
+     */
+    public MessageVO getLastMessageFromRedis(String ZSetName) {
+        // 获取 Redis 的 Sorted Set 操作接口
+        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
+
+        // 获取 ZSet 的最大索引位置，获取最后一条数据
+        Set<String> dataSet = zSetOps.reverseRange(ZSetName, 0, 0);  // 获取最后一条数据
+
+        if (dataSet != null && !dataSet.isEmpty()) {
+            // 反序列化最后一条 JSON 字符串为 MessageVO 对象
+            String jsonString = dataSet.iterator().next();
+            MessageVO messageVO = JSON.parseObject(jsonString, MessageVO.class);
+            return messageVO;
+        }
+
+        return null;  // 如果数据为空，返回 null
+    }
+
 
     /**
      * 删除ZSet

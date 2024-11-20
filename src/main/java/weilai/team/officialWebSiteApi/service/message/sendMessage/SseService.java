@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
 
@@ -38,14 +39,14 @@ public class SseService {
 
     /**
      * 向指定用户发送消息
-     * @param message 信息
+     * @param messageDTO 信息
+     * @param receiverId 接收者的ID
      */
-    public void sendToUser(Message message) {
-        Long receiverId =message.getReceiverId();
+    public void sendToUser(MessageDTO messageDTO, Long receiverId) {
         SseEmitter emitter = userEmitters.get(receiverId);
         if (emitter != null) {
             try {
-                emitter.send(message);  // 向指定的用户发送消息
+                emitter.send(messageDTO);  // 向指定的用户发送消息
             } catch (IOException e) {
                 userEmitters.remove(receiverId);  // 如果发送失败，移除这个 emitter
             }
