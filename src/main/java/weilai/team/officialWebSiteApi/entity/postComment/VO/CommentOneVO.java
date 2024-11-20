@@ -27,6 +27,8 @@ public class CommentOneVO {
 
     private Integer likeCount;
 
+    private Integer commentCount;
+
     private Integer isLike;
 
     private Integer isMyComment;

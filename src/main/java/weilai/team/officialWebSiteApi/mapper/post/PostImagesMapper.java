@@ -24,7 +24,7 @@ public interface PostImagesMapper extends BaseMapper<PostImages> {
      * 根据帖子id删除图片
      * @param postId
      */
-    int deleteByPostId(Long postId);
+    int deleteImagesByPostId(Long postId);
 }
 
 

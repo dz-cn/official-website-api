@@ -39,6 +39,9 @@ public class PagePostVo implements Serializable {
     @ApiModelProperty("贴子摘要(字符 <= 100")
     private String postAbstract;
 
+    @ApiModelProperty("帖子内容")
+    private String postTxt;
+
     @ApiModelProperty("帖子标签")
     private List<String> postTags;
 

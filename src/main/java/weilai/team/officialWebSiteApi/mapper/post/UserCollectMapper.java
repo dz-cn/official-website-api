@@ -41,14 +41,14 @@ public interface UserCollectMapper extends BaseMapper<UserCollect> {
      * @return
      */
     @Update("update user_collect set delete_flag=0 where collect_post=#{id} and user_id=#{userId}")
-    boolean addCollect(Long id,Long userId);
+    int addCollect(Long userId, long id);
 
     /**
      * 批量添加收藏
      * @param userCollectsList
      * @return
      */
-    boolean insertAll(List<UserCollect> userCollectsList);
+    int insertAll(List<UserCollect> userCollectsList);
 
     /**
      * 是否收藏

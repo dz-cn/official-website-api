@@ -99,7 +99,7 @@ public class LoginServiceImpl implements LoginService {
 
 
         //封装返回数据信息
-        TokenVO tokenVO = new TokenVO(token);
+        TokenVO tokenVO = new TokenVO(token,user.getId());
 
         return a && b ? ResponseResult.LOGIN_SUCCESS.put(tokenVO) : ResponseResult.SERVICE_ERROR;
     }

@@ -16,13 +16,6 @@ import javax.servlet.http.HttpServletRequest;
 public interface UserService {
 
     /**
-     * 获取登录用户的信息
-     * @param request 当前登录用户
-     * @return 登录用户信息
-     */
-    ResponseResult<?> getUserInfo(HttpServletRequest request);
-
-    /**
      * 账号获取用户信息
      * @param userId 用户账号[学号]
      * @return 用户信息
@@ -37,4 +30,11 @@ public interface UserService {
      * @return 更新结果
      */
     ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request);
+
+    /**
+     * 获取用户的课程信息
+     * @param userId 用户id
+     * @return 用户课程信息
+     */
+    ResponseResult<?> getUserCourse(Long userId);
 }

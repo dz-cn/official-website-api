@@ -34,10 +34,10 @@ public interface CommunityTagPostRelationsService extends IService<CommunityTagP
 
     /**
      * 根据用户使用过的标签进行推荐
-     * @param postIds  帖子id
+     * @param uid  当前登录的用户id
      * @return  推荐的标签
      */
-    ResponseResult<?> recommendByUserId(Long[] postIds);
+    ResponseResult<?> recommendByUserId(Long uid);
     /**
      * 关联帖子列表
      * @param tagName 标签名称

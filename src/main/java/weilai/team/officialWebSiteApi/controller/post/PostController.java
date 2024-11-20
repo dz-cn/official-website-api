@@ -20,7 +20,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
-@RequestMapping("/post/post")
+@RequestMapping("/post")
 @Slf4j
 @Api(tags ="帖子管理")
 public class PostController {

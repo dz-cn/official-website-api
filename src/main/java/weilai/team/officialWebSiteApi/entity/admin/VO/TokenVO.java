@@ -14,7 +14,10 @@ public class TokenVO {
 
     private String token;
 
-    public TokenVO(String token) {
-       this.token = token;
+    private Long userId;
+
+    public TokenVO(String token,Long userId) {
+        this.userId = userId;
+        this.token = token;
     }
 }
