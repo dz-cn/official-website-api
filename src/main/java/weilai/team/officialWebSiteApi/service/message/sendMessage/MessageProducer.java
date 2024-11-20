@@ -6,8 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.config.message.RabbitMQConfig;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
+import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.util.RedisUtil;
 
 import javax.annotation.Resource;
@@ -26,6 +28,9 @@ public class MessageProducer {
     @Resource
     MessageMapper messageMapper;
 
+    @Resource
+    PostMapper postMapper;
+
     @Autowired
     public MessageProducer(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
@@ -40,7 +45,7 @@ public class MessageProducer {
         Long receiverId=message.getReceiverId();
         //插入mysql数据库
         int n=messageMapper.insert(message);
-        MessageVO messageVO=new MessageVO(message);
+        MessageDTO messageDTO =new MessageDTO(message);
         //存入redis中
         String ZSetName ="";
         String stringName1="";
@@ -61,10 +66,10 @@ public class MessageProducer {
                 break;
 
         }
-        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,messageVO,MESSAGE_OUT_TIME);
+        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName, messageDTO,MESSAGE_OUT_TIME);
         redisUtil.incrementMessageCount(stringName1);
         redisUtil.incrementMessageCount(stringName2);
-        if(n==1 && a){
+        if(n==1&&a){
             rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "user", message);
             return true;
         }else {

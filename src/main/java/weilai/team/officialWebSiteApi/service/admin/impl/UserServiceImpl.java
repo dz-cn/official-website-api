@@ -6,6 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.UserCourseVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserInfoVO;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
@@ -45,24 +46,12 @@ public class UserServiceImpl implements UserService {
     private FileService fileService;
 
     @Override
-    public ResponseResult<?> getUserInfo(HttpServletRequest request) {
-        User userInfo = userUtil.getUserInfo(request);
-        if(userInfo == null){
-            return ResponseResult.Unauthorized;
-        }
-        UserCourse userCourse = userCourseMapper.selectById(userInfo.getId());
-        UserInfoVO userInfoVO = new UserInfoVO(userInfo,userCourse);
-        return ResponseResult.OK.put(userInfoVO);
-    }
-
-    @Override
     public ResponseResult<?> getUserInfoByUserId(Long userId) {
         User user = userMapper.selectById(userId);
         if(user == null){
             return ResponseResult.NOT_FOUND;
         }
-        UserCourse userCourse = userCourseMapper.selectById(userId);
-        UserInfoVO userInfoVO = new UserInfoVO(user,userCourse);
+        UserInfoVO userInfoVO = new UserInfoVO(user);
         return ResponseResult.OK.put(userInfoVO);
     }
 
@@ -108,9 +97,18 @@ public class UserServiceImpl implements UserService {
             return ResponseResult.Bad_Request;
         }
 
-
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(),user,Values.OUT_TIME);
         return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> getUserCourse(Long userId) {
+        UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
+        if(userCourse == null){
+            return ResponseResult.NOT_FOUND;
+        }
+        UserCourseVO userCourseVO = new UserCourseVO(userCourse);
+        return ResponseResult.OK.put(userCourseVO);
     }
 }
