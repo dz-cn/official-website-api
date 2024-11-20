@@ -1,7 +1,9 @@
 package weilai.team.officialWebSiteApi.entity.post.DTO;
 
+
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
 
@@ -21,9 +23,11 @@ public class PageQueryDto {
     private String title;
 
     @ApiModelProperty(value = "帖子的开始时间")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime startTime;
 
     @ApiModelProperty(value = "帖子的结束时间")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
 
     @ApiModelProperty("类型")
