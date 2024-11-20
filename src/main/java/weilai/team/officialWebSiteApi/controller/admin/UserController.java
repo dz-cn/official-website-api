@@ -1,16 +1,12 @@
 package weilai.team.officialWebSiteApi.controller.admin;
 
 import io.swagger.annotations.*;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.List;
 
 /**
  * ClassName:UserController
@@ -27,24 +23,46 @@ public class UserController {
     @Resource
     private UserService userService;
 
+    @GetMapping("/getUserInfoByUserId/{userId}")
     @ApiOperation("获取用户基本信息")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "userId",value = "用户id",paramType = "path",required = true)
     })
-    @GetMapping("/getUserInfoByUserId/{userId}")
     public ResponseResult<?> getUserInfoByUserId(@PathVariable Long userId){
         return userService.getUserInfoByUserId(userId);
     }
 
-    @ApiOperation("更新用户信息")
     @PutMapping("/updateUserInfo")
+    @ApiOperation("更新用户信息")
     public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
         return userService.updateUserInfo(updateUserInfoDTO,request);
     }
 
-    @ApiOperation("获取指定用户的课表")
     @GetMapping("/getUserCourse/{userId}")
+    @ApiOperation("获取指定用户的课表")
     public ResponseResult<?> getUserCourse(@PathVariable Long userId){
         return userService.getUserCourse(userId);
+    }
+
+    @GetMapping("/getUserPost")
+    @ApiOperation("获取指定用户的贴子")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "userId",value = "用户id",required = true),
+            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
+    })
+    public ResponseResult<?> getUserPost(Long userId, Integer pageNumber,Integer pageSize){
+        return userService.getUserPost(userId,pageNumber,pageSize);
+    }
+
+    @GetMapping("/getUserCollect")
+    @ApiOperation("获取指定用户的收藏")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "userId",value = "用户id",required = true),
+            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
+    })
+    public ResponseResult<?> getUserCollect(Long userId, Integer pageNumber,Integer pageSize){
+        return userService.getUserCollect(userId,pageNumber,pageSize);
     }
 }

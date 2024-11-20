@@ -1,6 +1,5 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
-import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -37,4 +36,22 @@ public interface UserService {
      * @return 用户课程信息
      */
     ResponseResult<?> getUserCourse(Long userId);
+
+    /**
+     * 获取用户的帖子信息
+     *
+     * @param userId   用户id
+     * @param pageNum 当前页码
+     * @param pageSize  每页显示数量
+     * @return 用户帖子信息
+     */
+    ResponseResult<?> getUserPost(Long userId, Integer pageNum, Integer pageSize);
+
+    /**
+     * 根据用户id获取用户的收藏信息
+     * @param userId 用户id
+     * @param pageNumber 当前页码
+     * @param pageSize  每页显示数量
+     */
+    ResponseResult<?> getUserCollect(Long userId, Integer pageNumber, Integer pageSize);
 }

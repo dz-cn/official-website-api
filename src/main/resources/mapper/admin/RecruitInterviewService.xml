@@ -5,25 +5,25 @@
 <mapper namespace="weilai.team.officialWebSiteApi.mapper.admin.UserMapper">
 
     <resultMap id="BaseResultMap" type="weilai.team.officialWebSiteApi.entity.admin.DO.User">
-            <id property="id" column="id" jdbcType="BIGINT"/>
-            <result property="dingUserId" column="ding_user_id" jdbcType="VARCHAR"/>
-            <result property="username" column="username" jdbcType="VARCHAR"/>
-            <result property="email" column="email" jdbcType="VARCHAR"/>
-            <result property="password" column="password" jdbcType="VARCHAR"/>
-            <result property="name" column="name" jdbcType="VARCHAR"/>
-            <result property="sex" column="sex" jdbcType="VARCHAR"/>
-            <result property="clazz" column="clazz" jdbcType="VARCHAR"/>
-            <result property="grade" column="grade" jdbcType="VARCHAR"/>
-            <result property="group" column="group" jdbcType="VARCHAR"/>
-            <result property="direction" column="direction" jdbcType="VARCHAR"/>
-            <result property="studyId" column="study_id" jdbcType="VARCHAR"/>
-            <result property="headPortrait" column="head_portrait" jdbcType="VARCHAR"/>
-            <result property="phone" column="phone" jdbcType="VARCHAR"/>
-            <result property="qq" column="qq" jdbcType="VARCHAR"/>
-            <result property="graduationDestination" column="graduation_destination" jdbcType="VARCHAR"/>
-            <result property="lifePhoto" column="life_photo" jdbcType="VARCHAR"/>
-            <result property="lastLoginTime" column="last_login_time" jdbcType="TIMESTAMP"/>
-            <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="dingUserId" column="ding_user_id" jdbcType="VARCHAR"/>
+        <result property="username" column="username" jdbcType="VARCHAR"/>
+        <result property="email" column="email" jdbcType="VARCHAR"/>
+        <result property="password" column="password" jdbcType="VARCHAR"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="sex" column="sex" jdbcType="VARCHAR"/>
+        <result property="clazz" column="clazz" jdbcType="VARCHAR"/>
+        <result property="grade" column="grade" jdbcType="VARCHAR"/>
+        <result property="group" column="group" jdbcType="VARCHAR"/>
+        <result property="direction" column="direction" jdbcType="VARCHAR"/>
+        <result property="studyId" column="study_id" jdbcType="VARCHAR"/>
+        <result property="headPortrait" column="head_portrait" jdbcType="VARCHAR"/>
+        <result property="phone" column="phone" jdbcType="VARCHAR"/>
+        <result property="qq" column="qq" jdbcType="VARCHAR"/>
+        <result property="graduationDestination" column="graduation_destination" jdbcType="VARCHAR"/>
+        <result property="lifePhoto" column="life_photo" jdbcType="VARCHAR"/>
+        <result property="lastLoginTime" column="last_login_time" jdbcType="TIMESTAMP"/>
+        <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -58,4 +58,125 @@
         where username = #{account,jdbcType=VARCHAR}
            OR email = #{account,jdbcType=VARCHAR}
     </update>
+
+    <select id="getPostByUserId" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO">
+        select post.id                                 as id,
+               view_count                              as viewCount,
+               post_time                               as putTime,
+               title,
+               post_abstract                           as postAbstract,
+               # 查询点赞数
+               (select count(*)
+                from like_record
+                where post.id = like_record.post_id
+                  and like_record.delete_flag = 0)     as postLikeCount,
+               # 查询评论数（一级评论+二级评论）
+               ifnull((select oneCount + towCount
+                       from (select post_id,
+                                    count(*)                             as oneCount,
+                                    (select sum(t1.towCount) as tow
+                                     from (select (select count(*)
+                                                   from post_comment_all
+                                                   where comment_id = post_comment_one.id
+                                                     and delete_flag = 0) as towCount
+                                           from post_comment_one
+                                           where post_id = post.id
+                                             and delete_flag = 0) as t1) as towCount
+                             from post_comment_one
+                             where post_id = post.id
+                               and delete_flag = 0)
+                                as t2
+                       where t2.post_id = post.id), 0) as commentCount,
+               #查收藏数
+               (select count(*)
+                from user_collect
+                where collect_post = post.id
+                  and delete_flag = 0)                 as collectCount
+        from post
+        where post.user_id = #{userId}
+          and post.delete_flag = 0
+        order by post_time desc
+    </select>
+
+    <select id="getUserPostAllInfo" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO">
+        select
+            # 所有贴子的点赞量
+            (
+                select count(*)
+                from post
+                         right join like_record lr on post.id = lr.post_id and lr.delete_flag = 0
+                where post.user_id = 12 and post.delete_flag = 0
+            ) as allLikeCount,
+
+            # 所有贴子的数量
+            (
+                select count(*)
+                from post
+                where user_id = 12 and delete_flag = 0
+            ) as allPostCount,
+
+            # 我的贴子被收藏的数量
+            (
+                select count(*)
+                from post
+                         right join user_collect on post.id = user_collect.collect_post and user_collect.delete_flag = 0
+                where post.user_id = 12
+                  and post.delete_flag = 0
+            ) as allCollectCount,
+
+            # 所有的贴子的评论数量
+            (
+                select count(*)
+                from post
+                         right join post_comment_one on post.id = post_comment_one.post_id and post_comment_one.delete_flag = 0
+                where post.user_id = 12 and post.delete_flag = 0
+            )
+                + # 一级评论 + 多级评论
+            (
+                select count(*)
+                from post_comment_all
+                where comment_id in (
+                    select post_comment_one.id
+                    from post
+                             right join post_comment_one on post.id = post_comment_one.post_id
+                    where user_id = 12 )
+                  and delete_flag = 0
+            ) as allCommentCount
+    </select>
+
+    <select id="geUserCollect" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO">
+        select user_collect.id as id,
+               post.view_count as viewCount,
+               post.post_time as putTime,
+               post.title as title,
+               post.post_abstract as postAbstract,
+               #点赞数
+               (select count(*)
+                from like_record
+                where post.id = like_record.post_id and like_record.delete_flag = 0)                as postLikeCount,
+
+               # 评论数（一级+多级）
+               ifnull((select oneCount + towCount
+                       from (select post_id,
+                                    count(*)                             as oneCount,
+                                    (select sum(t1.towCount) as tow
+                                     from (select (select count(*)
+                                                   from post_comment_all
+                                                   where comment_id = post_comment_one.id
+                                                     and delete_flag = 0) as towCount
+                                           from post_comment_one
+                                           where post_id = post.id
+                                             and delete_flag = 0) as t1) as towCount
+                             from post_comment_one
+                             where post_id = post.id
+                               and delete_flag = 0)
+                                as t2
+                       where t2.post_id = post.id), 0)                                              as commentCount,
+
+               #收藏数
+               (select count(*) from user_collect where collect_post = post.id and delete_flag = 0) as collectCount
+        from user_collect
+                 left join post on user_collect.collect_post = post.id
+        where user_collect.user_id = #{userId} and user_collect.delete_flag = 0
+    </select>
 </mapper>
