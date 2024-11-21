@@ -7,6 +7,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 /**
  * @author lzw
@@ -36,6 +37,13 @@ public interface FileService {
     String uploadFile(MultipartFile file, FileDirEnum fileDirEnum);
 
 
+    /**
+     * 作用：上传多个文件
+     * @param files 上传的文件
+     * @param fileDirEnum 文件存放的目录，枚举类
+     * @return 返回url的集合
+     */
+    List<String> uploadMoreFile(MultipartFile[] files,FileDirEnum fileDirEnum);
 
 
 }

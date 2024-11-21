@@ -15,7 +15,6 @@ import lombok.Data;
 */
 @TableName("recruit_user")
 @Data
-
 public class RecruitUser implements Serializable {
 
     /**

@@ -1,12 +1,19 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
+
+import fr.opensagres.poi.xwpf.converter.pdf.PdfConverter;
+import fr.opensagres.poi.xwpf.converter.pdf.PdfOptions;
 import io.swagger.annotations.*;
-import org.apache.ibatis.annotations.Param;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+
+import javax.annotation.Resource;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 
 /**
  * @author lzw
@@ -16,15 +23,15 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 @RestController
 @ResponseBody
 @RequestMapping("/recruit/user")
-@Api(tags = "招新报名")
+@Api(tags = "招新报名", description = "")
 public class RecruitRegisterController {
     /*
      * 注入招新报名的service
      */
-   @Autowired
-   private RecruitRegisterService recruitRegisterService;
+    @Resource
+    private RecruitRegisterService recruitRegisterService;
 
-    @PostMapping("/register")
+    @PostMapping(value = "/register")
     @ApiOperation(value = "招新报名")
     public ResponseResult<?> recruitRegister(@Validated RecruitFormDTO recruitFormDTO) {
         return recruitRegisterService.recruitRegister(recruitFormDTO);
@@ -40,12 +47,23 @@ public class RecruitRegisterController {
 
     @GetMapping("/listAllClass")
     @ApiOperation("获取所有支持报名的班级")
-    public ResponseResult<?> listAllClass(){
+    public ResponseResult<?> listAllClass() {
         return recruitRegisterService.listAllClass();
     }
 
 
-
+    @GetMapping("/a")
+    @ApiOperation("获取所有支持报名的班级")
+    public String up(MultipartFile file)throws Exception{
+        FileInputStream fileInputStream = new FileInputStream("E:\\poi笔记.docx");
+        XWPFDocument xwpfDocument = new XWPFDocument(fileInputStream);
+        PdfOptions pdfOptions = PdfOptions.create();
+        FileOutputStream fileOutputStream = new FileOutputStream("F:\\poi笔记.pdf");
+        PdfConverter.getInstance().convert(xwpfDocument, fileOutputStream, pdfOptions);
+        fileInputStream.close();
+        fileOutputStream.close();
+        return "成功";
+    }
 
 
 }

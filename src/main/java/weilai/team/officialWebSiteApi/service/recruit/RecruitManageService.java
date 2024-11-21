@@ -1,7 +1,6 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 /**
  * @author lzw
  * @date 2024/11/11 15:07

@@ -1,9 +1,16 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.Query;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
+import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+
+import javax.annotation.Resource;
 
 /**
  * @author lzw
@@ -13,8 +20,20 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 @Service
 public class RecruitManageServiceImpl implements RecruitManageService {
 
+
+    @Resource
+    private RecruitMapper recruitMapper;
+
     @Override
     public ResponseResult<?> listAllRecruitUser(RecruitQueryDTO recruitQueryDTO) {
+        //
+        LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>().lambda()
+                .eq(RecruitUser::getIsDeleted,0);
+
+
+
+
+
         return null;
     }
 }
