@@ -4,20 +4,14 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 import weilai.team.officialWebSiteApi.service.post.UserCollectService;
-import weilai.team.officialWebSiteApi.service.recruit.FileService;
-import weilai.team.officialWebSiteApi.util.FileUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.List;
 
 @RestController
 @RequestMapping("/post")

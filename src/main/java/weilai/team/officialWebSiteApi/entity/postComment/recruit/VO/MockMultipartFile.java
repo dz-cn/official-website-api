@@ -1,4 +1,4 @@
-package weilai.team.officialWebSiteApi.entity.recruit.VO;
+package weilai.team.officialWebSiteApi.entity.postComment.recruit.VO;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.*;
 

@@ -1,11 +1,10 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.Query;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
-import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
-import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.DO.RecruitUser;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;

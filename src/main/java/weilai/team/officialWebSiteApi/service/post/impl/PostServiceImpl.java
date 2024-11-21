@@ -21,8 +21,8 @@ import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileDirEnum;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
@@ -349,7 +349,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
          }
         Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
         // 查询到的该页数据
-        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getTitle(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime());
+        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getTitle(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime(),pageQueryDto.getType());
         for (PagePostVo postVo : postVos) {
             //添加评论数
             //获取评论数

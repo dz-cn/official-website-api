@@ -13,13 +13,11 @@ import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
 import org.springframework.http.HttpHeaders;
-import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.MockMultipartFile;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.VO.MockMultipartFile;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileTypeEnum;
 
 import java.io.*;
 import java.nio.file.Files;

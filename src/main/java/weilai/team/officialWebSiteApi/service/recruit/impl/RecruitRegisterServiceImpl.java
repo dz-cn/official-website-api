@@ -2,37 +2,26 @@ package weilai.team.officialWebSiteApi.service.recruit.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import fr.opensagres.poi.xwpf.converter.pdf.PdfConverter;
-import fr.opensagres.poi.xwpf.converter.pdf.PdfOptions;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.resource.ResourceUrlProvider;
-import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitClass;
-import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
-import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.DO.RecruitClass;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.DO.RecruitUser;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.DTO.RecruitFormDTO;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileDirEnum;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitClassMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**

@@ -1,4 +1,4 @@
-package weilai.team.officialWebSiteApi.entity.recruit.DTO;
+package weilai.team.officialWebSiteApi.entity.postComment.recruit.DTO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;

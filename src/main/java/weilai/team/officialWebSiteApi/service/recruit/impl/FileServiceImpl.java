@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
+import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.FileUtil;
 import weilai.team.officialWebSiteApi.util.LogUtil;
