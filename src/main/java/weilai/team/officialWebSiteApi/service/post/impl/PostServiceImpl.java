@@ -23,6 +23,7 @@ import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 import weilai.team.officialWebSiteApi.mapper.post.LikeRecordMapper;
@@ -50,13 +51,13 @@ import java.util.List;
 
 
 /**
-* @author 杜昱徵
-* @description 针对表【post(用户发的贴子内容)】的数据库操作Service实现
-* @createDate 2024-11-11 17:01:02
-*/
+ * @author 杜昱徵
+ * @description 针对表【post(用户发的贴子内容)】的数据库操作Service实现
+ * @createDate 2024-11-11 17:01:02
+ */
 @Service
 public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
-    implements PostService{
+        implements PostService {
     @Resource
     private PostMapper postMapper;
     @Resource
@@ -87,6 +88,10 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     private PostTask pageTask;
     @Resource
     private MessageProducer messageProducer;
+    @Resource
+    private UserMapper userMapper;
+    ;
+
     /**
      * 发布帖子
      * @param postDto

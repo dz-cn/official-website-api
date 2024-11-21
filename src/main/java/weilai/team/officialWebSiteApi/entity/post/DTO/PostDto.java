@@ -17,16 +17,16 @@ import java.util.List;
 public class PostDto implements Serializable {
 
 
-    @ApiModelProperty(value = "贴子标题(字符 <= 30)")
+    @ApiModelProperty(value = "贴子标题(字符 <= 30)",required = true)
     private String title;
 
-    @ApiModelProperty(value = "贴子文本内容(文本 <= 65535")
+    @ApiModelProperty(value = "贴子文本内容(文本 <= 65535",required = true)
     private String postTxt;
 
     @ApiModelProperty(value = "贴子摘要(字符 <= 100")
     private String postAbstract;
 
-    @ApiModelProperty(value = "类型(1博客|2公告|3交流 |4头脑风暴")
+    @ApiModelProperty(value = "类型(1博客|2公告|3交流 |4头脑风暴",required = true)
     private Integer type;
 
     @ApiModelProperty(value = "帖子的图片(<=9)")

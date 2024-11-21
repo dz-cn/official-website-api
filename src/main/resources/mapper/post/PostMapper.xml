@@ -24,9 +24,10 @@
 
     <select id="selectUsersByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
             parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
-        select id,user_id,view_count,title,post_abstract,post_txt from post
+        select id,user_id,view_count,title,post_abstract,post_txt,post_time from post
         <where>
             delete_flag=0
+            and type=#{type}
             <if test="title != null">
                 and title like concat('%',#{title},'%')
             </if>
@@ -56,7 +57,7 @@
     </select>
 
     <select id="selectUserPostList" resultType="weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo">
-        select id,view_count,post_time,title,post_abstract from post where user_id=#{userId} and delete_flag=0 and type=#{type}
+        select id,view_count,post_time,title,post_abstract,post_txt from post where user_id=#{userId} and delete_flag=0 and type=#{type}
     </select>
     <select id="selectPostIdsByUid">
         select id from post where user_id=#{uid}

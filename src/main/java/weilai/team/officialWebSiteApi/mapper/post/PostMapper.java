@@ -35,7 +35,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param
      * @return
      */
-    List<PagePostVo> selectUsersByConditions(Page page, String title, LocalDateTime startTime, LocalDateTime endTime);
+    List<PagePostVo> selectUsersByConditions(Page page, String title, LocalDateTime startTime, LocalDateTime endTime, Integer type);
     /**
      * 查询帖子总数
      * @param pageQueryDto

@@ -1,6 +1,10 @@
 package weilai.team.officialWebSiteApi.util;
 
+import fr.opensagres.poi.xwpf.converter.pdf.PdfConverter;
+import fr.opensagres.poi.xwpf.converter.pdf.PdfOptions;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaMetadataKeys;
@@ -9,13 +13,18 @@ import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
 import org.springframework.http.HttpHeaders;
+import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.MockMultipartFile;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -80,7 +89,6 @@ public class FileUtil {
         } catch (IOException e) {
             LogUtil.Error("文件从MultipartFile转化为File转换失败", e);
         }
-
         String type = getMimeType(file);
         LogUtil.info(FileUtil.class + "文件类型识别结果：" + type);
         //对比对应的文件类型的mime
@@ -93,7 +101,6 @@ public class FileUtil {
         }
         return m.matches();
     }
-
 
     /**
      * 获取文件后缀
@@ -112,5 +119,61 @@ public class FileUtil {
         }
         return fileName.substring(dotIndex + 1);
     }
+
+
+    /**
+     * 将文件转化为MultipartFile
+     *
+     * @param file 文件
+     * @return 返回结果 ,发生错误返回null
+     */
+    public static MultipartFile FileToMultipartFile(File file) {
+        try {
+            Path path = Paths.get(file.getAbsolutePath());
+            String name = file.getName();
+            String originalFileName = file.getName();
+            String contentType = Files.probeContentType(path);
+            byte[] content = null;
+            try {
+                content = Files.readAllBytes(path);
+            } catch (final IOException e) {
+                LogUtil.Error("文件读取失败", e);
+                return null;
+            }
+            return new MockMultipartFile(name, content, originalFileName, contentType);
+        } catch (IOException e) {
+            LogUtil.Error("文件转化为MultipartFile失败", e);
+            return null;
+        }
+    }
+
+    /**
+     * 将word转化为pdf
+     *
+     * @param file 文件
+     * @return 返回转化后的文件，返回null代表转化失败
+     */
+    public static MultipartFile wordToPdf(MultipartFile file) {
+        if (ObjectUtils.isEmpty(file)) {
+            return null;
+        }
+        try {
+            InputStream fileInputStream = file.getInputStream();
+            XWPFDocument xwpfDocument = new XWPFDocument(fileInputStream);
+            PdfOptions pdfOptions = PdfOptions.create();
+            //将word文件转化为pdf文件
+            FileOutputStream fileOutputStream = new FileOutputStream("报名文件.pdf");
+            PdfConverter.getInstance().convert(xwpfDocument, fileOutputStream, pdfOptions);
+            File pdfFile = new File("报名文件.pdf");
+            //将pdf文件转化为multipartFile
+            MultipartFile multipartFile = FileToMultipartFile(pdfFile);
+            Files.deleteIfExists(pdfFile.toPath());
+            return multipartFile;
+        } catch (IOException e) {
+            LogUtil.Error("word转化为pdf失败！", e);
+            return null;
+        }
+    }
+
 
 }

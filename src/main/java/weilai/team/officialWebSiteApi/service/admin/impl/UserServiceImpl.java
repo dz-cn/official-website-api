@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.admin.impl;
 
 import com.alibaba.fastjson2.JSON;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
@@ -8,6 +9,8 @@ import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserCourseVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserInfoVO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
@@ -18,7 +21,9 @@ import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * ClassName:UserServiceImpl
@@ -48,9 +53,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseResult<?> getUserInfoByUserId(Long userId) {
         User user = userMapper.selectById(userId);
-        if(user == null){
-            return ResponseResult.NOT_FOUND;
-        }
         UserInfoVO userInfoVO = new UserInfoVO(user);
         return ResponseResult.OK.put(userInfoVO);
     }
@@ -68,7 +70,8 @@ public class UserServiceImpl implements UserService {
         if (!MyString.isNull(updateUserInfoDTO.getDirection()) && updateUserInfoDTO.getDirection().length() <= 10) user.setDirection(updateUserInfoDTO.getDirection());
         if (!MyString.isNull(updateUserInfoDTO.getPhone()) && updateUserInfoDTO.getPhone().length() <= 11) user.setPhone(updateUserInfoDTO.getPhone());
         if (!MyString.isNull(updateUserInfoDTO.getQq()) && updateUserInfoDTO.getQq().length() <= 15) user.setQq(updateUserInfoDTO.getQq());
-        if (!MyString.isNull(updateUserInfoDTO.getGraduationDestination()) && updateUserInfoDTO.getGraduationDestination().length() <= 50) user.setGraduationDestination(updateUserInfoDTO.getGraduationDestination());
+        if (!MyString.isNull(updateUserInfoDTO.getGraduationDestination()) && updateUserInfoDTO.getGraduationDestination().length() <= 20) user.setGraduationDestination(updateUserInfoDTO.getGraduationDestination());
+        if (!MyString.isNull(updateUserInfoDTO.getUserDestination()) && updateUserInfoDTO.getUserDestination().length() <= 50) user.setUserDestination(updateUserInfoDTO.getUserDestination());
 
         //更新头像
         if (updateUserInfoDTO.getHeadPortrait() != null && FileUtil.isExpectedFileType(updateUserInfoDTO.getHeadPortrait(), FileTypeEnum.IMAGE)) {
@@ -106,9 +109,35 @@ public class UserServiceImpl implements UserService {
     public ResponseResult<?> getUserCourse(Long userId) {
         UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
         if(userCourse == null){
-            return ResponseResult.NOT_FOUND;
+            return ResponseResult.USER_NOT_FOUND_COURSE;
         }
         UserCourseVO userCourseVO = new UserCourseVO(userCourse);
         return ResponseResult.OK.put(userCourseVO);
+    }
+
+    @Override
+    public ResponseResult<?> getUserPost(Long userId, Integer pageNum, Integer pageSize) {
+        Page<UserPostVO> pageInfo = new Page<>(pageNum,pageSize);
+        //查询用户的贴子
+        List<UserPostVO> userPost = userMapper.getPostByUserId(pageInfo,userId);
+        //查询所有贴子的点赞量，所有贴子的数量，我的贴子被收藏的数量，所有的贴子的评论数量
+        UserPostInfoVO userPostAllInfo = userMapper.getUserPostAllInfo(userId);
+
+        if(userPost.isEmpty()) return ResponseResult.USER_NOT_FOUND_POST;
+
+        //封装数据
+        Map<String,Object> map = new HashMap<>();
+        map.put("userPost",userPost);
+        map.put("userPostAllInfo",userPostAllInfo);
+        map.put("pageInfo",pageInfo);
+        return ResponseResult.OK.put(map);
+    }
+
+    @Override
+    public ResponseResult<?> getUserCollect(Long userId, Integer pageNumber, Integer pageSize) {
+        Page<UserPostVO> pageInfo = new Page<>(pageNumber,pageSize);
+        List<UserPostVO> userCollect = userMapper.geUserCollect(pageInfo, userId);
+        if(userCollect.isEmpty()) return ResponseResult.USER_NOT_FOUND_COLLECT;
+        return ResponseResult.OK.put(userCollect);
     }
 }
