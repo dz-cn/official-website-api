@@ -10,11 +10,12 @@
             <result property="imageUrl" column="image_url" jdbcType="VARCHAR"/>
             <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
-    <delete id="deleteByPostId">
-        delete from post_images where post_id = #{postId}
-    </delete>
+
     <update id="deleteImagesByPostId" parameterType="java.lang.Long">
         update post_images set delete_flag = 1 where post_id = #{postId}
+    </update>
+    <update id="recoverImagesByPostId" parameterType="java.lang.Long">
+        update post_images set delete_flag = 0 where post_id = #{postId}
     </update>
     <select id="getImagesByPostId" resultType="java.lang.String" parameterType="java.lang.Long">
         select image_url from post_images where post_id = #{postId} and delete_flag = 0

@@ -18,10 +18,10 @@ public class PagePostVo implements Serializable {
     @ApiModelProperty("发帖用户id")
     private Long userId;
 
-    @ApiModelProperty("用户名")
+    @ApiModelProperty("发帖用户名")
     private String name;
 
-    @ApiModelProperty("用户头像")
+    @ApiModelProperty("发帖用户头像")
     private String headPortrait;
 
     @ApiModelProperty("帖子id")
@@ -57,9 +57,8 @@ public class PagePostVo implements Serializable {
     @ApiModelProperty("是否收藏")
     private Boolean isCollect;
 
-   @ApiModelProperty("发布时间,格式为YYYY-MM-DD HH:MM:SS")
+     @ApiModelProperty("发布时间,格式为YYYY-MM-DD HH:MM:SS")
     private LocalDateTime postTime;
-
 
     @TableField(exist = false)
     private static final long serialVersionUID = 15645625L;

@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
+import weilai.team.officialWebSiteApi.entity.post.VO.AdminPostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
@@ -58,12 +59,7 @@ public interface PostMapper extends BaseMapper<Post> {
     @Select("select * from post where id=#{id} and delete_flag=0")
     Post selectPostById(Long id);
 
-    /**
-     * 查询用户发帖列表
-     * @param userId
-     * @param type
-     */
-    List<UserPostVo> selectUserPostList(Long userId,Integer type);
+
 
     /**
      * 根据用户id查询用户曾发过的帖子id
@@ -79,6 +75,24 @@ public interface PostMapper extends BaseMapper<Post> {
      */
     @Select("select title from post where id=#{postId}")
     String selectPostTitle(Long postId);
+    /**
+     * 查询用户发帖列表
+     */
+
+    List<UserPostVo> selectUserPostList(Page page, Long userId,String title, LocalDateTime startTime, LocalDateTime endTime, Integer type);
+
+    /**
+     * 分页查询所有列表
+     * @param page
+     * @param title
+     * @param startTime
+     * @param endTime
+     * @param type
+     * @param name
+     * @param deleteFlag
+     * @return
+     */
+    List<AdminPostVo> selectAdminPostList(Page page, String title, LocalDateTime startTime, LocalDateTime endTime, Integer type,String name,Integer deleteFlag);
 }
 
 

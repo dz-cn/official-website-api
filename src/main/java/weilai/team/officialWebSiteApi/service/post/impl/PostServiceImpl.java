@@ -13,10 +13,12 @@ import weilai.team.officialWebSiteApi.entity.post.DO.LikeRecord;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
 import weilai.team.officialWebSiteApi.entity.post.DO.PostImages;
+import weilai.team.officialWebSiteApi.entity.post.DTO.AdminPageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
+import weilai.team.officialWebSiteApi.entity.post.VO.AdminPostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 
@@ -107,6 +109,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         //设置公告权限只有大二机以上的可以发布公告
         if (postDto.getType() == 2) {
+            // TODO:公告操作
+
+
             //将奶奶级转换为数字
             int grade = Integer.parseInt(userInfo.getGrade());
             //如果当前用户不是大二及以上年纪的学生，则返回权限不足
@@ -164,44 +169,40 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     }
 
     /**
-     * 软删除帖子
+     * 批量软删除帖子
      *
-     * @param id
+     * @param ids
      */
     @Override
-    public ResponseResult<?> deletePostById(Long id, HttpServletRequest request) {
+    public ResponseResult<?> deletePostById(List<Long> ids, HttpServletRequest request) {
+        int row=0;
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
         //得到post对象
-        Post post = postMapper.selectPostById(id);
-        //如果查询不到该帖子则返回帖子id不存在
-        if (post == null) {
-            return ResponseResult.POST_ID_ISNULL;
+        for (Long id : ids) {
+            Post post = postMapper.selectPostById(id);
+            if (post == null) {
+                continue;
+            }
+            //删除帖子的图片
+            postImagesMapper.deleteImagesByPostId(id);
+             //2.删除帖子对应的标签
+              communityTagPostRelationsService.deleteByPostId(id);
+            //进行软删除0为正常1为被删除
+            post.setDeleteFlag(1);
+            //保存到数据库
+             row = postMapper.updateById(post);
         }
-        //如果发布者id和当前用户id不相等则返回删除失败
-        if (!post.getUserId().equals(userInfo.getId())) {
-            return ResponseResult.POST_DELETE_FAIL;
-        }
-        //删除帖子的图片
-        int deleteImagesByPostId = postImagesMapper.deleteImagesByPostId(id);
-        //进行软删除0为正常1为被删除
-        post.setDeleteFlag(1);
-        //保存到数据库
-        int row = postMapper.updateById(post);
-        boolean flag = row > 0;
-        if (flag) {
             //调用定时任务跟新数据库和redis
             pageTask.task();
-        }
-        return flag ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
+        return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
 
     /**
      * 查看帖子的详细信息
-     *
      * @param id
      * @return
      */
@@ -354,7 +355,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         //如果每页条数为空则默认为5条
         if (pageQueryDto.getPageSize() == null) {
-            pageQueryDto.setPageSize(5);
+            pageQueryDto.setPageSize(15);
         }
         //如果类型为空则默认为帖子
         if (pageQueryDto.getType() == null){
@@ -454,7 +455,20 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @return
      */
     @Override
-    public ResponseResult<?> userPostList(Integer type, HttpServletRequest request) {
+    public ResponseResult<?> userPostList(PageQueryDto pageQueryDto, HttpServletRequest request) {
+        //如果页码为空则默认为第一页
+        if (pageQueryDto.getPage() == null) {
+            pageQueryDto.setPage(1);
+        }
+        //如果每页条数为空则默认为15条
+        if (pageQueryDto.getPageSize() == null) {
+            pageQueryDto.setPageSize(15);
+        }
+        //如果类型为空则默认为帖子
+        if (pageQueryDto.getType() == null){
+            pageQueryDto.setType(1);
+        }
+          Page<UserPostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
         //获取用户信息
         User userInfo = userUtil.getUserInfo(request);
         if (userInfo == null) {
@@ -463,7 +477,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //调用定时任务跟新数据库和redis
         pageTask.task();
         //获取自己发布的帖子
-        List<UserPostVo> userPostVos = postMapper.selectUserPostList(userInfo.getId(), type);
+        List<UserPostVo> userPostVos = postMapper.selectUserPostList(page, userInfo.getId(), pageQueryDto.getTitle(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime(), pageQueryDto.getType());
         for (UserPostVo userPostVo : userPostVos) {
             //添加用户头像和昵称
             userPostVo.setUserId(userInfo.getId());
@@ -496,7 +510,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             userPostVo.setCollectCount(collectCount);
             userPostVo.setIsCollect(collect);
             List<String> tagNames = new ArrayList<>();
-            if (type != 2) {
+            if (pageQueryDto.getType() != 2) {
                 //显示标签
                 //显示标签
                 List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(userPostVo.getId());
@@ -508,7 +522,37 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             }
             userPostVo.setPostTags(tagNames);
         }
-        return ResponseResult.GET_POST_SUCCESS.put(userPostVos);
+        page.setRecords(userPostVos);
+        return ResponseResult.GET_POST_SUCCESS.put(page);
+    }
+    /**
+     * 获取后台帖子列表
+     *
+     * @param request
+     * @param pageQueryDto
+     * @return
+     */
+    @Override
+    public ResponseResult<?> adminPostList(AdminPageQueryDto pageQueryDto,HttpServletRequest request) {
+       //如果页码为空则默认为第一页
+        if (pageQueryDto.getPage() == null) {
+            pageQueryDto.setPage(1);
+        }
+        //如果每页条数为空则默认为15条
+        if (pageQueryDto.getPageSize() == null) {
+            pageQueryDto.setPageSize(15);
+        }
+          Page<AdminPostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
+        //获取用户信息
+        User userInfo = userUtil.getUserInfo(request);
+        if (userInfo == null) {
+            return ResponseResult.Unauthorized;
+        }
+        //调用定时任务跟新数据库和redis
+        pageTask.task();
+        List<AdminPostVo>adminPostVos= postMapper.selectAdminPostList(page,pageQueryDto.getTitle(),pageQueryDto.getStartTime(),pageQueryDto.getEndTime(),pageQueryDto.getType(),pageQueryDto.getName(),pageQueryDto.getDeleteFlag());
+        page.setRecords(adminPostVos);
+        return ResponseResult.GET_POST_SUCCESS.put(page);
     }
 
     /**
