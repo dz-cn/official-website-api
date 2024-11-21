@@ -21,6 +21,7 @@
         <result property="phone" column="phone" jdbcType="VARCHAR"/>
         <result property="qq" column="qq" jdbcType="VARCHAR"/>
         <result property="graduationDestination" column="graduation_destination" jdbcType="VARCHAR"/>
+        <result property="userDestination" column="user_destination" jdbcType="VARCHAR"/>
         <result property="lifePhoto" column="life_photo" jdbcType="VARCHAR"/>
         <result property="lastLoginTime" column="last_login_time" jdbcType="TIMESTAMP"/>
         <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
@@ -32,7 +33,7 @@
             email,`password`,`name`,
             sex,clazz,grade,
             `group`,direction,study_id,
-            head_portrait,phone,qq,
+            head_portrait,phone,qq,user_destination,
             graduation_destination,life_photo,last_login_time,
             delete_flag
         </if>
