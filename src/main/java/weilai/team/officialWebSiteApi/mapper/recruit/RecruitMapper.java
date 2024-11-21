@@ -2,7 +2,7 @@ package weilai.team.officialWebSiteApi.mapper.recruit;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import weilai.team.officialWebSiteApi.entity.postComment.recruit.DO.RecruitUser;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
 
 /**
  * @author lzw

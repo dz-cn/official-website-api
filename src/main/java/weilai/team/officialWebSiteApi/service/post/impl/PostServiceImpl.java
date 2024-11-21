@@ -21,8 +21,8 @@ import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
-import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileDirEnum;
-import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;

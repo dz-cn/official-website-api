@@ -4,7 +4,7 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import weilai.team.officialWebSiteApi.entity.postComment.recruit.DTO.RecruitQueryDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;

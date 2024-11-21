@@ -16,8 +16,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
-import weilai.team.officialWebSiteApi.entity.postComment.recruit.VO.MockMultipartFile;
-import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.MockMultipartFile;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 
 import java.io.*;
 import java.nio.file.Files;

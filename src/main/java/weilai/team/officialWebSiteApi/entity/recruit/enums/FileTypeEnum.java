@@ -1,4 +1,4 @@
-package weilai.team.officialWebSiteApi.entity.postComment.recruit.enums;
+package weilai.team.officialWebSiteApi.entity.recruit.enums;
 
 import java.util.regex.Pattern;
 

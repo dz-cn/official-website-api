@@ -1,7 +1,7 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
 import org.springframework.web.multipart.MultipartFile;
-import weilai.team.officialWebSiteApi.entity.postComment.recruit.enums.FileDirEnum;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletResponse;

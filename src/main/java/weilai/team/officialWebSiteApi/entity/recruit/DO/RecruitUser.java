@@ -1,4 +1,4 @@
-package weilai.team.officialWebSiteApi.entity.postComment.recruit.DO;
+package weilai.team.officialWebSiteApi.entity.recruit.DO;
 import java.io.Serializable;
 import java.util.Date;
 
