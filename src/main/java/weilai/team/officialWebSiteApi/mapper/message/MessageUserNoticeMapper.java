@@ -1,8 +1,12 @@
 package weilai.team.officialWebSiteApi.mapper.message;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.data.repository.query.Param;
 import weilai.team.officialWebSiteApi.entity.message.DO.MessageUserNotice;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -13,6 +17,49 @@ import java.util.List;
 */
 public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
 
+    /**
+     * 插入所有用户关于此广告的状态
+     * @param noticeId 公告ID
+     * @return
+     */
+    int insertAllUserNotice(@Param("noticeId")Long noticeId);
+
+    /**
+     * 获取 timeStamp 之后的 n 条时间戳
+     * @param limit 条数限制
+     * @param timeStamp 时间戳
+     * @return
+     */
+    List<MessageNoticeVO> selectNoticeFromTimeStamp(@Param("limit")int limit, @Param("timeStamp")Date timeStamp);
+
+    /**
+     * 根据分页信息查询公告
+     * @param pageInfo 分页信息
+     * @return
+     */
+    List<MessageNoticeVO> selectNoticeByPageInfo(Page<MessageNoticeVO> pageInfo);
+
+    /**
+     * 将一条公告标记为已读
+     * @param userId 接收者用户ID
+     * @param noticeId
+     * @return
+     */
+    int markUnReadAsRead(@Param("userId") Long userId,@Param("noticeId") Long noticeId);
+
+    /**
+     * 将所有公告标记为已读
+     * @param userId 接收者用户ID
+     * @return
+     */
+    int markAllUnReadAsRead(@Param("userId") Long userId);
+
+    /**
+     * 获取一个用户所有未读公告ID列表
+     * @param userId 接收者用户ID
+     * @return
+     */
+    List<Long> getUnreadNoticeIds(@Param("userId") Long userId);
 }
 
 

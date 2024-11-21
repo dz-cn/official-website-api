@@ -1,0 +1,52 @@
+package weilai.team.officialWebSiteApi.controller.message;
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.*;
+import weilai.team.officialWebSiteApi.service.message.MessageUserNoticeService;
+import weilai.team.officialWebSiteApi.util.ResponseResult;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+
+@RestController
+@Api(tags = "公告相关操作")
+@RequestMapping("/notice")
+public class MessageNoticeController {
+
+    @Resource
+    MessageUserNoticeService messageUserNoticeService;
+
+    @ApiOperation("获取公告列表")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true,dataType = "Integer"),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true,dataType = "Integer")
+    })
+    @GetMapping("/getNoticeInfo")
+    public ResponseResult<?> getNoticeInfo(Integer pageNumber,Integer pageSize,HttpServletRequest request){
+        return messageUserNoticeService.getNotice(pageNumber,pageSize,request);
+    }
+
+    @ApiOperation("将单个公告标记已读")
+    @ApiImplicitParam(name = "noticeId" ,value = "公告ID",required = true,dataType = "String")
+    @PutMapping("/markUnReadNoticeAsRead")
+    public ResponseResult<?> markUnReadNoticeAsRead(Long noticeId,HttpServletRequest request){
+        return messageUserNoticeService.markUnReadNoticeAsRead(noticeId,request);
+    }
+
+    @ApiOperation("将所有公告标记已读")
+    @PutMapping("/markAllUnReadNoticeAsRead")
+    public ResponseResult<?> markAllUnReadNoticeAsRead(HttpServletRequest request){
+        return messageUserNoticeService.markAllUnReadNoticeAsRead(request);
+    }
+
+    @ApiOperation("删除公告")
+    @ApiImplicitParam(name = "noticeId" ,value = "公告ID",required = true,dataType = "String")
+    @PutMapping("/deleteNotice/{noticeId}")
+    public ResponseResult<?> deleteNotice(@PathVariable Long noticeId, HttpServletRequest request){
+        return messageUserNoticeService.deleteNotice(noticeId,request);
+    }
+
+}

@@ -24,13 +24,14 @@
     </sql>
 
     <select id="selectMessageByReceiverId" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageVO">
-        select message_id                                             as messageId,
-               sender_id                                              as senderId,
-               post_id                                                as postId,
-               receiver_id                                            as receiverId,
-               create_at                                              as createAt,
-               (select username from user where id=message.sender_id) as username,
-               (select title from post where id=message.post_id)      as postTitle
+        select message_id                                                  as messageId,
+               sender_id                                                   as senderId,
+               post_id                                                     as postId,
+               receiver_id                                                 as receiverId,
+               create_at                                                   as createAt,
+               (select username from user where id=message.sender_id)      as username,
+               (select title from post where id=message.post_id)           as postTitle,
+               (select head_portrait from user where id=message.sender_id) as headPortrait
         from message
         where receiver_id=#{receiverId} and message_type=#{messageType}
         order by create_at desc
@@ -71,13 +72,14 @@
     </select>
 
     <select id="getMessageFromTimeStamp" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageVO">
-        select message_id                                             as messageId,
-               sender_id                                              as senderId,
-               post_id                                                as postId,
-               receiver_id                                            as receiverId,
-               create_at                                              as createAt,
-               (select username from user where id=message.sender_id) as username,
-               (select title from post where id=message.post_id)      as postTitle
+        select message_id                                                  as messageId,
+               sender_id                                                   as senderId,
+               post_id                                                     as postId,
+               receiver_id                                                 as receiverId,
+               create_at                                                   as createAt,
+               (select username from user where id=message.sender_id)      as username,
+               (select title from post where id=message.post_id)           as postTitle,
+               (select head_portrait from user where id=message.sender_id) as headPortrait
         from message
         where receiver_id = #{receiverId}
         and message_type = #{messageType}

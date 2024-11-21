@@ -24,6 +24,11 @@ public class MessageVO {
     private String username;
 
     /**
+     *发送者用户头像
+     */
+    private String headPortrait;
+
+    /**
      * 帖子ID
      */
     private Long postId;
@@ -43,7 +48,7 @@ public class MessageVO {
      */
     private Date createdAt;
 
-    public MessageVO(Message message, String username, String postTitle){
+    public MessageVO(Message message, String username, String postTitle,String headPortrait){
         this.content=message.getContent();
         this.senderId=message.getSenderId();
         this.createdAt=message.getCreatedAt();
@@ -51,6 +56,9 @@ public class MessageVO {
         this.messageId=message.getMessageId();
         this.postTitle=postTitle;
         this.username=username;
+        this.headPortrait=headPortrait;
     }
+
+
 
 }

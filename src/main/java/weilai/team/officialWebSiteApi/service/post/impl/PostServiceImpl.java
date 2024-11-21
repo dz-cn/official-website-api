@@ -406,7 +406,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (flag != null&& flag==1){
              likeRecordMapper.addByPostId(userInfo.getId(),id);
             Message message = new Message(userInfo.getId(), post.getUserId(), id,1, "点赞了您的帖子");
-            messageProducer.sendToUser(message);
+            messageProducer.sendToUser(message,request);
             return ResponseResult.POST_LIKE_SUCCESS;
         }else {
             //将点赞数据放到数据库中
@@ -415,7 +415,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             likeRecord.setPostId(id);
             likeRecordMapper.insert(likeRecord);
             Message message = new Message(userInfo.getId(), post.getUserId(), id,1, "点赞了您的帖子");
-             messageProducer.sendToUser(message);
+             messageProducer.sendToUser(message,request);
         }
         return ResponseResult.POST_LIKE_SUCCESS;
     }

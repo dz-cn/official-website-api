@@ -7,12 +7,17 @@ import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.config.message.RabbitMQConfig;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
+import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
+import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.util.RedisUtil;
+import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
@@ -31,6 +36,12 @@ public class MessageProducer {
     @Resource
     PostMapper postMapper;
 
+    @Resource
+    UserUtil userUtil;
+
+    @Resource
+    MessageUserNoticeMapper messageUserNoticeMapper;
+
     @Autowired
     public MessageProducer(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
@@ -40,12 +51,12 @@ public class MessageProducer {
      * 给某个用户发送信息
      * @param message
      */
-    public boolean sendToUser(Message message) {
+    public boolean sendToUser(Message message, HttpServletRequest request) {
         int messageType=message.getMessageType();
         Long receiverId=message.getReceiverId();
         //插入mysql数据库
         int n=messageMapper.insert(message);
-        MessageDTO messageDTO =new MessageDTO(message);
+        MessageVO messageVO =new MessageVO(message,userUtil.getUserInfo(request).getUsername(), postMapper.selectPostTitle(message.getPostId()),userUtil.getUserInfo(request).getHeadPortrait());
         //存入redis中
         String ZSetName ="";
         String stringName1="";
@@ -66,11 +77,12 @@ public class MessageProducer {
                 break;
 
         }
-        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName, messageDTO,MESSAGE_OUT_TIME);
+        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getMessageId(), messageVO,MESSAGE_OUT_TIME);
         redisUtil.incrementMessageCount(stringName1);
         redisUtil.incrementMessageCount(stringName2);
+        MessageDTO messageDTO=new MessageDTO(messageVO,receiverId);
         if(n==1&&a){
-            rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "user", message);
+            rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "user", messageDTO);
             return true;
         }else {
             return false;
@@ -79,10 +91,20 @@ public class MessageProducer {
     }
 
     /**
-     * 发送公告
-     * @param message
+     * 发布公告
+     * @param postNoticeDto 公告信息
+     * @param request
      */
-//    public void sendToAll(Message message){
-//        rabbitTemplate.convertAndSend(RabbitMQConfig.ANNO_EXCHANGE_NAME, "", message);
-//    }
+    public void sendToAll(PostNoticeDto postNoticeDto,HttpServletRequest request){
+        //将数据插入mysql中
+        messageUserNoticeMapper.insertAllUserNotice(postNoticeDto.getNoticeId());
+        MessageNoticeDTO messageNoticeDTO =new MessageNoticeDTO(postNoticeDto, userUtil.getUserInfo(request).getUsername(),userUtil.getUserInfo(request).getHeadPortrait());
+        //将数据存入redis中
+        String ZSetName=REDIS_ALL_NOTICE;
+        String stringName=REDIS_NOTICE_COUNT;
+        redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getNoticeId(), messageNoticeDTO,NOTICE_OUT_TIME);
+        redisUtil.incrementMessageCount(stringName);
+        //生产信息
+        rabbitTemplate.convertAndSend(RabbitMQConfig.ANNO_EXCHANGE_NAME, "", messageNoticeDTO);
+    }
 }

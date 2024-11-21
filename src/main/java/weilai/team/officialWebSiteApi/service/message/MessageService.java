@@ -47,10 +47,11 @@ public interface MessageService {
 
     /**
      * 根据消息ID删除一条信息
+     * @param  messageId 信息ID
      * @param request
      * @return
      */
-    ResponseResult<?> deleteMessageByMessageId(Long MessageId,HttpServletRequest request);
+    ResponseResult<?> deleteMessageByMessageId(Long messageId,HttpServletRequest request);
 
 
 }
