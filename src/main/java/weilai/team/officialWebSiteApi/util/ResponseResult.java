@@ -41,6 +41,11 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1009,"密码修改成功","");
 
     /*
+    评论状态码
+     */
+    public static final ResponseResult<?> COMMENT_NOT_FOUND = new ResponseResult<>(1010,"评论未找到","");
+
+    /*
     个人中心状态码
      */
     public static final ResponseResult<?> USER_NOT_FOUND_COURSE = new ResponseResult<>(6000,"很遗憾，未添加课程表","");

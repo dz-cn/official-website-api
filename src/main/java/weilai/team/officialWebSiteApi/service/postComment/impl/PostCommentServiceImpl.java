@@ -178,7 +178,7 @@ public class PostCommentServiceImpl implements PostCommentService {
 
         //删除点赞数
         postCommentLikeMapper.deleteByCommentIdIn(Collections.singleton(commentId));
-        return i <= 0 ? ResponseResult.NOT_FOUND : ResponseResult.OK;
+        return i <= 0 ? ResponseResult.COMMENT_NOT_FOUND : ResponseResult.OK;
     }
 
     @Override
@@ -189,7 +189,7 @@ public class PostCommentServiceImpl implements PostCommentService {
         boolean a = postCommentOneMapper.selectById(Math.abs(commentId)) == null;
         boolean b = postCommentAllMapper.selectById(Math.abs(commentId)) == null;
         if(a && b){ //点赞评论不存在
-            return ResponseResult.NOT_FOUND;
+            return ResponseResult.COMMENT_NOT_FOUND;
         }
         //判断当前用户是否点过赞
         PostCommentLike postCommentLike = postCommentLikeMapper.selectAllByLikeUserAndCommentId(userId,commentId);
@@ -215,7 +215,7 @@ public class PostCommentServiceImpl implements PostCommentService {
         //查询一级评论
         List<CommentOneVO> postCommentOnes = postCommentOneMapper.selectAllByPostId(pageInfo,postId,userId);
         //判断是否为空
-        if(postCommentOnes.isEmpty()) return ResponseResult.NOT_FOUND;
+        if(postCommentOnes.isEmpty()) return ResponseResult.COMMENT_NOT_FOUND;
         //返回数据
         Map<String,Object> map = new HashMap<>();
         map.put("pageInfo",pageInfo);
