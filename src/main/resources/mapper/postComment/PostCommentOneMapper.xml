@@ -21,6 +21,7 @@
     </sql>
 
     <select id="selectAllByPostId" resultType="weilai.team.officialWebSiteApi.entity.postComment.VO.CommentOneVO">
+        select * from(
         select post_comment_one.id                                                             as commentId,
                comment_user                                                                    as userId,
                comment_txt                                                                     as commentTxt,
@@ -38,7 +39,8 @@
                                                 post_comment_like.like_user = #{userId}
         where post_id = #{postId}
           and post_comment_one.delete_flag = 0
-        group by post_comment_one.id
+        group by post_comment_one.id) as t
+        order by commentTime desc
     </select>
 
     <select id="selectCountByPostId" resultType="java.lang.Integer">
