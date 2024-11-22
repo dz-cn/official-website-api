@@ -138,6 +138,9 @@ public class UserServiceImpl implements UserService {
         Page<UserPostVO> pageInfo = new Page<>(pageNumber,pageSize);
         List<UserPostVO> userCollect = userMapper.geUserCollect(pageInfo, userId);
         if(userCollect.isEmpty()) return ResponseResult.USER_NOT_FOUND_COLLECT;
-        return ResponseResult.OK.put(userCollect);
+        Map<String,Object> map = new HashMap<>();
+        map.put("pageInfo",pageInfo);
+        map.put("userCollect",userCollect);
+        return ResponseResult.OK.put(map);
     }
 }
