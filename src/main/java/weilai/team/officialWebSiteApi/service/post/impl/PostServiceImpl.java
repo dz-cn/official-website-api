@@ -187,6 +187,10 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             if (post == null) {
                 continue;
             }
+            if (!post.getUserId().equals(userInfo.getId()) ) {
+                // TODO 后需添加消息发送
+
+            }
             //删除帖子的图片
             postImagesMapper.deleteImagesByPostId(id);
              //2.删除帖子对应的标签
@@ -554,7 +558,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         page.setRecords(adminPostVos);
         return ResponseResult.GET_POST_SUCCESS.put(page);
     }
-
     /**
      * 判断是否点赞
      *
