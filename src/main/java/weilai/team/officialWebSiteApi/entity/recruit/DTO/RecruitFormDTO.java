@@ -1,7 +1,9 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.NotBlank;
@@ -14,6 +16,8 @@ import javax.validation.constraints.NotNull;
  */
 @Data
 @ApiModel("招新的表单")
+@AllArgsConstructor
+@NoArgsConstructor
 public class RecruitFormDTO {
 
     /*
@@ -61,7 +65,7 @@ public class RecruitFormDTO {
     /*
     上传的word文件报名表
      */
-    @ApiModelProperty(value = "报名的word文件(.docx格式,大小暂未限制)", required = true)
+    @ApiModelProperty(value = "报名的word文件(.docx格式,大小暂未限制)", required = true,dataType = "MultipartFile")
     @NotNull(message = "报名的word文件不能为空")
     private MultipartFile file;
 

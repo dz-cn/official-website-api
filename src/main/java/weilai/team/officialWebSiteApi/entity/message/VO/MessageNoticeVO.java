@@ -1,0 +1,41 @@
+package weilai.team.officialWebSiteApi.entity.message.VO;
+
+import lombok.Data;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
+
+import java.util.Date;
+import java.util.List;
+
+@Data
+public class MessageNoticeVO {
+
+    private  Long noticeId;
+
+    private  String title;
+
+    private String content;
+
+    private Date createAt;
+
+    private List<String> noticeUrls;
+
+    private Long senderId;
+
+    private  String username;
+
+    private String headPortrait;
+
+    private Integer status;
+
+    public MessageNoticeVO(MessageNoticeDTO messageNoticeDTO, Integer status){
+        this.noticeUrls= messageNoticeDTO.getNoticeUrls();
+        this.content= messageNoticeDTO.getContent();
+        this.senderId= messageNoticeDTO.getSenderId();
+        this.noticeId= messageNoticeDTO.getNoticeId();
+        this.title= messageNoticeDTO.getTitle();
+        this.createAt= messageNoticeDTO.getCreateAt();
+        this.headPortrait=messageNoticeDTO.getHeadPortrait();
+        this.username= messageNoticeDTO.getUsername();
+        this.status=status;
+    }
+}

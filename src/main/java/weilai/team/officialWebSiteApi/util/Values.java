@@ -11,7 +11,7 @@ public final class Values {
 //    public static final String KEY = "dx5frb8yn67klop2dzqpmdiencsurv5*";
     public static final String KEY = "dxf867lodqdisr5*";
     public static final String JWT_KEY = "81e78eac24ab4a2d8eb28fd8038eaf42";
-    public static final Long OUT_TIME = 1800000L; //token的过期时间30分钟(redis 和 jwt 的过期时间一致)
+    public static final Long OUT_TIME = 3600000L; //token的过期时间60分钟(redis 和 jwt 的过期时间一致)
     public static final String TOKEN_PARAM_NAME = "token"; //获取token的参数名
     public static final String REDIS_TOKEN_PREFIX = "token: "; // 存储在redis中的token的前缀
 
@@ -28,7 +28,7 @@ public final class Values {
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
 
-    //信息过期时间 60*60*24*7*1000
+    //点赞收藏信息过期时间 60*60*24*7*1000
     public static final Long MESSAGE_OUT_TIME=604800000L;
 
     //redis存储评论信息前缀
@@ -48,6 +48,18 @@ public final class Values {
 
     //redis存储未读点赞或收藏数量
     public static  final String REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX="all_like_or_collect_count: ";
+
+    //redis存储公告信息
+    public static  final String REDIS_ALL_NOTICE="all_notice";
+
+    //redis中公告过期时间 60*60*24*365*1000 一年
+    public static final Long NOTICE_OUT_TIME=31536000000L;
+
+    //redis存储公告前缀
+    public static  final String REDIS_NOTICE_USER_PREFIX="notice_user: ";
+
+    //redis存储公告数量
+    public static  final String REDIS_NOTICE_COUNT="notice_count: ";
 
     /*
      * 招新报名的验证码前缀

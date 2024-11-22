@@ -15,12 +15,7 @@
             <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
     </resultMap>
 
-    <resultMap id="MessageVO" type="weilai.team.officialWebSiteApi.entity.message.VO.MessageVO">
-        <id property="messageId" column="message_id" jdbcType="BIGINT"/>
-        <result property="senderId" column="sender_id" jdbcType="BIGINT"/>
-        <result property="postId" column="post_id" jdbcType="BIGINT"/>
-        <result property="content" column="receiver_id" jdbcType="BIGINT"/>
-    </resultMap>
+
 
     <sql id="Base_Column_List">
         message_id,sender_id,receiver_id,
@@ -28,10 +23,18 @@
         created_at
     </sql>
 
-    <select id="selectMessageByReceiverId" resultMap="MessageVO">
-        select message_id, sender_id , post_id , receiver_id
+    <select id="selectMessageByReceiverId" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageVO">
+        select message_id                                                  as messageId,
+               sender_id                                                   as senderId,
+               post_id                                                     as postId,
+               receiver_id                                                 as receiverId,
+               create_at                                                   as createAt,
+               (select username from user where id=message.sender_id)      as username,
+               (select title from post where id=message.post_id)           as postTitle,
+               (select head_portrait from user where id=message.sender_id) as headPortrait
         from message
         where receiver_id=#{receiverId} and message_type=#{messageType}
+        order by create_at desc
     </select>
 
     <select id="selectMessageByMessageId" resultMap="BaseResultMap">
@@ -68,13 +71,20 @@
         where message_id=#{messageId}
     </select>
 
-    <select id="getMessageFromTimeStamp" resultMap="MessageVO">
-        select message_id, sender_id, post_id, receiver_id
+    <select id="getMessageFromTimeStamp" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageVO">
+        select message_id                                                  as messageId,
+               sender_id                                                   as senderId,
+               post_id                                                     as postId,
+               receiver_id                                                 as receiverId,
+               create_at                                                   as createAt,
+               (select username from user where id=message.sender_id)      as username,
+               (select title from post where id=message.post_id)           as postTitle,
+               (select head_portrait from user where id=message.sender_id) as headPortrait
         from message
         where receiver_id = #{receiverId}
         and message_type = #{messageType}
-        and create_time > #{timeStamp}
-        order by create_time desc
+        and create_at > #{timeStamp}
+        order by create_at desc
         limit #{limit}
     </select>
 

@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang3.ObjectUtils;
@@ -7,6 +8,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitClass;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
@@ -18,6 +20,7 @@ import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -61,6 +64,7 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
     private JavaMailSender javaMailSender;
 
 
+    @Transactional
     @Override
     public ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO) {
         LogUtil.info("前端传来数据：" + recruitFormDTO);
@@ -83,7 +87,7 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
             LogUtil.info("学号----请求的参数格式不对");
             return ResponseResult.STUDENT_ID_IS_NOT_VALID;
         }
-        if (!email.matches(Values.EMAIL_FORMAT)){
+        if (!email.matches(Values.EMAIL_FORMAT)) {
             return ResponseResult.EMAIL_FORMAT_ERROR;
         }
         //判断验证码是否正确，获取redis里面的验证码
@@ -111,12 +115,21 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
             LogUtil.info(email + "已经报名过了");
             return ResponseResult.ALREADY_REGISTER;
         }
-        //4.开始上传word文件,提交信息到数据库
-        if (ObjectUtils.isEmpty(file) || file.isEmpty() || !FileUtil.isExpectedFileType(file, FileTypeEnum.WORD)){
+        //4.判断是不是word文件,提交信息到数据库
+        if (ObjectUtils.isEmpty(file) || file.isEmpty() || !FileUtil.isExpectedFileType(file, FileTypeEnum.WORD)) {
             LogUtil.info("文件为空或文件类型不正确");
             return ResponseResult.FILE_TYPE_ERROR;
         }
-        String fileUrl = fileService.uploadFile(file,FileDirEnum.RECRUIT);
+        //将word文件转化为pdf
+        MultipartFile multipartFile = FileUtil.wordToPdf(file);
+        if (ObjectUtils.isEmpty(multipartFile)) {
+            return ResponseResult.SERVICE_ERROR;
+        }
+        String fileUrl = fileService.uploadFile(multipartFile, FileDirEnum.RECRUIT);
+        //判断是否上传成功
+        if (StringUtils.isEmpty(fileUrl)) {
+            return ResponseResult.SERVICE_ERROR;
+        }
         recruitUser.setFileUrl(fileUrl);
         recruitMapper.insert(recruitUser);
         //将信息保存到数据库里面
@@ -126,19 +139,19 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
     @Override
     public ResponseResult<?> sendCaptcha(String email) {
         //1.判断邮箱是否为空,是不是合法的邮箱
-        if (StringUtils.isEmpty(email) || !email.matches(Values.EMAIL_FORMAT)){
+        if (StringUtils.isEmpty(email) || !email.matches(Values.EMAIL_FORMAT)) {
             LogUtil.info("邮箱为空 或 邮箱格式不正确");
             return ResponseResult.EMAIL_FORMAT_ERROR;
         }
         //判断验证码是否过期
         String isExistenceCode = redisUtil.getRedisString(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email);
-        if(StringUtils.isNotEmpty(isExistenceCode)){
+        if (StringUtils.isNotEmpty(isExistenceCode)) {
             return ResponseResult.EMAIL_CAPTCHA_FOUND;
         }
         //发送并获取验证码
-        String code = EmailUtil.getCode(email,javaMailSender);
+        String code = EmailUtil.getCode(email, javaMailSender);
         //存入redis中，以 Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email为键，验证码为值，设置验证码为 1 分钟
-        redisUtil.setRedisStringWithOutTime(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email,code,Values.REDIS_RECRUIT_EXPIRE_TIME);
+        redisUtil.setRedisStringWithOutTime(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email, code, Values.REDIS_RECRUIT_EXPIRE_TIME);
         LogUtil.info("验证码发送成功，为" + code);
         return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS;
     }
@@ -148,7 +161,7 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
         //TO DO 优化，从redis里查询
         //先构建Wrapper对象
         LambdaQueryWrapper<RecruitClass> wrapper = new QueryWrapper<RecruitClass>()
-                .lambda().eq(RecruitClass::getIsDeleted,0)
+                .lambda().eq(RecruitClass::getIsDeleted, 0)
                 .select(RecruitClass::getClazz);
         //查询所有班级
         List<String> clazzList = recruitClassMapper.selectObjs(wrapper).stream()

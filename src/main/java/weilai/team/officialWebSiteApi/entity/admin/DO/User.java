@@ -114,6 +114,11 @@ public class User implements Serializable, UserDetails {
     private String graduationDestination;
 
     /**
+     * 个性签名
+     */
+    private String userDestination;
+
+    /**
      * 生活照(文本为json格式的集合)
      */
     private String lifePhoto;

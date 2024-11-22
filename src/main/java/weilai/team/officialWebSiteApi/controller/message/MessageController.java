@@ -1,10 +1,11 @@
 package weilai.team.officialWebSiteApi.controller.message;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import weilai.team.officialWebSiteApi.service.message.MessageService;
 import weilai.team.officialWebSiteApi.service.message.sendMessage.SseService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -19,9 +20,45 @@ public class MessageController {
     @Resource
     SseService sseService;
 
+    @Resource
+    MessageService messageService;
+
     @ApiOperation("连接sse")
     @GetMapping("/addClient")
     public ResponseResult<?> addClient(HttpServletRequest request){
         return sseService.addClient(request);
     }
+
+    @ApiOperation("获取信息列表")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "Integer"),
+            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true,dataType = "Integer"),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true,dataType = "Integer")
+    })
+    @GetMapping("/getMessageInfo")
+    public ResponseResult<?>getMessageInfo(Integer messageType,Integer pageNumber,Integer pageSize,HttpServletRequest request){
+        return messageService.getMessageInfoByType(messageType,pageNumber,pageSize,request);
+    }
+
+    @ApiOperation("将所有信息标记为已读")
+    @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "Integer")
+    @PutMapping("/markUnreadAsReadByMessageType")
+    public ResponseResult<?> markUnreadAsReadByMessageType(Integer messageType,HttpServletRequest request){
+        return messageService.markUnreadAsReadByMessageType(messageType,request);
+    }
+
+    @ApiOperation("删除所有信息")
+    @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "Integer")
+    @DeleteMapping("/deleteAllMessages")
+    public ResponseResult<?>  deleteAllMessages(Integer messageType,HttpServletRequest request){
+        return messageService.deleteAllMessages(messageType,request);
+    }
+
+    @ApiOperation("删除单个信息")
+    @ApiImplicitParam(name = "messageId" ,value = "信息ID",required = true,dataType = "String")
+    @DeleteMapping("/deleteOneMessage/{messageId}")
+    public ResponseResult<?> deleteOneMessage(@PathVariable Long messageId,HttpServletRequest request){
+        return messageService.deleteMessageByMessageId(messageId,request);
+    }
+
 }

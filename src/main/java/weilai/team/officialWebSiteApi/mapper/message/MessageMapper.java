@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.data.repository.query.Param;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 
 import java.util.Date;

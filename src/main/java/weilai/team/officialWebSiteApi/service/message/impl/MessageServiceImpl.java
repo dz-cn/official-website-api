@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.message.impl;
 
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
@@ -47,24 +48,32 @@ public class MessageServiceImpl implements MessageService {
             stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
             setName=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
         }
-        List<MessageVO> messageVOS=redisUtil.getMessageFromRedis(setName,page,size);
+        List<MessageVO> messageVOS =redisUtil.getMessageFromRedis(setName,page,size, MessageVO.class);
 
+        //redis存储数据不够时
         if(messageVOS.size()<size){
-            // 计算MySQL需要补充的消息条数
-            int remainingSize = size - messageVOS.size();
-            List<MessageVO> messageVOS1=messageMapper.getMessageFromTimeStamp(receiverId,messageType,remainingSize,messageVOS.get(messageVOS.size()-1).getCreatedAt());
+            List<MessageVO> messageVOS1;
+            MessageVO messageVO;
+            int n=size-messageVOS.size();
+            if((messageVO=redisUtil.getLastMessageFromRedis(setName,MessageVO.class))!=null){
+                messageVOS1=messageMapper.getMessageFromTimeStamp(receiverId,messageType,n,messageVO.getCreatedAt());
+            }else {
+                Page<MessageVO> pageInfo=new Page<>(page,size);
+                messageVOS1=messageMapper.selectMessageByReceiverId(pageInfo,receiverId,messageType);
+            }
             messageVOS.addAll(messageVOS1);
         }
 
         int totalCount= redisUtil.getMessageCount(stringName);
-        int totalPage=totalCount/size+1;
-        int totalSize=messageVOS.size();
+        int totalPage = (totalCount + size - 1) / size;
+        int totalSize= messageVOS.size();
         // 将分页信息封装到一个Pagination对象中
         Pagination pagination = new Pagination(page, totalSize, totalCount, totalPage);
 
         // 返回包含消息数据和分页信息的ResponseResult
         return ResponseResult.OK.put(pagination).put(messageVOS) ; // 返回消息列表
     }
+
     @Override
     public ResponseResult<?> getNotReadCountByMessageType(int messageType,HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
@@ -97,14 +106,14 @@ public class MessageServiceImpl implements MessageService {
     @Override
     public ResponseResult<?> deleteAllMessages(int messageType,HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
-        String ZSetName;
+        String ZSetName1;
         if(messageType==3){
-            ZSetName=REDIS_COMMENT_PREFIX+receiverId;
+            ZSetName1=REDIS_COMMENT_PREFIX+receiverId;
         }else {
-            ZSetName=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+            ZSetName1=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
         }
         //删除redis缓存中的数据
-        redisUtil.deleteAllMessageFromRedis(ZSetName);
+        redisUtil.deleteAllMessageFromRedis(ZSetName1);
         messageMapper.deleteAllMessagesByMessageType(receiverId,messageType);
         return ResponseResult.OK;
     }
@@ -127,8 +136,7 @@ public class MessageServiceImpl implements MessageService {
                     ZSetName=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
                 }
                 //先删除redis中缓存信息
-                MessageVO messageVO=new MessageVO(message);
-                redisUtil.deleteOneMessage(ZSetName,messageVO);
+                redisUtil.deleteOneMessage(ZSetName, messageId);
                 //再删除数据库中的信息
                 messageMapper.deleteMessageByMessageId(messageId);
                 return ResponseResult.OK;

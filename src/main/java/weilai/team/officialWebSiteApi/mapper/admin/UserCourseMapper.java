@@ -1,4 +1,6 @@
 package weilai.team.officialWebSiteApi.mapper.admin;
+import java.util.List;
+import org.apache.ibatis.annotations.Param;
 
 import org.apache.ibatis.annotations.Mapper;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
@@ -13,6 +15,12 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 @Mapper
 public interface UserCourseMapper extends BaseMapper<UserCourse> {
 
+    /**
+     * 根据用户id查询所有课程
+     * @param useId 用户id
+     * @return 用户课程列表
+     */
+    UserCourse selectAllByUseId(@Param("useId") Long useId);
 }
 
 

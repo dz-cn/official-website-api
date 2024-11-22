@@ -58,8 +58,8 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
         //未点赞
         if (flag!=null&&flag==1){
-            Message message = new Message(userInfo.getId(), post.getUserId(), id,2, "收藏了您的博文");
-            messageProducer.sendToUser(message);
+            Message message = new Message(userInfo.getId(), post.getUserId(), id,2, "收藏了您的帖子");
+            messageProducer.sendToUser(message,request);
             return userCollectMapper.addCollect(userInfo.getId(), id)>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
         }
         //已点赞
@@ -76,8 +76,8 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         //放入点赞的用户的id
         userCollect.setUserId(userInfo.getId());
         row = userCollectMapper.insert(userCollect);
-        Message message = new Message(userInfo.getId(), post.getUserId(), id,2, "收藏了您的博文");
-        messageProducer.sendToUser(message);
+        Message message = new Message(userInfo.getId(), post.getUserId(), id,2, "收藏了您的帖子");
+        messageProducer.sendToUser(message,request);
         }
         if (row >0){
              //调用定时任务跟新数据库和redis
