@@ -107,17 +107,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
-        //设置公告权限只有大二机以上的可以发布公告
         if (postDto.getType() == 2) {
             // TODO:公告操作
-
-
-            //将奶奶级转换为数字
-            int grade = Integer.parseInt(userInfo.getGrade());
-            //如果当前用户不是大二及以上年纪的学生，则返回权限不足
-            if (grade < Values.MIN_USER_GRADE) {
-                return ResponseResult.NO_PERMISSION_POST;
-            }
         }
         Post post = new Post();
         if (postDto.getPostAbstract().length() > 100) {
@@ -188,8 +179,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                 continue;
             }
             if (!post.getUserId().equals(userInfo.getId()) ) {
-                // TODO 后需添加消息发送
-
+                Message message = new Message(userInfo.getId(), post.getUserId(), id,3, "管理员删除了您发布的博文");
+                messageProducer.sendToUser(message,request);
             }
             //删除帖子的图片
             postImagesMapper.deleteImagesByPostId(id);
@@ -438,7 +429,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (flag != null && flag == 1) {
             likeRecordMapper.addByPostId(userInfo.getId(), id);
             Message message = new Message(userInfo.getId(), post.getUserId(), id, 1, "点赞了您的博文");
-            messageProducer.sendToUser(message);
+            messageProducer.sendToUser(message,request);
             return ResponseResult.POST_LIKE_SUCCESS;
         } else {
             //将点赞数据放到数据库中
@@ -447,7 +438,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             likeRecord.setPostId(id);
             likeRecordMapper.insert(likeRecord);
             Message message = new Message(userInfo.getId(), post.getUserId(), id, 1, "点赞了您的博文");
-            messageProducer.sendToUser(message);
+            messageProducer.sendToUser(message,request);
         }
         return ResponseResult.POST_LIKE_SUCCESS;
     }
