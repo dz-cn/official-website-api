@@ -3,11 +3,12 @@ package weilai.team.officialWebSiteApi.entity.message.DTO;
 import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
 @Data
-public class MessageNoticeDTO {
+public class MessageNoticeDTO implements Serializable {
     private  Long noticeId;
 
     private  String title;

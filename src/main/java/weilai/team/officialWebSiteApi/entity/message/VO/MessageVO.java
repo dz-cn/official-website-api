@@ -3,10 +3,11 @@ package weilai.team.officialWebSiteApi.entity.message.VO;
 import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 
+import java.io.Serializable;
 import java.util.Date;
 
 @Data
-public class MessageVO {
+public class MessageVO implements Serializable {
 
     /**
      * 消息ID

@@ -94,15 +94,13 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 
     @Override
     public ResponseResult<?> deleteNotice(Long noticeId, HttpServletRequest request) {
-        List<Long>notices = new ArrayList<>();
         //删除缓存
         String ZSetName=REDIS_ALL_NOTICE;
         String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
         redisUtil.deleteOneMessage(ZSetName,noticeId);
         redisUtil.deleteUserNoticeInfo(setName);
-        notices.add(noticeId);
         //软删除mysql中记录
-        postService.deletePostById(notices,request);
+        postService.deletePostById(noticeId,request);
         return ResponseResult.OK;
     }
 

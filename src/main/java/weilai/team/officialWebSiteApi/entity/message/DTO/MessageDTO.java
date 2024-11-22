@@ -4,10 +4,11 @@ import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 
+import java.io.Serializable;
 import java.util.Date;
 
 @Data
-public class MessageDTO {
+public class MessageDTO implements Serializable {
 
     MessageVO messageVO;
 

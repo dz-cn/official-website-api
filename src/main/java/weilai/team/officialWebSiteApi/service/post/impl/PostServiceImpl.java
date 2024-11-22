@@ -165,7 +165,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param ids
      */
     @Override
-    public ResponseResult<?> deletePostById(List<Long> ids, HttpServletRequest request) {
+    public ResponseResult<?> deletePostByIds(List<Long> ids, HttpServletRequest request) {
         int row=0;
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
@@ -549,6 +549,43 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         page.setRecords(adminPostVos);
         return ResponseResult.GET_POST_SUCCESS.put(page);
     }
+
+    /**
+     * 删除单个帖子
+     * @param id
+     * @param request
+     * @return
+     */
+    @Override
+    public ResponseResult<?> deletePostById(Long id, HttpServletRequest request) {
+        User userInfo = userUtil.getUserInfo(request);
+        //如果用户为空则返回未登录
+        if (userInfo == null) {
+            return ResponseResult.Unauthorized;
+        }
+        //得到post对象
+            Post post = postMapper.selectPostById(id);
+            if (post == null) {
+               return ResponseResult.POST_ID_ISNULL;
+            }
+            //判断是否为帖子的发布者 如果不是发布者则给写帖人发送消息
+            if (!post.getUserId().equals(userInfo.getId()) ) {
+                Message message = new Message(userInfo.getId(), post.getUserId(), id,3, "管理员删除了您发布的博文");
+                messageProducer.sendToUser(message,request);
+            }
+            //删除帖子的图片
+            postImagesMapper.deleteImagesByPostId(id);
+             //2.删除帖子对应的标签
+              communityTagPostRelationsService.deleteByPostId(id);
+            //进行软删除0为正常1为被删除
+            post.setDeleteFlag(1);
+            //保存到数据库
+            int row = postMapper.updateById(post);
+            //调用定时任务跟新数据库和redis
+            pageTask.task();
+        return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
+    }
+
     /**
      * 判断是否点赞
      *
