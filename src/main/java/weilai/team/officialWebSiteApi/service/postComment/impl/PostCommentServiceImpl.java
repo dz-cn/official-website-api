@@ -20,10 +20,7 @@ import weilai.team.officialWebSiteApi.service.postComment.PostCommentService;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentPhotoMapper;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
-import weilai.team.officialWebSiteApi.util.FileUtil;
-import weilai.team.officialWebSiteApi.util.MyString;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
-import weilai.team.officialWebSiteApi.util.UserUtil;
+import weilai.team.officialWebSiteApi.util.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -56,13 +53,19 @@ public class PostCommentServiceImpl implements PostCommentService {
     @Resource
     private PostCommentLikeMapper postCommentLikeMapper;
 
+    @Resource
+    private RedisUtil redisUtil;
+
     @Override
     @Transactional
     public ResponseResult<?> writePostComment(WritePostCommentDTO writePostCommentDTO, HttpServletRequest request) {
         Long userId = userUtil.getUserInfo(request).getId();
 
         //todo 判断贴子是否存在
-
+        //判断是否有帖子评论数redis如果有缓存则删除更新
+        if(redisUtil.isExist(Values.COMMENT_COUNT_KEY+writePostCommentDTO.getPostId())){
+            redisUtil.deleteRedis(Values.COMMENT_COUNT_KEY+writePostCommentDTO.getPostId());
+        }
         //贴子的图片或评论的内容不能全为空
         boolean a = writePostCommentDTO.getCommentTxt() == null || MyString.isNull(writePostCommentDTO.getCommentTxt());
         boolean b = writePostCommentDTO.getPhotoUrls() == null || writePostCommentDTO.getPhotoUrls().isEmpty();
@@ -104,6 +107,12 @@ public class PostCommentServiceImpl implements PostCommentService {
 
         //todo 判断贴子是否存在
 
+
+         //判断是否有帖子评论数redis如果有缓存则删除更新
+        Integer postId = postCommentOneMapper.selectPostId(replyCommentDTO.getCommentId());
+        if(redisUtil.isExist(Values.COMMENT_COUNT_KEY+postId)){
+            redisUtil.deleteRedis(Values.COMMENT_COUNT_KEY+postId);
+        }
         //贴子的图片或评论的内容不能全为空
         boolean a = replyCommentDTO.getCommentTxt() == null || MyString.isNull(replyCommentDTO.getCommentTxt());
         boolean b = replyCommentDTO.getPhotoUrls() == null || replyCommentDTO.getPhotoUrls().isEmpty();
@@ -145,6 +154,12 @@ public class PostCommentServiceImpl implements PostCommentService {
         //获取当前登录用户id
         Long userId = userUtil.getUserInfo(request).getId();
         int i;
+         //判断是否有帖子评论数redis如果有缓存则删除更新
+        Integer postId = postCommentOneMapper.selectPostId(commentId);
+        if(redisUtil.isExist(Values.COMMENT_COUNT_KEY+postId)){
+            redisUtil.deleteRedis(Values.COMMENT_COUNT_KEY+postId);
+        }
+
         if(commentId > 0){ //大于0，表示一级评论
             //如果当前登录用户id和评论用户id不一致，说明不是自己的评论
             PostCommentOne postCommentOne = postCommentOneMapper.selectById(commentId);

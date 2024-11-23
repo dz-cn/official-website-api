@@ -12,8 +12,11 @@ import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.task.PostTask;
+import weilai.team.officialWebSiteApi.util.RedisUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
+import weilai.team.officialWebSiteApi.util.Values;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
@@ -37,6 +40,8 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
     private PostTask postTask;
     @Resource
     private MessageProducer messageProducer;
+    @Resource
+    private RedisUtil redisUtil;
     /**
      * 收藏帖子
      * @param id
@@ -44,11 +49,19 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
      */
     @Override
     public ResponseResult<?> collect(Long id, HttpServletRequest request) {
+        String cacheKey = Values.IS_COLLECT__KEY + id + ":" + userUtil.getUserInfo(request).getId();
         int row=0;
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
         if (userInfo==null){
             return ResponseResult.Unauthorized;
+        }
+        //如果存在该键值对，则删除来更新
+        if(redisUtil.isExist(Values.COLLECT_COUNT_KEY+id)){
+            redisUtil.deleteRedis(Values.COLLECT_COUNT_KEY+id);
+        }
+        if (redisUtil.isExist(cacheKey)){
+            redisUtil.deleteRedis(cacheKey);
         }
         Post post = postMapper.selectPostById(id);
         //如果查询不到该帖子则返回帖子不存在
@@ -58,7 +71,7 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
         //未点赞
         if (flag!=null&&flag==1){
-            Message message = new Message(userInfo.getId(), post.getUserId(), id,2, "收藏了您的帖子");
+            Message message = new Message(userInfo.getId(), post.getUserId(), id,2, null);
             messageProducer.sendToUser(message,request);
             return userCollectMapper.addCollect(userInfo.getId(), id)>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
         }
@@ -76,7 +89,7 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         //放入点赞的用户的id
         userCollect.setUserId(userInfo.getId());
         row = userCollectMapper.insert(userCollect);
-        Message message = new Message(userInfo.getId(), post.getUserId(), id,2, "收藏了您的帖子");
+        Message message = new Message(userInfo.getId(), post.getUserId(), id,2, null);
         messageProducer.sendToUser(message,request);
         }
         if (row >0){
@@ -86,7 +99,7 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         return row>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
     }
      /**
-     * 判断是否点赞
+     * 判断是否收藏
      * @param id
      * @param request
      * @return

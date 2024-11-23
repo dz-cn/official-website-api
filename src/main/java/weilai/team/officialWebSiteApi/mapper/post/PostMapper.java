@@ -89,10 +89,9 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param endTime
      * @param type
      * @param name
-     * @param deleteFlag
      * @return
      */
-    List<AdminPostVo> selectAdminPostList(Page page, String title, LocalDateTime startTime, LocalDateTime endTime, Integer type,String name,Integer deleteFlag);
+    List<AdminPostVo> selectAdminPostList(Page page, String title, LocalDateTime startTime, LocalDateTime endTime, Integer type,String name);
 }
 
 

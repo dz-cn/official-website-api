@@ -33,4 +33,10 @@ public interface PostCommentOneMapper extends BaseMapper<PostCommentOne> {
      * @return
      */
     Integer selectCountByPostId(Long id);
+
+    /**
+     * 查询一级评论的贴子id
+     * @param commentId
+     */
+    Integer selectPostId(Long commentId);
 }

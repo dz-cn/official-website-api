@@ -72,15 +72,19 @@ public final class Values {
 
 
     //帖子
-    public static final Long POST_OUT_TIME1=60*60*24*1000*3L; //3天后过期
-    public static final int MIN_USER_GRADE=2023;
-    public static final Long POST_OUT_TIME2=60*1000L;//一分钟后过期
-    public static final Long POST_ID=10000000000L;
+    public static final Long POST_OUT_TIME=60*60*1000L; //1小时后过期
+    public static final Long PAGE_TTL=1000*5L;//分页缓存时间为五秒
     public static final String KEY_POST_VO="postVo:";
-    public static final String KEY_POST_LIKE="postLike:";
+    public static final String COLLECT_COUNT_KEY="collectCount:";
     public static final String KEY_VIEW_COUNT ="ViewCount:";
-    public static final String KEY_LIKED="Liked";
-    public static final String KEY_CANCELED = "cancelLike:";
+    public static final String KEY_LIKED="isLike:";
+    public static final String LIKE_COUNT = "likeCount:";
+    public static final String ADMIN_POST_LIST_KEY="adminPostList:";
+    public static final String USER_POST_LIST_KEY="userPostList:";
+    public static final String PAGE_KEY="page:";
+    public static final String POST_TAGS_KEY="postTags:";
+    public static final String IS_COLLECT__KEY="isCollect:";
+    public static final String COMMENT_COUNT_KEY="commentCount:";
 
 
 }

@@ -33,9 +33,6 @@ public class AdminPageQueryDto {
     @ApiModelProperty("用户")
     private String name;
 
-    @ApiModelProperty("删除状态")
-    private Integer deleteFlag;
-
     @ApiModelProperty("类型")
     private Integer type;
 }
