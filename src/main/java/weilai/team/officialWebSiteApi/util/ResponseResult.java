@@ -30,6 +30,7 @@ public class ResponseResult<T>{
     登录修改密码逻辑状态码
      */
     public static final ResponseResult<?> LOGIN_SUCCESS = new ResponseResult<>(1000,"登录成功","");
+    public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1001,"用户名或密码错误","");
     public static final ResponseResult<?> LOGIN_FAIL_USER_NOT_EXIST = new ResponseResult<>(1002,"用户不存在","");
     public static final ResponseResult<?> LOGIN_FAIL_NOT_ONE = new ResponseResult<>(1003,"账号已在别处登录。请重新登录","");
     public static final ResponseResult<?> EMAIL_FORMAT_ERROR = new ResponseResult<>(1004,"邮箱格式错误","");
@@ -38,7 +39,6 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> EMAIL_CAPTCHA_SEND_SUCCESS = new ResponseResult<>(1007,"验证码发送成功","");
     public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1008,"验证码错误","");
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1009,"密码修改成功","");
-    public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1010,"用户名或密码错误","");
 
     /*
     评论状态码
