@@ -45,19 +45,18 @@ create table message_type
 (
     type_id    bigint auto_increment comment '消息类型ID'
         primary key,
-    type_name  varchar(255) not null comment '消息类型名称（点赞、评论,收藏等）',
-    created_at datetime     not null comment '创建时间'
+    type_name  varchar(255)                       not null comment '消息类型名称（点赞、评论,收藏等）',
+    created_at datetime default CURRENT_TIMESTAMP not null comment '创建时间'
 )
     comment '消息类型表';
 
-create table message_user
+create table message_user_notice
 (
-    id          bigint auto_increment comment '主键自增'
+    id        bigint auto_increment comment '主键自增'
         primary key,
-    user_id     bigint            null comment '用户id',
-    notice_id   bigint            null comment '公告id',
-    status      tinyint           null comment '消息状态（已读、未读）',
-    delete_flag tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
+    user_id   bigint            null comment '用户id',
+    notice_id bigint            null comment '公告id',
+    status    tinyint default 0 null comment '消息状态（已读、未读）'
 )
     comment '公告-用户表';
 
@@ -66,8 +65,6 @@ create table post
     id            bigint auto_increment comment '主键自增'
         primary key,
     user_id       bigint            null comment '发帖用户id',
-    like_count    int     default 0 null comment '点赞数',
-    comment_count int     default 0 null comment '评论数',
     view_count    int     default 0 null comment '访问量',
     post_time     datetime          null comment '发布时间,格式为YYYY-MM-DD HH:MM:SS',
     title         varchar(30)       null comment '贴子标题(字符 <= 30)',
@@ -183,24 +180,25 @@ create table user
 (
     id                     bigint auto_increment comment '主键自增'
         primary key,
-    ding_user_id           varchar(200)      null comment '对应钉钉中的用户id',
-    username               varchar(15)       null comment '学号[账号]',
-    email                  varchar(25)       null comment '邮箱(<=25)',
-    password               varchar(80)       null comment '密码',
-    name                   varchar(18)       null comment '姓名 <= 5',
-    sex                    varchar(2)        null comment '性别',
-    clazz                  varchar(15)       null comment '班级<= 10',
-    grade                  varchar(5)        null comment '年级 <= 5',
-    `group`                varchar(5)        null comment '组别<= 5',
-    direction              varchar(10)       null comment '方向<= 10',
-    study_id               varchar(15)       null comment '学号<= 15',
-    head_portrait          varchar(150)      null comment '头像',
-    phone                  varchar(11)       null comment '手机号',
-    qq                     varchar(15)       null comment 'qq号',
-    graduation_destination varchar(50)       null comment '毕业去向',
-    life_photo             varchar(1000)     null comment '生活照(文本为json格式的集合)',
-    last_login_time        datetime          null comment '最后登录时间,格式为YYYY-MM-DD HH:MM:SS',
-    delete_flag            tinyint default 0 null comment '是否删除,0:未删除,1:已删除',
+    ding_user_id           varchar(200)                       null comment '对应钉钉中的用户id',
+    username               varchar(15)                        null comment '学号[账号]',
+    email                  varchar(25)                        null comment '邮箱(<=25)',
+    password               varchar(80)                        null comment '密码',
+    name                   varchar(18)                        null comment '姓名 <= 5',
+    sex                    varchar(2)                         null comment '性别',
+    clazz                  varchar(15)                        null comment '班级<= 10',
+    grade                  varchar(5)                         null comment '年级 <= 5',
+    `group`                varchar(5)                         null comment '组别<= 5',
+    direction              varchar(10)                        null comment '方向<= 10',
+    study_id               varchar(15)                        null comment '学号<= 15',
+    head_portrait          varchar(150)                       null comment '头像',
+    phone                  varchar(11)                        null comment '手机号',
+    qq                     varchar(15)                        null comment 'qq号',
+    graduation_destination varchar(20) default '暂无'         null comment '毕业去向',
+    user_destination       varchar(50) default '暂无个性签名' null comment '个性签名',
+    life_photo             varchar(1000)                      null comment '生活照(文本为json格式的集合)',
+    last_login_time        datetime                           null comment '最后登录时间,格式为YYYY-MM-DD HH:MM:SS',
+    delete_flag            tinyint     default 0              null comment '是否删除,0:未删除,1:已删除',
     constraint ding_user_id
         unique (ding_user_id),
     constraint email
@@ -226,13 +224,13 @@ create table user_course
     id          bigint auto_increment comment '主键自增'
         primary key,
     use_id      bigint            null comment '用户id',
-    monday      varchar(300)      null comment '星期一的课表（<=300）',
-    tuesday     varchar(300)      null comment '星期二的课表（<=300）',
-    wednesday   varchar(300)      null comment '星期三的课表（<=300）',
-    thursday    varchar(300)      null comment '星期四的课表（<=300）',
-    friday      varchar(300)      null comment '星期五的课表（<=300）',
-    saturday    varchar(300)      null comment '星期六的课表（<=300）',
-    sunday      varchar(300)      null comment '星期日的课表（<=300）',
+    monday      varchar(1000)     null comment '星期一的课表',
+    tuesday     varchar(1000)     null comment '星期二的课表',
+    wednesday   varchar(1000)     null comment '星期三的课表',
+    thursday    varchar(1000)     null comment '星期四的课表',
+    friday      varchar(1000)     null comment '星期五的课表',
+    saturday    varchar(1000)     null comment '星期六的课表',
+    sunday      varchar(1000)     null comment '星期日的课表',
     delete_flag tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
 )
     comment '用户的课程表';
