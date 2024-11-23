@@ -2,9 +2,12 @@ package weilai.team.officialWebSiteApi.util;
 
 import fr.opensagres.poi.xwpf.converter.pdf.PdfConverter;
 import fr.opensagres.poi.xwpf.converter.pdf.PdfOptions;
+import org.apache.commons.fileupload.FileItem;
+import org.apache.commons.fileupload.disk.DiskFileItemFactory;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.*;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaMetadataKeys;
@@ -13,12 +16,11 @@ import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
 import org.springframework.http.HttpHeaders;
-import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.commons.CommonsMultipartFile;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.MockMultipartFile;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 
 import java.io.*;
@@ -147,6 +149,7 @@ public class FileUtil {
         }
     }
 
+
     /**
      * 将word转化为pdf
      *
@@ -174,6 +177,5 @@ public class FileUtil {
             return null;
         }
     }
-
 
 }

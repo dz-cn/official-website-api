@@ -50,20 +50,4 @@ public class RecruitRegisterController {
     public ResponseResult<?> listAllClass() {
         return recruitRegisterService.listAllClass();
     }
-
-
-    @GetMapping("/a")
-    @ApiOperation("获取所有支持报名的班级")
-    public String up(MultipartFile file)throws Exception{
-        FileInputStream fileInputStream = new FileInputStream("E:\\poi笔记.docx");
-        XWPFDocument xwpfDocument = new XWPFDocument(fileInputStream);
-        PdfOptions pdfOptions = PdfOptions.create();
-        FileOutputStream fileOutputStream = new FileOutputStream("F:\\poi笔记.pdf");
-        PdfConverter.getInstance().convert(xwpfDocument, fileOutputStream, pdfOptions);
-        fileInputStream.close();
-        fileOutputStream.close();
-        return "成功";
-    }
-
-
 }

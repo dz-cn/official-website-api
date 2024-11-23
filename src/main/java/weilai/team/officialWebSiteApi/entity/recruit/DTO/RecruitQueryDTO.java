@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 /**
@@ -19,13 +20,13 @@ public class RecruitQueryDTO {
      * 报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰
      */
     @ApiModelProperty("报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰")
-    private Integer status;
+    private Integer interviewStatus;
 
     /*
      * 姓名
      */
-    @ApiModelProperty("姓名")
-    private String name;
+    @ApiModelProperty("搜索的条件(姓名，qq号，邮箱，学号)")
+    private String condition;
 
 
     /*
@@ -49,18 +50,36 @@ public class RecruitQueryDTO {
     /*
      * 报名时间
      */
-    @ApiModelProperty("报名时间")
-    private Date createTime;
+    @ApiModelProperty("报名时间(格式2023-02-21 - 2023-02-24)")
+    private String dateString;
 
     /*
      * 页数
      */
     @ApiModelProperty("每页的数量，默认10条")
-    private Integer pageNum;
+    private Long pageNum = 1L;
 
     /*
      * 每页数量
      */
     @ApiModelProperty("当前的页码，默认第一页")
-    private Integer pageSize;
+    private Long pageSize = 10L;
+
+
+    public void setPageNum(Long pageNum) {
+        if (pageNum != null) {
+            this.pageNum = pageNum;
+        } else {
+            this.pageNum = 1L;
+        }
+    }
+
+    public void setPageSize(Long pageSize) {
+        if (pageSize != null) {
+            this.pageSize = pageSize;
+        } else {
+            this.pageSize = 10L;
+        }
+    }
+
 }

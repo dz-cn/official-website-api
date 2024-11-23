@@ -1,10 +1,6 @@
 package weilai.team.officialWebSiteApi.util;
 
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
-
-import java.util.List;
-import java.util.Map;
 
 @Getter
 public class ResponseResult<T>{
@@ -110,6 +106,13 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> SEX_IS_NOT_VALID = new ResponseResult<>(3101,"性别只能是男或女","");
     public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
     public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配","");
+    /*
+    3200以上的状态码:招新名单管理的返回验证
+     */
+    public static final ResponseResult<?> TIME_FORMAT_ERROR = new ResponseResult<>(3200,"筛选的时间格式不对","哈哈😄，不对的,滚回去按要求输入！");
+    public static final ResponseResult<?> INTERVIEW_STATUS_ERROR = new ResponseResult<>(3201,"报名状态修改不合法","哈哈😄，不对的,滚回去按要求输入！");
+
+
 
     private ResponseResult(Integer code, String message, T data) {
         this.code = code;
