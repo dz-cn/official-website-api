@@ -1,6 +1,8 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
+import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletRequest;
@@ -54,4 +56,21 @@ public interface UserService {
      * @param pageSize  每页显示数量
      */
     ResponseResult<?> getUserCollect(Long userId, Integer pageNumber, Integer pageSize);
+
+    /**
+     * 添加用户的课程信息
+     * @param userCourseDTO 用户课程信息
+     * @param request 当前登录用户
+     * @return 添加结果
+     */
+    ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) throws MysqlDataTruncation;
+
+    /**
+     * 更新用户的课程信息
+     *
+     * @param oneCourseId 课程id
+     * @param request 当前登录用户
+     * @return 更新结果
+     */
+    ResponseResult<?> deleteUserCourse(Long oneCourseId, HttpServletRequest request);
 }

@@ -1,8 +1,10 @@
 package weilai.team.officialWebSiteApi.controller.admin;
 
+import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
@@ -24,7 +26,7 @@ public class UserController {
     private UserService userService;
 
     @GetMapping("/getUserInfoByUserId/{userId}")
-    @ApiOperation("获取用户基本信息")
+    @ApiOperation("获取指定用户基本信息")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "userId",value = "用户id",paramType = "path",required = true)
     })
@@ -33,7 +35,7 @@ public class UserController {
     }
 
     @PutMapping("/updateUserInfo")
-    @ApiOperation("更新用户信息")
+    @ApiOperation("更新当前用户信息")
     public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
         return userService.updateUserInfo(updateUserInfoDTO,request);
     }
@@ -42,6 +44,19 @@ public class UserController {
     @ApiOperation("获取指定用户的课表")
     public ResponseResult<?> getUserCourse(@PathVariable Long userId){
         return userService.getUserCourse(userId);
+    }
+
+    @PutMapping("/addUserCourse")
+    @ApiOperation("添加当前用户的课表")
+    public ResponseResult<?> aadUserCourse(UserCourseDTO userCourseDTO,HttpServletRequest request) throws MysqlDataTruncation {
+        return userService.setUserCourse(userCourseDTO,request);
+    }
+
+    @DeleteMapping("/updateUserCourse/{oneCourseId}")
+    @ApiOperation("删除当前用户的某个课程")
+    @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
+    public ResponseResult<?> deleteUserCourse(@PathVariable Long oneCourseId,HttpServletRequest request) {
+        return userService.deleteUserCourse(oneCourseId,request);
     }
 
     @GetMapping("/getUserPost")
