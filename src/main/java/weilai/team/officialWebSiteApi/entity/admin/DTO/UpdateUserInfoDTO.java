@@ -39,9 +39,6 @@ public class UpdateUserInfoDTO {
     @ApiModelProperty(value = "手机号")
     private String phone;
 
-    @ApiModelProperty(value = "头像")
-    private MultipartFile headPortrait;
-
     @ApiModelProperty(value = "QQ号")
     private String qq;
 
@@ -50,7 +47,4 @@ public class UpdateUserInfoDTO {
 
     @ApiModelProperty(value = "个性签名")
     private String userDestination;
-
-    @ApiModelProperty(value = "生活照片")
-    private List<MultipartFile> lifePhoto;
 }

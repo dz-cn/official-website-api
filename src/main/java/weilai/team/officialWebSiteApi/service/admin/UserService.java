@@ -1,11 +1,13 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * ClassName:UserService
@@ -73,4 +75,20 @@ public interface UserService {
      * @return 更新结果
      */
     ResponseResult<?> deleteUserCourse(Long oneCourseId, HttpServletRequest request);
+
+    /**
+     * 修改当前用户头像
+     * @param headPortrait 头像文件
+     * @param request 当前登录用户
+     * @return 更新结果
+     */
+    ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request);
+
+    /**
+     * 修改当前用户生活照片
+     * @param lifePhoto 生活照片文件
+     * @param request 当前登录用户
+     * @return 更新结果
+     */
+    ResponseResult<?> updateUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request);
 }
