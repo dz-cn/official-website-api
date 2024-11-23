@@ -39,23 +39,31 @@ public class MessageServiceImpl implements MessageService {
     @Override
     public ResponseResult<?> getMessageInfoByType(int messageType, int page, int size, HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
-        String stringName;
-        String setName;
-        if(messageType==3){
-            stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
-            setName=REDIS_COMMENT_PREFIX+receiverId;
-        }else {
-            stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
-            setName=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+        String stringName="";
+        String ZSetName="";
+        switch (messageType){
+            case 1:
+            case 2:
+                ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+                stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                break;
+            case 3:
+                ZSetName =REDIS_COMMENT_PREFIX+receiverId;
+                stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
+                break;
+            case 4:
+                ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
+                stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                break;
         }
-        List<MessageVO> messageVOS =redisUtil.getMessageFromRedis(setName,page,size, MessageVO.class);
+        List<MessageVO> messageVOS =redisUtil.getMessageFromRedis(ZSetName,page,size, MessageVO.class);
 
         //redis存储数据不够时
         if(messageVOS.size()<size){
             List<MessageVO> messageVOS1;
             MessageVO messageVO;
             int n=size-messageVOS.size();
-            if((messageVO=redisUtil.getLastMessageFromRedis(setName,MessageVO.class))!=null){
+            if((messageVO=redisUtil.getLastMessageFromRedis(ZSetName,MessageVO.class))!=null){
                 messageVOS1=messageMapper.getMessageFromTimeStamp(receiverId,messageType,n,messageVO.getCreatedAt());
             }else {
                 Page<MessageVO> pageInfo=new Page<>(page,size);
@@ -78,11 +86,18 @@ public class MessageServiceImpl implements MessageService {
     public ResponseResult<?> getNotReadCountByMessageType(int messageType,HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
         //从缓存中获取
-        String stringName;
-        if(messageType==3){
-            stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
-        }else {
-            stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+        String stringName="";
+        switch (messageType){
+            case 1:
+            case 2:
+                stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                break;
+            case 3:
+                stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
+                break;
+            case 4:
+                stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                break;
         }
         int count= redisUtil.getMessageCount(stringName);
         return ResponseResult.OK.put(count);
@@ -92,11 +107,18 @@ public class MessageServiceImpl implements MessageService {
     public ResponseResult<?> markUnreadAsReadByMessageType(int messageType,HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
         //先将redis中的未读消息数量改为0
-        String stringName;
-        if(messageType==3){
-            stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
-        }else {
-            stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+        String stringName="";
+        switch (messageType){
+            case 1:
+            case 2:
+                stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                break;
+            case 3:
+                stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
+                break;
+            case 4:
+                stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                break;
         }
         redisUtil.markMessageAsRead(stringName);
         messageMapper.markUnreadMessagesAsReadByMessageType(receiverId,messageType);
@@ -106,14 +128,21 @@ public class MessageServiceImpl implements MessageService {
     @Override
     public ResponseResult<?> deleteAllMessages(int messageType,HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
-        String ZSetName1;
-        if(messageType==3){
-            ZSetName1=REDIS_COMMENT_PREFIX+receiverId;
-        }else {
-            ZSetName1=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+        String ZSetName="";
+        switch (messageType){
+            case 1:
+            case 2:
+                ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+                break;
+            case 3:
+                ZSetName =REDIS_COMMENT_PREFIX+receiverId;
+                break;
+            case 4:
+                ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
+                break;
         }
         //删除redis缓存中的数据
-        redisUtil.deleteAllMessageFromRedis(ZSetName1);
+        redisUtil.deleteAllMessageFromRedis(ZSetName);
         messageMapper.deleteAllMessagesByMessageType(receiverId,messageType);
         return ResponseResult.OK;
     }
@@ -126,14 +155,21 @@ public class MessageServiceImpl implements MessageService {
 
         if(message !=null){
             //判断是否有权删除
-            if(receiverId== message.getMessageId())
+            if(receiverId== message.getReceiverId())
             {
-
-                String ZSetName;
-                if(message.getMessageType()==3){
-                    ZSetName=REDIS_COMMENT_PREFIX+receiverId;
-                }else {
-                    ZSetName=REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+                String ZSetName="";
+                int messageType=message.getMessageType();
+                switch (messageType){
+                    case 1:
+                    case 2:
+                        ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+                        break;
+                    case 3:
+                        ZSetName =REDIS_COMMENT_PREFIX+receiverId;
+                        break;
+                    case 4:
+                        ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
+                        break;
                 }
                 //先删除redis中缓存信息
                 redisUtil.deleteOneMessage(ZSetName, messageId);
@@ -145,10 +181,6 @@ public class MessageServiceImpl implements MessageService {
         }
         return ResponseResult.NOT_FOUND_MESSAGE;
     }
-
-
-
-
 }
 
 

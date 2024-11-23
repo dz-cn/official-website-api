@@ -1,12 +1,16 @@
 package weilai.team.officialWebSiteApi.service.admin.impl;
 
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseBO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserCourseVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserInfoVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO;
@@ -20,10 +24,7 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * ClassName:UserServiceImpl
@@ -76,7 +77,7 @@ public class UserServiceImpl implements UserService {
         //更新头像
         if (updateUserInfoDTO.getHeadPortrait() != null && FileUtil.isExpectedFileType(updateUserInfoDTO.getHeadPortrait(), FileTypeEnum.IMAGE)) {
             String headPortraitPath = fileService.uploadFile(updateUserInfoDTO.getHeadPortrait(), FileDirEnum.USER);
-            if(headPortraitPath == null){
+            if (headPortraitPath == null) {
                 return ResponseResult.SERVICE_ERROR;
             }
             user.setHeadPortrait(headPortraitPath);
@@ -86,9 +87,9 @@ public class UserServiceImpl implements UserService {
         if (updateUserInfoDTO.getLifePhoto() != null) {
             List<MultipartFile> lifePhoto = updateUserInfoDTO.getLifePhoto();
             List<String> ls = new ArrayList<>();
-            for(MultipartFile l : lifePhoto){
+            for (MultipartFile l : lifePhoto) {
                 String s = fileService.uploadFile(l, FileDirEnum.USER);
-                if(s == null) return ResponseResult.SERVICE_ERROR;
+                if (s == null) return ResponseResult.SERVICE_ERROR;
                 ls.add(s);
             }
             user.setLifePhoto(JSON.toJSONString(ls));
@@ -96,19 +97,19 @@ public class UserServiceImpl implements UserService {
 
         //更新数据库
         int i = userMapper.updateById(user);
-        if(i <= 0){
+        if (i <= 0) {
             return ResponseResult.Bad_Request;
         }
 
         //更新redis
-        redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(),user,Values.OUT_TIME);
+        redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
         return ResponseResult.OK;
     }
 
     @Override
     public ResponseResult<?> getUserCourse(Long userId) {
         UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
-        if(userCourse == null){
+        if (userCourse == null) {
             return ResponseResult.USER_NOT_FOUND_COURSE;
         }
         UserCourseVO userCourseVO = new UserCourseVO(userCourse);
@@ -117,27 +118,147 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseResult<?> getUserPost(Long userId, Integer pageNum, Integer pageSize) {
-        Page<UserPostVO> pageInfo = new Page<>(pageNum,pageSize);
+        Page<UserPostVO> pageInfo = new Page<>(pageNum, pageSize);
         //查询用户的贴子
-        List<UserPostVO> userPost = userMapper.getPostByUserId(pageInfo,userId);
+        List<UserPostVO> userPost = userMapper.getPostByUserId(pageInfo, userId);
         //查询所有贴子的点赞量，所有贴子的数量，我的贴子被收藏的数量，所有的贴子的评论数量
         UserPostInfoVO userPostAllInfo = userMapper.getUserPostAllInfo(userId);
 
-        if(userPost.isEmpty()) return ResponseResult.USER_NOT_FOUND_POST;
+        if (userPost.isEmpty()) return ResponseResult.USER_NOT_FOUND_POST;
 
         //封装数据
-        Map<String,Object> map = new HashMap<>();
-        map.put("userPost",userPost);
-        map.put("userPostAllInfo",userPostAllInfo);
-        map.put("pageInfo",pageInfo);
+        Map<String, Object> map = new HashMap<>();
+        map.put("userPost", userPost);
+        map.put("userPostAllInfo", userPostAllInfo);
+        map.put("pageInfo", pageInfo);
         return ResponseResult.OK.put(map);
     }
 
     @Override
     public ResponseResult<?> getUserCollect(Long userId, Integer pageNumber, Integer pageSize) {
-        Page<UserPostVO> pageInfo = new Page<>(pageNumber,pageSize);
+        Page<UserPostVO> pageInfo = new Page<>(pageNumber, pageSize);
         List<UserPostVO> userCollect = userMapper.geUserCollect(pageInfo, userId);
         if(userCollect.isEmpty()) return ResponseResult.USER_NOT_FOUND_COLLECT;
-        return ResponseResult.OK.put(userCollect);
+        Map<String,Object> map = new HashMap<>();
+        map.put("pageInfo",pageInfo);
+        map.put("userCollect",userCollect);
+        return ResponseResult.OK.put(map);
+    }
+
+    @Override
+    public ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) throws MysqlDataTruncation {
+        Long userId = userUtil.getUserInfo(request).getId();
+
+        //通过用户id查询课程表
+        UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
+
+        //获取关键信息
+        Integer weekTime = userCourseDTO.getWeekTime();
+
+        if (userCourse == null) { //第一次添加课程表
+            List<UserCourseBO> temp = new ArrayList<>();
+            temp.add(new UserCourseBO(userCourseDTO));
+            String jsonString = JSON.toJSONString(temp);
+            userCourse = new UserCourse();
+            switch (weekTime) {
+                case 1: userCourse.setMonday(jsonString); break;
+                case 2: userCourse.setTuesday(jsonString); break;
+                case 3: userCourse.setWednesday(jsonString); break;
+                case 4: userCourse.setThursday(jsonString); break;
+                case 5: userCourse.setFriday(jsonString); break;
+                case 6: userCourse.setSaturday(jsonString); break;
+                case 7: userCourse.setSunday(jsonString); break;
+            }
+            userCourse.setUseId(userId);
+            int i = userCourseMapper.insert(userCourse);
+            return i <= 0 ? ResponseResult.USER_SET_COURSE_FILE : ResponseResult.OK;
+        } else {  //已经添加过课程表
+            /*
+            每一个的基本实现为
+            String monday = userCourse.getMonday();
+            courseJson = getCourseJson(monday, userCourseDTO);
+            userCourse.setMonday(courseJson);
+            */
+            switch (weekTime) {
+                case 1: userCourse.setMonday(getCourseJson(userCourse.getMonday(), userCourseDTO)); break;
+                case 2: userCourse.setTuesday(getCourseJson(userCourse.getTuesday(), userCourseDTO)); break;
+                case 3: userCourse.setWednesday(getCourseJson(userCourse.getWednesday(), userCourseDTO)); break;
+                case 4: userCourse.setThursday(getCourseJson(userCourse.getThursday(), userCourseDTO));break;
+                case 5: userCourse.setFriday(getCourseJson(userCourse.getFriday(), userCourseDTO));break;
+                case 6: userCourse.setSaturday(getCourseJson(userCourse.getSaturday(), userCourseDTO));break;
+                case 7: userCourse.setSunday(getCourseJson(userCourse.getSunday(), userCourseDTO));break;
+            }
+            int i = userCourseMapper.updateById(userCourse);
+            return i <= 0 ? ResponseResult.USER_SET_COURSE_FILE : ResponseResult.OK;
+        }
+    }
+
+    private String getCourseJson(String course, UserCourseDTO userCourseDTO){
+        String jsonString;
+        if(MyString.isNull(course)){
+            //星期还未添加
+            List<UserCourseBO> temp = new ArrayList<>();
+            temp.add(new UserCourseBO(userCourseDTO));
+            jsonString = JSON.toJSONString(temp);
+        } else {
+            //星期已经添加
+            List<UserCourseBO> temp = JSON.parseArray(course, UserCourseBO.class);
+            temp.add(new UserCourseBO(userCourseDTO));
+            jsonString = JSON.toJSONString(temp);
+        }
+        return jsonString;
+    }
+
+    @Override
+    public ResponseResult<?> deleteUserCourse(Long oneCourseId, HttpServletRequest request) {
+        //获取用户id
+        Long userId = userUtil.getUserInfo(request).getId();
+
+        //转化数据类型
+        UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
+
+        if(userCourse == null) return ResponseResult.USER_NOT_FOUND_COURSE;
+
+        String monday = userCourse.getMonday();
+        String tuesday = userCourse.getTuesday();
+        String wednesday = userCourse.getWednesday();
+        String thursday = userCourse.getThursday();
+        String friday = userCourse.getFriday();
+        String saturday = userCourse.getSaturday();
+        String sunday = userCourse.getSunday();
+        List<String> list = Arrays.asList(monday, tuesday, wednesday, thursday, friday, saturday, sunday);
+        boolean flag = false;
+        for(int i = 0;i < 7;i++){
+            String s = list.get(i);
+            if(s == null) continue;
+            List<UserCourseBO> userCourseBOS = JSON.parseArray(s, UserCourseBO.class);
+            int size = userCourseBOS.size();
+            for(int j = 0;j < size;j++){
+                UserCourseBO userCourseBO = userCourseBOS.get(j);
+                if(Objects.equals(userCourseBO.getOneCourseId(), oneCourseId)){
+                    userCourseBOS.remove(userCourseBOS.get(j));
+                    flag = true;
+                    break;
+                }
+            }
+            if(flag) {
+                String json = null;
+                if(!userCourseBOS.isEmpty()){
+                    json = JSON.toJSONString(userCourseBOS);
+                }
+                switch (i) {
+                    case 0: userCourse.setMonday(json);break;
+                    case 1: userCourse.setTuesday(json);break;
+                    case 2: userCourse.setWednesday(json);break;
+                    case 3: userCourse.setThursday(json);break;
+                    case 4: userCourse.setFriday(json);break;
+                    case 5: userCourse.setSaturday(json);break;
+                    case 6: userCourse.setSunday(json);break;
+                }
+                break;
+            }
+        }
+        int i = userCourseMapper.updateAllByCourseId(userCourse);
+        return i <= 0? ResponseResult.USER_DELETE_COURSE_FILE : ResponseResult.OK;
     }
 }

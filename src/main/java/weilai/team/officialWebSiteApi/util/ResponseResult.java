@@ -30,7 +30,6 @@ public class ResponseResult<T>{
     登录修改密码逻辑状态码
      */
     public static final ResponseResult<?> LOGIN_SUCCESS = new ResponseResult<>(1000,"登录成功","");
-    public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1001,"用户名或密码错误","");
     public static final ResponseResult<?> LOGIN_FAIL_USER_NOT_EXIST = new ResponseResult<>(1002,"用户不存在","");
     public static final ResponseResult<?> LOGIN_FAIL_NOT_ONE = new ResponseResult<>(1003,"账号已在别处登录。请重新登录","");
     public static final ResponseResult<?> EMAIL_FORMAT_ERROR = new ResponseResult<>(1004,"邮箱格式错误","");
@@ -39,6 +38,12 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> EMAIL_CAPTCHA_SEND_SUCCESS = new ResponseResult<>(1007,"验证码发送成功","");
     public static final ResponseResult<?> EMAIL_CAPTCHA_FILE = new ResponseResult<>(1008,"验证码错误","");
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1009,"密码修改成功","");
+    public static final ResponseResult<?> LOGIN_FILE = new ResponseResult<>(1010,"用户名或密码错误","");
+
+    /*
+    评论状态码
+     */
+    public static final ResponseResult<?> COMMENT_NOT_FOUND = new ResponseResult<>(1010,"评论未找到","");
 
     /*
     个人中心状态码
@@ -46,6 +51,8 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> USER_NOT_FOUND_COURSE = new ResponseResult<>(6000,"很遗憾，未添加课程表","");
     public static final ResponseResult<?> USER_NOT_FOUND_POST = new ResponseResult<>(6001,"很遗憾，未发布贴子","");
     public static final ResponseResult<?> USER_NOT_FOUND_COLLECT = new ResponseResult<>(6002,"很遗憾，没有任何收藏","");
+    public static final ResponseResult<?> USER_SET_COURSE_FILE = new ResponseResult<>(6003,"很遗憾，添加课程表失败","");
+    public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除课程表失败","");
 
     /*
       帖子状态码

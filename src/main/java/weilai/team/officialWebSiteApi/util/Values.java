@@ -49,6 +49,15 @@ public final class Values {
     //redis存储未读点赞或收藏数量
     public static  final String REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX="all_like_or_collect_count: ";
 
+    //redis存储系统通知前缀
+    public static final String REDIS_SYSTEM_NOTIFICATION_PREFIX="system_notification: ";
+
+    //redis存储未读点赞或收藏数量
+    public static  final String REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX="not_read_system_notification_count: ";
+
+    //redis存储未读点赞或收藏数量
+    public static  final String REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX="all_system_notification_count: ";
+
     //redis存储公告信息
     public static  final String REDIS_ALL_NOTICE="all_notice";
 

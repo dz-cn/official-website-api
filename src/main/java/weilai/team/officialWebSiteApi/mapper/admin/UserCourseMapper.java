@@ -1,5 +1,7 @@
 package weilai.team.officialWebSiteApi.mapper.admin;
 import java.util.List;
+
+import com.baomidou.mybatisplus.core.injector.methods.UpdateById;
 import org.apache.ibatis.annotations.Param;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -21,6 +23,13 @@ public interface UserCourseMapper extends BaseMapper<UserCourse> {
      * @return 用户课程列表
      */
     UserCourse selectAllByUseId(@Param("useId") Long useId);
+
+    /**
+     * 删除单独的课程
+     * @param userCourse 课程信息
+     * @return 影响数据库的行数
+     */
+    int updateAllByCourseId(@Param("userCourse") UserCourse userCourse);
 }
 
 

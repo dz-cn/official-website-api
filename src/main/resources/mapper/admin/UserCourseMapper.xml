@@ -33,4 +33,16 @@
         where
         use_id = #{useId,jdbcType=NUMERIC}
     </select>
+
+    <update id="updateAllByCourseId">
+        update user_course
+        set monday = #{userCourse.monday,jdbcType=VARCHAR},
+            tuesday = #{userCourse.tuesday,jdbcType=VARCHAR},
+            wednesday = #{userCourse.wednesday,jdbcType=VARCHAR},
+            thursday = #{userCourse.thursday,jdbcType=VARCHAR},
+            friday = #{userCourse.friday,jdbcType=VARCHAR},
+            saturday = #{userCourse.saturday,jdbcType=VARCHAR},
+            sunday = #{userCourse.sunday,jdbcType=VARCHAR}
+        where id = #{userCourse.id,jdbcType=NUMERIC}
+    </update>
 </mapper>

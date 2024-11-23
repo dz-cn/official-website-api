@@ -106,14 +106,14 @@
                 select count(*)
                 from post
                          right join like_record lr on post.id = lr.post_id and lr.delete_flag = 0
-                where post.user_id = 12 and post.delete_flag = 0
+                where post.user_id = #{userId} and post.delete_flag = 0
             ) as allLikeCount,
 
             # 所有贴子的数量
             (
                 select count(*)
                 from post
-                where user_id = 12 and delete_flag = 0
+                where user_id = #{userId} and delete_flag = 0
             ) as allPostCount,
 
             # 我的贴子被收藏的数量
@@ -121,7 +121,7 @@
                 select count(*)
                 from post
                          right join user_collect on post.id = user_collect.collect_post and user_collect.delete_flag = 0
-                where post.user_id = 12
+                where post.user_id = #{userId}
                   and post.delete_flag = 0
             ) as allCollectCount,
 
@@ -130,7 +130,7 @@
                 select count(*)
                 from post
                          right join post_comment_one on post.id = post_comment_one.post_id and post_comment_one.delete_flag = 0
-                where post.user_id = 12 and post.delete_flag = 0
+                where post.user_id = #{userId} and post.delete_flag = 0
             )
                 + # 一级评论 + 多级评论
             (
@@ -140,7 +140,7 @@
                     select post_comment_one.id
                     from post
                              right join post_comment_one on post.id = post_comment_one.post_id
-                    where user_id = 12 )
+                    where user_id = #{userId} )
                   and delete_flag = 0
             ) as allCommentCount
     </select>
@@ -179,5 +179,6 @@
         from user_collect
                  left join post on user_collect.collect_post = post.id
         where user_collect.user_id = #{userId} and user_collect.delete_flag = 0
+        order by post_time desc
     </select>
 </mapper>

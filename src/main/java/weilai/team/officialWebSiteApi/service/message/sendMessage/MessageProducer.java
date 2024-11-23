@@ -75,7 +75,11 @@ public class MessageProducer {
                 stringName1=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 stringName2=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                 break;
-
+            case 4:
+                ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
+                stringName1=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                stringName2=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                break;
         }
         boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getMessageId(), messageVO,MESSAGE_OUT_TIME);
         redisUtil.incrementMessageCount(stringName1);
