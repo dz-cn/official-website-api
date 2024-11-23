@@ -32,6 +32,7 @@ public class UserInfoVO {
         phone = user.getPhone();
         qq = user.getQq();
         graduationDestination = user.getGraduationDestination();
+        userDestination = user.getUserDestination();
         lifePhoto = JSON.parseArray(user.getLifePhoto(), String.class);
         lastLoginTime = user.getLastLoginTime();
     }
@@ -100,6 +101,11 @@ public class UserInfoVO {
      * 毕业去向
      */
     private String graduationDestination;
+
+    /**
+     * 个性签名
+     */
+    private String userDestination;
 
     /**
      * 生活照(文本为json格式的集合)

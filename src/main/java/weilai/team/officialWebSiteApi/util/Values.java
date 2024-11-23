@@ -28,7 +28,7 @@ public final class Values {
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
 
-    //信息过期时间 60*60*24*7*1000
+    //点赞收藏信息过期时间 60*60*24*7*1000
     public static final Long MESSAGE_OUT_TIME=604800000L;
 
     //redis存储评论信息前缀
@@ -49,6 +49,27 @@ public final class Values {
     //redis存储未读点赞或收藏数量
     public static  final String REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX="all_like_or_collect_count: ";
 
+    //redis存储系统通知前缀
+    public static final String REDIS_SYSTEM_NOTIFICATION_PREFIX="system_notification: ";
+
+    //redis存储未读点赞或收藏数量
+    public static  final String REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX="not_read_system_notification_count: ";
+
+    //redis存储未读点赞或收藏数量
+    public static  final String REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX="all_system_notification_count: ";
+
+    //redis存储公告信息
+    public static  final String REDIS_ALL_NOTICE="all_notice";
+
+    //redis中公告过期时间 60*60*24*365*1000 一年
+    public static final Long NOTICE_OUT_TIME=31536000000L;
+
+    //redis存储公告前缀
+    public static  final String REDIS_NOTICE_USER_PREFIX="notice_user: ";
+
+    //redis存储公告数量
+    public static  final String REDIS_NOTICE_COUNT="notice_count: ";
+
     /*
      * 招新报名的验证码前缀
      */
@@ -60,15 +81,19 @@ public final class Values {
 
 
     //帖子
-    public static final Long POST_OUT_TIME1=60*60*24*1000*3L; //3天后过期
-    public static final int MIN_USER_GRADE=2023;
-    public static final Long POST_OUT_TIME2=60*1000L;//一分钟后过期
-    public static final Long POST_ID=10000000000L;
+    public static final Long POST_OUT_TIME=60*60*1000L; //1小时后过期
+    public static final Long PAGE_TTL=1000*5L;//分页缓存时间为五秒
     public static final String KEY_POST_VO="postVo:";
-    public static final String KEY_POST_LIKE="postLike:";
+    public static final String COLLECT_COUNT_KEY="collectCount:";
     public static final String KEY_VIEW_COUNT ="ViewCount:";
-    public static final String KEY_LIKED="Liked";
-    public static final String KEY_CANCELED = "cancelLike:";
+    public static final String KEY_LIKED="isLike:";
+    public static final String LIKE_COUNT = "likeCount:";
+    public static final String ADMIN_POST_LIST_KEY="adminPostList:";
+    public static final String USER_POST_LIST_KEY="userPostList:";
+    public static final String PAGE_KEY="page:";
+    public static final String POST_TAGS_KEY="postTags:";
+    public static final String IS_COLLECT__KEY="isCollect:";
+    public static final String COMMENT_COUNT_KEY="commentCount:";
 
 
 }

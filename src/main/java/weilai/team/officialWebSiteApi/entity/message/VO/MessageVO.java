@@ -3,10 +3,11 @@ package weilai.team.officialWebSiteApi.entity.message.VO;
 import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 
+import java.io.Serializable;
 import java.util.Date;
 
 @Data
-public class MessageVO {
+public class MessageVO implements Serializable {
 
     /**
      * 消息ID
@@ -22,6 +23,11 @@ public class MessageVO {
      * 发送者用户名
      */
     private String username;
+
+    /**
+     *发送者用户头像
+     */
+    private String headPortrait;
 
     /**
      * 帖子ID
@@ -43,7 +49,7 @@ public class MessageVO {
      */
     private Date createdAt;
 
-    public MessageVO(Message message, String username, String postTitle){
+    public MessageVO(Message message, String username, String postTitle,String headPortrait){
         this.content=message.getContent();
         this.senderId=message.getSenderId();
         this.createdAt=message.getCreatedAt();
@@ -51,6 +57,9 @@ public class MessageVO {
         this.messageId=message.getMessageId();
         this.postTitle=postTitle;
         this.username=username;
+        this.headPortrait=headPortrait;
     }
+
+
 
 }

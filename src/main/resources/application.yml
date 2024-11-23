@@ -16,7 +16,7 @@ spring:
     port: 5672
     username: guest
     password: guest
-#    设置最大的文件上传
+  #设置最大的文件上传
   servlet:
     multipart:
       #控制整个请求的大小，包括所有表单字段和文件数据。默认为10MB
@@ -40,6 +40,9 @@ spring:
           ssl:
             enable: true
           socketFactoryClass: javax.net.ssl.SSLSocketFactory
+  # 调整通过网络发送给前端的日期的时区
+  jackson:
+    time-zone: GMT+8
 
 # SQL日志
 mybatis-plus:

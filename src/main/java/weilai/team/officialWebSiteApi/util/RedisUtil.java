@@ -1,23 +1,30 @@
 package weilai.team.officialWebSiteApi.util;
 
 import com.alibaba.fastjson2.JSON;
+import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
-import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
-import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
+import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import static weilai.team.officialWebSiteApi.util.Values.REDIS_NOTICE_USER_PREFIX;
+
 @Component  //将 RedisUtil 类交给 IOC 容器管理，这样再使用是，就可以不用 new 而是注入的方式使用
 public class RedisUtil {
     @Resource  // 注入 StringRedisTemplate 类
     private StringRedisTemplate redis;
+
+    @Resource
+    UserUtil userUtil;
 
     /**
      * 储存 String 类型的数据
@@ -123,7 +130,7 @@ public class RedisUtil {
      * @param outTime 有效时间（毫秒）
      * @return true 储存成功
      */
-    public boolean setRedisZSetWithOutTime(String ZSetName, Object obj, long outTime) {
+    public boolean setRedisZSetWithOutTime(String ZSetName,Long id, Object obj, long outTime) {
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
 
@@ -131,10 +138,8 @@ public class RedisUtil {
         String jsonString = JSON.toJSONString(obj);
 
         // 获取当前时间戳，作为排序的分数
-        long timestamp = System.currentTimeMillis();
-
         // 将对象添加到 Redis Sorted Set 中，使用时间戳作为分数
-        zSetOps.add(ZSetName, jsonString, timestamp);
+        zSetOps.add(ZSetName, jsonString, id);
 
         // 设置集合的过期时间
         redis.expire(ZSetName, Duration.ofMillis(outTime));
@@ -145,12 +150,39 @@ public class RedisUtil {
 
     /**
      * 分页获取redis中的数据
-     * @param ZSetName
+     * @param <T> 泛型类型参数，指定返回对象的类型
+     * @param ZSetName Redis中Sorted Set的名称
      * @param page 页数
      * @param size 每页的数量
-     * @return
+     * @param clazz 要反序列化的目标类的Class对象
+     * @return 泛型列表
      */
-    public List<MessageVO> getMessageFromRedis(String ZSetName, int page, int size) {
+    public <T> List<T> getMessageFromRedis(String ZSetName, int page, int size, Class<T> clazz) {
+        // 获取 Redis 的 Sorted Set 操作接口
+        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
+
+        // 计算 Redis 中分页的起始和结束位置
+        long start = (page - 1) * size;  // 计算开始位置
+        long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
+
+        // 获取指定 setName 的数据，按时间戳排序（假设是降序），获取指定范围的数据
+        Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);
+
+        List<T> resultList = new ArrayList<>();
+
+        if (dataSet != null) {
+            // 遍历 Redis 中的所有数据
+            for (String jsonString : dataSet) {
+                // 将 JSON 字符串反序列化为指定类型的对象
+                T object = JSON.parseObject(jsonString, clazz);
+                resultList.add(object);
+            }
+        }
+
+        return resultList;
+    }
+
+    public List<MessageNoticeVO> getNoticeFromRedis(String ZSetName, int page, int size, HttpServletRequest request) {
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
 
@@ -162,26 +194,61 @@ public class RedisUtil {
         // 获取指定 setName 的所有数据，按时间戳排序，获取最新的 15 条数据
         Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);  // 获取最新的 15 条数据
 
-        List<MessageVO> messageVOS = new ArrayList<>();
+        List<MessageNoticeVO> messageNoticeVOS = new ArrayList<>();
 
         if (dataSet != null) {
+            MessageNoticeVO messageNoticeVO;
             // 遍历 Redis 中的所有数据
             for (String jsonString : dataSet) {
                 // 将 JSON 字符串反序列化为 MessageDTO 对象
-                MessageVO messageVO = JSON.parseObject(jsonString, MessageVO.class);
-                messageVOS.add(messageVO);
+                MessageNoticeDTO messageNoticeDTO = JSON.parseObject(jsonString, MessageNoticeDTO.class);
+                String name=REDIS_NOTICE_USER_PREFIX+messageNoticeDTO.getNoticeId();
+                if(isReadNotice(name, userUtil.getUserInfo(request).getId())){
+                    messageNoticeVO=new MessageNoticeVO(messageNoticeDTO,1);
+                }else {
+                    messageNoticeVO=new MessageNoticeVO(messageNoticeDTO,1);
+                }
+                messageNoticeVOS.add(messageNoticeVO);
             }
         }
 
-        return messageVOS;
+        return messageNoticeVOS;
     }
+
+    /**
+     * 判断是否已读
+     * @param setName 名
+     * @param id 用户ID
+     * @return
+     */
+    public boolean isReadNotice(String setName, Long id){
+        SetOperations<String,String > setOps = redis.opsForSet();
+        return setOps.isMember(setName, String.valueOf(id));
+    }
+
+    /**
+     * 存储关于某个公告的已读人员
+     * @param setName
+     * @param id 用户ID
+     */
+    public void setRedisSetWithOutTime(String setName,Long id){
+        SetOperations<String, String> setOps=redis.opsForSet();
+        setOps.add(setName, String.valueOf(id));
+    }
+
+    public void deleteUserNoticeInfo(String setName){
+        SetOperations<String, String> setOps=redis.opsForSet();
+        setOps.remove(setName);
+    }
+
+
 
     /**
      * 获取最后一条信息
      * @param ZSetName
      * @return
      */
-    public MessageVO getLastMessageFromRedis(String ZSetName) {
+    public <T> T getLastMessageFromRedis(String ZSetName, Class<T> clazz) {
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
 
@@ -189,10 +256,10 @@ public class RedisUtil {
         Set<String> dataSet = zSetOps.reverseRange(ZSetName, 0, 0);  // 获取最后一条数据
 
         if (dataSet != null && !dataSet.isEmpty()) {
-            // 反序列化最后一条 JSON 字符串为 MessageVO 对象
+            // 反序列化最后一条 JSON 字符串为指定类型的对象
             String jsonString = dataSet.iterator().next();
-            MessageVO messageVO = JSON.parseObject(jsonString, MessageVO.class);
-            return messageVO;
+            T object = JSON.parseObject(jsonString, clazz);
+            return object;
         }
 
         return null;  // 如果数据为空，返回 null
@@ -210,13 +277,13 @@ public class RedisUtil {
     /**
      * 从redis中删除一条信息
      * @param ZSetName 名字
-     * @param messageVO 信息
+     * @param messageId 信息ID
      */
-    public void deleteOneMessage(String ZSetName, MessageVO messageVO){
+    public void deleteOneMessage(String ZSetName,Long messageId){
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
         // 从 Sorted Set 中移除该成员
-        zSetOps.remove(ZSetName, JSON.toJSONString(messageVO));
+        zSetOps.removeRangeByScore(ZSetName,messageId,messageId);
     }
 
     /**

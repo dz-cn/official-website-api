@@ -4,6 +4,7 @@ package weilai.team.officialWebSiteApi.service.post;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
+import weilai.team.officialWebSiteApi.entity.post.DTO.AdminPageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
@@ -33,7 +34,7 @@ public interface PostService extends IService<Post> {
      * 软删除帖子
      * @param id
      */
-    ResponseResult<?> deletePostById(Long id,HttpServletRequest request);
+    ResponseResult<?> deletePostByIds(List<Long> id,HttpServletRequest request);
 
     /**
      * 查看帖子的详细信息
@@ -64,5 +65,20 @@ public interface PostService extends IService<Post> {
    * @param request
    * @return
    */
-    ResponseResult<?> userPostList(Integer type,HttpServletRequest request);
+    ResponseResult<?> userPostList(PageQueryDto postDto,HttpServletRequest request);
+
+  /**
+   * 查询后台帖子列表
+   * @param request
+   * @return
+   */
+    ResponseResult<?> adminPostList(AdminPageQueryDto pageQueryDto,HttpServletRequest request);
+
+  /**
+   * 删除单个帖子
+   * @param id
+   * @param request
+   * @return
+   */
+  ResponseResult<?> deletePostById(Long id, HttpServletRequest request);
 }

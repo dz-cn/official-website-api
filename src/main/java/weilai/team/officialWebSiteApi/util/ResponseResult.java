@@ -37,6 +37,20 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> UPDATE_PASSWORD_SUCCESS = new ResponseResult<>(1009,"密码修改成功","");
 
     /*
+    评论状态码
+     */
+    public static final ResponseResult<?> COMMENT_NOT_FOUND = new ResponseResult<>(1010,"评论未找到","");
+
+    /*
+    个人中心状态码
+     */
+    public static final ResponseResult<?> USER_NOT_FOUND_COURSE = new ResponseResult<>(6000,"很遗憾，未添加课程表","");
+    public static final ResponseResult<?> USER_NOT_FOUND_POST = new ResponseResult<>(6001,"很遗憾，未发布贴子","");
+    public static final ResponseResult<?> USER_NOT_FOUND_COLLECT = new ResponseResult<>(6002,"很遗憾，没有任何收藏","");
+    public static final ResponseResult<?> USER_SET_COURSE_FILE = new ResponseResult<>(6003,"很遗憾，添加课程表失败","");
+    public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除课程表失败","");
+
+    /*
       帖子状态码
      */
     public static final ResponseResult<?> POST_PUT_SUCCESS =  new ResponseResult<>(2000,"发表成功","");
@@ -60,6 +74,8 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> LIKED_COLLECTION=new ResponseResult<>(2018,"您已点赞","");
     public static final ResponseResult<?> IMAGE_OUT_LIMIT=new ResponseResult<>(2019,"图片数量超出限制","");
     public static final ResponseResult<?> NO_PERMISSION_POST=new ResponseResult<>(2020,"您没有发布公告的权限","");
+
+
 
 
 

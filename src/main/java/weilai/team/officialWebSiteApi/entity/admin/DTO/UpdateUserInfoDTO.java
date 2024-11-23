@@ -48,6 +48,9 @@ public class UpdateUserInfoDTO {
     @ApiModelProperty(value = "毕业去向")
     private String graduationDestination;
 
-    @ApiModelProperty(value = "生活照片[数据类型暂时不确定]")
+    @ApiModelProperty(value = "个性签名")
+    private String userDestination;
+
+    @ApiModelProperty(value = "生活照片")
     private List<MultipartFile> lifePhoto;
 }

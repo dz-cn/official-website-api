@@ -9,13 +9,94 @@
             <result property="userId" column="user_id" jdbcType="BIGINT"/>
             <result property="noticeId" column="notice_id" jdbcType="BIGINT"/>
             <result property="status" column="status" jdbcType="TINYINT"/>
-            <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
 
     <sql id="Base_Column_List">
         id,user_id,notice_id,
         status,delete_flag
     </sql>
+
+    <insert id="insertAllUserNotice">
+        insert into message_user_notice(user_id,notice_id)
+        select u.id,#{noticeId}
+        from users u
+    </insert>
+
+    <select id="selectNoticeFromTimeStamp" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO">
+        SELECT
+            p.id AS noticeId,
+            p.title AS title,
+            p.content AS content,
+            p.create_at AS createAt,
+            p.user_id AS senderId,
+            u.head_portrait AS headPortrait,
+            u.username AS username,
+            pi.image_url AS noticeUrls,
+            m.status AS status
+        FROM
+            post p
+                JOIN
+            user u ON u.id = p.user_id
+                LEFT JOIN
+            post_images pi ON pi.post_id = p.id
+                LEFT JOIN
+            message_user_notice m ON m.notice_id = p.id AND m.user_id = p.user_id
+        WHERE
+            p.create_at > #{timeStamp}
+          AND p.type = 3
+        ORDER BY
+            p.create_at DESC
+            LIMIT
+            #{limit}
+    </select>
+
+    <select id="selectNoticeByPageInfo" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO">
+        SELECT
+            p.id AS noticeId,
+            p.title AS title,
+            p.content AS content,
+            p.create_at AS createAt,
+            p.user_id AS senderId,
+            u.head_portrait AS headPortrait,
+            u.username AS username,
+            pi.image_url AS noticeUrls,
+            m.status AS status
+        FROM
+            post p
+                JOIN
+            user u ON u.id = p.user_id
+                LEFT JOIN
+            post_images pi ON pi.post_id = p.id
+                LEFT JOIN
+            message_user_notice m ON m.notice_id = p.id AND m.user_id = p.user_id
+        WHERE
+            p.type = 2 and p.delete_flag=0
+        ORDER BY
+            p.create_at DESC
+    </select>
+
+    <update id="markUnReadAsRead" >
+        update message_user_notice
+        set status=1
+        where user_id=#{userId} and notice_id=#{noticeId}
+    </update>
+
+    <update id="markAllUnReadAsRead" >
+        update message_user_notice
+        set status=1
+        where user_id=#{userId} and status=0
+    </update>
+
+    <select id="getUnreadNoticeIds" resultType="Long">
+        select notice_id
+        from message_user_notice
+        where user_id = #{userId} and status = 0
+    </select>
+
+    <delete id="deleteNotice">
+        delete message_user_notice
+        where notice_id=#{noticeId}
+    </delete>
 
 
 </mapper>
