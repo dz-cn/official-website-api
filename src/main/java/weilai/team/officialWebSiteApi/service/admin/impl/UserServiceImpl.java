@@ -74,18 +74,45 @@ public class UserServiceImpl implements UserService {
         if (!MyString.isNull(updateUserInfoDTO.getGraduationDestination()) && updateUserInfoDTO.getGraduationDestination().length() <= 20) user.setGraduationDestination(updateUserInfoDTO.getGraduationDestination());
         if (!MyString.isNull(updateUserInfoDTO.getUserDestination()) && updateUserInfoDTO.getUserDestination().length() <= 50) user.setUserDestination(updateUserInfoDTO.getUserDestination());
 
+        //更新数据库
+        int i = userMapper.updateById(user);
+        if (i <= 0) {
+            return ResponseResult.Bad_Request;
+        }
+
+        //更新redis
+        redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+        return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request) {
+        User user = userUtil.getUserInfo(request);
         //更新头像
-        if (updateUserInfoDTO.getHeadPortrait() != null && FileUtil.isExpectedFileType(updateUserInfoDTO.getHeadPortrait(), FileTypeEnum.IMAGE)) {
-            String headPortraitPath = fileService.uploadFile(updateUserInfoDTO.getHeadPortrait(), FileDirEnum.USER);
+        if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
+            String headPortraitPath = fileService.uploadFile(headPortrait, FileDirEnum.USER);
             if (headPortraitPath == null) {
                 return ResponseResult.SERVICE_ERROR;
             }
             user.setHeadPortrait(headPortraitPath);
         }
 
+        //更新数据库
+        int i = userMapper.updateById(user);
+        if (i <= 0) {
+            return ResponseResult.Bad_Request;
+        }
+
+        //更新redis
+        redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+        return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> updateUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request) {
+        User user = userUtil.getUserInfo(request);
         //更新生活照片
-        if (updateUserInfoDTO.getLifePhoto() != null) {
-            List<MultipartFile> lifePhoto = updateUserInfoDTO.getLifePhoto();
+        if (lifePhoto != null && !lifePhoto.isEmpty()) {
             List<String> ls = new ArrayList<>();
             for (MultipartFile l : lifePhoto) {
                 String s = fileService.uploadFile(l, FileDirEnum.USER);
