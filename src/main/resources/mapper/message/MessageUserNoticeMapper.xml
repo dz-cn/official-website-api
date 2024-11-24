@@ -26,26 +26,21 @@
         SELECT
             p.id AS noticeId,
             p.title AS title,
-            p.content AS content,
-            p.create_at AS createAt,
+            p.post_txt AS content,
+            p.post_time AS createAt,
             p.user_id AS senderId,
             u.head_portrait AS headPortrait,
             u.username AS username,
-            pi.image_url AS noticeUrls,
             m.status AS status
         FROM
             post p
-                JOIN
-            user u ON u.id = p.user_id
-                LEFT JOIN
-            post_images pi ON pi.post_id = p.id
-                LEFT JOIN
-            message_user_notice m ON m.notice_id = p.id AND m.user_id = p.user_id
+                JOIN user u ON u.id = p.user_id
+                LEFT JOIN message_user_notice m ON m.notice_id = p.id AND m.user_id = p.user_id
         WHERE
-            p.create_at > #{timeStamp}
+            p.post_time > #{timeStamp}
           AND p.type = 3
         ORDER BY
-            p.create_at DESC
+            p.post_time DESC
             LIMIT
             #{limit}
     </select>
@@ -54,25 +49,21 @@
         SELECT
             p.id AS noticeId,
             p.title AS title,
-            p.content AS content,
-            p.create_at AS createAt,
+            p.post_txt AS content,
+            p.post_time AS createAt,
             p.user_id AS senderId,
             u.head_portrait AS headPortrait,
             u.username AS username,
-            pi.image_url AS noticeUrls,
             m.status AS status
         FROM
             post p
-                JOIN
-            user u ON u.id = p.user_id
-                LEFT JOIN
-            post_images pi ON pi.post_id = p.id
-                LEFT JOIN
-            message_user_notice m ON m.notice_id = p.id AND m.user_id = p.user_id
+                JOIN user u ON u.id = p.user_id
+                LEFT JOIN message_user_notice m ON m.notice_id = p.id AND m.user_id = p.user_id
         WHERE
-            p.type = 2 and p.delete_flag=0
+            p.type = 2
+          AND p.delete_flag = 0
         ORDER BY
-            p.create_at DESC
+            p.post_time DESC
     </select>
 
     <update id="markUnReadAsRead" >

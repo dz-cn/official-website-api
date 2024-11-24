@@ -19,6 +19,8 @@ import weilai.team.officialWebSiteApi.util.UserUtil;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
+import java.util.Date;
+
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
 @Slf4j
@@ -54,6 +56,7 @@ public class MessageProducer {
     public boolean sendToUser(Message message, HttpServletRequest request) {
         int messageType=message.getMessageType();
         Long receiverId=message.getReceiverId();
+        message.setCreatedAt(new Date());
         //插入mysql数据库
         int n=messageMapper.insert(message);
         MessageVO messageVO =new MessageVO(message,userUtil.getUserInfo(request).getUsername(), postMapper.selectPostTitle(message.getPostId()),userUtil.getUserInfo(request).getHeadPortrait());

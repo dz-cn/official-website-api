@@ -169,7 +169,6 @@ public class RedisUtil {
         Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);
 
         List<T> resultList = new ArrayList<>();
-
         if (dataSet != null) {
             // 遍历 Redis 中的所有数据
             for (String jsonString : dataSet) {

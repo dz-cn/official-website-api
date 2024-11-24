@@ -5,6 +5,7 @@ import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
+import weilai.team.officialWebSiteApi.mapper.post.PostImagesMapper;
 import weilai.team.officialWebSiteApi.service.message.MessageUserNoticeService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.service.post.PostService;
@@ -15,7 +16,9 @@ import weilai.team.officialWebSiteApi.util.UserUtil;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
@@ -37,6 +40,9 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     PostService postService;
 
     @Resource
+    PostImagesMapper postImagesMapper;
+
+    @Resource
     MessageUserNoticeMapper messageUserNoticeMapper;
 
     @Override
@@ -54,6 +60,9 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
                 Page<MessageNoticeVO> pageInfo=new Page<>();
                 messageNoticeVOS1=messageUserNoticeMapper.selectNoticeByPageInfo(pageInfo);
             }
+            for (MessageNoticeVO messageNoticeVO : messageNoticeVOS1) {
+               messageNoticeVO.setNoticeUrls(postImagesMapper.getImagesByPostId(messageNoticeVO.getNoticeId()));
+            }
             messageNoticeVOS.addAll(messageNoticeVOS1);
         }
         int totalCount= redisUtil.getMessageCount(stringName);
@@ -61,9 +70,11 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         int totalSize= messageNoticeVOS.size();
         // 将分页信息封装到一个Pagination对象中
         Pagination pagination = new Pagination(page, totalSize, totalCount, totalPage);
-
+        Map<String,Object> map =new HashMap<>();
+        map.put("PageInfo",pagination);
+        map.put("AllMessages",messageNoticeVOS);
         // 返回包含消息数据和分页信息的ResponseResult
-        return ResponseResult.OK.put(pagination).put(messageNoticeVOS) ;
+        return ResponseResult.OK.put(map) ; // 返回消息列表
     }
 
     @Override
