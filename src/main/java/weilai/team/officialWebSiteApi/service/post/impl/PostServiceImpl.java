@@ -39,7 +39,7 @@ import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
-import java.time.LocalDateTime;
+
 
 import java.util.ArrayList;
 
@@ -103,17 +103,19 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             return ResponseResult.Unauthorized;
         }
         Post post = new Post();
-        if (postDto.getPostAbstract().length() > 100) {
+       if(postDto.getPostAbstract() == null||postDto.getPostAbstract().length()==0) {
+           //如果帖子的总字数小于100，则将帖子的总字数作为概要
+           if (postDto.getPostTxt().length() <= 100) {
+               postDto.setPostAbstract(postDto.getPostTxt());
+           }
+           else{
+               //如果前端未传来帖子概要则取帖子的前100个字作为概要
+               postDto.setPostAbstract(postDto.getPostTxt().substring(0, 100));
+           }
+       }
+       else if (postDto.getPostAbstract().length() > 100) {
             //如果概要大于100个字，则截取前100个字作为概要
             postDto.setPostAbstract(postDto.getPostAbstract().substring(0, 100));
-        } else if (postDto.getPostAbstract().length() == 0) {
-            //如果帖子的总字数小于100，则将帖子的总字数作为概要
-            if (postDto.getPostTxt().length() <= 100) {
-                postDto.setPostAbstract(postDto.getPostTxt());
-            } else {
-                //如果前端未传来帖子概要则取帖子的前100个字作为概要
-                postDto.setPostAbstract(postDto.getPostTxt().substring(0, 100));
-            }
         }
         //用BeanUtils 将postDto中的属性复制到post中
         BeanUtils.copyProperties(postDto, post);
@@ -314,8 +316,10 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //2.删除帖子对应的标签
         communityTagPostRelationsService.deleteByPostId(postDto.getId());
         //3.添加新的标签
-        String[] tags = postTags.toArray(new String[0]);
-        communityTagPostRelationsService.addTagById(postDto.getId(), tags);
+        if (postTags != null){
+            String[] tags = postTags.toArray(new String[0]);
+            communityTagPostRelationsService.addTagById(postDto.getId(), tags);
+        }
         //创建一个post对象
         Post post = new Post();
         //将postDto中的属性复制到post中
@@ -323,7 +327,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         return postMapper.updateById(post) > 0 ? ResponseResult.UPDATE_SUCCESS : ResponseResult.UPDATE_FAIL;
     }
     /**
-     * 分页条件查询帖子列表
+     * 分页查询帖子列表
      *
      * @param pageQueryDto
      */
@@ -428,9 +432,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         return ResponseResult.POST_LIKE_SUCCESS;
     }
-
-
-
     /**
      * 删除单个帖子
      * @param id
@@ -465,6 +466,39 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //调用定时任务跟新数据库和redis
             pageTask.task();
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
+    }
+    /**
+     * 查询满足条件的帖子
+     * @param condition
+     * @return
+     */
+    @Override
+    public ResponseResult<?> selectPosts(String condition,HttpServletRequest request) {
+        //查询满足条件的帖子
+        List<PagePostVo>postVos=postMapper.selectPosts(condition);
+        for (PagePostVo postVo : postVos) {
+            //添加评论数
+            //获取评论数
+            Integer commentCount = getCommentCountFromCache(postVo.getId());
+            postVo.setCommentCount(commentCount);
+            //查寻点赞数
+            Integer likeCount = this.getLikeCountFromCache(postVo.getId());
+            //判断是否收藏
+            Boolean collect = this.isCollectFromCache(postVo.getId(), request);
+            //查询收藏数
+            Integer collectCount = this.getCollectCountFromCache(postVo.getId());
+            //判断是否点赞
+            Boolean like = this.isLikeFromCache(postVo.getId(), request);
+            postVo.setIsLike(like);
+            postVo.setLikeCount(likeCount);
+            postVo.setCollectCount(collectCount);
+            postVo.setIsCollect(collect);
+            //显示标签
+            //显示标签
+            List<String> tags = this.getPostTagsFromCache(postVo.getId());
+            postVo.setPostTags(tags);
+        }
+        return ResponseResult.GET_POST_SUCCESS.put(postVos);
     }
 
     /**

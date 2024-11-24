@@ -35,5 +35,21 @@
     <select id="selectPostIdsByUid">
         select id from post where user_id=#{uid}
     </select>
+    <select id="selectPosts" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
+            parameterType="java.lang.String">
+        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
+        from post
+                 join user on post.user_id = user.id
+        where post.delete_flag = 0
+          and (
+                post.title like concat('%', #{condition}, '%')
+                or post.post_txt like concat('%', #{condition}, '%')
+                or post.post_abstract like concat('%', #{condition}, '%')
+                or post.post_time like concat('%', #{condition}, '%')
+                or user.name like concat('%', #{condition}, '%')
+            )
+        order by post.post_time desc
+    </select>
+
 
 </mapper>

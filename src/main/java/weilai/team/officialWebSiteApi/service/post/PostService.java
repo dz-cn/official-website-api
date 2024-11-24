@@ -65,4 +65,11 @@ public interface PostService extends IService<Post> {
    * @return
    */
   ResponseResult<?> deletePostById(Long id, HttpServletRequest request);
+
+  /**
+   * 查询满足条件的所有的帖子
+   * @param condition
+   * @return
+   */
+    ResponseResult<?> selectPosts(String condition,HttpServletRequest request);
 }

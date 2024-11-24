@@ -54,7 +54,7 @@ public class PostController {
 
     @ApiOperation("修改帖子")
     @PutMapping("/updatePost/{id}")
-    public ResponseResult<?> updatePostById(@RequestBody UpdatePostDto postDto, HttpServletRequest request) {
+    public ResponseResult<?> updatePostById(UpdatePostDto postDto, HttpServletRequest request) {
         log.info("要修改帖子的id为：{}", postDto.getId());
         return postService.updatePostById(postDto, request);
     }
@@ -62,7 +62,7 @@ public class PostController {
     @ApiOperation("分页查询帖子")
     @GetMapping("/selectAll")
     public ResponseResult<?> selectAll(PageQueryDto pageQueryDto, HttpServletRequest request) {
-        log.info("分页条件查询帖子");
+        log.info("分页查询帖子");
         return postService.pageQuery(pageQueryDto, request);
     }
 
@@ -79,7 +79,11 @@ public class PostController {
         log.info("收藏帖子，帖子的id为：{}", id);
         return collectService.collect(id, request);
     }
-
-
+    @ApiOperation("查询帖子")
+    @GetMapping("/selectPost/{condition}")
+    public ResponseResult<?> selectPosts(@PathVariable String condition,HttpServletRequest request){
+       log.info("查询帖子，查询条件为：{}", condition);
+        return postService.selectPosts(condition,request);
+    }
 
 }
