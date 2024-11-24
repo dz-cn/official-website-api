@@ -55,7 +55,7 @@ server:
 
 #minio的配置
 minio:
-  secret-key: minioadmin
-  access-key: minioadmin
+  secret-key: aZ2CsUHpHa2Lge84g2ev8AFYbC8mHVmo8kkNQJYx
+  access-key: Z26YzL1k17sfxb9Axrx8
   bucket-name: wlgzs-official-website
   endpoint: http://49.232.183.67:19000

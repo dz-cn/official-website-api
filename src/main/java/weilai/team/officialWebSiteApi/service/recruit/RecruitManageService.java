@@ -1,6 +1,9 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+
+import javax.servlet.http.HttpServletResponse;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:07
@@ -16,4 +19,17 @@ public interface RecruitManageService {
     ResponseResult<?> listAllRecruitUser(RecruitQueryDTO recruitQueryDTO);
 
 
+    /**
+     * 修改报名用户的状态
+     * @param ids 报名用户的id数组
+     * @return  返回结果
+     */
+    ResponseResult<?> updateRecruitUserStatus(Integer[] ids,Integer interviewStatus);
+
+    /**
+     * 结果导出
+     * @param response  响应
+     * @return 返回excel
+     */
+    ResponseResult<?> resultExport(HttpServletResponse response);
 }

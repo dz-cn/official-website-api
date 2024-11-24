@@ -3,12 +3,14 @@ package weilai.team.officialWebSiteApi.controller.admin;
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * ClassName:UserController
@@ -38,6 +40,20 @@ public class UserController {
     @ApiOperation("更新当前用户信息")
     public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
         return userService.updateUserInfo(updateUserInfoDTO,request);
+    }
+
+    @PutMapping("/updateUserHeadPortrait")
+    @ApiOperation("更新当前用户头像")
+    @ApiImplicitParam(name = "headPortrait",value = "头像文件",required = true)
+    public ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request){
+        return userService.updateUserHeadPortrait(headPortrait,request);
+    }
+
+    @PutMapping("/updateUserLifePhoto")
+    @ApiOperation("更新当前用户生活照片")
+    @ApiImplicitParam(name = "lifePhoto",value = "生活照片文件",required = true)
+    public ResponseResult<?> updateUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request){
+        return userService.updateUserLifePhoto(lifePhoto,request);
     }
 
     @GetMapping("/getUserCourse/{userId}")

@@ -1,11 +1,13 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DO;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -67,12 +69,14 @@ public class RecruitUser implements Serializable {
     * 投递简历的时间
     */
     @ApiModelProperty("投递简历的时间")
-    private Date createTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH-mm-ss")
+    private LocalDateTime createTime;
     /**
     * 上次状态修改的时间
     */
     @ApiModelProperty("上次状态修改的时间")
-    private Date updateTime;
+    @JsonFormat(pattern = "yyyy-MM-dd HH-mm-ss")
+    private LocalDateTime updateTime;
     /**
     * 是否删除，0表示未删除，1表示已删除,加上@TableField("isDeleted")，否则mybatis-plus会将他识别为deleted
     */

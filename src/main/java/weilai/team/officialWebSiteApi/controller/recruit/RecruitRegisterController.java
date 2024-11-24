@@ -8,6 +8,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
+import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -31,6 +33,10 @@ public class RecruitRegisterController {
     @Resource
     private RecruitRegisterService recruitRegisterService;
 
+    @Resource
+    private FileService fileService;
+
+
     @PostMapping(value = "/register")
     @ApiOperation(value = "招新报名")
     public ResponseResult<?> recruitRegister(@Validated RecruitFormDTO recruitFormDTO) {
@@ -51,19 +57,11 @@ public class RecruitRegisterController {
         return recruitRegisterService.listAllClass();
     }
 
-
-    @GetMapping("/a")
-    @ApiOperation("获取所有支持报名的班级")
-    public String up(MultipartFile file)throws Exception{
-        FileInputStream fileInputStream = new FileInputStream("E:\\poi笔记.docx");
-        XWPFDocument xwpfDocument = new XWPFDocument(fileInputStream);
-        PdfOptions pdfOptions = PdfOptions.create();
-        FileOutputStream fileOutputStream = new FileOutputStream("F:\\poi笔记.pdf");
-        PdfConverter.getInstance().convert(xwpfDocument, fileOutputStream, pdfOptions);
-        fileInputStream.close();
-        fileOutputStream.close();
-        return "成功";
+       @PostMapping("/upload")
+    @ApiOperation("上传文件")
+    public String upload(MultipartFile file) {
+            String s = fileService.uploadFile(file, FileDirEnum.RECRUIT);
+           return s;
     }
-
 
 }
