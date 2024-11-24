@@ -14,7 +14,9 @@ import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
@@ -77,9 +79,12 @@ public class MessageServiceImpl implements MessageService {
         int totalSize= messageVOS.size();
         // 将分页信息封装到一个Pagination对象中
         Pagination pagination = new Pagination(page, totalSize, totalCount, totalPage);
+        Map<String,Object> map =new HashMap<>();
+        map.put("PageInfo",pagination);
+        map.put("AllMessages",messageVOS);
 
         // 返回包含消息数据和分页信息的ResponseResult
-        return ResponseResult.OK.put(pagination).put(messageVOS) ; // 返回消息列表
+        return ResponseResult.OK.put(map) ; // 返回消息列表
     }
 
     @Override

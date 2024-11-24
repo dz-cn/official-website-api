@@ -39,4 +39,16 @@ public class MessageNoticeVO implements Serializable {
         this.username= messageNoticeDTO.getUsername();
         this.status=status;
     }
+
+    public MessageNoticeVO(Long noticeId, String title, String content, Date createAt,  Long senderId, String username, String headPortrait, Integer status) {
+        this.noticeId = noticeId;
+        this.title = title;
+        this.content = content;
+        this.createAt = createAt;
+        this.senderId = senderId;
+        this.username = username;
+        this.headPortrait = headPortrait;
+        this.status = status;
+    }
+
 }

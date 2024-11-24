@@ -13,7 +13,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 @RestController
-@Api(tags = "")
+@Api(tags = "消息管理")
 @RequestMapping("/message")
 public class MessageController {
 
@@ -31,9 +31,9 @@ public class MessageController {
 
     @ApiOperation("获取信息列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "Integer"),
-            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true,dataType = "Integer"),
-            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true,dataType = "Integer")
+            @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "String"),
+            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true,dataType = "String"),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true,dataType = "String")
     })
     @GetMapping("/getMessageInfo")
     public ResponseResult<?>getMessageInfo(Integer messageType,Integer pageNumber,Integer pageSize,HttpServletRequest request){
@@ -41,14 +41,14 @@ public class MessageController {
     }
 
     @ApiOperation("将所有信息标记为已读")
-    @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "Integer")
+    @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "String")
     @PutMapping("/markUnreadAsReadByMessageType")
     public ResponseResult<?> markUnreadAsReadByMessageType(Integer messageType,HttpServletRequest request){
         return messageService.markUnreadAsReadByMessageType(messageType,request);
     }
 
     @ApiOperation("删除所有信息")
-    @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "Integer")
+    @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "String")
     @DeleteMapping("/deleteAllMessages")
     public ResponseResult<?>  deleteAllMessages(Integer messageType,HttpServletRequest request){
         return messageService.deleteAllMessages(messageType,request);

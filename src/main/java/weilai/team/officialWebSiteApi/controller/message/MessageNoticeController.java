@@ -21,8 +21,8 @@ public class MessageNoticeController {
 
     @ApiOperation("获取公告列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true,dataType = "Integer"),
-            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true,dataType = "Integer")
+            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true,dataType = "String"),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true,dataType = "String")
     })
     @GetMapping("/getNoticeInfo")
     public ResponseResult<?> getNoticeInfo(Integer pageNumber,Integer pageSize,HttpServletRequest request){

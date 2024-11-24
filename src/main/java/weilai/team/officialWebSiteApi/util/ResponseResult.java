@@ -86,7 +86,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> NO_PERMISSION=new ResponseResult<>(4000,"没有权限删除信息","");
     public static final ResponseResult<?> SSE_CONNECTION_SUCCESS=new ResponseResult<>(4001,"sse连接成功","");
     public static final ResponseResult<?> FAILED_TO_SEND=new ResponseResult<>(4002,"发送失败","");
-    public static final ResponseResult<?> NOT_FOUND_MESSAGE=new ResponseResult<>(4003,"未查找信息","");
+    public static final ResponseResult<?> NOT_FOUND_MESSAGE=new ResponseResult<>(4003,"未查找到信息","");
     /**
      * 标签功能状态码
      */
