@@ -24,89 +24,16 @@
 
     <select id="selectUsersByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
             parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
-        select id,user_id,view_count,title,post_abstract,post_txt,post_time from post
-        <where>
+        select id,user_id,view_count,title,post_abstract,post_time,type from post
+            where
             delete_flag=0
             and type=#{type}
-            <if test="title != null">
-                and title like concat('%',#{title},'%')
-            </if>
-            <if test="startTime != null">
-                and post_time &gt;= #{startTime}
-            </if>
-            <if test="endTime != null">
-                and post_time &lt;= #{endTime}
-            </if>
-        </where>
         order by view_count desc
     </select>
-    <select id="countUsersByConditions" resultType="java.lang.Integer"
-            parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
-        select count(*) from post
-        <where>
-        <if test="title != null">
-            and title like concat('%',#{title},'%')
-        </if>
-        <if test="startTime != null">
-            and post_time &gt;= #{startTime}
-        </if>
-        <if test="endTime != null">
-            and post_time &lt;= #{endTime}
-        </if>
-</where>
-    </select>
 
-    <select id="selectUserPostList" resultType="weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo">
-        select id,view_count,post_time,title,post_abstract,post_txt from post
-        <where>
-            user_id=#{userId}
-            and delete_flag=0
-            <if test="title != null">
-                and title like concat('%',#{title},'%')
-            </if>
-            <if test="startTime != null">
-                and post_time &gt;= #{startTime}
-            </if>
-            <if test="endTime != null">
-                and post_time &lt;= #{endTime}
-            </if>
-            <if test="type != null">
-                and type=#{type}
-            </if>
-            order by post_time desc
-        </where>
-    </select>
+
     <select id="selectPostIdsByUid">
         select id from post where user_id=#{uid}
     </select>
-   <select id="selectAdminPostList" resultType="weilai.team.officialWebSiteApi.entity.post.VO.AdminPostVo">
-    select
-        post.user_id,
-        post.post_time,
-        post.title,
-        post.post_txt,
-        post.type,
-        user.name as name
-    from post
-    inner join user on post.user_id = user.id
-    <where>
-            post.delete_flag=0
-        <if test="type != null">
-            and post.type=#{type}
-        </if>
-        <if test="title != null">
-            and post.title like concat('%',#{title},'%')
-        </if>
-        <if test="startTime != null">
-            and post.post_time &gt;= #{startTime}
-        </if>
-        <if test="endTime != null">
-            and post.post_time &lt;= #{endTime}
-        </if>
-        <if test="name != null">
-            and user.name like concat('%',#{name},'%')
-        </if>
-    </where>
-</select>
 
 </mapper>

@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * 用户发的贴子内容
@@ -45,7 +46,7 @@ public class Post implements Serializable {
     /**
      * 发布时间,格式为YYYY-MM-DD HH:MM:SS
      */
-    private LocalDateTime postTime;
+    private Date postTime;
 
     /**
      * 贴子标题(字符 <= 30)

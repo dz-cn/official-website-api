@@ -13,16 +13,10 @@ import weilai.team.officialWebSiteApi.entity.post.DO.LikeRecord;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
 import weilai.team.officialWebSiteApi.entity.post.DO.PostImages;
-import weilai.team.officialWebSiteApi.entity.post.DTO.AdminPageQueryDto;
-import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
+import weilai.team.officialWebSiteApi.entity.post.DTO.*;
 
-import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
-import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
-import weilai.team.officialWebSiteApi.entity.post.VO.AdminPostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
-
-import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
@@ -49,6 +43,7 @@ import java.time.LocalDateTime;
 
 import java.util.ArrayList;
 
+import java.util.Date;
 import java.util.List;
 
 
@@ -107,9 +102,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
-        if (postDto.getType() == 2) {
-            // TODO:公告操作
-        }
         Post post = new Post();
         if (postDto.getPostAbstract().length() > 100) {
             //如果概要大于100个字，则截取前100个字作为概要
@@ -125,7 +117,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         //用BeanUtils 将postDto中的属性复制到post中
         BeanUtils.copyProperties(postDto, post);
-        post.setPostTime(LocalDateTime.now());
+        post.setPostTime(new Date());
         //获取用户id
         post.setUserId(userInfo.getId());
         int row = postMapper.insert(post);
@@ -150,12 +142,22 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                 postImagesMapper.insert(postImages);
             }
         }
-        //公告不添加标签
-        if (postDto.getType() != 2) {
+        if(postDto.getType()!=2){
             //添加标签
             String[] tags = postDto.getTags();
             communityTagPostRelationsService.addTagById(postId, tags);
         }
+        if (postDto.getType() == 2) {
+            List<String> imageUrls = postImagesMapper.getImagesByPostId(postId);
+            PostNoticeDto postNoticeDto = new PostNoticeDto();
+            postNoticeDto.setTitle(post.getTitle());
+            postNoticeDto.setContent(post.getPostTxt());
+            postNoticeDto.setUserId(post.getId());
+            postNoticeDto.setCreateAt(post.getPostTime());
+            postNoticeDto.setNoticeUrls(imageUrls);
+            messageProducer.sendToAll(postNoticeDto,request);
+        }
+
         return row > 0 ? ResponseResult.POST_PUT_SUCCESS : ResponseResult.POST_PUT_FAIL;
     }
 
@@ -195,7 +197,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             pageTask.task();
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
-
     /**
      * 查看帖子的详细信息
      * @param id
@@ -321,7 +322,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         BeanUtils.copyProperties(postDto, post);
         return postMapper.updateById(post) > 0 ? ResponseResult.UPDATE_SUCCESS : ResponseResult.UPDATE_FAIL;
     }
-
     /**
      * 分页条件查询帖子列表
      *
@@ -329,29 +329,21 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      */
     @Override
     public ResponseResult<?> pageQuery(PageQueryDto pageQueryDto, HttpServletRequest request) {
-       //缓存分页查询的结果
-        String cacheKey = Values.PAGE_KEY + pageQueryDto.getPage() + ":" + pageQueryDto.getPageSize() + ":" + pageQueryDto.getTitle() + ":" + pageQueryDto.getStartTime() + ":" + pageQueryDto.getEndTime() + ":" + pageQueryDto.getType();
+       //如果类型不为1，3，4则显示不存在改类型
+        if(pageQueryDto.getType() != 1 && pageQueryDto.getType() != 3 && pageQueryDto.getType() != 4){
+            return ResponseResult.TYPE_NOT_EXIST;
+        }
+        //缓存分页查询的结果
+        String cacheKey = Values.PAGE_KEY + pageQueryDto.getPage() + ":" + pageQueryDto.getPageSize() + ":" + pageQueryDto.getType();
         if (redisUtil.isExist(cacheKey)) {
         Page page =  redisUtil.getRedisObject(cacheKey, Page.class);
         return ResponseResult.GET_POST_SUCCESS.put(page);
     }
         //调用定时任务跟新数据库和redis
         pageTask.task();
-        //如果页码为空则默认为第一页
-        if (pageQueryDto.getPage() == null) {
-            pageQueryDto.setPage(1);
-        }
-        //如果每页条数为空则默认为5条
-        if (pageQueryDto.getPageSize() == null) {
-            pageQueryDto.setPageSize(15);
-        }
-        //如果类型为空则默认为帖子
-        if (pageQueryDto.getType() == null){
-            pageQueryDto.setType(1);
-        }
         Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
         // 查询到的该页数据
-        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getTitle(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime(), pageQueryDto.getType());
+        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getType());
         for (PagePostVo postVo : postVos) {
             //添加用户信息
             Long userId = postVo.getUserId();
@@ -409,6 +401,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             redisUtil.deleteRedis(Values.LIKE_COUNT+id);
         }
         Post post = postMapper.selectPostById(id);
+        if (post==null){
+            return ResponseResult.POST_ID_ISNULL;
+        }
         //判断是否点过赞
         Integer flag = likeRecordMapper.getFlagByPostId(id, userInfo.getId());
         //已点赞取消点赞
@@ -434,115 +429,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         return ResponseResult.POST_LIKE_SUCCESS;
     }
 
-    /**
-     * 用户发布的帖子（博客/公告/交流/头脑风暴）列表
-     *
-     * @param request
-     * @return
-     */
-    @Override
-    public ResponseResult<?> userPostList(PageQueryDto pageQueryDto, HttpServletRequest request) {
-        //缓存分页内容
-        String cacheKey = Values.USER_POST_LIST_KEY + pageQueryDto.getPage() + ":" + pageQueryDto.getPageSize() + ":" + pageQueryDto.getTitle() + ":" + pageQueryDto.getStartTime() + ":" + pageQueryDto.getEndTime() + ":" + pageQueryDto.getType();
-        if (redisUtil.isExist(cacheKey)) {
-        Page page =  redisUtil.getRedisObject(cacheKey, Page.class);
-        return ResponseResult.GET_POST_SUCCESS.put(page);
-    }
-        //如果页码为空则默认为第一页
-        if (pageQueryDto.getPage() == null) {
-            pageQueryDto.setPage(1);
-        }
-        //如果每页条数为空则默认为15条
-        if (pageQueryDto.getPageSize() == null) {
-            pageQueryDto.setPageSize(15);
-        }
-        //如果类型为空则默认为帖子
-        if (pageQueryDto.getType() == null){
-            pageQueryDto.setType(1);
-        }
-          Page<UserPostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
-        //获取用户信息
-        User userInfo = userUtil.getUserInfo(request);
-        if (userInfo == null) {
-            return ResponseResult.Unauthorized;
-        }
-        //调用定时任务跟新数据库和redis
-        pageTask.task();
-        //获取自己发布的帖子
-        List<UserPostVo> userPostVos = postMapper.selectUserPostList(page, userInfo.getId(), pageQueryDto.getTitle(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime(), pageQueryDto.getType());
-        for (UserPostVo userPostVo : userPostVos) {
-            //添加用户头像和昵称
-            userPostVo.setUserId(userInfo.getId());
-            userPostVo.setHeadPortrait(userInfo.getHeadPortrait());
-            userPostVo.setName(userInfo.getName());
-            //添加总条数
-            userPostVo.setTotal(userPostVos.size());
-            //添加评论数
-            //获取评论数
-            //多级评论数
-            Integer commentCount = getCommentCountFromCache(userPostVo.getId());
-            userPostVo.setCommentCount(commentCount);
-            //查寻点赞数
-            Integer likeCount = this.getLikeCountFromCache(userPostVo.getId());
-            //判断是否收藏
-            Boolean collect = this.isCollectFromCache(userPostVo.getId(), request);
-            //查询收藏数
-            Integer collectCount = this.getCollectCountFromCache(userPostVo.getId());
-            //判断是否点赞
-            Boolean like = this.isLikeFromCache(userPostVo.getId(), request);
-            userPostVo.setIsLike(like);
-            userPostVo.setLikeCount(likeCount);
-            userPostVo.setCollectCount(collectCount);
-            userPostVo.setIsCollect(collect);
-            List<String> tagNames = new ArrayList<>();
-            if (pageQueryDto.getType() != 2) {
-                //获取帖子标签
-              tagNames=this.getPostTagsFromCache(userPostVo.getId());
-            }
-            userPostVo.setPostTags(tagNames);
-        }
-        page.setRecords(userPostVos);
-        //过期时间为五秒钟为了尽可能确保一致性
-        redisUtil.setRedisObjectWithOutTime(cacheKey, page, Values.PAGE_TTL);
-        return ResponseResult.GET_POST_SUCCESS.put(page);
-    }
-    /**
-     * 获取后台帖子列表
-     *
-     * @param request
-     * @param pageQueryDto
-     * @return
-     */
-    @Override
-    public ResponseResult<?> adminPostList(AdminPageQueryDto pageQueryDto,HttpServletRequest request) {
-     //缓存分页内容
-      String cacheKey = Values.ADMIN_POST_LIST_KEY + pageQueryDto.getPage() + ":" + pageQueryDto.getPageSize() + ":" + pageQueryDto.getTitle() + ":" + pageQueryDto.getStartTime() + ":" + pageQueryDto.getEndTime() + ":" + pageQueryDto.getType()+":"+pageQueryDto.getName();
-     if(redisUtil.isExist(cacheKey)){
-         Page page= redisUtil.getRedisObject(cacheKey,Page.class);
-         return ResponseResult.GET_POST_SUCCESS.put(page);
-     }
-       //如果页码为空则默认为第一页
-        if (pageQueryDto.getPage() == null) {
-            pageQueryDto.setPage(1);
-        }
-        //如果每页条数为空则默认为15条
-        if (pageQueryDto.getPageSize() == null) {
-            pageQueryDto.setPageSize(15);
-        }
-          Page<AdminPostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
-        //获取用户信息
-        User userInfo = userUtil.getUserInfo(request);
-        if (userInfo == null) {
-            return ResponseResult.Unauthorized;
-        }
-        //调用定时任务跟新数据库和redis
-        pageTask.task();
-        List<AdminPostVo>adminPostVos= postMapper.selectAdminPostList(page,pageQueryDto.getTitle(),pageQueryDto.getStartTime(),pageQueryDto.getEndTime(),pageQueryDto.getType(),pageQueryDto.getName());
-        page.setRecords(adminPostVos);
-        //过期时间为一秒钟为了尽可能确保一致性
-        redisUtil.setRedisObjectWithOutTime(cacheKey,page,Values.PAGE_TTL);
-        return ResponseResult.GET_POST_SUCCESS.put(page);
-    }
+
 
     /**
      * 删除单个帖子
@@ -689,7 +576,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         redisUtil.setRedisObjectWithOutTime(cacheKey, collectCount, Values.OUT_TIME); // 缓存1小时
         return collectCount;
     }
-
     /**
      * 是否点赞
      *

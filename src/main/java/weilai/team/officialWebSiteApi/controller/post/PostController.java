@@ -4,8 +4,6 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import weilai.team.officialWebSiteApi.entity.post.DTO.AdminPageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
@@ -61,7 +59,7 @@ public class PostController {
         return postService.updatePostById(postDto, request);
     }
 
-    @ApiOperation("分页条件查询帖子")
+    @ApiOperation("分页查询帖子")
     @GetMapping("/selectAll")
     public ResponseResult<?> selectAll(PageQueryDto pageQueryDto, HttpServletRequest request) {
         log.info("分页条件查询帖子");
@@ -82,17 +80,6 @@ public class PostController {
         return collectService.collect(id, request);
     }
 
-    @ApiOperation("用户自己所发的帖子列表")
-    @GetMapping("/userPostList")
-    public ResponseResult<?> userPostList(PageQueryDto pageQueryDto, HttpServletRequest request) {
-        log.info("用户自己所发的帖子列表");
-        return postService.userPostList(pageQueryDto, request);
-    }
 
-    @ApiOperation("查询后台帖子列表")
-    @GetMapping("/adminPostList")
-    public ResponseResult<?> userPostList(AdminPageQueryDto pageQueryDto,HttpServletRequest request) {
-        log.info("查询后台帖子列表");
-        return postService.adminPostList(pageQueryDto,request);
-    }
+
 }

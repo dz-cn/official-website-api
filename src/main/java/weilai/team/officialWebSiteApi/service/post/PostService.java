@@ -2,16 +2,14 @@ package weilai.team.officialWebSiteApi.service.post;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import org.springframework.web.multipart.MultipartFile;
+
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
-import weilai.team.officialWebSiteApi.entity.post.DTO.AdminPageQueryDto;
+
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -59,20 +57,6 @@ public interface PostService extends IService<Post> {
      * @param id
      */
     ResponseResult<?> like(Long id,HttpServletRequest request);
-
-  /**
-   * 用户发布的帖子列表
-   * @param request
-   * @return
-   */
-    ResponseResult<?> userPostList(PageQueryDto postDto,HttpServletRequest request);
-
-  /**
-   * 查询后台帖子列表
-   * @param request
-   * @return
-   */
-    ResponseResult<?> adminPostList(AdminPageQueryDto pageQueryDto,HttpServletRequest request);
 
   /**
    * 删除单个帖子

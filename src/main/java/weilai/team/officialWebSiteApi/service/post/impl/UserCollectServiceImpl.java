@@ -20,6 +20,7 @@ import weilai.team.officialWebSiteApi.util.Values;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -85,7 +86,7 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         //放入收藏的帖子的id
         userCollect.setCollectPost(id);
         //放入当前时间
-        userCollect.setCollectTime(LocalDateTime.now());
+        userCollect.setCollectTime(new Date());
         //放入点赞的用户的id
         userCollect.setUserId(userInfo.getId());
         row = userCollectMapper.insert(userCollect);

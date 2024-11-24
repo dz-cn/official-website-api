@@ -88,8 +88,6 @@ public final class Values {
     public static final String KEY_VIEW_COUNT ="ViewCount:";
     public static final String KEY_LIKED="isLike:";
     public static final String LIKE_COUNT = "likeCount:";
-    public static final String ADMIN_POST_LIST_KEY="adminPostList:";
-    public static final String USER_POST_LIST_KEY="userPostList:";
     public static final String PAGE_KEY="page:";
     public static final String POST_TAGS_KEY="postTags:";
     public static final String IS_COLLECT__KEY="isCollect:";
