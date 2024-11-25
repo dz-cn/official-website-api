@@ -62,13 +62,6 @@ public class UserServiceImpl implements UserService {
     public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);
         //判断并更新其他信息
-        if (!MyString.isNull(updateUserInfoDTO.getName()) && updateUserInfoDTO.getName().length() <= 18) user.setName(updateUserInfoDTO.getName());
-        if (!MyString.isNull(updateUserInfoDTO.getEmail()) && updateUserInfoDTO.getEmail().length() <= 25) user.setEmail(updateUserInfoDTO.getEmail());
-        if (!MyString.isNull(updateUserInfoDTO.getSex()) && updateUserInfoDTO.getSex().length() <= 2) user.setSex(updateUserInfoDTO.getSex());
-        if (!MyString.isNull(updateUserInfoDTO.getClazz()) && updateUserInfoDTO.getClazz().length() <= 15) user.setClazz(updateUserInfoDTO.getClazz());
-        if (!MyString.isNull(updateUserInfoDTO.getGrade()) && updateUserInfoDTO.getGrade().length() <= 5) user.setGrade(updateUserInfoDTO.getGrade());
-        if (!MyString.isNull(updateUserInfoDTO.getGroup()) && updateUserInfoDTO.getGroup().length() <= 5) user.setGroup(updateUserInfoDTO.getGroup());
-        if (!MyString.isNull(updateUserInfoDTO.getDirection()) && updateUserInfoDTO.getDirection().length() <= 10) user.setDirection(updateUserInfoDTO.getDirection());
         if (!MyString.isNull(updateUserInfoDTO.getPhone()) && updateUserInfoDTO.getPhone().length() <= 11) user.setPhone(updateUserInfoDTO.getPhone());
         if (!MyString.isNull(updateUserInfoDTO.getQq()) && updateUserInfoDTO.getQq().length() <= 15) user.setQq(updateUserInfoDTO.getQq());
         if (!MyString.isNull(updateUserInfoDTO.getGraduationDestination()) && updateUserInfoDTO.getGraduationDestination().length() <= 20) user.setGraduationDestination(updateUserInfoDTO.getGraduationDestination());

@@ -31,13 +31,13 @@ create table message
 (
     message_id   bigint auto_increment comment '消息ID'
         primary key,
-    sender_id    bigint                             not null comment '发送者用户ID',
-    receiver_id  bigint                             not null comment '接收者用户ID',
-    post_id      bigint                             not null comment '文章ID',
-    message_type int                                not null comment '消息类型ID',
-    content      varchar(100)                       null comment '消息内容',
-    status       tinyint  default 0                 null comment '消息状态（已读1、未读0）',
-    created_at   datetime default CURRENT_TIMESTAMP not null comment '消息发送时间'
+    sender_id    bigint            not null comment '发送者用户ID',
+    receiver_id  bigint            not null comment '接收者用户ID',
+    post_id      bigint            not null comment '文章ID',
+    message_type int               not null comment '消息类型ID',
+    content      varchar(100)      null comment '消息内容',
+    status       tinyint default 0 null comment '消息状态（已读1、未读0）',
+    created_at   datetime          not null comment '消息发送时间'
 )
     comment '消息表';
 
