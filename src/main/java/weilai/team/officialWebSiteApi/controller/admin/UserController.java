@@ -38,7 +38,7 @@ public class UserController {
 
     @PutMapping("/updateUserInfo")
     @ApiOperation("更新当前用户信息")
-    public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
+    public ResponseResult<?> updateUserInfo(@RequestBody UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
         return userService.updateUserInfo(updateUserInfoDTO,request);
     }
 
