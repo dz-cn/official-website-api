@@ -334,7 +334,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     @Override
     public ResponseResult<?> pageQuery(PageQueryDto pageQueryDto, HttpServletRequest request) {
        //如果类型不为1，3，4则显示不存在改类型
-        if(pageQueryDto.getType() != 1 && pageQueryDto.getType() != 3 && pageQueryDto.getType() != 4){
+        if(pageQueryDto.getType()!=0 && pageQueryDto.getType() != 1 && pageQueryDto.getType() != 3 && pageQueryDto.getType() != 4){
             return ResponseResult.TYPE_NOT_EXIST;
         }
         //缓存分页查询的结果
@@ -346,6 +346,10 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //调用定时任务跟新数据库和redis
         pageTask.task();
         Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
+        //如果类型为0则不传类型为综合
+        if(pageQueryDto.getType()==0){
+            pageQueryDto.setPage(null);
+        }
         // 查询到的该页数据
         List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition());
         for (PagePostVo postVo : postVos) {

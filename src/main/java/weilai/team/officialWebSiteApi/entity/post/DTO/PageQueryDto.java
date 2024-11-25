@@ -20,8 +20,8 @@ public class PageQueryDto implements Serializable {
     @ApiModelProperty(value = "页数,默认为第1页")
     private Integer page=1;
 
-    @ApiModelProperty(value = "类型")
-    private Integer type=1;
+    @ApiModelProperty(value = "(0综合|1博客|2公告|3交流 |4头脑风暴)")
+    private Integer type=0;
 
     @ApiModelProperty(value = "搜索的内容")
     private String condition;

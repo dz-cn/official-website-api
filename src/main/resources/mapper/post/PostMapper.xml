@@ -41,6 +41,7 @@
                 or user.name like concat('%', #{condition}, '%')
                 )
             </if>
+            and post.type!=2
         </where>
         order by view_count desc
     </select>
