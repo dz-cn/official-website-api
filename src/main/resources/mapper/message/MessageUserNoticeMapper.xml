@@ -19,7 +19,7 @@
     <insert id="insertAllUserNotice">
         insert into message_user_notice(user_id,notice_id)
         select u.id,#{noticeId}
-        from users u
+        from user u
     </insert>
 
     <select id="selectNoticeFromTimeStamp" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO">

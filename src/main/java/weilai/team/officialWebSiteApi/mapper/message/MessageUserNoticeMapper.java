@@ -60,6 +60,12 @@ public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
      * @return
      */
     List<Long> getUnreadNoticeIds(@Param("userId") Long userId);
+
+    /**
+     * 删除
+     * @param noticeId 接收者用户ID
+     */
+    void deleteNotice(@Param("noticeId")Long noticeId);
 }
 
 

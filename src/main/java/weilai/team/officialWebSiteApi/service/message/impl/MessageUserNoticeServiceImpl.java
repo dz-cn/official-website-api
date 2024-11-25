@@ -112,6 +112,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         redisUtil.deleteUserNoticeInfo(setName);
         //软删除mysql中记录
         postService.deletePostById(noticeId,request);
+        messageUserNoticeMapper.deleteNotice(noticeId);
         return ResponseResult.OK;
     }
 
