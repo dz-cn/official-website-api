@@ -16,7 +16,6 @@ import java.util.List;
 * @Entity weilai.team.officialWebSiteApi.entity.message.DO.MessageUser
 */
 public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
-
     /**
      * 插入所有用户关于此广告的状态
      * @param noticeId 公告ID
