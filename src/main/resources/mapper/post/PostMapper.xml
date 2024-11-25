@@ -24,10 +24,24 @@
 
     <select id="selectUsersByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
             parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
-        select id,user_id,view_count,title,post_abstract,post_time,type from post
-            where
-            delete_flag=0
-            and type=#{type}
+        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
+        from post
+        join user on post.user_id = user.id
+        <where>
+            and post.delete_flag = 0
+            <if test="type!=null and type!=''">
+                and post.type = #{type}
+            </if>
+            <if test="condition!=null and condition!=''">
+                and (
+                post.title like concat('%', #{condition}, '%')
+                or post.post_txt like concat('%', #{condition}, '%')
+                or post.post_abstract like concat('%', #{condition}, '%')
+                or post.post_time like concat('%', #{condition}, '%')
+                or user.name like concat('%', #{condition}, '%')
+                )
+            </if>
+        </where>
         order by view_count desc
     </select>
 
@@ -40,7 +54,12 @@
         select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
         from post
                  join user on post.user_id = user.id
-        where post.delete_flag = 0
+        <where>
+        and post.delete_flag = 0
+            <if test="type!=null and type!=''">
+            and post.type = #{type}
+        </if>
+            <if test="condition!=null and condition!=''">
           and (
                 post.title like concat('%', #{condition}, '%')
                 or post.post_txt like concat('%', #{condition}, '%')
@@ -48,6 +67,19 @@
                 or post.post_time like concat('%', #{condition}, '%')
                 or user.name like concat('%', #{condition}, '%')
             )
+        </if>
+        </where>
+        order by post.post_time desc
+    </select>
+    <select id="selectPostsByIds" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
+        select post.id, post.user_id, post.view_count, post.title, post.post_abstract, post.post_time, post.type,
+        user.name, user.head_portrait
+        from post
+                 join user on post.user_id = user.id
+        where post.id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
         order by post.post_time desc
     </select>
 

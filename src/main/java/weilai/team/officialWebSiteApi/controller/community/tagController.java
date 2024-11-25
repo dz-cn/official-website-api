@@ -1,10 +1,8 @@
 package weilai.team.officialWebSiteApi.controller.community;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.community.DTO.TagPageDto;
 import weilai.team.officialWebSiteApi.service.community.CommunityTagPostRelationsService;
 import weilai.team.officialWebSiteApi.service.community.CommunityTagService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
@@ -12,8 +10,6 @@ import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.lang.reflect.MalformedParameterizedTypeException;
-import java.util.Map;
 
 /**
  * className tagController
@@ -96,12 +92,12 @@ public class tagController {
 
     /**
      * 关联帖子列表
-     * @param TagName 标签名称
+     * @param
      * @return 使用该标签名称的所有帖子
      */
     @GetMapping("/relativePost")
-    public ResponseResult<?>findPostByTagName(String TagName){
-        return communityTagPostRelationsService.findPostByTagName(TagName);
+    public ResponseResult<?>findPostByTagName(TagPageDto pageDto, HttpServletRequest request){
+        return communityTagPostRelationsService.findPostByTagName(pageDto,request);
     }
 
     /**

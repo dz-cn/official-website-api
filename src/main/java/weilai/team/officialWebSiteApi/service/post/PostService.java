@@ -1,13 +1,16 @@
 package weilai.team.officialWebSiteApi.service.post;
 
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
+import weilai.team.officialWebSiteApi.entity.post.DTO.PageDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
+import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashSet;
@@ -67,9 +70,9 @@ public interface PostService extends IService<Post> {
   ResponseResult<?> deletePostById(Long id, HttpServletRequest request);
 
   /**
-   * 查询满足条件的所有的帖子
-   * @param condition
-   * @return
+   * 根据id集合查询帖子
+   * @param pageDto
+   * @param request
    */
-    ResponseResult<?> selectPosts(String condition,HttpServletRequest request);
+  Page<PagePostVo> selectPostByIds(PageDto pageDto, HttpServletRequest request);
 }

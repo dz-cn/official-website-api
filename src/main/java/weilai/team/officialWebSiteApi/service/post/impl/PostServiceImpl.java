@@ -347,15 +347,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         pageTask.task();
         Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
         // 查询到的该页数据
-        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getType());
+        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition());
         for (PagePostVo postVo : postVos) {
-            //添加用户信息
-            Long userId = postVo.getUserId();
-            //获取发布帖子的用户信息
-            User user = userMapper.selectById(userId);
-            //添加用户头像和昵称
-            postVo.setHeadPortrait(user.getHeadPortrait());
-            postVo.setName(user.getName());
             //添加评论数
             //获取评论数
            Integer commentCount = getCommentCountFromCache(postVo.getId());
@@ -382,7 +375,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         redisUtil.setRedisObjectWithOutTime(cacheKey, page, Values.PAGE_TTL);
         return ResponseResult.GET_POST_SUCCESS.put(page);
     }
-
     /**
      * 对帖子进行点赞
      *
@@ -467,16 +459,19 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             pageTask.task();
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
+
     /**
-     * 查询满足条件的帖子
-     * @param condition
+     * 根据id集合查询帖子
+     * @param pageQueryDto
+     * @param request
      * @return
      */
     @Override
-    public ResponseResult<?> selectPosts(String condition,HttpServletRequest request) {
-        //查询满足条件的帖子
-        List<PagePostVo>postVos=postMapper.selectPosts(condition);
+    public Page<PagePostVo> selectPostByIds(PageDto pageQueryDto, HttpServletRequest request) {
+        Page<PagePostVo> page=new Page(pageQueryDto.getPage(),pageQueryDto.getPageSize());
+        List<PagePostVo> postVos = postMapper.selectPostsByIds(page, pageQueryDto.getIds());
         for (PagePostVo postVo : postVos) {
+            //添加评论数
             //添加评论数
             //获取评论数
             Integer commentCount = getCommentCountFromCache(postVo.getId());
@@ -498,7 +493,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             List<String> tags = this.getPostTagsFromCache(postVo.getId());
             postVo.setPostTags(tags);
         }
-        return ResponseResult.GET_POST_SUCCESS.put(postVos);
+        page.setRecords(postVos);
+        return page;
     }
 
     /**

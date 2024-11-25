@@ -3,8 +3,10 @@ package weilai.team.officialWebSiteApi.service.community;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
 import com.baomidou.mybatisplus.extension.service.IService;
+import weilai.team.officialWebSiteApi.entity.community.DTO.TagPageDto;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +45,7 @@ public interface CommunityTagPostRelationsService extends IService<CommunityTagP
      * @param tagName 标签名称
      * @return 使用该标签名称的所有帖子
      */
-    ResponseResult<?> findPostByTagName(String tagName);
+    ResponseResult<?> findPostByTagName(TagPageDto pageDto, HttpServletRequest request);
     /**
      * 标签筛选
      * @param str 匹配的字符串

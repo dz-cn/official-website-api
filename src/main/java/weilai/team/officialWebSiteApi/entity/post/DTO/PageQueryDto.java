@@ -1,22 +1,54 @@
 package weilai.team.officialWebSiteApi.entity.post.DTO;
 
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import java.io.Serializable;
 
 
 /**
  * 分页所需条件
  */
 @Data
-public class PageQueryDto {
+public class PageQueryDto implements Serializable {
 
-    @ApiModelProperty(value = "每页的条数",required = true)
-    private Integer pageSize;
+    @ApiModelProperty(value = "每页的条数,默认为10")
+    private Integer pageSize=10;
 
-    @ApiModelProperty(value = "页数",required = true)
-    private Integer page;
+    @ApiModelProperty(value = "页数,默认为第1页")
+    private Integer page=1;
 
-    @ApiModelProperty(value = "类型",required = true)
-    private Integer type;
+    @ApiModelProperty(value = "类型")
+    private Integer type=1;
+
+    @ApiModelProperty(value = "搜索的内容")
+    private String condition;
+
+    @TableField(exist = false)
+    private static final long serialVersionUID = 15645625L;
+
+    public void setPage(Integer page) {
+        if (page != null) {
+            this.page = page;
+        } else {
+            this.page = 1;
+        }
+    }
+
+    public void setPageSize(Integer pageSize) {
+        if (pageSize != null) {
+            this.pageSize = pageSize;
+        } else {
+            this.pageSize = 10;
+        }
+    }
+    public void setType(Integer type) {
+        if (type != null) {
+            this.type = type;
+        } else {
+            this.type = 1;
+        }
+    }
 }

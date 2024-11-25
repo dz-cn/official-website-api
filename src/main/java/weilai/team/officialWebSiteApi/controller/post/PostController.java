@@ -4,6 +4,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import weilai.team.officialWebSiteApi.entity.post.DTO.PageDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
@@ -12,6 +13,7 @@ import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -79,11 +81,10 @@ public class PostController {
         log.info("收藏帖子，帖子的id为：{}", id);
         return collectService.collect(id, request);
     }
-    @ApiOperation("查询帖子")
-    @GetMapping("/selectPost/{condition}")
-    public ResponseResult<?> selectPosts(@PathVariable String condition,HttpServletRequest request){
-       log.info("查询帖子，查询条件为：{}", condition);
-        return postService.selectPosts(condition,request);
+    @ApiOperation("根据id集合查询帖子")
+    @GetMapping("/selectPosts")
+    public void selectPostByIds(PageDto pageQueryDto, HttpServletRequest request){
+        log.info("查询帖子，查询条件为：{}", pageQueryDto);
+        postService.selectPostByIds(pageQueryDto,request);
     }
-
 }
