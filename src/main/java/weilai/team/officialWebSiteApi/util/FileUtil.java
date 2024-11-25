@@ -27,6 +27,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -176,6 +177,22 @@ public class FileUtil {
             LogUtil.Error("word转化为pdf失败！", e);
             return null;
         }
+    }
+
+
+    /**
+     * 截取对象,从文件的url路径中截取bucket的名字
+     * @return 返回object的路径
+     */
+    public static String subStringObject(String filePath){
+        String result = "";
+        String[] parts = filePath.split("/");
+        if (parts.length > 4) {
+            result = String.join("/", Arrays.copyOfRange(parts, 4, parts.length));
+        }
+        return result;
+
+
     }
 
 }

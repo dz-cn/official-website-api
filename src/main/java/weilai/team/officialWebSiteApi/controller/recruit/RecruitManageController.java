@@ -1,19 +1,11 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
-
 import io.swagger.annotations.*;
-import org.simpleframework.xml.core.Validate;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
-import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-
 /**
  * @author lzw
  * @date 2024/11/11 15:04

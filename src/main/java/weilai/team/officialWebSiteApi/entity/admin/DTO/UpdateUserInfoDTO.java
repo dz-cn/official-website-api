@@ -15,27 +15,6 @@ import java.util.List;
 @Data
 public class UpdateUserInfoDTO {
 
-    @ApiModelProperty(value = "邮箱")
-    private String email;
-
-    @ApiModelProperty(value = "姓名")
-    private String name;
-
-    @ApiModelProperty(value = "性别")
-    private String sex;
-
-    @ApiModelProperty(value = "班级")
-    private String clazz;
-
-    @ApiModelProperty(value = "年级")
-    private String grade;
-
-    @ApiModelProperty(value = "组别")
-    private String group;
-
-    @ApiModelProperty(value = "方向")
-    private String direction;
-
     @ApiModelProperty(value = "手机号")
     private String phone;
 
