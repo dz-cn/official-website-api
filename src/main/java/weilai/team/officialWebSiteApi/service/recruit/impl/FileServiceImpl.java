@@ -1,8 +1,12 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 
 import io.minio.*;
+import io.minio.errors.*;
+import io.minio.messages.DeleteError;
+import io.minio.messages.DeleteObject;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.xmlbeans.XmlException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,14 +17,16 @@ import weilai.team.officialWebSiteApi.util.FileUtil;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.net.URLEncoder;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author lzw
@@ -33,12 +39,12 @@ public class FileServiceImpl implements FileService {
     /*
      * minioClient操作minio的客户端
      */
-    @Autowired
+    @Resource
     private MinioClient minioClient;
     /*
      * minio配置类
      */
-    @Autowired
+    @Resource
     private MinioConfigProperties minioConfigProperties;
 
 
@@ -137,5 +143,45 @@ public class FileServiceImpl implements FileService {
             }
         }
         return urlList;
+    }
+
+    /**
+     * 删除一个文件
+     * @param filePath 文件的路径
+     */
+    @Override
+    public void deleteFile(String filePath) {
+        try {
+            minioClient.removeObject(RemoveObjectArgs
+                    .builder()
+                    .bucket(minioConfigProperties.getBucketName())
+                    .object(FileUtil.subStringObject(filePath))
+                    .build());
+        } catch (Exception e) {
+            LogUtil.Error("删除文件失败",e);
+        }
+    }
+
+    /**
+     * 删除多个文件，文件路径的集合
+     * @param filePaths 文件的路径
+     */
+    @Override
+    public void deleteFiles(List<String> filePaths) {
+        List<DeleteObject> objects = new LinkedList<>();
+        filePaths.forEach(file->objects.add(new DeleteObject(FileUtil.subStringObject(file))));
+        Iterable<Result<DeleteError>> results = minioClient.removeObjects(RemoveObjectsArgs
+                .builder()
+                .bucket(minioConfigProperties.getBucketName())
+                .objects(objects)
+                .build());
+        results.forEach(result -> {
+            try {
+                DeleteError error = result.get();
+                LogUtil.info("删除失败的文件：" + error.objectName());
+            } catch (Exception e) {
+                LogUtil.Error("删除文件失败", e);
+            }
+        });
     }
 }
