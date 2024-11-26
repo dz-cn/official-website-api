@@ -62,9 +62,9 @@ public class UserController {
         return userService.getUserCourse(userId);
     }
 
-    @PutMapping("/addUserCourse")
+    @PostMapping("/addUserCourse")
     @ApiOperation("添加当前用户的课表")
-    public ResponseResult<?> aadUserCourse(UserCourseDTO userCourseDTO,HttpServletRequest request) throws MysqlDataTruncation {
+    public ResponseResult<?> aadUserCourse(@RequestBody UserCourseDTO userCourseDTO,HttpServletRequest request) throws MysqlDataTruncation {
         return userService.setUserCourse(userCourseDTO,request);
     }
 
