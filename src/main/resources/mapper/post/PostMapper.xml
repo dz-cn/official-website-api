@@ -47,9 +47,7 @@
     </select>
 
 
-    <select id="selectPostIdsByUid">
-        select id from post where user_id=#{uid}
-    </select>
+
     <select id="selectPosts" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
             parameterType="java.lang.String">
         select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
@@ -82,6 +80,9 @@
             #{id}
         </foreach>
         order by post.post_time desc
+    </select>
+    <select id="selectPostIdsByUid" resultType="java.lang.Long">
+        select id from post where user_id=#{uid}
     </select>
 
 
