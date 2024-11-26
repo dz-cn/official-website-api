@@ -68,11 +68,18 @@ public class UserController {
         return userService.setUserCourse(userCourseDTO,request);
     }
 
-    @DeleteMapping("/updateUserCourse/{oneCourseId}")
+    @DeleteMapping("/deleteUserCourse/{oneCourseId}")
     @ApiOperation("删除当前用户的某个课程")
     @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
     public ResponseResult<?> deleteUserCourse(@PathVariable Long oneCourseId,HttpServletRequest request) {
         return userService.deleteUserCourse(oneCourseId,request);
+    }
+
+    @PutMapping("/updateUserCourse")
+    @ApiOperation("更新当前用户的某个课程")
+    @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
+    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO,Long oneCourseId,HttpServletRequest request) throws MysqlDataTruncation {
+        return userService.updateUserCourse(userCourseDTO,oneCourseId,request);
     }
 
     @GetMapping("/getUserPost")
