@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.controller.community;
 
+import io.swagger.annotations.Api;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.community.DTO.TagPageDto;
@@ -20,6 +21,7 @@ import javax.servlet.http.HttpServletRequest;
 @RestController
 @RequestMapping("community_tag")
 //@CrossOrigin
+@Api(tags = "标签模块")
 public class tagController {
     @Resource
     CommunityTagService communityTagService;

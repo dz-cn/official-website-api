@@ -42,7 +42,6 @@ public interface CommunityTagPostRelationsService extends IService<CommunityTagP
     ResponseResult<?> recommendByUserId(Long uid);
     /**
      * 关联帖子列表
-     * @param tagName 标签名称
      * @return 使用该标签名称的所有帖子
      */
     ResponseResult<?> findPostByTagName(TagPageDto pageDto, HttpServletRequest request);

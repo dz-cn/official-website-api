@@ -57,7 +57,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param uid
      * @return
      */
-    Long[] selectPostIdsByUid(@Param("uid") Long uid);
+    List<Long> selectPostIdsByUid(@Param("uid") Long uid);
 
     /**
      * 根据帖子id查询帖子标题

@@ -46,8 +46,9 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> USER_NOT_FOUND_COURSE = new ResponseResult<>(6000,"很遗憾，未添加课程表","");
     public static final ResponseResult<?> USER_NOT_FOUND_POST = new ResponseResult<>(6001,"很遗憾，未发布贴子","");
     public static final ResponseResult<?> USER_NOT_FOUND_COLLECT = new ResponseResult<>(6002,"很遗憾，没有任何收藏","");
-    public static final ResponseResult<?> USER_SET_COURSE_FILE = new ResponseResult<>(6003,"很遗憾，添加课程表失败","");
-    public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除课程表失败","");
+    public static final ResponseResult<?> USER_SET_COURSE_FILE = new ResponseResult<>(6003,"很遗憾，添加失败","");
+    public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除失败","");
+    public static final ResponseResult<?> USER_UPDATE_COURSE_FILE = new ResponseResult<>(6005,"很遗憾，修改失败","");
 
     /*
       帖子状态码

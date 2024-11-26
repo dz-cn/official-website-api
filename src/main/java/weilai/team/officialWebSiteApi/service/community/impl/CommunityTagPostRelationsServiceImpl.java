@@ -148,7 +148,7 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
         Set<String> tagNames = new LinkedHashSet<>();
         List<String> hotTagNames = communityTagMapper.findRecommend(); // 假设这里不会返回null
 
-        Long[] postIds = postMapper.selectPostIdsByUid(uid);
+        List<Long> postIds = postMapper.selectPostIdsByUid(uid);
         if (postIds != null) {
             for (Long postId : postIds) {
                 logger.info("Start looking for the tag ID corresponding to the post ID {}", postId);
