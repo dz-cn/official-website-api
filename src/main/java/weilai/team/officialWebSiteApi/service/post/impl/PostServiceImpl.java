@@ -334,7 +334,11 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      */
     @Override
     public ResponseResult<?> pageQuery(PageQueryDto pageQueryDto, HttpServletRequest request) {
-       //如果类型不为1，3，4则显示不存在改类型
+       // 如果类型为空则默认为综合
+        if (pageQueryDto.getType()==null){
+           pageQueryDto.setType(0);
+       }
+        //如果类型不为1，3，4则显示不存在改类型
         if(pageQueryDto.getType()!=0 && pageQueryDto.getType() != 1 && pageQueryDto.getType() != 3 && pageQueryDto.getType() != 4){
             return ResponseResult.TYPE_NOT_EXIST;
         }
@@ -349,10 +353,18 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
         //如果类型为0则不传类型为综合
         if(pageQueryDto.getType()==0){
-            pageQueryDto.setPage(null);
+            pageQueryDto.setType(null);
         }
+        Integer type = pageQueryDto.getType();
+        System.out.println("type:"+type);
         // 查询到的该页数据
-        List<PagePostVo> postVos = postMapper.selectUsersByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition());
+        List<PagePostVo> postVos;
+        if (pageQueryDto.getSort()==1){
+            postVos= postMapper.selectPostByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition());
+        }else{
+            //显示热门的帖子
+            postVos= postMapper.selectPostsByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition());
+        }
         for (PagePostVo postVo : postVos) {
             //添加评论数
             //获取评论数

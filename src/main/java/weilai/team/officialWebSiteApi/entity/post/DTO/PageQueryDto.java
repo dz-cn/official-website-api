@@ -21,10 +21,13 @@ public class PageQueryDto implements Serializable {
     private Integer page=1;
 
     @ApiModelProperty(value = "(0综合|1博客|2公告|3交流 |4头脑风暴)")
-    private Integer type=0;
+    private Integer type;
 
     @ApiModelProperty(value = "搜索的内容")
     private String condition;
+
+    @ApiModelProperty(value="0、热门1、最新（默认为热门）")
+    private Integer sort=0;
 
     @TableField(exist = false)
     private static final long serialVersionUID = 15645625L;
@@ -44,11 +47,12 @@ public class PageQueryDto implements Serializable {
             this.pageSize = 10;
         }
     }
-    public void setType(Integer type) {
-        if (type != null) {
-            this.type = type;
+
+    public void setSort(Integer sort) {
+        if (sort != null) {
+            this.sort = sort;
         } else {
-            this.type = 1;
+            this.sort = 0;
         }
     }
 }

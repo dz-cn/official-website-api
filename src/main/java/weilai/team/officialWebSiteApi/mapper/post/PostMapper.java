@@ -34,7 +34,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param
      * @return
      */
-    List<PagePostVo> selectUsersByConditions(Page page, Integer type,String condition);
+    List<PagePostVo> selectPostsByConditions(Page page, Integer type,String condition);
     /**
      * 修改访问量
      * @param viewCount
@@ -68,19 +68,21 @@ public interface PostMapper extends BaseMapper<Post> {
     String selectPostTitle(Long postId);
 
     /**
-     * 根据条件查询帖子
-     * @param condition
-     * @return
-     */
-    List<PagePostVo> selectPosts(String condition);
-
-    /**
      * 根据id集合查询帖子
      * @param page
      * @param ids
      * @return
      */
     List<PagePostVo> selectPostsByIds(Page<PagePostVo> page, List<Long> ids);
+
+    /**
+     * 根据条件查询最新帖子
+     * @param page
+     * @param type
+     * @param condition
+     * @return
+     */
+    List<PagePostVo> selectPostByConditions(Page<PagePostVo> page, Integer type, String condition);
 }
 
 
