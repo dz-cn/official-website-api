@@ -1,7 +1,6 @@
 package weilai.team.officialWebSiteApi.service.admin.impl;
 
 import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import org.springframework.stereotype.Service;
@@ -279,6 +278,15 @@ public class UserServiceImpl implements UserService {
             }
         }
         int i = userCourseMapper.updateAllByCourseId(userCourse);
-        return i <= 0? ResponseResult.USER_DELETE_COURSE_FILE : ResponseResult.OK;
+        return flag && i >= 1 ? ResponseResult.OK : ResponseResult.USER_DELETE_COURSE_FILE;
+    }
+
+    @Override
+    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, Long oneCourseId, HttpServletRequest request) throws MysqlDataTruncation {
+        ResponseResult<?> responseResult = deleteUserCourse(oneCourseId, request);
+        if(responseResult.getCode() != 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
+        ResponseResult<?> responseResult1 = setUserCourse(userCourseDTO, request);
+        if(responseResult1.getCode()!= 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
+        return ResponseResult.OK;
     }
 }
