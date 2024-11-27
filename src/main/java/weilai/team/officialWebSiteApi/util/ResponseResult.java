@@ -49,6 +49,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> USER_SET_COURSE_FILE = new ResponseResult<>(6003,"很遗憾，添加失败","");
     public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除失败","");
     public static final ResponseResult<?> USER_UPDATE_COURSE_FILE = new ResponseResult<>(6005,"很遗憾，修改失败","");
+    public static final ResponseResult<?> USER_SEARCH_NULL = new ResponseResult<>(6006,"输入内容不能为空","");
 
     /*
       帖子状态码
