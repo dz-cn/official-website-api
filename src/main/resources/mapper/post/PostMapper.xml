@@ -22,55 +22,13 @@
         update post set view_count=#{viewCount} where id=#{id}
     </update>
 
-    <select id="selectPostsByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
-            parameterType="weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto">
-        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
-        from post
-        join user on post.user_id = user.id
-        <where>
-            and post.delete_flag = 0
-            <if test="type!=null and type!=''">
-                and post.type = #{type}
-            </if>
-            <if test="condition!=null and condition!=''">
-                and (
-                post.title like concat('%', #{condition}, '%')
-                or post.post_txt like concat('%', #{condition}, '%')
-                or post.post_abstract like concat('%', #{condition}, '%')
-                or user.name like concat('%', #{condition}, '%')
-                )
-            </if>
-            and post.type!=2
-        </where>
-        order by view_count desc
-    </select>
 
 
-    <select id="selectPostIdsByUid">
+
+    <select id="selectPostIdsByUid" resultType="java.lang.Long">
         select id from post where user_id=#{uid}
     </select>
-    <select id="selectPosts" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo"
-            parameterType="java.lang.String">
-        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
-        from post
-                 join user on post.user_id = user.id
-        <where>
-        and post.delete_flag = 0
-            <if test="type!=null and type!=''">
-            and post.type = #{type}
-        </if>
-            <if test="condition!=null and condition!=''">
-          and (
-                post.title like concat('%', #{condition}, '%')
-                or post.post_txt like concat('%', #{condition}, '%')
-                or post.post_abstract like concat('%', #{condition}, '%')
-                or post.post_time like concat('%', #{condition}, '%')
-                or user.name like concat('%', #{condition}, '%')
-            )
-        </if>
-        </where>
-        order by post.post_time desc
-    </select>
+
     <select id="selectPostsByIds" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
         select post.id, post.user_id, post.view_count, post.title, post.post_abstract, post.post_time, post.type,
         user.name, user.head_portrait
@@ -82,6 +40,31 @@
         </foreach>
         order by post.post_time desc
     </select>
+
+    <select id="selectPostsByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
+        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
+        from post
+        join user on post.user_id = user.id
+        <where>
+            and post.delete_flag = 0
+            <if test="type!=null and type!=''">
+                and post.type = #{type}
+            </if>
+            <if test="startTime != null and endTime != null">
+                and post.post_time between #{startTime} and #{endTime}
+            </if>
+            <if test="condition!=null and condition!=''">
+                and (
+                post.title like concat('%', #{condition}, '%')
+                or post.post_txt like concat('%', #{condition}, '%')
+                or post.post_abstract like concat('%', #{condition}, '%')
+                or user.name like concat('%', #{condition}, '%')
+                )
+            </if>
+            and post.type!=2
+        </where>
+        order by view_count,post.post_time desc
+    </select>
     <select id="selectPostByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
         select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
         from post
@@ -90,6 +73,9 @@
             and post.delete_flag = 0
             <if test="type!=null and type!=''">
                 and post.type = #{type}
+            </if>
+            <if test="startTime != null and endTime != null">
+                and post.post_time between #{startTime} and #{endTime}
             </if>
             <if test="condition!=null and condition!=''">
                 and (

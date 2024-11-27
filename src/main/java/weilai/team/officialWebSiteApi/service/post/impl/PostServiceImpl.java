@@ -343,7 +343,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             return ResponseResult.TYPE_NOT_EXIST;
         }
         //缓存分页查询的结果
-        String cacheKey = Values.PAGE_KEY + pageQueryDto.getPage() + ":" + pageQueryDto.getPageSize() + ":" + pageQueryDto.getType();
+        String cacheKey = Values.PAGE_KEY + pageQueryDto.getPage() + ":" + pageQueryDto.getPageSize() + ":" + pageQueryDto.getType()+":"+pageQueryDto.getCondition()+":"+pageQueryDto.getSort();
         if (redisUtil.isExist(cacheKey)) {
         Page page =  redisUtil.getRedisObject(cacheKey, Page.class);
         return ResponseResult.GET_POST_SUCCESS.put(page);
@@ -356,14 +356,13 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             pageQueryDto.setType(null);
         }
         Integer type = pageQueryDto.getType();
-        System.out.println("type:"+type);
         // 查询到的该页数据
         List<PagePostVo> postVos;
         if (pageQueryDto.getSort()==1){
-            postVos= postMapper.selectPostByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition());
+            postVos= postMapper.selectPostByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime());
         }else{
             //显示热门的帖子
-            postVos= postMapper.selectPostsByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition());
+            postVos= postMapper.selectPostsByConditions(page, pageQueryDto.getType(), pageQueryDto.getCondition(),pageQueryDto.getStartTime(), pageQueryDto.getEndTime());
         }
         for (PagePostVo postVo : postVos) {
             //添加评论数
