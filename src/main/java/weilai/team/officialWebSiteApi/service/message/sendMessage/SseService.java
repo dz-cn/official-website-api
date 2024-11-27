@@ -29,18 +29,18 @@ public class SseService {
      * @param request
      * @return
      */
-    public ResponseResult<?> addClient(HttpServletRequest request, HttpServletResponse response) {
+    public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response) {
         Long userId=userUtil.getUserInfo(request).getId();
         SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);  // 不设置超时
 
         // 设置响应头为 text/event-stream
-        response.setContentType("text/event-stream");
-        response.setCharacterEncoding("UTF-8");
+//        response.setContentType("text/event-stream");
+//        response.setCharacterEncoding("UTF-8");
 
         userEmitters.put(userId,emitter);
         emitter.onCompletion(() -> userEmitters.remove(emitter));
         emitter.onTimeout(() -> userEmitters.remove(emitter));
-        return ResponseResult.OK.put(emitter);
+        return emitter;
     }
 
     /**
