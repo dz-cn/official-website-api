@@ -5,12 +5,14 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import weilai.team.officialWebSiteApi.service.message.MessageService;
 import weilai.team.officialWebSiteApi.service.message.sendMessage.SseService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 @RestController
 @Api(tags = "消息管理")
@@ -24,9 +26,9 @@ public class MessageController {
     MessageService messageService;
 
     @ApiOperation("连接sse")
-    @GetMapping("/addClient")
-    public ResponseResult<?> addClient(HttpServletRequest request){
-        return sseService.addClient(request);
+    @GetMapping(value = "/addClient", produces = "text/event-stream")
+    public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response){
+        return sseService.addClient(request,response);
     }
 
     @ApiOperation("获取信息列表")

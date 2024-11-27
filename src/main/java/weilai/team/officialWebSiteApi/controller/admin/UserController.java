@@ -10,6 +10,7 @@ import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -100,7 +101,20 @@ public class UserController {
             @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
     })
-    public ResponseResult<?> getUserCollect(Long userId, Integer pageNumber,Integer pageSize){
+    public ResponseResult<?> getUserCollect(Long userId,Integer pageNumber,Integer pageSize){
         return userService.getUserCollect(userId,pageNumber,pageSize);
+    }
+
+    @GetMapping("/searchUser")
+    @ApiOperation("模糊查询用户信息")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "content",value = "搜索框内容",required = true),
+            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
+    })
+    public ResponseResult<?> searchUser(String content,Integer pageNumber,Integer pageSize){
+        if("".equals(content) || content == null)
+            return ResponseResult.USER_SEARCH_NULL;
+        return userService.searchUser(content,pageNumber,pageSize);
     }
 }

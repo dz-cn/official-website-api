@@ -10,10 +10,7 @@ import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseBO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserCourseVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserInfoVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
@@ -288,5 +285,15 @@ public class UserServiceImpl implements UserService {
         ResponseResult<?> responseResult1 = setUserCourse(userCourseDTO, request);
         if(responseResult1.getCode()!= 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
         return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> searchUser(String content, Integer pageNumber, Integer pageSize) {
+        Page<SearchUserVO> pageInfo = new Page<>(pageNumber, pageSize);
+        List<SearchUserVO> searchUsers = userMapper.searchUserLike(pageInfo,"%" + content + "%");
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("pageInfo", pageInfo);
+        map.put("searchUsers", searchUsers);
+        return ResponseResult.OK.put(map);
     }
 }

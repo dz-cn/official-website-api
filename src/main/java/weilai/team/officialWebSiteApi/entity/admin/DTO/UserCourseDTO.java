@@ -3,6 +3,7 @@ package weilai.team.officialWebSiteApi.entity.admin.DTO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
