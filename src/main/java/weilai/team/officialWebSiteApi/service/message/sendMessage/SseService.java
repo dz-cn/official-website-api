@@ -10,6 +10,7 @@ import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,13 +29,18 @@ public class SseService {
      * @param request
      * @return
      */
-    public ResponseResult<?> addClient(HttpServletRequest request) {
+    public ResponseResult<?> addClient(HttpServletRequest request, HttpServletResponse response) {
         Long userId=userUtil.getUserInfo(request).getId();
         SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);  // 不设置超时
+
+        // 设置响应头为 text/event-stream
+        response.setContentType("text/event-stream");
+        response.setCharacterEncoding("UTF-8");
+
         userEmitters.put(userId,emitter);
         emitter.onCompletion(() -> userEmitters.remove(emitter));
         emitter.onTimeout(() -> userEmitters.remove(emitter));
-        return ResponseResult.OK;
+        return ResponseResult.OK.put(emitter);
     }
 
     /**

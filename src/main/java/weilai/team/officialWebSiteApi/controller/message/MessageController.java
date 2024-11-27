@@ -11,6 +11,7 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 @RestController
 @Api(tags = "消息管理")
@@ -25,8 +26,8 @@ public class MessageController {
 
     @ApiOperation("连接sse")
     @GetMapping("/addClient")
-    public ResponseResult<?> addClient(HttpServletRequest request){
-        return sseService.addClient(request);
+    public ResponseResult<?> addClient(HttpServletRequest request, HttpServletResponse response){
+        return sseService.addClient(request,response);
     }
 
     @ApiOperation("获取信息列表")
