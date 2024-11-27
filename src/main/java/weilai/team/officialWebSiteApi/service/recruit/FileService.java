@@ -44,4 +44,19 @@ public interface FileService {
     List<String> uploadMoreFile(MultipartFile[] files,FileDirEnum fileDirEnum);
 
 
+    /**
+     * 删除一个文件
+     * @param filePath 文件的路径
+     */
+    void deleteFile(String filePath);
+
+
+
+    /**
+     * 删除多个文件文件
+     * @param filePaths 文件的路径
+     */
+    void deleteFiles(List<String> filePaths);
+
+
 }

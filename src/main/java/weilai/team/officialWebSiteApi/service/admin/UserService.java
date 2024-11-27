@@ -91,4 +91,24 @@ public interface UserService {
      * @return 更新结果
      */
     ResponseResult<?> updateUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request);
+
+    /**
+     * 根据课程id修改课程
+     *
+     * @param userCourseDTO 课程信息
+     * @param oneCourseId 课程id
+     * @param request 当前登录用户
+     * @return 更新结果
+     */
+    ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, Long oneCourseId, HttpServletRequest request) throws MysqlDataTruncation;
+
+    /**
+     * 搜索用户
+     *
+     * @param content 搜索框内容
+     * @param pageNumber 当前页码
+     * @param pageSize  每页显示数量
+     * @return 搜索结果
+     */
+    ResponseResult<?> searchUser(String content, Integer pageNumber, Integer pageSize);
 }

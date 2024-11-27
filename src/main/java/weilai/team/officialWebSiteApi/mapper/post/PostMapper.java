@@ -7,10 +7,8 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
-import weilai.team.officialWebSiteApi.entity.post.VO.AdminPostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
-import weilai.team.officialWebSiteApi.entity.post.VO.UserPostVo;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,18 +30,11 @@ public interface PostMapper extends BaseMapper<Post> {
     PostVo getById(Long id);
 
     /**
-     * 分页条件查询帖子
+     * 分页查询帖子
      * @param
      * @return
      */
-    List<PagePostVo> selectUsersByConditions(Page page, String title, LocalDateTime startTime, LocalDateTime endTime, Integer type);
-    /**
-     * 查询帖子总数
-     * @param pageQueryDto
-     * @return
-     */
-    int countUsersByConditions(PageQueryDto pageQueryDto);
-
+    List<PagePostVo> selectPostsByConditions(Page page, Integer type,String condition);
     /**
      * 修改访问量
      * @param viewCount
@@ -66,7 +57,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param uid
      * @return
      */
-    Long[] selectPostIdsByUid(@Param("uid") Long uid);
+    List<Long> selectPostIdsByUid(@Param("uid") Long uid);
 
     /**
      * 根据帖子id查询帖子标题
@@ -75,23 +66,23 @@ public interface PostMapper extends BaseMapper<Post> {
      */
     @Select("select title from post where id=#{postId}")
     String selectPostTitle(Long postId);
-    /**
-     * 查询用户发帖列表
-     */
-
-    List<UserPostVo> selectUserPostList(Page page, Long userId,String title, LocalDateTime startTime, LocalDateTime endTime, Integer type);
 
     /**
-     * 分页查询所有列表
+     * 根据id集合查询帖子
      * @param page
-     * @param title
-     * @param startTime
-     * @param endTime
-     * @param type
-     * @param name
+     * @param ids
      * @return
      */
-    List<AdminPostVo> selectAdminPostList(Page page, String title, LocalDateTime startTime, LocalDateTime endTime, Integer type,String name);
+    List<PagePostVo> selectPostsByIds(Page<PagePostVo> page, List<Long> ids);
+
+    /**
+     * 根据条件查询最新帖子
+     * @param page
+     * @param type
+     * @param condition
+     * @return
+     */
+    List<PagePostVo> selectPostByConditions(Page<PagePostVo> page, Integer type, String condition);
 }
 
 

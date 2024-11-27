@@ -10,6 +10,7 @@ import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -38,7 +39,7 @@ public class UserController {
 
     @PutMapping("/updateUserInfo")
     @ApiOperation("更新当前用户信息")
-    public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
+    public ResponseResult<?> updateUserInfo(@RequestBody UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
         return userService.updateUserInfo(updateUserInfoDTO,request);
     }
 
@@ -62,17 +63,24 @@ public class UserController {
         return userService.getUserCourse(userId);
     }
 
-    @PutMapping("/addUserCourse")
+    @PostMapping("/addUserCourse")
     @ApiOperation("添加当前用户的课表")
-    public ResponseResult<?> aadUserCourse(UserCourseDTO userCourseDTO,HttpServletRequest request) throws MysqlDataTruncation {
+    public ResponseResult<?> aadUserCourse(@RequestBody UserCourseDTO userCourseDTO,HttpServletRequest request) throws MysqlDataTruncation {
         return userService.setUserCourse(userCourseDTO,request);
     }
 
-    @DeleteMapping("/updateUserCourse/{oneCourseId}")
+    @DeleteMapping("/deleteUserCourse/{oneCourseId}")
     @ApiOperation("删除当前用户的某个课程")
     @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
     public ResponseResult<?> deleteUserCourse(@PathVariable Long oneCourseId,HttpServletRequest request) {
         return userService.deleteUserCourse(oneCourseId,request);
+    }
+
+    @PutMapping("/updateUserCourse")
+    @ApiOperation("更新当前用户的某个课程")
+    @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
+    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO,Long oneCourseId,HttpServletRequest request) throws MysqlDataTruncation {
+        return userService.updateUserCourse(userCourseDTO,oneCourseId,request);
     }
 
     @GetMapping("/getUserPost")
@@ -93,7 +101,20 @@ public class UserController {
             @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
     })
-    public ResponseResult<?> getUserCollect(Long userId, Integer pageNumber,Integer pageSize){
+    public ResponseResult<?> getUserCollect(Long userId,Integer pageNumber,Integer pageSize){
         return userService.getUserCollect(userId,pageNumber,pageSize);
+    }
+
+    @GetMapping("/searchUser")
+    @ApiOperation("模糊查询用户信息")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "content",value = "搜索框内容",required = true),
+            @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
+    })
+    public ResponseResult<?> searchUser(String content,Integer pageNumber,Integer pageSize){
+        if("".equals(content) || content == null)
+            return ResponseResult.USER_SEARCH_NULL;
+        return userService.searchUser(content,pageNumber,pageSize);
     }
 }

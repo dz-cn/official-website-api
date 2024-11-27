@@ -65,6 +65,11 @@
         ORDER BY
             p.post_time DESC
     </select>
+    <select id="getUnreadNoticeIds" resultType="java.lang.Long" parameterType="java.lang.Long">
+        select notice_id
+        from message_user_notice
+        where user_id = #{userId} and status = 0
+    </select>
 
     <update id="markUnReadAsRead" >
         update message_user_notice
@@ -78,11 +83,7 @@
         where user_id=#{userId} and status=0
     </update>
 
-    <select id="getUnreadNoticeIds" resultType="Long">
-        select notice_id
-        from message_user_notice
-        where user_id = #{userId} and status = 0
-    </select>
+
 
     <delete id="deleteNotice">
         delete message_user_notice

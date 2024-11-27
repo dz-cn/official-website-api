@@ -5,7 +5,6 @@ import lombok.Getter;
 @Getter
 public class ResponseResult<T>{
 
-
     private final Integer code; //状态码
 
     private final String message;  //信息
@@ -47,8 +46,10 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> USER_NOT_FOUND_COURSE = new ResponseResult<>(6000,"很遗憾，未添加课程表","");
     public static final ResponseResult<?> USER_NOT_FOUND_POST = new ResponseResult<>(6001,"很遗憾，未发布贴子","");
     public static final ResponseResult<?> USER_NOT_FOUND_COLLECT = new ResponseResult<>(6002,"很遗憾，没有任何收藏","");
-    public static final ResponseResult<?> USER_SET_COURSE_FILE = new ResponseResult<>(6003,"很遗憾，添加课程表失败","");
-    public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除课程表失败","");
+    public static final ResponseResult<?> USER_SET_COURSE_FILE = new ResponseResult<>(6003,"很遗憾，添加失败","");
+    public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除失败","");
+    public static final ResponseResult<?> USER_UPDATE_COURSE_FILE = new ResponseResult<>(6005,"很遗憾，修改失败","");
+    public static final ResponseResult<?> USER_SEARCH_NULL = new ResponseResult<>(6006,"输入内容不能为空","");
 
     /*
       帖子状态码
@@ -74,8 +75,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> LIKED_COLLECTION=new ResponseResult<>(2018,"您已点赞","");
     public static final ResponseResult<?> IMAGE_OUT_LIMIT=new ResponseResult<>(2019,"图片数量超出限制","");
     public static final ResponseResult<?> NO_PERMISSION_POST=new ResponseResult<>(2020,"您没有发布公告的权限","");
-
-
+    public static final ResponseResult<?> TYPE_NOT_EXIST = new ResponseResult<>(2021,"类型错误","");
 
 
 

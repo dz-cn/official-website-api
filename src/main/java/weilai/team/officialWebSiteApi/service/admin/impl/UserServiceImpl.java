@@ -1,7 +1,6 @@
 package weilai.team.officialWebSiteApi.service.admin.impl;
 
 import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import org.springframework.stereotype.Service;
@@ -11,10 +10,7 @@ import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseBO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserCourseVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserInfoVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
@@ -62,13 +58,6 @@ public class UserServiceImpl implements UserService {
     public ResponseResult<?> updateUserInfo(UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);
         //判断并更新其他信息
-        if (!MyString.isNull(updateUserInfoDTO.getName()) && updateUserInfoDTO.getName().length() <= 18) user.setName(updateUserInfoDTO.getName());
-        if (!MyString.isNull(updateUserInfoDTO.getEmail()) && updateUserInfoDTO.getEmail().length() <= 25) user.setEmail(updateUserInfoDTO.getEmail());
-        if (!MyString.isNull(updateUserInfoDTO.getSex()) && updateUserInfoDTO.getSex().length() <= 2) user.setSex(updateUserInfoDTO.getSex());
-        if (!MyString.isNull(updateUserInfoDTO.getClazz()) && updateUserInfoDTO.getClazz().length() <= 15) user.setClazz(updateUserInfoDTO.getClazz());
-        if (!MyString.isNull(updateUserInfoDTO.getGrade()) && updateUserInfoDTO.getGrade().length() <= 5) user.setGrade(updateUserInfoDTO.getGrade());
-        if (!MyString.isNull(updateUserInfoDTO.getGroup()) && updateUserInfoDTO.getGroup().length() <= 5) user.setGroup(updateUserInfoDTO.getGroup());
-        if (!MyString.isNull(updateUserInfoDTO.getDirection()) && updateUserInfoDTO.getDirection().length() <= 10) user.setDirection(updateUserInfoDTO.getDirection());
         if (!MyString.isNull(updateUserInfoDTO.getPhone()) && updateUserInfoDTO.getPhone().length() <= 11) user.setPhone(updateUserInfoDTO.getPhone());
         if (!MyString.isNull(updateUserInfoDTO.getQq()) && updateUserInfoDTO.getQq().length() <= 15) user.setQq(updateUserInfoDTO.getQq());
         if (!MyString.isNull(updateUserInfoDTO.getGraduationDestination()) && updateUserInfoDTO.getGraduationDestination().length() <= 20) user.setGraduationDestination(updateUserInfoDTO.getGraduationDestination());
@@ -286,6 +275,25 @@ public class UserServiceImpl implements UserService {
             }
         }
         int i = userCourseMapper.updateAllByCourseId(userCourse);
-        return i <= 0? ResponseResult.USER_DELETE_COURSE_FILE : ResponseResult.OK;
+        return flag && i >= 1 ? ResponseResult.OK : ResponseResult.USER_DELETE_COURSE_FILE;
+    }
+
+    @Override
+    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, Long oneCourseId, HttpServletRequest request) throws MysqlDataTruncation {
+        ResponseResult<?> responseResult = deleteUserCourse(oneCourseId, request);
+        if(responseResult.getCode() != 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
+        ResponseResult<?> responseResult1 = setUserCourse(userCourseDTO, request);
+        if(responseResult1.getCode()!= 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
+        return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> searchUser(String content, Integer pageNumber, Integer pageSize) {
+        Page<SearchUserVO> pageInfo = new Page<>(pageNumber, pageSize);
+        List<SearchUserVO> searchUsers = userMapper.searchUserLike(pageInfo,"%" + content + "%");
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("pageInfo", pageInfo);
+        map.put("searchUsers", searchUsers);
+        return ResponseResult.OK.put(map);
     }
 }

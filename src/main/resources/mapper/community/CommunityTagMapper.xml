@@ -57,7 +57,7 @@
 
     <select id="getTagUsage" resultType="java.util.Map">
         SELECT tag_name, tag_uses AS tag_usage_count
-        FROM community_tag
+        FROM community_tag ORDER BY tag_uses DESC
     </select>
 
     <select id="getAllTagNames" resultType="java.lang.String">

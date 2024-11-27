@@ -6,6 +6,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -37,7 +38,7 @@ public class PostVo implements Serializable {
     private Integer viewCount;
 
     @ApiModelProperty("发布时间,格式为YYYY-MM-DD HH:MM:SS")
-    private LocalDateTime postTime;
+    private Date postTime;
 
 
     @ApiModelProperty("贴子标题(字符 <= 30)")

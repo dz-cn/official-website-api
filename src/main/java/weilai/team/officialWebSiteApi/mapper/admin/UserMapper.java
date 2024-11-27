@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import weilai.team.officialWebSiteApi.entity.admin.VO.SearchUserVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO;
 
@@ -64,6 +65,15 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 贴子列表
      */
     List<UserPostVO> geUserCollect(Page<UserPostVO> pageInfo, @Param("userId") Long userId);
+
+    /**
+     * 模糊查询用户，根据name、user_destination
+     *
+     * @param pageInfo  分页信息
+     * @param content  搜索内容
+     * @return 用户列表
+     */
+    List<SearchUserVO> searchUserLike(Page<SearchUserVO> pageInfo, @Param("content") String content);
 
 }
 

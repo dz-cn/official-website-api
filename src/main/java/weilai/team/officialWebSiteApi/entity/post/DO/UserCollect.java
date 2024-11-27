@@ -35,7 +35,7 @@ public class UserCollect implements Serializable {
     /**
      * 收藏时间,格式为YYYY-MM-DD HH:MM:SS
      */
-    private LocalDateTime collectTime;
+    private Date collectTime;
 
     /**
      * 是否删除,0:未删除,1:已删除

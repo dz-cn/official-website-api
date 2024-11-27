@@ -4,8 +4,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import weilai.team.officialWebSiteApi.entity.post.DTO.AdminPageQueryDto;
+import weilai.team.officialWebSiteApi.entity.post.DTO.PageDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
@@ -14,6 +13,7 @@ import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -56,15 +56,15 @@ public class PostController {
 
     @ApiOperation("修改帖子")
     @PutMapping("/updatePost/{id}")
-    public ResponseResult<?> updatePostById(@RequestBody UpdatePostDto postDto, HttpServletRequest request) {
+    public ResponseResult<?> updatePostById(UpdatePostDto postDto, HttpServletRequest request) {
         log.info("要修改帖子的id为：{}", postDto.getId());
         return postService.updatePostById(postDto, request);
     }
 
-    @ApiOperation("分页条件查询帖子")
+    @ApiOperation("分页查询帖子")
     @GetMapping("/selectAll")
     public ResponseResult<?> selectAll(PageQueryDto pageQueryDto, HttpServletRequest request) {
-        log.info("分页条件查询帖子");
+        log.info("分页查询帖子");
         return postService.pageQuery(pageQueryDto, request);
     }
 
@@ -81,18 +81,10 @@ public class PostController {
         log.info("收藏帖子，帖子的id为：{}", id);
         return collectService.collect(id, request);
     }
-
-    @ApiOperation("用户自己所发的帖子列表")
-    @GetMapping("/userPostList")
-    public ResponseResult<?> userPostList(PageQueryDto pageQueryDto, HttpServletRequest request) {
-        log.info("用户自己所发的帖子列表");
-        return postService.userPostList(pageQueryDto, request);
-    }
-
-    @ApiOperation("查询后台帖子列表")
-    @GetMapping("/adminPostList")
-    public ResponseResult<?> userPostList(AdminPageQueryDto pageQueryDto,HttpServletRequest request) {
-        log.info("查询后台帖子列表");
-        return postService.adminPostList(pageQueryDto,request);
+    @ApiOperation("根据id集合查询帖子")
+    @GetMapping("/selectPosts")
+    public void selectPostByIds(PageDto pageQueryDto, HttpServletRequest request){
+        log.info("查询帖子，查询条件为：{}", pageQueryDto);
+        postService.selectPostByIds(pageQueryDto,request);
     }
 }

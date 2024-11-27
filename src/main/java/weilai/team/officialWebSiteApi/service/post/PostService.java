@@ -1,17 +1,18 @@
 package weilai.team.officialWebSiteApi.service.post;
 
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import org.springframework.web.multipart.MultipartFile;
+
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
-import weilai.team.officialWebSiteApi.entity.post.DTO.AdminPageQueryDto;
+
+import weilai.team.officialWebSiteApi.entity.post.DTO.PageDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
+import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -61,24 +62,17 @@ public interface PostService extends IService<Post> {
     ResponseResult<?> like(Long id,HttpServletRequest request);
 
   /**
-   * 用户发布的帖子列表
-   * @param request
-   * @return
-   */
-    ResponseResult<?> userPostList(PageQueryDto postDto,HttpServletRequest request);
-
-  /**
-   * 查询后台帖子列表
-   * @param request
-   * @return
-   */
-    ResponseResult<?> adminPostList(AdminPageQueryDto pageQueryDto,HttpServletRequest request);
-
-  /**
    * 删除单个帖子
    * @param id
    * @param request
    * @return
    */
   ResponseResult<?> deletePostById(Long id, HttpServletRequest request);
+
+  /**
+   * 根据id集合查询帖子
+   * @param pageDto
+   * @param request
+   */
+  Page<PagePostVo> selectPostByIds(PageDto pageDto, HttpServletRequest request);
 }

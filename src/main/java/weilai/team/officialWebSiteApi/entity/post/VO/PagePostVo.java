@@ -45,9 +45,6 @@ public class PagePostVo implements Serializable {
     @ApiModelProperty("贴子摘要(字符 <= 100")
     private String postAbstract;
 
-    @ApiModelProperty("帖子内容")
-    private String postTxt;
-
     @ApiModelProperty("帖子标签")
     private List<String> postTags;
 
@@ -59,6 +56,9 @@ public class PagePostVo implements Serializable {
 
      @ApiModelProperty("发布时间,格式为YYYY-MM-DD HH:MM:SS")
     private LocalDateTime postTime;
+
+     @ApiModelProperty("类型(1博客|2公告|3交流 |4头脑风暴)")
+    private String type;
 
     @TableField(exist = false)
     private static final long serialVersionUID = 15645625L;

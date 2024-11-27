@@ -1,20 +1,27 @@
 package weilai.team.officialWebSiteApi.service.community.impl;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTag;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
+import weilai.team.officialWebSiteApi.entity.community.DTO.TagPageDto;
+import weilai.team.officialWebSiteApi.entity.post.DO.Post;
+import weilai.team.officialWebSiteApi.entity.post.DTO.PageDto;
+import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.service.community.CommunityTagPostRelationsService;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.service.post.PostService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 
 /**
@@ -31,6 +38,8 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
     CommunityTagMapper communityTagMapper;
     @Resource
     PostMapper postMapper;
+    @Resource
+    private PostService postService;
 
 
 
@@ -139,7 +148,7 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
         Set<String> tagNames = new LinkedHashSet<>();
         List<String> hotTagNames = communityTagMapper.findRecommend(); // 假设这里不会返回null
 
-        Long[] postIds = postMapper.selectPostIdsByUid(uid);
+        List<Long> postIds = postMapper.selectPostIdsByUid(uid);
         if (postIds != null) {
             for (Long postId : postIds) {
                 logger.info("Start looking for the tag ID corresponding to the post ID {}", postId);
@@ -168,13 +177,13 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
 
     /**
      * 关联帖子列表
-     * @param tagName 标签名称
+     * @param
      * @return 使用该标签名称的所有帖子
      */
     @Override
-    public ResponseResult<?> findPostByTagName(String tagName) {
+    public ResponseResult<?> findPostByTagName(TagPageDto pageDto, HttpServletRequest request) {
+        String tagName = pageDto.getTagName();
         logger.info("Starting to find posts by tag name: {}", tagName);
-
         // 根据tagName获取对应的id
         Long tid = communityTagMapper.findTidByName(tagName);
 
@@ -192,10 +201,15 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             return ResponseResult.FAIL_FIND_POST.put("No posts found for tag with TID: " + tid);
         }
         // 根据postId获取所有的与该标签相关的帖子
+        PageDto page = new PageDto();
+        page.setIds(postIds);
+        page.setPage(pageDto.getPage());
+        page.setPageSize(pageDto.getPageSize());
+        Page<PagePostVo> pagePostVoPage = postService.selectPostByIds(page, request);
         // 记录成功找到的文章ID
         logger.info("Found {} posts for tag name: {}", postIds.size(), tagName);
         // 返回响应结果，包含找到的文章ID
-        return ResponseResult.FIND_POST.put(postIds);
+        return ResponseResult.FIND_POST.put(pagePostVoPage);
     }
     /**
      *标签筛选
