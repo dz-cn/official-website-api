@@ -21,6 +21,6 @@ import javax.servlet.http.HttpServletResponse;
 public class GlobalExceptionHandler {
     @ExceptionHandler(MysqlDataTruncation.class)
     public void handleException(MysqlDataTruncation e, HttpServletResponse response) {
-        WebUtil.sendResponse(response,ResponseResult.Bad_Request.put("数据过长，写入失败"));
+        WebUtil.sendResponse(response,ResponseResult.Bad_Request.put("数据过长，写入失败"),"application/json;charset=UTF-8");
     }
 }

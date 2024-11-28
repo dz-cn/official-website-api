@@ -7,6 +7,7 @@ import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
+import weilai.team.officialWebSiteApi.util.WebUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -29,18 +30,13 @@ public class SseService {
      * @param request
      * @return
      */
-    public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response) {
+    public void addClient(HttpServletRequest request, HttpServletResponse response) {
         Long userId=userUtil.getUserInfo(request).getId();
-        SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);  // 不设置超时
-
-        // 设置响应头为 text/event-stream
-//        response.setContentType("text/event-stream");
-//        response.setCharacterEncoding("UTF-8");
-
+        SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);
         userEmitters.put(userId,emitter);
         emitter.onCompletion(() -> userEmitters.remove(emitter));
         emitter.onTimeout(() -> userEmitters.remove(emitter));
-        return emitter;
+        WebUtil.sendResponse(response,emitter,"text/event-stream;charset=UTF-8");
     }
 
     /**

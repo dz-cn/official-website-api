@@ -5,9 +5,9 @@ import com.alibaba.fastjson2.JSON;
 import javax.servlet.http.HttpServletResponse;
 
 public class WebUtil {
-    public static <T> void sendResponse(HttpServletResponse response,T data){
+    public static <T> void sendResponse(HttpServletResponse response,T data,String contentType){
         response.reset();
-        response.setContentType("application/json;charset=UTF-8");
+        response.setContentType(contentType/*"application/json;charset=UTF-8"*/);
         /*手动配置跨域问题*/
         // 设置允许跨域请求的域名，* 表示允许所有域名
         response.setHeader("Access-Control-Allow-Origin", "*");
