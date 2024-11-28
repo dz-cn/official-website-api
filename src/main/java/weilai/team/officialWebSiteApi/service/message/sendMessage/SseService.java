@@ -35,7 +35,7 @@ public class SseService {
     public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response) {
         LogUtil.info("添加连接的客户端");
         Long userId=userUtil.getUserInfo(request).getId();
-        SseEmitter emitter = new SseEmitter(1000 * 60 * 5L);
+        SseEmitter emitter = new SseEmitter(1000 * 60 * 30L);
         userEmitters.put(userId,emitter);
         emitter.onCompletion(() -> userEmitters.remove(emitter));
         emitter.onTimeout(() -> userEmitters.remove(emitter));
@@ -73,5 +73,4 @@ public class SseService {
             }
         }
     }
-
 }
