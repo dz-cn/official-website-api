@@ -46,8 +46,8 @@ public class SseService {
             response.setHeader("Access-Control-Allow-Origin", origin);  // 设置为请求的源
         }
 
-        // 设置允许跨域请求的域名，* 表示允许所有域名
-        response.setHeader("Access-Control-Allow-Origin", "*");
+//        // 设置允许跨域请求的域名，* 表示允许所有域名
+//        response.setHeader("Access-Control-Allow-Origin", "*");
         // 设置允许的请求方法
         response.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, PUT");
         // 设置允许的请求头
