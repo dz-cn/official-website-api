@@ -57,11 +57,10 @@ public class RecruitRegisterController {
         return recruitRegisterService.listAllClass();
     }
 
-       @PostMapping("/upload")
+    @PostMapping("/upload")
     @ApiOperation("上传文件")
     public String upload(MultipartFile file) {
-            String s = fileService.uploadFile(file, FileDirEnum.RECRUIT);
-           return s;
+        return fileService.uploadFile(file, FileDirEnum.RECRUIT);
     }
 
 }
