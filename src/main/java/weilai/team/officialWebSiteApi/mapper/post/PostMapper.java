@@ -6,11 +6,11 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
-import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
+
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -34,7 +34,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param
      * @return
      */
-    List<PagePostVo> selectPostsByConditions(Page page, Integer type,String condition);
+    List<PagePostVo> selectPostsByConditions(Page page, Integer type, String condition, Date startTime, Date endTime);
     /**
      * 修改访问量
      * @param viewCount
@@ -82,7 +82,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param condition
      * @return
      */
-    List<PagePostVo> selectPostByConditions(Page<PagePostVo> page, Integer type, String condition);
+    List<PagePostVo> selectPostByConditions(Page<PagePostVo> page, Integer type, String condition, Date startTime, Date endTime);
 }
 
 

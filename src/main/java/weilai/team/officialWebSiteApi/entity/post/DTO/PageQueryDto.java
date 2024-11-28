@@ -4,8 +4,10 @@ package weilai.team.officialWebSiteApi.entity.post.DTO;
 import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serializable;
+import java.util.Date;
 
 
 /**
@@ -28,6 +30,14 @@ public class PageQueryDto implements Serializable {
 
     @ApiModelProperty(value="0、热门1、最新（默认为热门）")
     private Integer sort=0;
+
+    @ApiModelProperty(value = "开始时间")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date startTime;
+
+    @ApiModelProperty(value = "结束时间")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date endTime;
 
     @TableField(exist = false)
     private static final long serialVersionUID = 15645625L;
