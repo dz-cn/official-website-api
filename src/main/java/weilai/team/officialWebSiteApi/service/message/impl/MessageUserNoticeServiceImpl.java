@@ -4,8 +4,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
+import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostImagesMapper;
+import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.service.message.MessageUserNoticeService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.service.post.PostService;
@@ -41,6 +43,9 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 
     @Resource
     PostImagesMapper postImagesMapper;
+
+    @Resource
+    PostMapper postMapper;
 
     @Resource
     MessageUserNoticeMapper messageUserNoticeMapper;
@@ -79,6 +84,10 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 
     @Override
     public ResponseResult<?> markUnReadNoticeAsRead(Long noticeId, HttpServletRequest request) {
+        Post post = postMapper.selectPostById(noticeId);
+        if (post==null){
+            return ResponseResult.POST_ID_ISNULL;
+        }
         Long userId=userUtil.getUserInfo(request).getId();
         //存储到mysql
         messageUserNoticeMapper.markUnReadAsRead(userId,noticeId);
@@ -105,6 +114,10 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 
     @Override
     public ResponseResult<?> deleteNotice(Long noticeId, HttpServletRequest request) {
+        Post post = postMapper.selectPostById(noticeId);
+        if (post==null){
+            return ResponseResult.POST_ID_ISNULL;
+        }
         //删除缓存
         String ZSetName=REDIS_ALL_NOTICE;
         String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
