@@ -36,7 +36,27 @@ public class SseService {
         userEmitters.put(userId,emitter);
         emitter.onCompletion(() -> userEmitters.remove(emitter));
         emitter.onTimeout(() -> userEmitters.remove(emitter));
-        WebUtil.sendResponse(response,emitter,"text/event-stream;charset=UTF-8");
+
+        response.reset();
+        response.setContentType("text/event-stream;charset=UTF-8");
+
+        // 获取请求的来源（即前端的地址），并动态设置跨域允许的来源
+        String origin = request.getHeader("Origin"); // 获取请求中的 Origin 头部
+        if (origin != null) {
+            response.setHeader("Access-Control-Allow-Origin", origin);  // 设置为请求的源
+        }
+
+        // 设置允许跨域请求的域名，* 表示允许所有域名
+        response.setHeader("Access-Control-Allow-Origin", "*");
+        // 设置允许的请求方法
+        response.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, PUT");
+        // 设置允许的请求头
+        response.setHeader("Access-Control-Allow-Headers", "*");
+        // 是否允许发送 Cookie
+        response.setHeader("Access-Control-Allow-Credentials", "true");
+        // 预检请求的缓存时间（秒）
+        response.setHeader("Access-Control-Max-Age", "3600");
+//        WebUtil.sendResponse(response,emitter,"text/event-stream;charset=UTF-8");
     }
 
     /**
