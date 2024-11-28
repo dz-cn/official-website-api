@@ -1,5 +1,4 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang3.ObjectUtils;
@@ -20,10 +19,8 @@ import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
-
 import java.util.List;
 import java.util.stream.Collectors;
-
 /**
  * @author lzw
  * @date 2024/11/11 15:05
