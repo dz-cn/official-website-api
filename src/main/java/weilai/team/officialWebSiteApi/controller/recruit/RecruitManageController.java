@@ -45,5 +45,4 @@ public class RecruitManageController {
     public ResponseResult<?> resultExport(HttpServletResponse response) {
         return recruitManageService.resultExport(response);
     }
-
 }

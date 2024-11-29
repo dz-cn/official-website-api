@@ -16,6 +16,7 @@ spring:
     port: 5672
     username: guest
     password: guest
+    virtual-host: /
   #设置最大的文件上传
   servlet:
     multipart:

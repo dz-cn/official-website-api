@@ -126,7 +126,6 @@ public class FileUtil {
 
     /**
      * 将文件转化为MultipartFile
-     *
      * @param file 文件
      * @return 返回结果 ,发生错误返回null
      */
@@ -136,6 +135,7 @@ public class FileUtil {
             String name = file.getName();
             String originalFileName = file.getName();
             String contentType = Files.probeContentType(path);
+            LogUtil.info(FileUtil.class + "文件类型识别结果：" + contentType);
             byte[] content = null;
             try {
                 content = Files.readAllBytes(path);
@@ -161,6 +161,7 @@ public class FileUtil {
         if (ObjectUtils.isEmpty(file)) {
             return null;
         }
+        File pdfFile = null;
         try {
             InputStream fileInputStream = file.getInputStream();
             XWPFDocument xwpfDocument = new XWPFDocument(fileInputStream);
@@ -168,14 +169,19 @@ public class FileUtil {
             //将word文件转化为pdf文件
             FileOutputStream fileOutputStream = new FileOutputStream("报名文件.pdf");
             PdfConverter.getInstance().convert(xwpfDocument, fileOutputStream, pdfOptions);
-            File pdfFile = new File("报名文件.pdf");
+            pdfFile = new File("报名文件.pdf");
             //将pdf文件转化为multipartFile
             MultipartFile multipartFile = FileToMultipartFile(pdfFile);
-            Files.deleteIfExists(pdfFile.toPath());
-            return multipartFile;
-        } catch (IOException e) {
+            return new MockMultipartFile(pdfFile.getName(), Files.readAllBytes(pdfFile.toPath()), pdfFile.getName(), "application/pdf");
+        } catch (Exception e) {
             LogUtil.Error("word转化为pdf失败！", e);
             return null;
+        }finally {
+            try {
+                Files.deleteIfExists(pdfFile.toPath());
+            } catch (IOException e) {
+                LogUtil.Error("文件删除失败", e);
+            }
         }
     }
 

@@ -5,8 +5,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
+import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
+import weilai.team.officialWebSiteApi.util.WebUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -14,6 +16,8 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Slf4j
 @Service
@@ -23,23 +27,19 @@ public class SseService {
     UserUtil userUtil;
 
     private final Map<Long, SseEmitter> userEmitters = new ConcurrentHashMap<>();
-
     /**
      * 添加连接的客户端
      * @param request
      * @return
      */
     public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response) {
+        LogUtil.info("添加连接的客户端");
         Long userId=userUtil.getUserInfo(request).getId();
-        SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);  // 不设置超时
-
-        // 设置响应头为 text/event-stream
-//        response.setContentType("text/event-stream");
-//        response.setCharacterEncoding("UTF-8");
-
+        SseEmitter emitter = new SseEmitter(1000 * 60 * 30L);
         userEmitters.put(userId,emitter);
         emitter.onCompletion(() -> userEmitters.remove(emitter));
         emitter.onTimeout(() -> userEmitters.remove(emitter));
+        LogUtil.info("连接成功！");
         return emitter;
     }
 
@@ -73,5 +73,4 @@ public class SseService {
             }
         }
     }
-
 }

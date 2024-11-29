@@ -205,7 +205,7 @@ public class RedisUtil {
                 if(isReadNotice(name, userUtil.getUserInfo(request).getId())){
                     messageNoticeVO=new MessageNoticeVO(messageNoticeDTO,1);
                 }else {
-                    messageNoticeVO=new MessageNoticeVO(messageNoticeDTO,1);
+                    messageNoticeVO=new MessageNoticeVO(messageNoticeDTO,0);
                 }
                 messageNoticeVOS.add(messageNoticeVO);
             }

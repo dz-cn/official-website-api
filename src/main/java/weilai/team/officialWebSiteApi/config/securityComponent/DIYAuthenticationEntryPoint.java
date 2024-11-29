@@ -23,6 +23,6 @@ public class DIYAuthenticationEntryPoint implements AuthenticationEntryPoint {
             //密码、用户名错误
             result = ResponseResult.LOGIN_FILE;
         }
-        WebUtil.sendResponse(httpServletResponse,result);
+        WebUtil.sendResponse(httpServletResponse,result,"application/json;charset=UTF-8");
     }
 }
