@@ -26,7 +26,7 @@ public class MessageController {
     MessageService messageService;
 
     @ApiOperation("连接sse")
-    @GetMapping(value = "/addClient")
+    @GetMapping(value = "/addClient", produces = "text/event-stream")
     public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response){
         return sseService.addClient(request,response);
     }

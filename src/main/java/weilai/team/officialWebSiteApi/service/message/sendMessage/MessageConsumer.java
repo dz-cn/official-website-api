@@ -1,6 +1,5 @@
 package weilai.team.officialWebSiteApi.service.message.sendMessage;
 
-import com.alibaba.fastjson2.JSON;
 import com.rabbitmq.client.Channel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -22,13 +21,12 @@ public class MessageConsumer {
 
     /**
      * 监听用户信息，将监听到的信息通过sse发送
-     * @param messageDTOJson 信息
+     * @param messageDTO 信息
      */
     @RabbitListener(queues = "userQueue", ackMode = "MANUAL")
-    public void receiveUserMessage(String messageDTOJson, @Header(AmqpHeaders.DELIVERY_TAG) long tag, Channel channel) throws IOException {
+    public void receiveUserMessage(MessageDTO messageDTO, @Header(AmqpHeaders.DELIVERY_TAG) long tag, Channel channel) throws IOException {
         try {
             log.info("监听到一条信息");
-            MessageDTO messageDTO= JSON.parseObject(messageDTOJson,MessageDTO.class);
             sseService.sendToUser(messageDTO.getMessageVO(), messageDTO.getReceiverId());
             channel.basicAck(tag, false);  // 确认消息
         } catch (Exception e) {
@@ -39,15 +37,14 @@ public class MessageConsumer {
 
     /**
      * 监听公告信息
-     * @param messageNoticeDTOJson 公告信息
+     * @param messageNoticeDTO 公告信息
      */
     @RabbitListener(queues = "announcementQueue", ackMode = "MANUAL")
-    public void receiveAnnouncementMessage(String messageNoticeDTOJson,
+    public void receiveAnnouncementMessage(MessageNoticeDTO messageNoticeDTO,
                                            @Header(AmqpHeaders.DELIVERY_TAG) long tag,
                                            Channel channel) throws IOException {
         try {
             log.info("监听到一条公告信息");
-            MessageNoticeDTO messageNoticeDTO=JSON.parseObject(messageNoticeDTOJson, MessageNoticeDTO.class);
             // 发送公告信息
             sseService.sendToAll(messageNoticeDTO);
             // 确认消息
