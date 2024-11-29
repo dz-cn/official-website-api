@@ -279,8 +279,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, Long oneCourseId, HttpServletRequest request) throws MysqlDataTruncation {
-        ResponseResult<?> responseResult = deleteUserCourse(oneCourseId, request);
+    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) throws MysqlDataTruncation {
+        ResponseResult<?> responseResult = deleteUserCourse(userCourseDTO.getOneCourseId(), request);
         if(responseResult.getCode() != 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
         ResponseResult<?> responseResult1 = setUserCourse(userCourseDTO, request);
         if(responseResult1.getCode()!= 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
@@ -290,7 +290,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseResult<?> searchUser(String content, Integer pageNumber, Integer pageSize) {
         Page<SearchUserVO> pageInfo = new Page<>(pageNumber, pageSize);
-        List<SearchUserVO> searchUsers = userMapper.searchUserLike(pageInfo,"%" + content + "%");
+        String c;
+        if(content == null || content.isEmpty()) c = "%";
+        else c = "%" + content + "%";
+        List<SearchUserVO> searchUsers = userMapper.searchUserLike(pageInfo,c);
         HashMap<String, Object> map = new HashMap<>();
         map.put("pageInfo", pageInfo);
         map.put("searchUsers", searchUsers);
