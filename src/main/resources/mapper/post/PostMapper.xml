@@ -31,7 +31,7 @@
 
     <select id="selectPostsByIds" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
         select post.id, post.user_id, post.view_count, post.title, post.post_abstract, post.post_time, post.type,
-        user.name, user.head_portrait
+        user.name, user.head_portrait,post.like_count
         from post
                  join user on post.user_id = user.id
         where post.id in
@@ -42,7 +42,7 @@
     </select>
 
     <select id="selectPostsByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
-        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
+        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type, post.like_count
         from post
         join user on post.user_id = user.id
         <where>
@@ -63,10 +63,10 @@
             </if>
             and post.type!=2
         </where>
-        order by view_count,post.post_time desc
+        order by post.like_count desc,post.view_count desc,post.post_time desc
     </select>
     <select id="selectPostByConditions" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
-        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type
+        select post.user_id, user.name, user.head_portrait, post.id, post.view_count, post.title, post.post_abstract, post.post_time, post.type,post.like_count
         from post
         join user on post.user_id = user.id
         <where>
