@@ -23,7 +23,7 @@ public class MessageConsumer {
      * 监听用户信息，将监听到的信息通过sse发送
      * @param messageDTO 信息
      */
-    @RabbitListener(queues = "userQueue", ackMode = "MANUAL")
+    @RabbitListener(queues = "user_queue", ackMode = "MANUAL")
     public void receiveUserMessage(MessageDTO messageDTO, @Header(AmqpHeaders.DELIVERY_TAG) long tag, Channel channel) throws IOException {
         try {
             log.info("监听到一条信息");
@@ -39,7 +39,7 @@ public class MessageConsumer {
      * 监听公告信息
      * @param messageNoticeDTO 公告信息
      */
-    @RabbitListener(queues = "announcementQueue", ackMode = "MANUAL")
+    @RabbitListener(queues = "announcement_queue", ackMode = "MANUAL")
     public void receiveAnnouncementMessage(MessageNoticeDTO messageNoticeDTO,
                                            @Header(AmqpHeaders.DELIVERY_TAG) long tag,
                                            Channel channel) throws IOException {

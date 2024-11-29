@@ -89,7 +89,7 @@ public class MessageProducer {
         redisUtil.incrementMessageCount(stringName2);
         MessageDTO messageDTO=new MessageDTO(messageVO,receiverId);
         if(n==1&&a){
-            rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "user", messageDTO);
+            rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "users", messageDTO);
             log.info("rabbitmq");
             return true;
         }else {
