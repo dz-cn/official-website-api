@@ -79,8 +79,8 @@ public class UserController {
     @PutMapping("/updateUserCourse")
     @ApiOperation("更新当前用户的某个课程")
     @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
-    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO,Long oneCourseId,HttpServletRequest request) throws MysqlDataTruncation {
-        return userService.updateUserCourse(userCourseDTO,oneCourseId,request);
+    public ResponseResult<?> updateUserCourse(@RequestBody UserCourseDTO userCourseDTO,HttpServletRequest request) throws MysqlDataTruncation {
+        return userService.updateUserCourse(userCourseDTO,request);
     }
 
     @GetMapping("/getUserPost")
@@ -108,13 +108,11 @@ public class UserController {
     @GetMapping("/searchUser")
     @ApiOperation("模糊查询用户信息")
     @ApiImplicitParams({
-            @ApiImplicitParam(name = "content",value = "搜索框内容",required = true),
+            @ApiImplicitParam(name = "content",value = "搜索框内容"),
             @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
     })
     public ResponseResult<?> searchUser(String content,Integer pageNumber,Integer pageSize){
-        if("".equals(content) || content == null)
-            return ResponseResult.USER_SEARCH_NULL;
         return userService.searchUser(content,pageNumber,pageSize);
     }
 }

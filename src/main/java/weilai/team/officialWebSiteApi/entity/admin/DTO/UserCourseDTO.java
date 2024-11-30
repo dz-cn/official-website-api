@@ -45,4 +45,10 @@ public class UserCourseDTO {
      */
     @ApiModelProperty(value = "课程地点",required = true)
     private String coursePlace;
+
+    /**
+     * 课程id
+     */
+    @ApiModelProperty(value = "课程id[仅当修改时使用]")
+    private Long oneCourseId;
 }
