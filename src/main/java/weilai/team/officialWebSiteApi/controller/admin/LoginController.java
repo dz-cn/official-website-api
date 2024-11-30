@@ -22,7 +22,7 @@ public class LoginController {
 
     @ApiOperation("登录")
     @PostMapping("/login")
-    public synchronized ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO){
+    public synchronized ResponseResult<?> login(@RequestBody AccountPasswordDTO accountPasswordDTO){
         return loginService.login(accountPasswordDTO);
     }
 
@@ -37,7 +37,7 @@ public class LoginController {
 
     @ApiOperation("找回密码")
     @PutMapping("/findPassword")
-    public synchronized ResponseResult<?> findPassword(@Validated FindPasswordDTO findPasswordDTO){
+    public synchronized ResponseResult<?> findPassword(@Validated @RequestBody FindPasswordDTO findPasswordDTO){
         return loginService.findPassword(findPasswordDTO);
     }
 

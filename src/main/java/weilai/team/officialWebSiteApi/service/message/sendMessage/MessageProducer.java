@@ -1,6 +1,5 @@
 package weilai.team.officialWebSiteApi.service.message.sendMessage;
 
-import com.alibaba.fastjson2.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,9 +88,8 @@ public class MessageProducer {
         redisUtil.incrementMessageCount(stringName1);
         redisUtil.incrementMessageCount(stringName2);
         MessageDTO messageDTO=new MessageDTO(messageVO,receiverId);
-        String messageDTOJson=JSON.toJSONString(messageDTO);
         if(n==1&&a){
-            rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "user", messageDTOJson);
+            rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "users", messageDTO);
             log.info("rabbitmq");
             return true;
         }else {
@@ -114,8 +112,7 @@ public class MessageProducer {
         String stringName=REDIS_NOTICE_COUNT;
         redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getNoticeId(), messageNoticeDTO,NOTICE_OUT_TIME);
         redisUtil.incrementMessageCount(stringName);
-        String messageNoticeDTOJson=JSON.toJSONString(messageNoticeDTO);
         //生产信息
-        rabbitTemplate.convertAndSend(RabbitMQConfig.ANNO_EXCHANGE_NAME, "", messageNoticeDTOJson);
+        rabbitTemplate.convertAndSend(RabbitMQConfig.ANNO_EXCHANGE_NAME, "", messageNoticeDTO);
     }
 }

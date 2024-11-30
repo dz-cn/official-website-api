@@ -14,10 +14,9 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 @Slf4j
 @Service
@@ -33,13 +32,20 @@ public class SseService {
      * @return
      */
     public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response) {
-        LogUtil.info("添加连接的客户端");
-        Long userId=userUtil.getUserInfo(request).getId();
-        SseEmitter emitter = new SseEmitter(1000 * 60 * 30L);
-        userEmitters.put(userId,emitter);
-        emitter.onCompletion(() -> userEmitters.remove(emitter));
-        emitter.onTimeout(() -> userEmitters.remove(emitter));
-        LogUtil.info("连接成功！");
+        response.setContentType("text/event-stream");
+        log.info("设置响应类型为 text/event-stream");
+
+        Long userId = userUtil.getUserInfo(request).getId();
+        SseEmitter emitter = new SseEmitter(1000 * 60 * 30L); // 30分钟超时
+
+        // 存储用户ID和Emitter的映射
+        userEmitters.put(userId, emitter);
+
+        // 注册完成和超时时的清理操作
+        emitter.onCompletion(() -> userEmitters.remove(userId));
+        emitter.onTimeout(() -> userEmitters.remove(userId));
+
+        log.info("客户端连接成功，用户ID: " + userId);
         return emitter;
     }
 

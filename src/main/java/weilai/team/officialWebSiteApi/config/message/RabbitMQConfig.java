@@ -9,8 +9,8 @@ public class RabbitMQConfig {
 
     public static final String USER_EXCHANGE_NAME = "user_message_exchange";
     public static final String ANNO_EXCHANGE_NAME="anno_message_exchange";
-    public static final String QUEUE_NAME = "userQueue";
-    public static final String ANNOUNCEMENT_QUEUE = "announcementQueue";
+    public static final String QUEUE_NAME = "user_queue";
+    public static final String ANNOUNCEMENT_QUEUE = "announcement_queue";
 
 
     @Bean
@@ -35,7 +35,7 @@ public class RabbitMQConfig {
 
     @Bean
     Binding userBinding() {
-        return BindingBuilder.bind(queue()).to(exchange1()).with("user");
+        return BindingBuilder.bind(queue()).to(exchange1()).with("users");
     }
 
     @Bean
