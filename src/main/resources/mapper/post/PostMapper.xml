@@ -50,9 +50,17 @@
             <if test="type!=null and type!=''">
                 and post.type = #{type}
             </if>
-            <if test="startTime != null and endTime != null">
-                and post.post_time between #{startTime} and #{endTime}
-            </if>
+            <choose>
+                <when test="startTime != null and endTime != null">
+                    and post.post_time between #{startTime} and #{endTime}
+                </when>
+                <when test="startTime != null">
+                    and post.post_time &gt;= #{startTime}
+                </when>
+                <when test="endTime != null">
+                    and post.post_time &lt;= #{endTime}
+                </when>
+            </choose>
             <if test="condition!=null and condition!=''">
                 and (
                 post.title like concat('%', #{condition}, '%')
@@ -74,9 +82,18 @@
             <if test="type!=null and type!=''">
                 and post.type = #{type}
             </if>
-            <if test="startTime != null and endTime != null">
-                and post.post_time between #{startTime} and #{endTime}
-            </if>
+                         <choose>
+                             <when test="startTime != null and endTime != null">
+                                 and post.post_time between #{startTime} and #{endTime}
+                             </when>
+                             <when test="startTime != null">
+                                 and post.post_time &gt;= #{startTime}
+                             </when>
+                             <when test="endTime != null">
+                                 and post.post_time &lt;= #{endTime}
+                             </when>
+                         </choose>
+
             <if test="condition!=null and condition!=''">
                 and (
                 post.title like concat('%', #{condition}, '%')
