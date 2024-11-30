@@ -26,12 +26,13 @@
     <select id="selectMessageByReceiverId" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageVO">
         select message_id                                                  as messageId,
                sender_id                                                   as senderId,
-               (select username from user where id=message.sender_id)      as username,
+               (select name from user where id=message.sender_id)          as username,
                (select head_portrait from user where id=message.sender_id) as headPortrait,
                post_id                                                     as postId,
                (select title from post where id=message.post_id)           as postTitle,
                content                                                     as content,
-               created_at                                                   as createdAt
+               created_at                                                  as createdAt,
+               message_type                                                as messageType
         from message
         where receiver_id=#{receiverId} and message_type=#{messageType}
         order by created_at desc
@@ -74,12 +75,13 @@
     <select id="getMessageFromTimeStamp" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageVO">
         select message_id                                                  as messageId,
                sender_id                                                   as senderId,
-               (select username from user where id=message.sender_id)      as username,
+               (select name from user where id=message.sender_id)          as username,
                (select head_portrait from user where id=message.sender_id) as headPortrait,
                post_id                                                     as postId,
                (select title from post where id=message.post_id)           as postTitle,
                content                                                     as content,
-               created_at                                                   as createdAt
+               created_at                                                  as createdAt,
+               message_type                                                as messageType
         from message
         where receiver_id = #{receiverId}
         and message_type = #{messageType}

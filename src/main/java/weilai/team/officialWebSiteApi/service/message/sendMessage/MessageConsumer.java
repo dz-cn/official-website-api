@@ -23,17 +23,17 @@ public class MessageConsumer {
      * 监听用户信息，将监听到的信息通过sse发送
      * @param messageDTO 信息
      */
-    @RabbitListener(queues = "user_queue", ackMode = "MANUAL")
-    public void receiveUserMessage(MessageDTO messageDTO, @Header(AmqpHeaders.DELIVERY_TAG) long tag, Channel channel) throws IOException {
-        try {
-            log.info("监听到一条信息");
-            sseService.sendToUser(messageDTO.getMessageVO(), messageDTO.getReceiverId());
-            channel.basicAck(tag, false);  // 确认消息
-        } catch (Exception e) {
-            channel.basicNack(tag, false, true);  // 失败时重新投递消息
-            log.error("消息处理失败", e);
-        }
-    }
+//    @RabbitListener(queues = "user_queue", ackMode = "MANUAL")
+//    public void receiveUserMessage(MessageDTO messageDTO, @Header(AmqpHeaders.DELIVERY_TAG) long tag, Channel channel) throws IOException {
+//        try {
+//            log.info("监听到一条信息");
+//            sseService.sendToUser(messageDTO.getMessageVO(), messageDTO.getReceiverId());
+//            channel.basicAck(tag, false);  // 确认消息
+//        } catch (Exception e) {
+//            channel.basicNack(tag, false, true);  // 失败时重新投递消息
+//            log.error("消息处理失败", e);
+//        }
+//    }
 
     /**
      * 监听公告信息

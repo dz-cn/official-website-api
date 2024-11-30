@@ -75,6 +75,7 @@ public class MessageServiceImpl implements MessageService {
         }
 
         int totalCount= redisUtil.getMessageCount(stringName);
+
         int totalPage = (totalCount + size - 1) / size;
         int totalSize= messageVOS.size();
         // 将分页信息封装到一个Pagination对象中
@@ -129,6 +130,8 @@ public class MessageServiceImpl implements MessageService {
         messageMapper.markUnreadMessagesAsReadByMessageType(receiverId,messageType);
         return ResponseResult.OK;
     }
+
+
 
     @Override
     public ResponseResult<?> deleteAllMessages(int messageType,HttpServletRequest request) {
@@ -186,6 +189,8 @@ public class MessageServiceImpl implements MessageService {
         }
         return ResponseResult.NOT_FOUND_MESSAGE;
     }
+
+
 }
 
 

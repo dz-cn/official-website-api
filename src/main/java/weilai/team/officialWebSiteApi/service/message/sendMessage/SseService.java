@@ -5,16 +5,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
-import weilai.team.officialWebSiteApi.util.LogUtil;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
-import weilai.team.officialWebSiteApi.util.WebUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -32,8 +28,10 @@ public class SseService {
      * @return
      */
     public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response) {
+        log.info("--------------------");
+        response.reset();
         response.setContentType("text/event-stream");
-        log.info("设置响应类型为 text/event-stream");
+        response.setCharacterEncoding("UTF-8");
 
         Long userId = userUtil.getUserInfo(request).getId();
         SseEmitter emitter = new SseEmitter(1000 * 60 * 30L); // 30分钟超时
