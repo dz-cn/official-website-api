@@ -129,6 +129,11 @@ public class User implements Serializable, UserDetails {
     private Date lastLoginTime;
 
     /**
+     * 是否是面试官,0:不是,1:是
+     */
+    private Integer isInterview;
+
+    /**
      * 是否删除,0:未删除,1:已删除
      */
     private Integer deleteFlag;
