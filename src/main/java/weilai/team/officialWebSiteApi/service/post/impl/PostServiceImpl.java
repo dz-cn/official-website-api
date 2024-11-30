@@ -257,7 +257,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         postVo.setCommentCount(commentCount);
         //判断是否点赞
         Boolean isLike = this.isLike(id, request);
-
         //判断是否收藏
         Boolean isCollect = this.isCollectFromCache(id, request);
         //查询收藏数
