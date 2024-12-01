@@ -55,8 +55,8 @@ public class RecruitRegisterController {
 
     @PostMapping("/upload")
     @ApiOperation("上传文件")
-    public ResponseResult<?> uploadUpload(MultipartFile file, HttpServletResponse response) {
-        return fileService.uploadExcelFile(file, response);
+    public ResponseResult<?> uploadUpload(MultipartFile file) {
+        return fileService.uploadExcelFile(file);
     }
 
 }
