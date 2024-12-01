@@ -26,8 +26,8 @@ public class PostTask {
         //每天0点将redis中保存的浏览量保存到数据库中并删除redis
         postService.keyViewCountSet.forEach(key->{
             if (redisUtil.isExist(key)){
-                Integer viewCount = redisUtil.getRedisObject(key, Integer.class);
-                Long postId = Long.parseLong(key.split(":")[1]);
+                   Integer viewCount = redisUtil.getRedisObject(key, Integer.class);
+                Long postId = Long.parseLong(key.split(":")[2]);
                 postMapper.updateViewCountById(viewCount,postId);
                 redisUtil.deleteRedis(key);
             }

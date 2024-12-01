@@ -257,7 +257,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         postVo.setCommentCount(commentCount);
         //判断是否点赞
         Boolean isLike = this.isLike(id, request);
-
         //判断是否收藏
         Boolean isCollect = this.isCollectFromCache(id, request);
         //查询收藏数
@@ -423,6 +422,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             int row = postMapper.updateById(post);
             //如果点赞成功则将用户id放入redis的set集合
             if (row > 0) {
+                Message message = new Message(userInfo.getId(), post.getUserId(), id,1, null);
+                messageProducer.sendToUser(message,request);
                 redisTemplate.opsForSet().add(Values.KEY_LIKED + id, userInfo.getId().toString());
                 return ResponseResult.POST_LIKE_SUCCESS;
             }
