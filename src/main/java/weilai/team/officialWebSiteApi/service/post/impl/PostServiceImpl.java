@@ -108,6 +108,10 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(postDto.getType()!=1&&postDto.getType()!=2&&postDto.getType()!=3&&postDto.getType()!=4){
             return ResponseResult.TYPE_NOT_EXIST;
         }
+      String key=  Values.USER_POST_PREFIX + userInfo.getId();
+        if (redisUtil.isExist(key)) {
+           redisUtil.deleteRedis(key);
+        }
         Post post = new Post();
         if(postDto.getPostAbstract() == null||postDto.getPostAbstract().length()==0) {
             //如果帖子的总字数小于100，则将帖子的总字数作为概要

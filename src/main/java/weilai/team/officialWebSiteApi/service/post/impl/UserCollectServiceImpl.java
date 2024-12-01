@@ -69,14 +69,18 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         if (post==null){
             return ResponseResult.POST_ID_ISNULL;
         }
+        String key = Values.USER_COLLECT_PREFIX + userInfo.getId();
+        if (redisUtil.isExist(key)){
+           redisUtil.deleteRedis(key);
+        }
         Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
-        //未点赞
+        //未收藏
         if (flag!=null&&flag==1){
             Message message = new Message(userInfo.getId(), post.getUserId(), id,2, null);
             messageProducer.sendToUser(message,request);
             return userCollectMapper.addCollect(userInfo.getId(), id)>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
         }
-        //已点赞
+        //已收藏
         if(flag!=null&&flag==0){
            return userCollectMapper.deleteByPostId(userInfo.getId(), id)?ResponseResult.DELETE_COLLECTION_SUCCESS:ResponseResult.DELETE_COLLECTION_FAIL;
         }else{
