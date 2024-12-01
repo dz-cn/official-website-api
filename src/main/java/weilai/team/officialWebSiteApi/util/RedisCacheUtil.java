@@ -194,10 +194,18 @@ public class RedisCacheUtil {
     }
 
     /**
-     * 解锁 / 删除 key
+     * 解锁
      * @param key 锁的id
      */
     private void unlock(String key){
+        stringRedisTemplate.delete(key);
+    }
+
+    /**
+     * 删除 key
+     * @param key 锁的id
+     */
+    public void deleteRedis(String key){
         stringRedisTemplate.delete(key);
     }
 

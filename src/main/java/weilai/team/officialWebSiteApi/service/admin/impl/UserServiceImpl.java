@@ -21,6 +21,7 @@ import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * ClassName:UserServiceImpl
@@ -47,11 +48,21 @@ public class UserServiceImpl implements UserService {
     @Resource
     private FileService fileService;
 
+    @Resource
+    private RedisCacheUtil redisCacheUtil;
+
     @Override
     public ResponseResult<?> getUserInfoByUserId(Long userId) {
-        User user = userMapper.selectById(userId);
-        UserInfoVO userInfoVO = new UserInfoVO(user);
-        return ResponseResult.OK.put(userInfoVO);
+        //利用Redis进行缓存
+        User user = redisCacheUtil.queryWithPassThrough(
+                Values.USER_INFO_PREFIX,
+                userId,
+                User.class,userMapper::selectById,
+                Values.USER_INFO_OUT_TIME,
+                TimeUnit.HOURS);
+        if(user == null)
+            return ResponseResult.USER_NOT_FOUND;
+        return ResponseResult.OK.put(new UserInfoVO(user));
     }
 
     @Override
@@ -71,6 +82,10 @@ public class UserServiceImpl implements UserService {
 
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+
+        //删除Redis缓存
+        redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+
         return ResponseResult.OK;
     }
 
@@ -94,6 +109,10 @@ public class UserServiceImpl implements UserService {
 
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+
+        //删除Redis缓存
+        redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+
         return ResponseResult.OK;
     }
 
@@ -119,16 +138,27 @@ public class UserServiceImpl implements UserService {
 
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+
+        //删除Redis缓存
+        redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+
         return ResponseResult.OK;
     }
 
     @Override
     public ResponseResult<?> getUserCourse(Long userId) {
-        UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
-        if (userCourse == null) {
+        //利用Redis进行缓存
+        UserCourseVO userCourseVO = redisCacheUtil.queryWithPassThrough(Values.USER_COURSE_PREFIX,userId,UserCourseVO.class,(id)->{
+            UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
+            return new UserCourseVO(userCourse);
+        },Values.USER_COURSE_OUT_TIME,TimeUnit.HOURS);
+
+        //判断是否有数据
+        if (userCourseVO == null) {
             return ResponseResult.USER_NOT_FOUND_COURSE;
         }
-        UserCourseVO userCourseVO = new UserCourseVO(userCourse);
+
+        //返回数据
         return ResponseResult.OK.put(userCourseVO);
     }
 
@@ -205,6 +235,8 @@ public class UserServiceImpl implements UserService {
                 case 7: userCourse.setSunday(getCourseJson(userCourse.getSunday(), userCourseDTO));break;
             }
             int i = userCourseMapper.updateById(userCourse);
+            //删除缓存
+            redisCacheUtil.deleteRedis(Values.USER_COURSE_PREFIX + userId);
             return i <= 0 ? ResponseResult.USER_SET_COURSE_FILE : ResponseResult.OK;
         }
     }
@@ -275,6 +307,8 @@ public class UserServiceImpl implements UserService {
             }
         }
         int i = userCourseMapper.updateAllByCourseId(userCourse);
+        //删除缓存
+        redisCacheUtil.deleteRedis(Values.USER_COURSE_PREFIX + userId);
         return flag && i >= 1 ? ResponseResult.OK : ResponseResult.USER_DELETE_COURSE_FILE;
     }
 

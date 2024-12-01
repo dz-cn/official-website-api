@@ -93,5 +93,10 @@ public final class Values {
     public static final String IS_COLLECT__KEY="isCollect:";
     public static final String COMMENT_COUNT_KEY="commentCount:";
 
+    //用户
+    public static final String USER_INFO_PREFIX="userInfo: ";  //用户的个人信息前缀
+    public static final long USER_INFO_OUT_TIME = 1L; // 1小时后过期(单位为小时)
 
+    public static final String USER_COURSE_PREFIX="userCourse: "; //用户课程信息前缀
+    public static final long USER_COURSE_OUT_TIME = 1L; // 1小时后过期(单位为小时)
 }

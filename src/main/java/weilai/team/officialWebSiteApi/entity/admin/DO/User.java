@@ -149,7 +149,9 @@ public class User implements Serializable, UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-       return AuthorityUtils.createAuthorityList(auth.toArray(new String[0]));
+        if(auth != null)
+            return AuthorityUtils.createAuthorityList(auth.toArray(new String[0]));
+        return new ArrayList<>();
     }
 
     @Override
