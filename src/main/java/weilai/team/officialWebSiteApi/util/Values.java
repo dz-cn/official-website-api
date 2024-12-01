@@ -99,4 +99,12 @@ public final class Values {
 
     public static final String USER_COURSE_PREFIX="userCourse: "; //用户课程信息前缀
     public static final long USER_COURSE_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String USER_POST_PREFIX="userPost: "; //用户个人中心的帖子前缀
+    public static final long USER_POST_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String USER_COLLECT_PREFIX="userCollect: "; //用户个人中心的收藏前缀
+    public static final long USER_COLLECT_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String LIKE_COMMENTS_PREFIX = "like_comment: "; //用户个人中心的收藏前缀
 }

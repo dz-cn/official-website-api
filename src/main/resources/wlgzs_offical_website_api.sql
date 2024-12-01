@@ -1,10 +1,10 @@
 create table community_tag
 (
-    tid        bigint auto_increment comment '标签ID'
+    tid      bigint auto_increment comment '标签ID'
         primary key,
-    tag_name   varchar(20)   not null comment '标签内容',
-    tag_uses   int default 0 null comment '标签使用量',
-    is_deleted int default 0 null comment '标签是否被删除：1 删除，0 未删除'
+    tag_name varchar(20)       not null comment '标签内容',
+    tag_uses int     default 0 null comment '标签使用量',
+    type     tinyint default 0 not null comment '添加标签的文章类型'
 )
     row_format = DYNAMIC;
 
@@ -12,8 +12,9 @@ create table community_tag_post_relations
 (
     relation_id bigint auto_increment comment '关联id'
         primary key,
-    tag_id      bigint not null comment '标签id',
-    post_id     bigint not null comment '帖子id',
+    tag_id      bigint  not null comment '标签id',
+    post_id     bigint  not null comment '帖子id',
+    type        tinyint null comment '文章类型',
     constraint tag_id
         unique (tag_id, post_id)
 );
@@ -56,7 +57,7 @@ create table message_user_notice
         primary key,
     user_id   bigint            null comment '用户id',
     notice_id bigint            null comment '公告id',
-    status    tinyint default 0 null comment '消息状态（已读、未读）'
+    status    tinyint default 0 null comment '消息状态（已读1、未读0）'
 )
     comment '公告-用户表';
 
@@ -66,6 +67,7 @@ create table post
         primary key,
     user_id       bigint            null comment '发帖用户id',
     view_count    int     default 0 null comment '访问量',
+    like_count    int     default 0 null,
     post_time     datetime          null comment '发布时间,格式为YYYY-MM-DD HH:MM:SS',
     title         varchar(30)       null comment '贴子标题(字符 <= 30)',
     post_txt      text              null comment '贴子文本内容(文本 <= 65535)',
@@ -84,18 +86,10 @@ create table post_comment_all
     point_user   bigint            null comment '该评论指向的用户id',
     comment_txt  varchar(300)      null comment '评论内容(文本 <= 300)',
     comment_time datetime          null comment '评论时间,格式为YYYY-MM-DD HH:MM:SS',
+    like_count   bigint  default 0 null comment '点赞数量',
     delete_flag  tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
 )
     comment '无极评论';
-
-create table post_comment_like
-(
-    id         bigint auto_increment comment '主键自增'
-        primary key,
-    comment_id bigint null comment '评论id 一级评论 > 0，多级评论 < 0',
-    like_user  bigint null comment '点赞用户id'
-)
-    comment '评论的点赞';
 
 create table post_comment_one
 (
@@ -105,6 +99,7 @@ create table post_comment_one
     comment_user bigint            null comment '评论者(用户)id',
     comment_txt  varchar(300)      null comment '评论内容(文本 <= 300)',
     comment_time datetime          null comment '评论时间,格式为YYYY-MM-DD HH:MM:SS',
+    like_count   bigint  default 0 null comment '点赞的数量',
     delete_flag  tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
 )
     comment '帖子一级评论';
@@ -142,16 +137,17 @@ create table recruit_class
 
 create table recruit_interview
 (
-    id                   bigint auto_increment comment 'ID，主键自增'
+    id               bigint auto_increment comment 'ID，主键自增'
         primary key,
-    user_id              bigint                                     not null comment '面试人的ID，与面试人表关联',
-    first_hr             bigint                                     not null comment '面试官1,和面试官的id关联',
-    second_hr            bigint                                     not null comment '面试官2，和面试官的id关联',
-    third_hr             bigint                                     not null comment '面试官3，和面试官的id关联',
-    interview_time       datetime         default CURRENT_TIMESTAMP null comment '面试的时间',
-    place                varchar(30)                                null comment '面试的地点',
-    interview_level      tinyint unsigned default '1'               null comment '面试的级别，1代表一面，2代表二面',
-    interviewer_comments varchar(500)                               null comment '500字以内的面评'
+    user_id          bigint       not null comment '面试人的ID，与面试人表关联',
+    first_hr         bigint       not null comment '面试官1,和面试官的id关联',
+    second_hr        bigint       not null comment '面试官2，和面试官的id关联',
+    third_hr         bigint       not null comment '面试官3，和面试官的id关联',
+    interview_time   varchar(50)  null comment '面试的时间',
+    place            varchar(30)  null comment '面试的地点',
+    first_comment    varchar(500) null comment '500字以内的面评(一面)',
+    interview_status tinyint      null comment '面试的状态（2待面试3面试通过4待二面5淘汰6待反馈，和recruit_user表中的状态同步）',
+    second_comment   varchar(500) null comment '500字以内的面评(二面)'
 )
     comment '面试评价表' collate = utf8mb4_unicode_ci;
 
@@ -170,7 +166,7 @@ create table recruit_user
     create_time      datetime         default CURRENT_TIMESTAMP null comment '投递简历的时间',
     update_time      datetime         default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '上次状态修改的时间',
     is_deleted       tinyint unsigned default '0'               null comment '是否删除，0表示未删除，1表示已删除',
-    interview_status tinyint unsigned default '0'               null comment '报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰',
+    interview_status tinyint unsigned default '0'               null comment '报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰6待反馈',
     constraint student_id
         unique (student_id)
 )
@@ -198,6 +194,7 @@ create table user
     user_destination       varchar(50) default '暂无个性签名' null comment '个性签名',
     life_photo             varchar(1000)                      null comment '生活照(文本为json格式的集合)',
     last_login_time        datetime                           null comment '最后登录时间,格式为YYYY-MM-DD HH:MM:SS',
+    is_interview           tinyint     default 0              null comment '是否为面试官 1 为 是 | 0 为不是',
     delete_flag            tinyint     default 0              null comment '是否删除,0:未删除,1:已删除',
     constraint ding_user_id
         unique (ding_user_id),

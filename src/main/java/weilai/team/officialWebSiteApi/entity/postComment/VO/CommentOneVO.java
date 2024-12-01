@@ -25,11 +25,11 @@ public class CommentOneVO {
 
     private List<String> urls;
 
-    private Integer likeCount;
+    private Long likeCount;
 
     private Integer commentCount;
 
-    private Integer isLike;
+    private Boolean isLike;
 
     private Integer isMyComment;
 
