@@ -21,6 +21,7 @@ import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * ClassName:UserServiceImpl
@@ -47,11 +48,21 @@ public class UserServiceImpl implements UserService {
     @Resource
     private FileService fileService;
 
+    @Resource
+    private RedisCacheUtil redisCacheUtil;
+
     @Override
     public ResponseResult<?> getUserInfoByUserId(Long userId) {
-        User user = userMapper.selectById(userId);
-        UserInfoVO userInfoVO = new UserInfoVO(user);
-        return ResponseResult.OK.put(userInfoVO);
+        //利用Redis进行缓存
+        User user = redisCacheUtil.queryWithPassThroughByString(
+                Values.USER_INFO_PREFIX,
+                userId,
+                User.class,()-> userMapper.selectById(userId),
+                Values.USER_INFO_OUT_TIME,
+                TimeUnit.HOURS);
+        if(user == null)
+            return ResponseResult.USER_NOT_FOUND;
+        return ResponseResult.OK.put(new UserInfoVO(user));
     }
 
     @Override
@@ -71,6 +82,10 @@ public class UserServiceImpl implements UserService {
 
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+
+        //删除Redis缓存
+        redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+
         return ResponseResult.OK;
     }
 
@@ -94,6 +109,10 @@ public class UserServiceImpl implements UserService {
 
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+
+        //删除Redis缓存
+        redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+
         return ResponseResult.OK;
     }
 
@@ -119,46 +138,74 @@ public class UserServiceImpl implements UserService {
 
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+
+        //删除Redis缓存
+        redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+
         return ResponseResult.OK;
     }
 
     @Override
     public ResponseResult<?> getUserCourse(Long userId) {
-        UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
-        if (userCourse == null) {
+        //利用Redis进行缓存
+        UserCourseVO userCourseVO = redisCacheUtil.queryWithPassThroughByString(Values.USER_COURSE_PREFIX,userId,UserCourseVO.class,()->{
+            UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
+            return new UserCourseVO(userCourse);
+        },Values.USER_COURSE_OUT_TIME,TimeUnit.HOURS);
+
+        //判断是否有数据
+        if (userCourseVO == null) {
             return ResponseResult.USER_NOT_FOUND_COURSE;
         }
-        UserCourseVO userCourseVO = new UserCourseVO(userCourse);
+
+        //返回数据
         return ResponseResult.OK.put(userCourseVO);
     }
 
     @Override
     public ResponseResult<?> getUserPost(Long userId, Integer pageNum, Integer pageSize) {
-        Page<UserPostVO> pageInfo = new Page<>(pageNum, pageSize);
-        //查询用户的贴子
-        List<UserPostVO> userPost = userMapper.getPostByUserId(pageInfo, userId);
-        //查询所有贴子的点赞量，所有贴子的数量，我的贴子被收藏的数量，所有的贴子的评论数量
-        UserPostInfoVO userPostAllInfo = userMapper.getUserPostAllInfo(userId);
+        String minorId = pageNum + "." + pageSize;
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(Values.USER_POST_PREFIX, userId, minorId, Map.class, () -> {
+            Page<UserPostVO> pageInfo = new Page<>(pageNum, pageSize);
+            //查询用户的贴子
+            List<UserPostVO> userPost = userMapper.getPostByUserId(pageInfo, userId);
+            //查询所有贴子的点赞量，所有贴子的数量，我的贴子被收藏的数量，所有的贴子的评论数量
+            UserPostInfoVO userPostAllInfo = userMapper.getUserPostAllInfo(userId);
 
-        if (userPost.isEmpty()) return ResponseResult.USER_NOT_FOUND_POST;
+            //如果没有数据，返回null
+            if (userPost.isEmpty()) return null;
 
-        //封装数据
-        Map<String, Object> map = new HashMap<>();
-        map.put("userPost", userPost);
-        map.put("userPostAllInfo", userPostAllInfo);
-        map.put("pageInfo", pageInfo);
-        return ResponseResult.OK.put(map);
+            //封装数据
+            Map<String, Object> map = new HashMap<>();
+            map.put("userPost", userPost);
+            map.put("userPostAllInfo", userPostAllInfo);
+            map.put("pageInfo", pageInfo);
+            return map;
+        }, Values.USER_POST_OUT_TIME, TimeUnit.HOURS);
+
+        //判断是否有数据
+        if (reMap == null) {
+            return ResponseResult.USER_NOT_FOUND_POST;
+        }
+        //返回数据
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
     public ResponseResult<?> getUserCollect(Long userId, Integer pageNumber, Integer pageSize) {
-        Page<UserPostVO> pageInfo = new Page<>(pageNumber, pageSize);
-        List<UserPostVO> userCollect = userMapper.geUserCollect(pageInfo, userId);
-        if(userCollect.isEmpty()) return ResponseResult.USER_NOT_FOUND_COLLECT;
-        Map<String,Object> map = new HashMap<>();
-        map.put("pageInfo",pageInfo);
-        map.put("userCollect",userCollect);
-        return ResponseResult.OK.put(map);
+        String minorId = pageNumber + "." + pageSize;
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(Values.USER_COLLECT_PREFIX,userId,minorId,Map.class,()->{
+            Page<UserPostVO> pageInfo = new Page<>(pageNumber, pageSize);
+            List<UserPostVO> userCollect = userMapper.geUserCollect(pageInfo, userId);
+            if(userCollect.isEmpty()) return null;
+            Map<String,Object> map = new HashMap<>();
+            map.put("pageInfo",pageInfo);
+            map.put("userCollect",userCollect);
+            return map;
+        },Values.USER_COLLECT_OUT_TIME,TimeUnit.HOURS);
+        if(reMap == null)
+            return ResponseResult.USER_NOT_FOUND_COLLECT;
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
@@ -205,6 +252,8 @@ public class UserServiceImpl implements UserService {
                 case 7: userCourse.setSunday(getCourseJson(userCourse.getSunday(), userCourseDTO));break;
             }
             int i = userCourseMapper.updateById(userCourse);
+            //删除缓存
+            redisCacheUtil.deleteRedis(Values.USER_COURSE_PREFIX + userId);
             return i <= 0 ? ResponseResult.USER_SET_COURSE_FILE : ResponseResult.OK;
         }
     }
@@ -275,6 +324,8 @@ public class UserServiceImpl implements UserService {
             }
         }
         int i = userCourseMapper.updateAllByCourseId(userCourse);
+        //删除缓存
+        redisCacheUtil.deleteRedis(Values.USER_COURSE_PREFIX + userId);
         return flag && i >= 1 ? ResponseResult.OK : ResponseResult.USER_DELETE_COURSE_FILE;
     }
 

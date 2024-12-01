@@ -29,14 +29,22 @@ public interface PostCommentOneMapper extends BaseMapper<PostCommentOne> {
 
     /**
      * 查询评论数量
-     * @param id
-     * @return
+     * @param id 贴子的id
+     * @return 评论数量
      */
     Integer selectCountByPostId(Long id);
 
     /**
      * 查询一级评论的贴子id
-     * @param commentId
+     * @param commentId 一级评论的id
      */
     Integer selectPostId(Long commentId);
+
+    /**
+     * 更新评论的点赞数
+     * @param likeCount 点赞数
+     * @param id 评论的id
+     * @return 影响的行数
+     */
+    int updateLikeCountById(@Param("likeCount") long likeCount, @Param("id") Long id);
 }
