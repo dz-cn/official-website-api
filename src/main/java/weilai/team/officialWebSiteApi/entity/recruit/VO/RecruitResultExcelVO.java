@@ -35,7 +35,4 @@ public class RecruitResultExcelVO {
     @ExcelProperty({"面试结果","录取状态 "})
     String interviewStatus;
 
-
-
-
 }

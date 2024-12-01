@@ -1,9 +1,5 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
-
-import fr.opensagres.poi.xwpf.converter.pdf.PdfConverter;
-import fr.opensagres.poi.xwpf.converter.pdf.PdfOptions;
 import io.swagger.annotations.*;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -12,11 +8,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.annotation.Resource;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-
 /**
  * @author lzw
  * @date 2024/11/11 15:02

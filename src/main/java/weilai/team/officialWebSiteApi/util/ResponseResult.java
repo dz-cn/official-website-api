@@ -127,6 +127,11 @@ public class ResponseResult<T>{
      */
     public static final ResponseResult<?> TIME_FORMAT_ERROR = new ResponseResult<>(3200,"筛选的时间格式不对","哈哈😄，不对的,滚回去按要求输入！");
     public static final ResponseResult<?> INTERVIEW_STATUS_ERROR = new ResponseResult<>(3201,"报名状态修改不合法","哈哈😄，不对的,滚回去按要求输入！");
+    /*
+    3300以上的状态码:招新面试的返回验证
+     */
+    public static final ResponseResult<?> INTERVIEW_STATUS_NOT_EXIST = new ResponseResult<>(3300,"设置面评只能是一面或二面","");
+    public static final ResponseResult<?> PARAM_IS_NULL_OR_EMPTY = new ResponseResult<>(3300,"参数为空或参数的值是空字符串","");
 
 
 

@@ -171,7 +171,6 @@ public class FileUtil {
             PdfConverter.getInstance().convert(xwpfDocument, fileOutputStream, pdfOptions);
             pdfFile = new File("报名文件.pdf");
             //将pdf文件转化为multipartFile
-            MultipartFile multipartFile = FileToMultipartFile(pdfFile);
             return new MockMultipartFile(pdfFile.getName(), Files.readAllBytes(pdfFile.toPath()), pdfFile.getName(), "application/pdf");
         } catch (Exception e) {
             LogUtil.Error("word转化为pdf失败！", e);

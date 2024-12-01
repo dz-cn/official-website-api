@@ -28,6 +28,6 @@ public class ScheduleInterviewDTO {
     private String interviewTime;
     @ApiModelProperty("面试的地点")
     private String place;
-    @ApiModelProperty("面试的级别，1代表一面，2代表二面")
-    private Integer interviewLevel;
+    @ApiModelProperty("2待面试3面试通过4待二面5淘汰6待反馈，和recruit_user表中的状态同步")
+    private Integer interviewStatus;
 }

@@ -62,13 +62,19 @@ public class RecruitInterview implements Serializable {
     /**
     * 面试的级别，1代表一面，2代表二面
     */
-    @ApiModelProperty("面试的级别，1代表一面，2代表二面")
-    private Integer interviewLevel;
+    @ApiModelProperty("面试的状态（2待面试3面试通过4待二面5淘汰6待反馈，和recruit_user表中的状态同步）")
+    private Integer interviewStatus;
     /**
     * 500字以内的面评
     */
     @Size(max= 500,message="编码长度不能超过500")
     @ApiModelProperty("500字以内的面评")
     @Length(max= 500,message="编码长度不能超过500")
-    private String interviewerComments;
+    private String firstComment;
+
+
+    @Size(max= 500,message="编码长度不能超过500")
+    @ApiModelProperty("500字以内的面评")
+    @Length(max= 500,message="编码长度不能超过500")
+    private String secondComment;
 }

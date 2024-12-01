@@ -18,7 +18,9 @@ public enum InterviewStatueEnum {
     WAIT_INTERVIEW(2,"待面试"),
     INTERVIEW_PASS(3,"已录取"),
     WAIT_SECOND_INTERVIEW(4,"待二面"),
-    ELIMINATED(5,"未录取");
+    ELIMINATED(5,"未录取"),
+    WAIT_FEEDBACK(6,"待反馈");
+
 
     private final Integer code;
     private final String message;
