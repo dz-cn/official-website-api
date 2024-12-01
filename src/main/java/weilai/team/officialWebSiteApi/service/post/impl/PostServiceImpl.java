@@ -86,8 +86,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     private PostTask pageTask;
     @Resource
     private MessageProducer messageProducer;
-    @Resource
-    private UserMapper userMapper;
+
     @Resource
     private RedisTemplate<String,Object> redisTemplate;
 
@@ -221,6 +220,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      */
     @Override
     public ResponseResult<?> getOnePost(Long id, HttpServletRequest request) {
+        User userInfo = userUtil.getUserInfo(request);
         PostVo postVo = null;
         boolean isExist = redisUtil.isExist(Values.KEY_POST_VO + id);
         //如果不存在就查询数据库
@@ -240,13 +240,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             postVo.setViewCount(postVo.getViewCount() + 1);
             redisUtil.setRedisObject(Values.KEY_POST_VO + id, postVo);
         }
-        //添加用户信息
-        Long userId = postVo.getUserId();
-        //获取发布帖子de用户信息
-        User user = userMapper.selectById(userId);
         //添加用户头像和昵称
-        postVo.setHeadPortrait(user.getHeadPortrait());
-        postVo.setName(user.getName());
+        postVo.setHeadPortrait(userInfo.getHeadPortrait());
+        postVo.setName(userInfo.getName());
         //储存到set中方便进行定时任务
         keyPostVoSet.add(Values.KEY_POST_VO + id);
 //        //添加图片
