@@ -89,8 +89,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
 
     @Resource
     private RedisTemplate<String,Object> redisTemplate;
-
-
+    @Resource
+    private UserMapper userMapper;
     /**
      * 发布帖子
      *
@@ -241,8 +241,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             redisUtil.setRedisObject(Values.KEY_POST_VO + id, postVo);
         }
         //添加用户头像和昵称
-        postVo.setHeadPortrait(userInfo.getHeadPortrait());
-        postVo.setName(userInfo.getName());
+        User user = userMapper.selectById(postVo.getUserId());
+        postVo.setHeadPortrait(user.getHeadPortrait());
+        postVo.setName(user.getName());
         //储存到set中方便进行定时任务
         keyPostVoSet.add(Values.KEY_POST_VO + id);
 //        //添加图片
