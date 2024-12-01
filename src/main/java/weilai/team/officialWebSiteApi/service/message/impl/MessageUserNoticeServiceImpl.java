@@ -61,9 +61,11 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
             int n=size-messageNoticeVOS.size();
             if((messageNoticeDTO=redisUtil.getLastMessageFromRedis(ZSetName, MessageNoticeDTO.class))!=null){
                 messageNoticeVOS1=messageUserNoticeMapper.selectNoticeFromTimeStamp(n,messageNoticeDTO.getCreateAt());
+                System.out.println("1111111111");
             }else {
                 Page<MessageNoticeVO> pageInfo=new Page<>();
                 messageNoticeVOS1=messageUserNoticeMapper.selectNoticeByPageInfo(pageInfo);
+                System.out.println("2222222222");
             }
             for (MessageNoticeVO messageNoticeVO : messageNoticeVOS1) {
                messageNoticeVO.setNoticeUrls(postImagesMapper.getImagesByPostId(messageNoticeVO.getNoticeId()));
