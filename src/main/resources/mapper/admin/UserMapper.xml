@@ -24,6 +24,7 @@
         <result property="userDestination" column="user_destination" jdbcType="VARCHAR"/>
         <result property="lifePhoto" column="life_photo" jdbcType="VARCHAR"/>
         <result property="lastLoginTime" column="last_login_time" jdbcType="TIMESTAMP"/>
+        <result property="isInterview" column="is_interview" jdbcType="TIMESTAMP"/>
         <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
 
@@ -34,7 +35,7 @@
             sex,clazz,grade,
             `group`,direction,study_id,
             head_portrait,phone,qq,user_destination,
-            graduation_destination,life_photo,last_login_time,
+            graduation_destination,life_photo,last_login_time,is_interview,
             delete_flag
         </if>
     </sql>
@@ -66,12 +67,10 @@
                post_time                               as putTime,
                title,
                post_abstract                           as postAbstract,
-               # 查询点赞数
                (select count(*)
                 from like_record
                 where post.id = like_record.post_id
                   and like_record.delete_flag = 0)     as postLikeCount,
-               # 查询评论数（一级评论+二级评论）
                ifnull((select oneCount + towCount
                        from (select post_id,
                                     count(*)                             as oneCount,
@@ -88,7 +87,6 @@
                                and delete_flag = 0)
                                 as t2
                        where t2.post_id = post.id), 0) as commentCount,
-               #查收藏数
                (select count(*)
                 from user_collect
                 where collect_post = post.id
@@ -101,7 +99,6 @@
 
     <select id="getUserPostAllInfo" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO">
         select
-            # 所有贴子的点赞量
             (
                 select count(*)
                 from post
@@ -109,14 +106,12 @@
                 where post.user_id = #{userId} and post.delete_flag = 0
             ) as allLikeCount,
 
-            # 所有贴子的数量
             (
                 select count(*)
                 from post
                 where user_id = #{userId} and delete_flag = 0
             ) as allPostCount,
 
-            # 我的贴子被收藏的数量
             (
                 select count(*)
                 from post
@@ -125,14 +120,13 @@
                   and post.delete_flag = 0
             ) as allCollectCount,
 
-            # 所有的贴子的评论数量
             (
                 select count(*)
                 from post
                          right join post_comment_one on post.id = post_comment_one.post_id and post_comment_one.delete_flag = 0
                 where post.user_id = #{userId} and post.delete_flag = 0
             )
-                + # 一级评论 + 多级评论
+                +
             (
                 select count(*)
                 from post_comment_all
@@ -151,12 +145,12 @@
                post.post_time as putTime,
                post.title as title,
                post.post_abstract as postAbstract,
-               #点赞数
+
                (select count(*)
                 from like_record
                 where post.id = like_record.post_id and like_record.delete_flag = 0)                as postLikeCount,
 
-               # 评论数（一级+多级）
+
                ifnull((select oneCount + towCount
                        from (select post_id,
                                     count(*)                             as oneCount,
@@ -174,7 +168,7 @@
                                 as t2
                        where t2.post_id = post.id), 0)                                              as commentCount,
 
-               #收藏数
+
                (select count(*) from user_collect where collect_post = post.id and delete_flag = 0) as collectCount
         from user_collect
                  left join post on user_collect.collect_post = post.id
@@ -187,6 +181,6 @@
                (select count(*) from post where user_id = user.id and post.delete_flag = 0) as postCount,
                ifnull((select sum(view_count) from post where user_id = user.id and delete_flag = 0),0) as viewCount
         from user
-        where (name like #{content} or user_destination like #{content}) and user.delete_flag = 0 and user_destination != '暂无个性签名'
+        where (name like #{content} or user_destination like #{content}) and user.delete_flag = 0
     </select>
 </mapper>

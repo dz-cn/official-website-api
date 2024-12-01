@@ -49,10 +49,13 @@ public class MessageVO implements Serializable {
      */
     private Date createdAt;
 
+    private Integer messageType;
+
     public MessageVO(Message message, String username, String postTitle,String headPortrait){
         if(message.getContent()!=null){
             this.content=message.getContent();
         }
+        this.messageType=message.getMessageType();
         this.senderId=message.getSenderId();
         this.createdAt=message.getCreatedAt();
         this.postId=message.getPostId();
@@ -62,14 +65,15 @@ public class MessageVO implements Serializable {
         this.headPortrait=headPortrait;
     }
 
-    public MessageVO(Long messageId, Long senderId, String username, String headPortrait, Long postId, String postTitle, String content, Date createdAt) {
+    public MessageVO(Long messageId, Long senderId, String username, String headPortrait, Long postId, String postTitle, String content, Date createdAt, Integer messageType) {
         this.messageId = messageId;
         this.senderId = senderId;
         this.username = username;
         this.headPortrait = headPortrait;
         this.postId = postId;
         this.postTitle = postTitle;
-        this.content=content;
+        this.content = content;
         this.createdAt = createdAt;
+        this.messageType = messageType;
     }
 }

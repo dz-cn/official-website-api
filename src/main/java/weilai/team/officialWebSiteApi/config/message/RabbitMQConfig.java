@@ -12,6 +12,7 @@ public class RabbitMQConfig {
     public static final String QUEUE_NAME = "user_queue";
     public static final String ANNOUNCEMENT_QUEUE = "announcement_queue";
 
+
     @Bean
     Queue queue() {
         return new Queue(QUEUE_NAME, true);
@@ -33,13 +34,13 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    Binding userBinding(Queue queue, DirectExchange exchange) {
-        return BindingBuilder.bind(queue).to(exchange).with("user");
+    Binding userBinding() {
+        return BindingBuilder.bind(queue()).to(exchange1()).with("users");
     }
 
     @Bean
-    Binding announcementBinding(Queue announcementQueue, FanoutExchange exchange) {
-        return BindingBuilder.bind(announcementQueue).to(exchange);
+    Binding announcementBinding() {
+        return BindingBuilder.bind(announcementQueue()).to(exchange2());
     }
 
 }

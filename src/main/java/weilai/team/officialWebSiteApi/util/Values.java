@@ -84,13 +84,13 @@ public final class Values {
     public static final Long POST_OUT_TIME=60*60*1000L; //1小时后过期
     public static final Long PAGE_TTL=1000*5L;//分页缓存时间为五秒
     public static final String KEY_POST_VO="postVo:";
-    public static final String COLLECT_COUNT_KEY="collectCount:";
-    public static final String KEY_VIEW_COUNT ="ViewCount:";
-    public static final String KEY_LIKED="isLike:";
-    public static final String LIKE_COUNT = "likeCount:";
+    public static final String COLLECT_COUNT_KEY="post:collectCount:";
+    public static final String KEY_VIEW_COUNT ="post:ViewCount:";
+    public static final String KEY_LIKED="post:isLike:";
+
     public static final String PAGE_KEY="page:";
     public static final String POST_TAGS_KEY="postTags:";
-    public static final String IS_COLLECT__KEY="isCollect:";
+    public static final String IS_COLLECT__KEY="post:isCollect:";
     public static final String COMMENT_COUNT_KEY="commentCount:";
 
 

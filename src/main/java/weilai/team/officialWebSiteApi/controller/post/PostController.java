@@ -13,7 +13,6 @@ import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -28,7 +27,7 @@ public class PostController {
 
     @ApiOperation("发表帖子")
     @PostMapping("/put")
-    public ResponseResult<?> put(PostDto postDto, HttpServletRequest request) {
+    public ResponseResult<?> put(@RequestBody PostDto postDto, HttpServletRequest request) {
         log.info("发布帖子");
         return postService.put(postDto, request);
     }
@@ -56,7 +55,7 @@ public class PostController {
 
     @ApiOperation("修改帖子")
     @PutMapping("/updatePost/{id}")
-    public ResponseResult<?> updatePostById(UpdatePostDto postDto, HttpServletRequest request) {
+    public ResponseResult<?> updatePostById(@RequestBody UpdatePostDto postDto, HttpServletRequest request) {
         log.info("要修改帖子的id为：{}", postDto.getId());
         return postService.updatePostById(postDto, request);
     }

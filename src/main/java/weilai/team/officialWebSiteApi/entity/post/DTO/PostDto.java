@@ -4,10 +4,7 @@ package weilai.team.officialWebSiteApi.entity.post.DTO;
 import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.Serializable;
-import java.util.List;
 
 /**
  * 前端传来的的贴子内容
@@ -29,8 +26,8 @@ public class PostDto implements Serializable {
     @ApiModelProperty(value = "类型(1博客|2公告|3交流 |4头脑风暴",required = true)
     private Integer type;
 
-    @ApiModelProperty(value = "帖子的图片(<=9)")
-    private List<MultipartFile> images;
+//    @ApiModelProperty(value = "帖子的图片(<=9)")
+//    private List<MultipartFile> images;
 
     @ApiModelProperty(value = "帖子的标签")
     private String[] tags;
