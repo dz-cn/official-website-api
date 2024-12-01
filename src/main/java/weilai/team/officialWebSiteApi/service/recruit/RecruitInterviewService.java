@@ -38,7 +38,8 @@ public interface RecruitInterviewService{
     /**
      * 获取所有的面试官
      * @param pageDTO 分页参数
+     * @param name 姓名
      * @return 返回结果
      */
-    ResponseResult<?> listAllHr(PageDTO pageDTO);
+    ResponseResult<?> listAllHr(PageDTO pageDTO,String name);
 }

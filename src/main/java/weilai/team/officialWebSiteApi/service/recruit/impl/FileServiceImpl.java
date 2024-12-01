@@ -1,33 +1,34 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
-
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.read.listener.PageReadListener;
+import com.alibaba.fastjson2.JSON;
 import io.minio.*;
-import io.minio.errors.*;
 import io.minio.messages.DeleteError;
 import io.minio.messages.DeleteObject;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.xmlbeans.XmlException;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.UserInfoExcel;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
+import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.FileUtil;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
-
 /**
  * @author lzw
  * @date 2024/11/11 16:18
@@ -46,6 +47,8 @@ public class FileServiceImpl implements FileService {
      */
     @Resource
     private MinioConfigProperties minioConfigProperties;
+    @Autowired
+    private UserMapper userMapper;
 
 
     /**
@@ -183,5 +186,29 @@ public class FileServiceImpl implements FileService {
                 LogUtil.Error("删除文件失败", e);
             }
         });
+    }
+
+    @Override
+    public ResponseResult<?> uploadExcelFile(MultipartFile file) {
+        if (file == null || !FileUtil.isExpectedFileType(file, FileTypeEnum.EXCEL)){
+            return ResponseResult.FILE_TYPE_ERROR;
+        }
+        try {
+            EasyExcel.read(file.getInputStream(), UserInfoExcel.class, new PageReadListener<UserInfoExcel>(dataList -> {
+                for (UserInfoExcel userInfo : dataList) {
+                    LogUtil.info("读取到一条数据" + userInfo);
+                    User user = new User();
+                    BeanUtils.copyProperties(userInfo, user);
+                    //设置时间戳
+                    user.setDingUserId(String.valueOf(System.currentTimeMillis()));
+                    userMapper.insert(user);
+                }
+            })).sheet().doRead();
+        } catch (Exception e) {
+            LogUtil.Error("文件读取失败|数据插入失败", e);
+            //返回服务器内部异常
+            return ResponseResult.SERVICE_ERROR;
+        }
+        return ResponseResult.OK;
     }
 }

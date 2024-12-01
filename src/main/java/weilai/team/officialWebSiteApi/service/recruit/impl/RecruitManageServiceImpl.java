@@ -12,6 +12,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.PageVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitResultExcelVO;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.InterviewStatueEnum;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
@@ -80,7 +81,8 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         Page<RecruitUser> page = new Page<>(recruitQueryDTO.getPageNum(),recruitQueryDTO.getPageSize());
         //使用mybatis的BaseMapper进行查询
         Page<RecruitUser> recruitUserPage = recruitMapper.selectPage(page, queryWrapper);
-        return ResponseResult.OK.put(recruitUserPage);
+        PageVO<RecruitUser> pageVO = new PageVO<>(recruitUserPage.getCurrent(), recruitUserPage.getSize(), recruitUserPage.getTotal(), recruitUserPage.getRecords());
+        return ResponseResult.OK.put(pageVO);
     }
 
     @Override

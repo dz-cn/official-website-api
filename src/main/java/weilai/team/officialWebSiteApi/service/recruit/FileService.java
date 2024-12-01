@@ -5,6 +5,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -58,5 +59,12 @@ public interface FileService {
      */
     void deleteFiles(List<String> filePaths);
 
+
+    /**
+     * excel文件导入，要求文件必须是excel文件
+     * @param file  要导入的文件
+     * @return 返回结果
+     */
+    ResponseResult<?> uploadExcelFile(MultipartFile file);
 
 }

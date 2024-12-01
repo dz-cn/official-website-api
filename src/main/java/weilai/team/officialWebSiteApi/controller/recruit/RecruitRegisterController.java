@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
+
 import io.swagger.annotations.*;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -8,7 +9,10 @@ import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:02
@@ -51,8 +55,8 @@ public class RecruitRegisterController {
 
     @PostMapping("/upload")
     @ApiOperation("上传文件")
-    public String upload(MultipartFile file) {
-        return fileService.uploadFile(file, FileDirEnum.RECRUIT);
+    public ResponseResult<?> uploadUpload(MultipartFile file, HttpServletResponse response) {
+        return fileService.uploadExcelFile(file, response);
     }
 
 }

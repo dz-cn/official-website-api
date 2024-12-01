@@ -1,12 +1,6 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.swagger.annotations.*;
+import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
@@ -52,10 +46,8 @@ public class RecruitInterviewController {
 
     @GetMapping("/listAllHr")
     @ApiOperation("获取所有面试官")
-    public ResponseResult<?> listAllHr(PageDTO pageDTO){
-        return recruitInterviewService.listAllHr(pageDTO);
+    @ApiImplicitParam(name = "name",value = "面试官的名字(查询)",dataType = "String")
+    public ResponseResult<?> listAllHr(PageDTO pageDTO,String name){
+        return recruitInterviewService.listAllHr(pageDTO,name);
     }
-
-
-
 }

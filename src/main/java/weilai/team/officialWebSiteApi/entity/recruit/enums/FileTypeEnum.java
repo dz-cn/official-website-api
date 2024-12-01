@@ -22,9 +22,9 @@ public enum FileTypeEnum {
          */
         WORD("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
         /*
-            excel
+            excel(xlsx)
          */
-        EXCEL("application/vnd.ms-excel");
+        EXCEL("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
         /*
             正则表达式
