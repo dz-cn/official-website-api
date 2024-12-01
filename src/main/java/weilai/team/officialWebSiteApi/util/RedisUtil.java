@@ -310,11 +310,12 @@ public class RedisUtil {
      * @return
      */
     public int getMessageCount(String stringName){
-        // 从Redis中获取未读消息数量
+        // 从Redis中获取消息数量
         String countStr = redis.opsForValue().get(stringName);
         // 将获取的字符串转换为整数，如果为 null 则返回 0
         return countStr != null ? Integer.parseInt(countStr) : 0;
     }
+
 
 
 }

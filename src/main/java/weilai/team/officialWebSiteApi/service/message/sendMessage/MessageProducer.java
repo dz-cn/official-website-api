@@ -59,7 +59,7 @@ public class MessageProducer {
         message.setCreatedAt(new Date());
         //插入mysql数据库
         int n=messageMapper.insert(message);
-        MessageVO messageVO =new MessageVO(message,userUtil.getUserInfo(request).getUsername(), postMapper.selectPostTitle(message.getPostId()),userUtil.getUserInfo(request).getHeadPortrait());
+        MessageVO messageVO =new MessageVO(message,userUtil.getUserInfo(request).getName(), postMapper.selectPostTitle(message.getPostId()),userUtil.getUserInfo(request).getHeadPortrait());
         //存入redis中
         String ZSetName ="";
         String stringName1="";
@@ -106,7 +106,7 @@ public class MessageProducer {
     public void sendToAll(PostNoticeDto postNoticeDto,HttpServletRequest request){
         //将数据插入mysql中
         messageUserNoticeMapper.insertAllUserNotice(postNoticeDto.getNoticeId());
-        MessageNoticeDTO messageNoticeDTO =new MessageNoticeDTO(postNoticeDto, userUtil.getUserInfo(request).getUsername(),userUtil.getUserInfo(request).getHeadPortrait());
+        MessageNoticeDTO messageNoticeDTO =new MessageNoticeDTO(postNoticeDto, userUtil.getUserInfo(request).getName(),userUtil.getUserInfo(request).getHeadPortrait());
         //将数据存入redis中
         String ZSetName=REDIS_ALL_NOTICE;
         String stringName=REDIS_NOTICE_COUNT;

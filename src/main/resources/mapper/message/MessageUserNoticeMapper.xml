@@ -30,7 +30,7 @@
             p.post_time AS createAt,
             p.user_id AS senderId,
             u.head_portrait AS headPortrait,
-            u.username AS username,
+            u.name AS username,
             m.status AS status
         FROM
             post p
@@ -53,7 +53,7 @@
             p.post_time AS createAt,
             p.user_id AS senderId,
             u.head_portrait AS headPortrait,
-            u.username AS username,
+            u.name AS username,
             m.status AS status
         FROM
             post p
