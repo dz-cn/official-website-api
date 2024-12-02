@@ -5,6 +5,7 @@ import org.springframework.data.repository.query.Param;
 import weilai.team.officialWebSiteApi.entity.message.DO.MessageUserNotice;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
+import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
 
 import java.util.Date;
 import java.util.List;
@@ -65,6 +66,13 @@ public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
      * @param noticeId 接收者用户ID
      */
     void deleteNotice(@Param("noticeId")Long noticeId);
+
+    /**
+     * 分页获取公告，不含个人信息
+     * @param pageInfo
+     * @return
+     */
+    List<PostNoticeDto> selectPostNoticeDtoByPageInfo(Page<PostNoticeDto> pageInfo);
 }
 
 

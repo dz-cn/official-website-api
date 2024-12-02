@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.entity.message.VO;
 
 import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
+import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -18,8 +19,6 @@ public class MessageNoticeVO implements Serializable {
 
     private Date createAt;
 
-    private List<String> noticeUrls;
-
     private Long senderId;
 
     private  String username;
@@ -29,7 +28,6 @@ public class MessageNoticeVO implements Serializable {
     private Integer status;
 
     public MessageNoticeVO(MessageNoticeDTO messageNoticeDTO, Integer status){
-        this.noticeUrls= messageNoticeDTO.getNoticeUrls();
         this.content= messageNoticeDTO.getContent();
         this.senderId= messageNoticeDTO.getSenderId();
         this.noticeId= messageNoticeDTO.getNoticeId();
@@ -37,6 +35,17 @@ public class MessageNoticeVO implements Serializable {
         this.createAt= messageNoticeDTO.getCreateAt();
         this.headPortrait=messageNoticeDTO.getHeadPortrait();
         this.username= messageNoticeDTO.getUsername();
+        this.status=status;
+    }
+
+    public MessageNoticeVO(PostNoticeDto postNoticeDto, String username, String headPortrait, int status){
+        this.content= postNoticeDto.getContent();
+        this.senderId= postNoticeDto.getUserId();
+        this.noticeId= postNoticeDto.getNoticeId();
+        this.title= postNoticeDto.getTitle();
+        this.createAt= postNoticeDto.getCreateAt();
+        this.headPortrait=headPortrait;
+        this.username= username;
         this.status=status;
     }
 

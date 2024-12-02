@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.entity.message.VO;
 
 import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessagePostDTO;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -49,6 +50,9 @@ public class MessageVO implements Serializable {
      */
     private Date createdAt;
 
+    /**
+     * 信息类型
+     */
     private Integer messageType;
 
     public MessageVO(Message message, String username, String postTitle,String headPortrait){
@@ -75,5 +79,17 @@ public class MessageVO implements Serializable {
         this.content = content;
         this.createdAt = createdAt;
         this.messageType = messageType;
+    }
+
+    public MessageVO(MessagePostDTO messagePostDTO,String username,String headPortrait){
+        this.headPortrait=headPortrait;
+        this.username=username;
+        this.messageType=messagePostDTO.getMessageType();
+        this.content=messagePostDTO.getContent();
+        this.createdAt=messagePostDTO.getCreatedAt();
+        this.postTitle= messagePostDTO.getPostTitle();
+        this.postId= messagePostDTO.getPostId();
+        this.messageId=messagePostDTO.getMessageId();
+        this.senderId=messagePostDTO.getSenderId();
     }
 }

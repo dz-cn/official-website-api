@@ -21,4 +21,16 @@ public class PostNoticeDto {
 
     private List<String> noticeUrls;
 
+
+
+    public PostNoticeDto() {
+    }
+
+    public PostNoticeDto(Long noticeId, String title, String content, Long userId, Date createAt) {
+        this.noticeId = noticeId;
+        this.title = title;
+        this.content = content;
+        this.userId = userId;
+        this.createAt = createAt;
+    }
 }
