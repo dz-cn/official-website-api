@@ -1,11 +1,9 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
-import com.oracle.deploy.update.UpdateInfo;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitUserVO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
