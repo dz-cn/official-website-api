@@ -14,14 +14,18 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 public interface CommunityTagService extends IService<CommunityTag> {
     /**
      * 热门标签展示
+     * @param type
      */
-    ResponseResult<?> findHotTagsByTagUses();
+    ResponseResult<?> findHotTagsByTagUses(Integer type);
     /**
      * 标签的使用统计
+     * @param type
      */
-    ResponseResult<?>  getTagUsageStatistics();
+    ResponseResult<?>  getTagUsageStatistics(Integer type);
     /**
      * 标签的云展示
      */
     ResponseResult<?> getAllTagNames();
+
+
 }

@@ -47,6 +47,11 @@ public class PostCommentAll implements Serializable {
     private Date commentTime;
 
     /**
+     * 点赞数量
+     */
+    private long likeCount;
+
+    /**
      * 是否删除,0:未删除,1:已删除
      */
     private Integer deleteFlag;

@@ -1,11 +1,11 @@
 package weilai.team.officialWebSiteApi.mapper.community;
 
-import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 import java.util.List;
+import java.util.Set;
 
 /**
 * @author Administrator
@@ -15,7 +15,7 @@ import java.util.List;
 */
 public interface CommunityTagPostRelationsMapper extends BaseMapper<CommunityTagPostRelations> {
     //@Mapper
-    void addPostTag(@Param("postId") Long postId,@Param("tid") Long tid);
+    void addPostTag(@Param("postId") Long postId, @Param("tid") Long tid, int type);
 
     /**
      * 根据传入的帖子id和标签id删除对应的标签关系
@@ -34,15 +34,20 @@ public interface CommunityTagPostRelationsMapper extends BaseMapper<CommunityTag
     /**
      * 根据tid获取到对应的postid
      * @param tid 标签ID
+     * @param type
      * @return 对应的postid集合
      */
-    List<Long> findPostIdByTid(@Param("tid") Long tid);
+    List<Long> findPostIdByTid(@Param("tid") Long tid, @Param("type")Integer type);
     /**
      * 查询这篇文章的标签数目
      */
     int selectCountByPostId(@Param("postId")Long postId);
 
     void deleteByTid(@Param("tid")Long tid);
+
+    Set<Long> selectTagsIdByType(@Param("type")Integer type);
+
+    int selectCountByTagId(@Param("tagId") Long tagId);
 }
 
 

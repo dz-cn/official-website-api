@@ -86,10 +86,11 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     private PostTask pageTask;
     @Resource
     private MessageProducer messageProducer;
-    @Resource
-    private UserMapper userMapper;
+
     @Resource
     private RedisTemplate<String,Object> redisTemplate;
+    @Resource
+    private UserMapper userMapper;
 
 
     /**
@@ -107,6 +108,10 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         if(postDto.getType()!=1&&postDto.getType()!=2&&postDto.getType()!=3&&postDto.getType()!=4){
             return ResponseResult.TYPE_NOT_EXIST;
+        }
+      String key=  Values.USER_POST_PREFIX + userInfo.getId();
+        if (redisUtil.isExist(key)) {
+           redisUtil.deleteRedis(key);
         }
         Post post = new Post();
         if(postDto.getPostAbstract() == null||postDto.getPostAbstract().length()==0) {
@@ -236,11 +241,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             postVo.setViewCount(postVo.getViewCount() + 1);
             redisUtil.setRedisObject(Values.KEY_POST_VO + id, postVo);
         }
-        //添加用户信息
-        Long userId = postVo.getUserId();
-        //获取发布帖子de用户信息
-        User user = userMapper.selectById(userId);
         //添加用户头像和昵称
+        User user = userMapper.selectById(postVo.getUserId());
         postVo.setHeadPortrait(user.getHeadPortrait());
         postVo.setName(user.getName());
         //储存到set中方便进行定时任务
