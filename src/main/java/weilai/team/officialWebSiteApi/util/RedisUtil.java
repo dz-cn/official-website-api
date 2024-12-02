@@ -1,11 +1,13 @@
 package weilai.team.officialWebSiteApi.util;
 
+import com.alibaba.excel.util.BooleanUtils;
 import com.alibaba.fastjson2.JSON;
 import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
@@ -258,6 +260,38 @@ public class RedisUtil {
 
         return null;  // 如果数据为空，返回 null
     }
+    /**
+     * 判断是否点赞
+     *
+     * @param id
+     * @param request
+     * @return
+     */
+    public Boolean isLike(Long id, HttpServletRequest request) {
+        //获取用户信息
+        User userInfo = userUtil.getUserInfo(request);
+        //判断用户是否点过赞
+        Boolean isLike = redis.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
+        return BooleanUtils.isTrue(isLike);
+    }
+    /**
+     *  添加点赞
+     */
+
+    public void addLike(String key,String userIdStr){
+        SetOperations<String, String> set = redis.opsForSet();
+        //判断用户是否点过赞
+        set.add(key, userIdStr);
+    }
 
 
+    /**
+     * 删除点赞
+     * @param userIdStr
+     * @param key
+     */
+    public void removeLike(String key, String userIdStr) {
+        SetOperations<String, String> set = redis.opsForSet();
+        set.remove(key, userIdStr);
+    }
 }
