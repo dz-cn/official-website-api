@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.annotation.Resource;
-import java.io.ObjectStreamException;
 import java.util.*;
 
 /**
@@ -32,17 +31,19 @@ public class CommunityTagServiceImpl extends ServiceImpl<CommunityTagMapper, Com
     /**
      * 热门标签展示
      * @return 热门标签
+     * @param type
      */
     @Override
-    public ResponseResult<?> findHotTagsByTagUses() {
-        List<String>HotTags=communityTagMapper.findHotTagsByTagUses();
+    public ResponseResult<?> findHotTagsByTagUses(Integer type) {
+        List<String>HotTags=communityTagMapper.findHotTagsByTagUses(type);
         return ResponseResult.HOT_SUCCESS.put(HotTags);
     }
     /**
      * 标签的使用统计
+     * @param type
      */
     @Override
-    public ResponseResult<List<Map<String, Integer>>> getTagUsageStatistics() {
+    public ResponseResult<List<Map<String, Integer>>> getTagUsageStatistics(Integer type) {
         List<Map<String, Integer>> resultList = communityTagMapper.getTagUsage();
         // 封装响应结果，假设ResponseResult的put方法返回ResponseResult对象本身
         return ResponseResult.USAGE_STATISTICS.put(resultList);
@@ -78,6 +79,8 @@ public class CommunityTagServiceImpl extends ServiceImpl<CommunityTagMapper, Com
             return ResponseResult.ERROR.put(e.getMessage());
         }
     }
+
+
 }
 
 

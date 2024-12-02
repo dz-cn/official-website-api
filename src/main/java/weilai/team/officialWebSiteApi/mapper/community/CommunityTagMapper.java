@@ -1,11 +1,9 @@
 package weilai.team.officialWebSiteApi.mapper.community;
 
 import org.apache.ibatis.annotations.MapKey;
-import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTag;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import java.util.List;
 import java.util.Map;
@@ -44,14 +42,16 @@ public interface CommunityTagMapper extends BaseMapper<CommunityTag> {
     /**
      * 热门标签展示
      * @return 热门标签的一个集合
+     * @param type
      */
-    List<String> findHotTagsByTagUses();
+    List<String> findHotTagsByTagUses(Integer type);
 
     /**
      * 查找推荐标签
      * @return 推荐标签的集合
+     * @param type
      */
-    List<String> findRecommend();
+    List<String> findRecommend(Integer type);
     /**
      * 标签的使用统计
      */
@@ -77,6 +77,8 @@ public interface CommunityTagMapper extends BaseMapper<CommunityTag> {
     List<String> getTagNamesFuzzyMatching(@Param("str")String str);
 
     void updateUsesByTid(@Param("tid")Long tid);
+
+    String findTagNameById(@Param("tagId") Long tagId);
 }
 
 

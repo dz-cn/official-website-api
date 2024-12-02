@@ -57,11 +57,11 @@ public class tagController {
      * @return  推荐的标签
      */
     @GetMapping("/recommend")
-    public ResponseResult<?> recommend(HttpServletRequest request){
+    public ResponseResult<?> recommend(Integer type,HttpServletRequest request){
         User userInfo =userUtil.getUserInfo(request);
         if (userInfo!=null) {
             Long uid = userInfo.getId();
-            return  communityTagPostRelationsService.recommendByUserId(uid);
+            return  communityTagPostRelationsService.recommendByUserId(type,uid);
         }else{
             return ResponseResult.Unauthorized;
         }
@@ -73,15 +73,15 @@ public class tagController {
      * @return 热门标签
      */
     @GetMapping("/hotTags")
-    public ResponseResult<?> findHotTagsByTagUses(){
-        return communityTagService.findHotTagsByTagUses();
+    public ResponseResult<?> findHotTagsByTagUses(Integer type){
+        return communityTagService.findHotTagsByTagUses(type);
     }
     /**
      * 标签的使用统计
      */
-    @GetMapping("/UsageStatistics")
-    public ResponseResult<?>UsageStatistics(){
-        return communityTagService. getTagUsageStatistics();
+    @GetMapping("/UsageStatistics1")
+    public ResponseResult<?>UsageStatistics1(Integer type){
+        return communityTagService. getTagUsageStatistics(type);
     }
 
     /**
@@ -98,8 +98,8 @@ public class tagController {
      * @return 使用该标签名称的所有帖子
      */
     @GetMapping("/relativePost")
-    public ResponseResult<?>findPostByTagName(TagPageDto pageDto, HttpServletRequest request){
-        return communityTagPostRelationsService.findPostByTagName(pageDto,request);
+    public ResponseResult<?>findPostByTagName(TagPageDto pageDto,Integer type, HttpServletRequest request){
+        return communityTagPostRelationsService.findPostByTagName(pageDto,type,request);
     }
 
     /**
@@ -110,5 +110,13 @@ public class tagController {
     @GetMapping("/LabelFiltering")
     public ResponseResult<?>LabelFiltering(String str){
         return communityTagPostRelationsService.labelFiltering(str);
+    }
+
+    /**
+     * 标签的使用统计
+     */
+    @GetMapping("/UsageStatistics")
+    public ResponseResult<?>UsageStatistics(Integer type,Integer pageNum, Integer pageSize){
+        return communityTagPostRelationsService. gettagUsageStatistics(type,pageNum,pageSize);
     }
 }

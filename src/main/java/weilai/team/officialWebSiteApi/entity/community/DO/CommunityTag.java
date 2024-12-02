@@ -24,8 +24,7 @@ public class CommunityTag implements Serializable {
     private String tagName;
     @ApiModelProperty("标签的使用次数,默认为0")
     private Integer tagUses;
-    @ApiModelProperty("是否删除")
-    private Integer isDeleted;
+
 
     private static final long serialVersionUID = 1L;
 }

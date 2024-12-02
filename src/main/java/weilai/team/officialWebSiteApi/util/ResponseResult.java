@@ -5,6 +5,7 @@ import lombok.Getter;
 @Getter
 public class ResponseResult<T>{
 
+
     private final Integer code; //状态码
 
     private final String message;  //信息
@@ -99,6 +100,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?>PARAM_ERROR =new ResponseResult<>(50010,"传入的参数无效或不符合预期","");
     public static final ResponseResult<?>RECOMMEND_SUCCESS =new ResponseResult<>(50011,"标签推荐成功","");
     public static final ResponseResult<?> HOT_SUCCESS = new ResponseResult<>(50012,"热门标签展示成功","");
+    public static ResponseResult<?> UseNotFound=new ResponseResult<>(50021,"未找到类型的使用标签的信息","");
     public static final ResponseResult<?> USAGE_STATISTICS = new ResponseResult<>(50013,"标签使用次数统计","");
     public static final ResponseResult<?> GET_ALL_TAG_NAMES = new ResponseResult<>(50014,"获得所有标签","");
     public static final ResponseResult<?> ERROR = new ResponseResult<>(50015,"标签获取失败","");

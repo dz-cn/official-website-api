@@ -24,5 +24,7 @@ public class CommunityTagPostRelations implements Serializable {
     private Long tagId;
     @ApiModelProperty("帖子id")
     private Long postId;
+    @ApiModelProperty("添加文章的标签类型")
+    private Integer type;
     private static final long serialVersionUID = 1L;
 }
