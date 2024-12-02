@@ -22,4 +22,11 @@
         where user_id = #{userId,jdbcType=NUMERIC}
     </select>
 
+    <delete id="deleteByUserIdAndAuthority">
+        delete
+        from user_permission
+        where user_id = #{userId,jdbcType=NUMERIC}
+          AND authority = #{authority,jdbcType=VARCHAR}
+    </delete>
+
 </mapper>

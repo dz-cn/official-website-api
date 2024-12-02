@@ -24,4 +24,12 @@ public interface UserManagerService {
      * @return 响应结果
      */
     ResponseResult<?> setUserAuthorities(Long userId, Integer authority);
+
+    /**
+     * 删除用户权限
+     * @param userId 用户id
+     * @param authority 权限
+     * @return 响应结果
+     */
+    ResponseResult<?> deleteUserAuthorities(Long userId, Integer authority);
 }

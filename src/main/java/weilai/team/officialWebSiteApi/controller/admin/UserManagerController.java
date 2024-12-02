@@ -35,4 +35,10 @@ public class UserManagerController {
         return userManagerService.setUserAuthorities(userId,authority);
     }
 
+    @PutMapping("/deleteUserAuthorities/{userId}/{authority}")
+    @ApiOperation("删除用户的权限")
+    public ResponseResult<?> deleteUserAuthorities(@PathVariable Long userId, @PathVariable Integer authority){
+        return userManagerService.deleteUserAuthorities(userId,authority);
+    }
+
 }

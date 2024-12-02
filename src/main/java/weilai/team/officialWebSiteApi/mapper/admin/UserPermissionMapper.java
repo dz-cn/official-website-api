@@ -21,6 +21,15 @@ public interface UserPermissionMapper extends BaseMapper<UserPermission> {
      * @return 权限列表
      */
     List<String> getAuthorityByUserId(@Param("userId") Long userId);
+
+
+    /**
+     * 根据用户id和权限名删除权限
+     * @param userId 用户id
+     * @param authority 权限名
+     * @return 影响行数
+     */
+    int deleteByUserIdAndAuthority(@Param("userId") Long userId, @Param("authority") String authority);
 }
 
 

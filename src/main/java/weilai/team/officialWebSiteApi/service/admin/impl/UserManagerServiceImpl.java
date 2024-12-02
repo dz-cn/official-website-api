@@ -70,6 +70,34 @@ public class UserManagerServiceImpl implements UserManagerService {
         userPermission.setAuthority(authorityStr);
         int insert = userPermissionMapper.insert(userPermission);
 
-        return insert <= 0 ? ResponseResult.ERROR:ResponseResult.OK;
+        return insert <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> deleteUserAuthorities(Long userId, Integer authority) {
+        //判断用户是否存在
+        User user = userMapper.selectById(userId);
+        if(user == null){
+            return ResponseResult.USER_NOT_FOUND;
+        }
+
+        //解析权限
+        String authorityStr = null;
+        switch (authority){
+            case 1: authorityStr = "community";break;
+            case 2: authorityStr = "admin";break;
+            case 3: authorityStr = "community_admin";break;
+            case 4: authorityStr = "recruit";break;
+            case 5: authorityStr = "admin_plus";break;
+        }
+
+        //判断权限是否存在
+        if(authorityStr == null){
+            return ResponseResult.USER_AUTHORITY_ERROR;
+        }
+
+        int i = userPermissionMapper.deleteByUserIdAndAuthority(userId, authorityStr);
+
+        return i <= 0 ? ResponseResult.USER_AUTHORITY_ERROR : ResponseResult.OK;
     }
 }
