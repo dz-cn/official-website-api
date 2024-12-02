@@ -98,57 +98,50 @@
     </select>
 
     <select id="getUserPostAllInfo" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO">
-        select
-            (
-                select count(*)
+        select (select count(*)
                 from post
                          right join like_record lr on post.id = lr.post_id and lr.delete_flag = 0
-                where post.user_id = #{userId} and post.delete_flag = 0
-            ) as allLikeCount,
+                where post.user_id = #{userId}
+                  and post.delete_flag = 0) as allLikeCount,
 
-            (
-                select count(*)
+               (select count(*)
                 from post
-                where user_id = #{userId} and delete_flag = 0
-            ) as allPostCount,
+                where user_id = #{userId}
+                  and delete_flag = 0)      as allPostCount,
 
-            (
-                select count(*)
+               (select count(*)
                 from post
                          right join user_collect on post.id = user_collect.collect_post and user_collect.delete_flag = 0
                 where post.user_id = #{userId}
-                  and post.delete_flag = 0
-            ) as allCollectCount,
+                  and post.delete_flag = 0) as allCollectCount,
 
-            (
-                select count(*)
+               (select count(*)
                 from post
-                         right join post_comment_one on post.id = post_comment_one.post_id and post_comment_one.delete_flag = 0
-                where post.user_id = #{userId} and post.delete_flag = 0
-            )
-                +
-            (
-                select count(*)
+                         right join post_comment_one
+                                    on post.id = post_comment_one.post_id and post_comment_one.delete_flag = 0
+                where post.user_id = #{userId}
+                  and post.delete_flag = 0)
+                   +
+               (select count(*)
                 from post_comment_all
-                where comment_id in (
-                    select post_comment_one.id
-                    from post
-                             right join post_comment_one on post.id = post_comment_one.post_id
-                    where user_id = #{userId} )
-                  and delete_flag = 0
-            ) as allCommentCount
+                where comment_id in (select post_comment_one.id
+                                     from post
+                                              right join post_comment_one on post.id = post_comment_one.post_id
+                                     where user_id = #{userId})
+                  and delete_flag = 0)      as allCommentCount
     </select>
 
     <select id="geUserCollect" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO">
-        select user_collect.id as id,
-               post.view_count as viewCount,
-               post.post_time as putTime,
-               post.title as title,
-               post.post_abstract as postAbstract,
+        select user_collect.id                                                                      as id,
+               post.view_count                                                                      as viewCount,
+               post.post_time                                                                       as putTime,
+               post.title                                                                           as title,
+               post.post_abstract                                                                   as postAbstract,
 
                (select count(*)
                 from like_record
-                where post.id = like_record.post_id and like_record.delete_flag = 0)                as postLikeCount,
+                where post.id = like_record.post_id
+                  and like_record.delete_flag = 0)                                                  as postLikeCount,
 
 
                ifnull((select oneCount + towCount
@@ -172,15 +165,46 @@
                (select count(*) from user_collect where collect_post = post.id and delete_flag = 0) as collectCount
         from user_collect
                  left join post on user_collect.collect_post = post.id
-        where user_collect.user_id = #{userId} and user_collect.delete_flag = 0
+        where user_collect.user_id = #{userId}
+          and user_collect.delete_flag = 0
         order by post_time desc
     </select>
 
     <select id="searchUserLike" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.SearchUserVO">
-        select id as userId, name, head_portrait as headPortrait,user_destination as userDestination,
-               (select count(*) from post where user_id = user.id and post.delete_flag = 0) as postCount,
-               ifnull((select sum(view_count) from post where user_id = user.id and delete_flag = 0),0) as viewCount
+        select id                                                                                        as userId,
+               name,
+               head_portrait                                                                             as headPortrait,
+               user_destination                                                                          as userDestination,
+               (select count(*) from post where user_id = user.id and post.delete_flag = 0)              as postCount,
+               ifnull((select sum(view_count) from post where user_id = user.id and delete_flag = 0), 0) as viewCount
         from user
-        where (name like #{content} or user_destination like #{content}) and user.delete_flag = 0
+        where (name like #{content} or user_destination like #{content})
+          and user.delete_flag = 0
+    </select>
+
+    <select id="getUserList" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserListVO">
+        select user.id, username, name, sex, group_concat(authority separator ',') as authority
+        from user
+                 left join user_permission on user.id = user_permission.user_id
+        where delete_flag = 0
+        group by user.id
+    </select>
+
+    <select id="getTeamAble" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO">
+        select
+            grade,
+            group_concat(`group` separator ',') as `group`,
+            count(*) as count
+        from user where delete_flag = 0 group by grade order by grade
+    </select>
+
+    <select id="getUserCount" resultType="long">
+        select count(*) as userCount from user where delete_flag = 0
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from user
     </select>
 </mapper>

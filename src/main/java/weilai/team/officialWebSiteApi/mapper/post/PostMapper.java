@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.mapper.post;
+import java.util.Collection;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -98,6 +99,13 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param postId
      */
     int selectTypeByPostId(Long postId);
+
+    /**
+     * 根据用户id删除用户对应的贴子
+     * @param userIdList 用户id
+     * @return 删除的数量
+     */
+    int deleteByUserIdIn(@Param("userIdList") Collection<Long> userIdList);
 }
 
 

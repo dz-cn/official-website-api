@@ -51,6 +51,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除失败","");
     public static final ResponseResult<?> USER_UPDATE_COURSE_FILE = new ResponseResult<>(6005,"很遗憾，修改失败","");
     public static final ResponseResult<?> USER_NOT_FOUND = new ResponseResult<>(6006,"用户不存在","");
+    public static final ResponseResult<?> USER_AUTHORITY_ERROR = new ResponseResult<>(6007,"权限不存在","");
 
     /*
       帖子状态码
