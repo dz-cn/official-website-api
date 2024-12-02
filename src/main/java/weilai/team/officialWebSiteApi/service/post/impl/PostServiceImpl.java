@@ -173,6 +173,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             post.setDeleteFlag(1);
             //保存到数据库
             row = postMapper.updateById(post);
+            if(row>0){
+                redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
+            }
         }
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
@@ -256,6 +259,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Post post = new Post();
         //将postDto中的属性复制到post中
         BeanUtils.copyProperties(postDto, post);
+        redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
         return postMapper.updateById(post) > 0 ? ResponseResult.UPDATE_SUCCESS : ResponseResult.UPDATE_FAIL;
     }
     /**
@@ -383,10 +387,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (post == null) {
             return ResponseResult.POST_ID_ISNULL;
         }
-        //判断是否为帖子的发布者 如果不是发布者则给写帖人发送消息
+        //判断是否为帖子的发布者 如果不是则无法删除
         if (!post.getUserId().equals(userInfo.getId()) ) {
-            Message message = new Message(userInfo.getId(), post.getUserId(), id,4, "管理员删除了您发布的博文");
-            messageProducer.sendToUser(message,request);
+         return ResponseResult.POST_DELETE_FAIL;
         }
         //2.删除帖子对应的标签
         communityTagPostRelationsService.deleteByPostId(id);
