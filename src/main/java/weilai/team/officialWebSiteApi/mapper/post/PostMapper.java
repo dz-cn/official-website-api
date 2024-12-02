@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
@@ -83,6 +84,11 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     List<PagePostVo> selectPostByConditions(Page<PagePostVo> page, Integer type, String condition, Date startTime, Date endTime);
+   @Select("select view_count from post where id=#{id}")
+    int selectViewCountById(Long id);
+
+   @Update("update post set view_count=view_count+1 where id=#{id}")
+    void incrementViewCountById(Long id);
 }
 
 
