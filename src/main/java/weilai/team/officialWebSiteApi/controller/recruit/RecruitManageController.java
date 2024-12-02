@@ -1,7 +1,11 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
+import com.oracle.deploy.update.UpdateInfo;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitUserVO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
@@ -13,7 +17,7 @@ import javax.servlet.http.HttpServletResponse;
  */
 @RestController
 @RequestMapping("/recruit/manage")
-@Api(tags = "招新管理", description = "")
+@Api(tags = "招新管理", description = " ")
 public class RecruitManageController {
 
     /*
@@ -33,7 +37,7 @@ public class RecruitManageController {
     @ApiOperation("修改招新报名人员的状态")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "ids", value = "招新报名人员id,可以多个", dataType = "Integer", required = true, allowMultiple = true),
-            @ApiImplicitParam(name = "interviewStatus", value = "招新报名人员状态,1报名失败3面试通过4待二面5淘汰", dataType = "Integer", required = true)
+            @ApiImplicitParam(name = "interviewStatus", value = "招新报名人员状态,0待安排1报名失败2待面试3面试通过4待二面5淘汰6待反馈", dataType = "Integer", required = true)
     })
     public ResponseResult<?> updateRecruitUserStatus(@RequestParam Integer[] ids, @RequestParam Integer interviewStatus) {
         return recruitManageService.updateRecruitUserStatus(ids, interviewStatus);
@@ -41,8 +45,38 @@ public class RecruitManageController {
 
 
     @GetMapping("/resultExport")
-    @ApiOperation("导出录取的结果（暂未设置条件）")
+    @ApiOperation("导出全部的录取结果")
     public ResponseResult<?> resultExport(HttpServletResponse response) {
         return recruitManageService.resultExport(response);
     }
+
+    @GetMapping("/getResume/{id}")
+    @ApiOperation("获取某人的简历")
+    public ResponseResult<?> getResume(@PathVariable String id){
+        return recruitManageService.getResume(id);
+    }
+
+
+    @GetMapping("/listAllGrade")
+    @ApiOperation("获取所有的年级")
+    public ResponseResult<?> listAllGrade(PageDTO pageDTO){
+        return recruitManageService.listAllGrade(pageDTO);
+    }
+
+
+    @PutMapping("/updateInfo")
+    @ApiOperation("修改招新报名人员信息")
+    public ResponseResult<?> updateInfo(UpdateInfoDTO updateInfoDTO){
+        return recruitManageService.updateInfo(updateInfoDTO);
+    }
+
+    @DeleteMapping("/deleteRecruitUser")
+    @ApiOperation("删除候选人(软删除)")
+    public ResponseResult<?> deleteRecruitUser(@RequestParam@ApiParam("候选人人的id") Integer id){
+        return recruitManageService.deleteRecruitUser(id);
+    }
+
+
+
+
 }
