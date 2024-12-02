@@ -18,15 +18,6 @@ create table community_tag_post_relations
         unique (tag_id, post_id)
 );
 
-create table like_record
-(
-    id          bigint auto_increment comment '主键'
-        primary key,
-    user_id     bigint            null comment '用户id',
-    post_id     bigint            null comment '帖子id',
-    delete_flag tinyint default 0 null comment '删除标记'
-);
-
 create table message
 (
     message_id   bigint auto_increment comment '消息ID'
@@ -113,16 +104,6 @@ create table post_comment_photo
 )
     comment '评论的图片';
 
-create table post_images
-(
-    id          bigint auto_increment comment '主键自增'
-        primary key,
-    post_id     bigint            null comment '贴子id',
-    image_url   varchar(150)      null comment '图片url',
-    delete_flag tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
-)
-    comment '贴子的图片路径';
-
 create table recruit_class
 (
     id          bigint auto_increment comment 'ID，主键自增'
@@ -136,7 +117,8 @@ create table recruit_class
 
 create table recruit_grade
 (
-    id          int auto_increment comment 'id'
+    id          int auto_increment comment 'id
+'
         primary key,
     grade       varchar(255)                        not null comment '年级',
     create_time timestamp default CURRENT_TIMESTAMP null comment '时间，按照时间进行排序'
