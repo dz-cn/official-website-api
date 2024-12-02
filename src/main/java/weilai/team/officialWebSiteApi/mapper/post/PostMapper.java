@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
@@ -54,10 +55,12 @@ public interface PostMapper extends BaseMapper<Post> {
 
     /**
      * 根据用户id查询用户曾发过的帖子id
+     *
+     * @param type
      * @param uid
      * @return
      */
-    List<Long> selectPostIdsByUid(@Param("uid") Long uid);
+    List<Long> selectPostIdsByUid(@Param("type") Integer type, @Param("uid") Long uid);
 
     /**
      * 根据帖子id查询帖子标题
@@ -83,6 +86,18 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     List<PagePostVo> selectPostByConditions(Page<PagePostVo> page, Integer type, String condition, Date startTime, Date endTime);
+   @Select("select view_count from post where id=#{id}")
+    int selectViewCountById(Long id);
+
+   @Update("update post set view_count=view_count+1 where id=#{id}")
+    void incrementViewCountById(Long id);
+
+    /**
+     * 根据帖子的id查类型
+     * @return
+     * @param postId
+     */
+    int selectTypeByPostId(Long postId);
 }
 
 

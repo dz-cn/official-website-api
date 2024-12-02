@@ -1,5 +1,7 @@
 package weilai.team.officialWebSiteApi.service.recruit;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletResponse;
@@ -32,4 +34,31 @@ public interface RecruitManageService {
      * @return 返回excel
      */
     ResponseResult<?> resultExport(HttpServletResponse response);
+
+    /**
+     * 获取简历
+     * @param id 用户的id
+     * @return 返回的是一个pdf文件的url地址
+     */
+    ResponseResult<?> getResume(String id);
+
+    /**
+     * 获取所有的年级
+     * @return 返回年级
+     */
+    ResponseResult<?> listAllGrade(PageDTO pageDTO);
+
+    /**
+     * 修改报名用户的信息
+     * @param updateInfoDTO 报名的表单
+     * @return  返回信息
+     */
+    ResponseResult<?> updateInfo(UpdateInfoDTO updateInfoDTO);
+
+    /**
+     * 删除报名用户
+     * @param id 报名用户的id
+     * @return 返回信息
+     */
+    ResponseResult<?> deleteRecruitUser(Integer id);
 }

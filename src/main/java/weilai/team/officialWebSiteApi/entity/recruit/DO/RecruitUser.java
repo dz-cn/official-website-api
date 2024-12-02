@@ -10,6 +10,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.hibernate.validator.constraints.Length;
+
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 /**
 * 报名的用户
@@ -88,5 +92,53 @@ public class RecruitUser implements Serializable {
     */
     @ApiModelProperty("报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰")
     private Integer interviewStatus;
+
+
+
+
+    @NotNull(message="[面试官1,和面试官的id关联]不能为空")
+    @ApiModelProperty("面试官1,和面试官的id关联")
+    private Long firstHr;
+    /**
+     * 面试官2，和面试官的id关联
+     */
+    @NotNull(message="[面试官2，和面试官的id关联]不能为空")
+    @ApiModelProperty("面试官2，和面试官的id关联")
+    private Long secondHr;
+    /**
+     * 面试官3，和面试官的id关联
+     */
+    @NotNull(message="[面试官3，和面试官的id关联]不能为空")
+    @ApiModelProperty("面试官3，和面试官的id关联")
+    private Long thirdHr;
+    /**
+     * 面试的时间
+     */
+    @ApiModelProperty("面试的时间")
+    private String interviewTime;
+    /**
+     * 面试的地点
+     */
+    @Size(max= 30,message="编码长度不能超过30")
+    @ApiModelProperty("面试的地点")
+    @Length(max= 30,message="编码长度不能超过30")
+    private String place;
+
+    /**
+     * 500字以内的面评
+     */
+    @Size(max= 500,message="编码长度不能超过500")
+    @ApiModelProperty("500字以内的面评")
+    @Length(max= 500,message="编码长度不能超过500")
+    private String firstComment;
+
+
+    @Size(max= 500,message="编码长度不能超过500")
+    @ApiModelProperty("500字以内的面评")
+    @Length(max= 500,message="编码长度不能超过500")
+    private String secondComment;
+
+
+
 
 }

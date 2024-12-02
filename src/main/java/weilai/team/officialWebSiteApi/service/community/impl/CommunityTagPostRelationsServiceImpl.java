@@ -4,11 +4,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTag;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
 import weilai.team.officialWebSiteApi.entity.community.DTO.TagPageDto;
-import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageDto;
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
@@ -18,7 +16,6 @@ import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelations
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -52,6 +49,7 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
      */
     @Override
     public ResponseResult<?> addTagById(Long postId, String[] tagNames) {
+        int type=postMapper.selectTypeByPostId(postId);
         List<CommunityTag> communityTags = new ArrayList<>();
         try {
             // 记录输入参数
@@ -69,8 +67,8 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
                         communityTag.setTagName(tagName);
                         communityTag.setTagUses(1);
                         communityTagMapper.insert(communityTag);
-                        // ORM框架会自动更新communityTag的ID
-                        // 如果需要验证，可以打印出communityTag的ID
+
+                        // 打印出communityTag的ID
                         logger.info("New tag created with name: {}, ID: {}", tagName, communityTag.getTid()); // 确保getId()方法存在
                     } else {
                         //communityTag.setTagUses(communityTag.getTagUses()+1);
@@ -82,7 +80,7 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
 
                 // 然后，将标签与帖子关联起来
                 for (CommunityTag communityTag : communityTags) {
-                    communityTagPostRelationsMapper.addPostTag(postId, communityTag.getTid());
+                    communityTagPostRelationsMapper.addPostTag(postId, communityTag.getTid(),type);
                     logger.info("Tag with ID: {} associated with post ID: {}", communityTag.getTid(), postId);
                 }
 
@@ -121,7 +119,6 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             Integer tagUses=communityTag.getTagUses();
             // 根据传入的帖子id删除对应的标签关系
             communityTagPostRelationsMapper.deleteByPostIdAndTid(tid, postId);
-
             // 更新标签的使用次数（subByTid是减少标签使用次数的意思）
             if (tagUses>0){
                 tagUses=tagUses-1;
@@ -139,16 +136,18 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
     }
     /**
      * 根据用户使用过的标签进行推荐
+     *
+     * @param type 类型
      * @param  uid  当前登录的用户id
      * @return  推荐的标签
      */
     @Override
-    public ResponseResult<List<String>> recommendByUserId(Long uid) {
+    public ResponseResult<List<String>> recommendByUserId(Integer type, Long uid) {
         List<Long> collectedTagIds = new ArrayList<>();
         Set<String> tagNames = new LinkedHashSet<>();
-        List<String> hotTagNames = communityTagMapper.findRecommend(); // 假设这里不会返回null
+        List<String> hotTagNames = communityTagMapper.findRecommend(type); // 假设这里不会返回null
 
-        List<Long> postIds = postMapper.selectPostIdsByUid(uid);
+        List<Long> postIds = postMapper.selectPostIdsByUid(type,uid);
         if (postIds != null) {
             for (Long postId : postIds) {
                 logger.info("Start looking for the tag ID corresponding to the post ID {}", postId);
@@ -178,10 +177,11 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
     /**
      * 关联帖子列表
      * @param
+     * @param type
      * @return 使用该标签名称的所有帖子
      */
     @Override
-    public ResponseResult<?> findPostByTagName(TagPageDto pageDto, HttpServletRequest request) {
+    public ResponseResult<?> findPostByTagName(TagPageDto pageDto, Integer type, HttpServletRequest request) {
         String tagName = pageDto.getTagName();
         logger.info("Starting to find posts by tag name: {}", tagName);
         // 根据tagName获取对应的id
@@ -193,7 +193,7 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             return ResponseResult.FAIL_FIND_POST.put("No tag found with name: " + tagName);
         }
         // 根据tid获取到对应的postid
-        List<Long> postIds = communityTagPostRelationsMapper.findPostIdByTid(tid);
+        List<Long> postIds = communityTagPostRelationsMapper.findPostIdByTid(tid,type);
 
         // 检查postIds是否为空
         if (postIds == null || postIds.isEmpty()) {
@@ -235,7 +235,50 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
             return ResponseResult.LABILE_FILE.put(error);
         }
     }
-/**
+
+    @Override
+    public ResponseResult<?> gettagUsageStatistics(Integer type, Integer pageNum, Integer pageSize) {
+        Page<Map<String, Integer>> pageInfo = new Page<>(pageNum, pageSize);
+        // 注意：由于您没有使用pageInfo进行分页，这里可能需要调整以实际支持分页
+        Map<String, Integer> usageStatistics = new LinkedHashMap<>();
+        Set<Long> tagIds = communityTagPostRelationsMapper.selectTagsIdByType(type);
+
+        if (tagIds.isEmpty()) {
+            Map<String, Object> resultMap = new LinkedHashMap<>();
+            resultMap.put("pageInfo", new Page<>()); // 返回一个空的分页对象（或根据需要调整）
+            resultMap.put("UsageStatistics", usageStatistics);
+            return ResponseResult.UseNotFound.put(resultMap); // 假设这是处理未找到的逻辑
+        }
+
+        for (Long tagId : tagIds) {
+            String tagName = communityTagMapper.findTagNameById(tagId);
+            if (tagName != null) {
+                int count = communityTagPostRelationsMapper.selectCountByTagId(tagId);
+                usageStatistics.put(tagName, count);
+            } else {
+                logger.warn("TagName for tagId {} is null", tagId);
+            }
+        }
+
+        // 对usageStatistics按count降序排序
+        List<Map.Entry<String, Integer>> sortedEntries = new ArrayList<>(usageStatistics.entrySet());
+        sortedEntries.sort((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()));
+
+        // 创建新的LinkedHashMap以保持排序后的顺序
+        Map<String, Integer> sortedUsageStatistics = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> entry : sortedEntries) {
+            sortedUsageStatistics.put(entry.getKey(), entry.getValue());
+        }
+
+        // 封装数据
+        Map<String, Object> map = new LinkedHashMap<>();
+        // 注意：pageInfo当前是未使用的，如果您需要分页，请在这里处理分页逻辑
+        map.put("pageInfo", pageInfo); // 可能需要调整为实际的分页结果
+        map.put("UsageStatistics", sortedUsageStatistics);
+        return ResponseResult.USAGE_STATISTICS.put(map); // 假设这是处理成功响应的逻辑
+    }
+
+    /**
  * 根据帖子id删除对应的标签
  */
 public ResponseResult<?> deleteByPostId(Long postId) {
