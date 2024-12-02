@@ -17,11 +17,8 @@ public interface CommunityTagService extends IService<CommunityTag> {
      * @param type
      */
     ResponseResult<?> findHotTagsByTagUses(Integer type);
-    /**
-     * 标签的使用统计
-     * @param type
-     */
-    ResponseResult<?>  getTagUsageStatistics(Integer type);
+
+
     /**
      * 标签的云展示
      */

@@ -1,4 +1,6 @@
 package weilai.team.officialWebSiteApi.mapper.post;
+import org.apache.ibatis.annotations.Param;
+import java.util.Collection;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
@@ -64,6 +66,13 @@ public interface UserCollectMapper extends BaseMapper<UserCollect> {
      */
     @Select("select count(*) from user_collect where collect_post=#{id} and delete_flag=0")
     Integer selectCountByPostId(Long id);
+
+    /**
+     * 根据用户id删除用户所有的收藏
+     * @param userIdList 用户id列表
+     * @return 影响行数
+     */
+    int deleteByUserIdIn(@Param("userIdList") Collection<Long> userIdList);
 }
 
 

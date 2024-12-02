@@ -38,16 +38,6 @@ public class CommunityTagServiceImpl extends ServiceImpl<CommunityTagMapper, Com
         List<String>HotTags=communityTagMapper.findHotTagsByTagUses(type);
         return ResponseResult.HOT_SUCCESS.put(HotTags);
     }
-    /**
-     * 标签的使用统计
-     * @param type
-     */
-    @Override
-    public ResponseResult<List<Map<String, Integer>>> getTagUsageStatistics(Integer type) {
-        List<Map<String, Integer>> resultList = communityTagMapper.getTagUsage();
-        // 封装响应结果，假设ResponseResult的put方法返回ResponseResult对象本身
-        return ResponseResult.USAGE_STATISTICS.put(resultList);
-    }
 
     /**
      * 标签的云展示
