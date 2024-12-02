@@ -52,11 +52,7 @@ public interface CommunityTagMapper extends BaseMapper<CommunityTag> {
      * @param type
      */
     List<String> findRecommend(Integer type);
-    /**
-     * 标签的使用统计
-     */
-    @MapKey("")
-    List<Map<String, Integer>> getTagUsage();
+
 
     /**
      * 查询出所有的标签名称
