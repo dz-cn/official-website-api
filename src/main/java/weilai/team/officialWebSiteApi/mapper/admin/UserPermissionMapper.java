@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.mapper.admin;
+import java.util.Collection;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
@@ -30,6 +31,13 @@ public interface UserPermissionMapper extends BaseMapper<UserPermission> {
      * @return 影响行数
      */
     int deleteByUserIdAndAuthority(@Param("userId") Long userId, @Param("authority") String authority);
+
+    /**
+     * 根据用户的id删除权限
+     * @param userIdList 用户id列表
+     * @return 影响行数
+     */
+    int deleteByUserIdIn(@Param("userIdList") Collection<Long> userIdList);
 }
 
 

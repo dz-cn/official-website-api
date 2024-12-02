@@ -1,6 +1,9 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+
+import java.util.List;
 
 /**
  * ClassName:UserManagerService
@@ -32,4 +35,24 @@ public interface UserManagerService {
      * @return 响应结果
      */
     ResponseResult<?> deleteUserAuthorities(Long userId, Integer authority);
+
+    /**
+     * 获取团队用户列表
+     * @return 响应结果
+     */
+    ResponseResult<?> getTeamUserList(Integer pageNumber, Integer pageSize);
+
+    /**
+     * 修改团队用户的信息
+     * @param updateTeamUserInfoDTO 修改的信息
+     * @return 响应结果
+     */
+    ResponseResult<?> modifyTeamUserInfo(UpdateTeamUserInfoDTO updateTeamUserInfoDTO);
+
+    /**
+     * 删除团队用户的信息
+     * @param id 用户id
+     * @return 响应结果
+     */
+    ResponseResult<?> deleteTeamUserInfo(List<Long> id);
 }

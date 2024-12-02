@@ -45,4 +45,13 @@
             sunday = #{userCourse.sunday,jdbcType=VARCHAR}
         where id = #{userCourse.id,jdbcType=NUMERIC}
     </update>
+
+    <update id="deleteByUseIdIn">
+        update user_course set delete_flag = 1
+        where
+        use_id in
+        <foreach collection="useIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </update>
 </mapper>

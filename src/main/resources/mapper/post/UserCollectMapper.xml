@@ -24,4 +24,13 @@
         select delete_flag from user_collect where collect_post=#{id} and user_id=#{userId}
     </select>
 
+    <update id="deleteByUserIdIn">
+        update user_collect set delete_flag = 1
+        where
+        user_id in
+        <foreach collection="userIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </update>
+
 </mapper>

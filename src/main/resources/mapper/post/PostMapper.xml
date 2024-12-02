@@ -110,5 +110,14 @@
         select type from post where id=#{postId}
     </select>
 
+    <delete id="deleteByUserIdIn">
+        delete from post
+        where
+        user_id in
+        <foreach collection="userIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </delete>
+
 
 </mapper>
