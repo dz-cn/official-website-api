@@ -55,6 +55,13 @@ public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
     int markAllUnReadAsRead(@Param("userId") Long userId);
 
     /**
+     * 将已读标记为未读
+     * @param noticeId
+     * @return
+     */
+    int updateStatus(@Param("noticeId") Long noticeId);
+
+    /**
      * 获取一个用户所有未读公告ID列表
      * @param userId 接收者用户ID
      * @return
@@ -73,6 +80,12 @@ public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
      * @return
      */
     List<PostNoticeDto> selectPostNoticeDtoByPageInfo(Page<PostNoticeDto> pageInfo);
+
+    /**
+     * 获取公告数量
+     * @return
+     */
+    int getAllNoticeCount();
 }
 
 

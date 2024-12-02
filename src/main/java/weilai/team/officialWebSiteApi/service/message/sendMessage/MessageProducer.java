@@ -5,6 +5,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.config.message.RabbitMQConfig;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
@@ -88,8 +89,8 @@ public class MessageProducer {
         }
         MessagePostDTO messagePostDTO=new MessagePostDTO(message,postTitle);
         boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getCreatedAt().getTime(), messagePostDTO);
-        redisUtil.incrementMessageCount(stringName1);
-        redisUtil.incrementMessageCount(stringName2);
+        redisUtil.incrementMessageCount(stringName1,messageType,receiverId);
+        redisUtil.incrementMessageCount(stringName2,messageType,receiverId);
         MessageDTO messageDTO=new MessageDTO(messageVO,receiverId);
         if(n==1&&a){
             rabbitTemplate.convertAndSend(RabbitMQConfig.USER_EXCHANGE_NAME, "users", messageDTO);
@@ -107,14 +108,17 @@ public class MessageProducer {
      * @param request
      */
     public void sendToAll(PostNoticeDto postNoticeDto,HttpServletRequest request){
+        User user=userUtil.getUserInfo(request);
         //将数据插入mysql中
         messageUserNoticeMapper.insertAllUserNotice(postNoticeDto.getNoticeId());
-        MessageNoticeDTO messageNoticeDTO =new MessageNoticeDTO(postNoticeDto, userUtil.getUserInfo(request).getName(),userUtil.getUserInfo(request).getHeadPortrait());
+        MessageNoticeDTO messageNoticeDTO =new MessageNoticeDTO(postNoticeDto, user.getName(),user.getHeadPortrait());
         //将数据存入redis中
         String ZSetName=REDIS_ALL_NOTICE;
-        String stringName=REDIS_NOTICE_COUNT;
+        String stringName1 =REDIS_NOTICE_COUNT;
+
         redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getCreateAt().getTime(), postNoticeDto);
-        redisUtil.incrementMessageCount(stringName);
+        redisUtil.incrementMessageCount(stringName1,10,null);
+
         //生产信息
         rabbitTemplate.convertAndSend(RabbitMQConfig.ANNO_EXCHANGE_NAME, "", messageNoticeDTO);
     }

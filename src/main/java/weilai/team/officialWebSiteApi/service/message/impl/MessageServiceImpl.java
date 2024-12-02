@@ -12,7 +12,6 @@ import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
-import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.service.message.MessageService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.util.*;
@@ -87,7 +86,7 @@ public class MessageServiceImpl implements MessageService {
             messageVOS.addAll(messageVOS1);
         }
 
-        int totalCount= redisUtil.getMessageCount(stringName);
+        int totalCount= redisUtil.getMessageCount(stringName,messageType,receiverId);
 
         int totalPage = (totalCount + size - 1) / size;
         int totalSize= messageVOS.size();
@@ -118,7 +117,7 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        int count= redisUtil.getMessageCount(stringName);
+        int count= redisUtil.getMessageCount(stringName,messageType*2,receiverId);
         return ResponseResult.OK.put(count);
     }
 
@@ -193,7 +192,7 @@ public class MessageServiceImpl implements MessageService {
                         break;
                 }
                 //先删除redis中缓存信息
-                redisUtil.deleteOneMessage(ZSetName, messageId);
+                redisUtil.deleteOneMessage(ZSetName, message.getCreatedAt().getTime());
                 //再删除数据库中的信息
                 messageMapper.deleteMessageByMessageId(messageId);
                 return ResponseResult.OK;
@@ -259,6 +258,7 @@ public class MessageServiceImpl implements MessageService {
                 Values.USER_INFO_OUT_TIME,
                 TimeUnit.HOURS);
     }
+
 
 }
 
