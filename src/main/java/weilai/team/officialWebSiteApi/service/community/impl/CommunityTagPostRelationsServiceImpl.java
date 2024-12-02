@@ -20,6 +20,7 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author Administrator
@@ -237,19 +238,12 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
     }
 
     @Override
-    public ResponseResult<?> gettagUsageStatistics(Integer type, Integer pageNum, Integer pageSize) {
-        Page<Map<String, Integer>> pageInfo = new Page<>(pageNum, pageSize);
-        // 注意：由于您没有使用pageInfo进行分页，这里可能需要调整以实际支持分页
+    public ResponseResult<?> gettagUsageStatistics(Integer type) {
         Map<String, Integer> usageStatistics = new LinkedHashMap<>();
         Set<Long> tagIds = communityTagPostRelationsMapper.selectTagsIdByType(type);
-
         if (tagIds.isEmpty()) {
-            Map<String, Object> resultMap = new LinkedHashMap<>();
-            resultMap.put("pageInfo", new Page<>()); // 返回一个空的分页对象（或根据需要调整）
-            resultMap.put("UsageStatistics", usageStatistics);
-            return ResponseResult.UseNotFound.put(resultMap); // 假设这是处理未找到的逻辑
+            return ResponseResult.UseNotFound.put(usageStatistics); // 假设这是处理未找到的逻辑
         }
-
         for (Long tagId : tagIds) {
             String tagName = communityTagMapper.findTagNameById(tagId);
             if (tagName != null) {
@@ -269,13 +263,7 @@ public class CommunityTagPostRelationsServiceImpl extends ServiceImpl<CommunityT
         for (Map.Entry<String, Integer> entry : sortedEntries) {
             sortedUsageStatistics.put(entry.getKey(), entry.getValue());
         }
-
-        // 封装数据
-        Map<String, Object> map = new LinkedHashMap<>();
-        // 注意：pageInfo当前是未使用的，如果您需要分页，请在这里处理分页逻辑
-        map.put("pageInfo", pageInfo); // 可能需要调整为实际的分页结果
-        map.put("UsageStatistics", sortedUsageStatistics);
-        return ResponseResult.USAGE_STATISTICS.put(map); // 假设这是处理成功响应的逻辑
+        return ResponseResult.USAGE_STATISTICS.put(sortedUsageStatistics); // 假设这是处理成功响应的逻辑
     }
 
     /**
