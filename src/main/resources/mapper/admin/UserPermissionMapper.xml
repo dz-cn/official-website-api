@@ -21,4 +21,5 @@
         from user_permission
         where user_id = #{userId,jdbcType=NUMERIC}
     </select>
+
 </mapper>
