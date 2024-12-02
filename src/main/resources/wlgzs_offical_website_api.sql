@@ -2,9 +2,8 @@ create table community_tag
 (
     tid      bigint auto_increment comment '标签ID'
         primary key,
-    tag_name varchar(20)       not null comment '标签内容',
-    tag_uses int     default 0 null comment '标签使用量',
-    type     tinyint default 0 not null comment '添加标签的文章类型'
+    tag_name varchar(20)   not null comment '标签内容',
+    tag_uses int default 0 null comment '标签使用量'
 )
     row_format = DYNAMIC;
 
@@ -135,6 +134,14 @@ create table recruit_class
 )
     comment '面试支持的班级' collate = utf8mb4_unicode_ci;
 
+create table recruit_grade
+(
+    id          int auto_increment comment 'id'
+        primary key,
+    grade       varchar(255)                        not null comment '年级',
+    create_time timestamp default CURRENT_TIMESTAMP null comment '时间，按照时间进行排序'
+);
+
 create table recruit_interview
 (
     id               bigint auto_increment comment 'ID，主键自增'
@@ -167,6 +174,13 @@ create table recruit_user
     update_time      datetime         default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '上次状态修改的时间',
     is_deleted       tinyint unsigned default '0'               null comment '是否删除，0表示未删除，1表示已删除',
     interview_status tinyint unsigned default '0'               null comment '报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰6待反馈',
+    first_hr         bigint                                     null comment '面试官1,和面试官的id关联',
+    second_hr        bigint                                     null comment '面试官2,和面试官的id关联',
+    third_hr         bigint                                     null comment '面试官3,和面试官的id关联',
+    interview_time   datetime                                   null comment '面试时间',
+    place            varchar(255)                               null comment '面试地点',
+    first_comment    varchar(255)                               null comment '一面的面评',
+    second_comment   varchar(255)                               null comment '二面的面评',
     constraint student_id
         unique (student_id)
 )

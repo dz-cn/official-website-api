@@ -5,6 +5,9 @@ import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.message.DO.Message;
+import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 import weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentAll;
 import weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentOne;
 import weilai.team.officialWebSiteApi.entity.postComment.DO.PostCommentPhoto;
@@ -14,8 +17,11 @@ import weilai.team.officialWebSiteApi.entity.postComment.DTO.ReplyCommentDTO;
 import weilai.team.officialWebSiteApi.entity.postComment.DTO.WritePostCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
+import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentAllMapper;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentOneMapper;
+import weilai.team.officialWebSiteApi.service.message.sendMessage.MessageProducer;
 import weilai.team.officialWebSiteApi.service.postComment.PostCommentService;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentPhotoMapper;
 import org.springframework.stereotype.Service;
@@ -56,14 +62,26 @@ public class PostCommentServiceImpl implements PostCommentService {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+    @Resource
+    private MessageProducer messageProducer;
+
+    @Resource
+    private PostMapper postMapper;
+
+    @Resource
+    private UserMapper userMapper;
+
     @Override
     @Transactional
     public ResponseResult<?> writePostComment(WritePostCommentDTO writePostCommentDTO, HttpServletRequest request) {
         Long userId = userUtil.getUserInfo(request).getId();
 
 
-        //todo 判断贴子是否存在
-
+        //判断贴子是否存在
+        PostVo post = postMapper.getById(writePostCommentDTO.getPostId());
+        if(post == null){
+            return ResponseResult.POST_ID_ISNULL;
+        }
 
         //判断是否有帖子评论数redis如果有缓存则删除更新
         if(redisUtil.isExist(Values.COMMENT_COUNT_KEY+writePostCommentDTO.getPostId())){
@@ -100,6 +118,11 @@ public class PostCommentServiceImpl implements PostCommentService {
             }
         }
 
+        //发送信息提醒贴子用户，由用户评论了
+        Message message =
+                new Message(userId,post.getUserId(),writePostCommentDTO.getPostId(),3,writePostCommentDTO.getCommentTxt());
+        messageProducer.sendToUser(message, request);
+
         return ResponseResult.OK;
     }
 
@@ -108,11 +131,11 @@ public class PostCommentServiceImpl implements PostCommentService {
     public ResponseResult<?> replyComment(ReplyCommentDTO replyCommentDTO, HttpServletRequest request) {
         Long userId = userUtil.getUserInfo(request).getId();
 
+        //判断用户是否存在
+        User user = userMapper.selectById(replyCommentDTO.getUserId());
+        if(user == null) return ResponseResult.USER_NOT_FOUND;
 
-        //todo 判断贴子是否存在
-
-
-         //判断是否有帖子评论数redis如果有缓存则删除更新
+        //判断是否有帖子评论数redis如果有缓存则删除更新
         Integer postId = postCommentOneMapper.selectPostId(replyCommentDTO.getCommentId());
         if(redisUtil.isExist(Values.COMMENT_COUNT_KEY+postId)){
             redisUtil.deleteRedis(Values.COMMENT_COUNT_KEY+postId);
@@ -148,6 +171,11 @@ public class PostCommentServiceImpl implements PostCommentService {
                 if(i++ >= 3) break;
             }
         }
+
+        //发送信息提醒贴子用户，有用户@你了评论了
+        Message message =
+                new Message(userId,replyCommentDTO.getUserId(),Long.valueOf(postId),3,replyCommentDTO.getCommentTxt());
+        messageProducer.sendToUser(message, request);
 
         return ResponseResult.OK;
     }
