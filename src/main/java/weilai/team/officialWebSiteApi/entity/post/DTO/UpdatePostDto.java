@@ -37,9 +37,6 @@ public class UpdatePostDto implements Serializable {
     @ApiModelProperty("标签")
     private List<String> postTags;
 
-//    @ApiModelProperty("图片")
-//    private List<MultipartFile> postImages;
-
     @TableField(exist = false)
     private static final long serialVersionUID = 15645625L;
 }

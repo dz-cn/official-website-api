@@ -19,8 +19,6 @@ public class PostNoticeDto {
 
     private Date createAt;
 
-    private List<String> noticeUrls;
-
 
 
     public PostNoticeDto() {

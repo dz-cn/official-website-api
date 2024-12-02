@@ -9,24 +9,19 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
-import weilai.team.officialWebSiteApi.entity.post.DO.PostImages;
 import weilai.team.officialWebSiteApi.entity.post.DTO.*;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 
-import weilai.team.officialWebSiteApi.mapper.post.PostImagesMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentAllMapper;
@@ -35,7 +30,6 @@ import weilai.team.officialWebSiteApi.service.community.impl.CommunityTagPostRel
 import weilai.team.officialWebSiteApi.service.message.sendMessage.MessageProducer;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 
-import weilai.team.officialWebSiteApi.service.recruit.FileService;
 
 import weilai.team.officialWebSiteApi.util.*;
 
@@ -64,10 +58,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     private RedisUtil redisUtil;
     @Resource
     private UserUtil userUtil;
-    @Resource
-    private PostImagesMapper postImagesMapper;
-    @Resource
-    private FileService fileService;
     @Resource
     private CommunityTagPostRelationsServiceImpl communityTagPostRelationsService;
     @Resource
@@ -133,26 +123,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         post.setUserId(userInfo.getId());
         int row = postMapper.insert(post);
         Long postId = post.getId();
-//        //添加图片
-//        List<MultipartFile> images = postDto.getImages();
-//        //如果图片数量大于9，返回图片数量超出限制
-//        if (images != null && images.size() >= 9) {
-//            return ResponseResult.IMAGE_OUT_LIMIT;
-//        }
-//        if (images != null) {
-//            for (MultipartFile image : images) {
-//                PostImages postImages = new PostImages();
-//                postImages.setPostId(postId);
-//                //如果文件类型不正确，返回文件类型错误
-//                if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
-//                    continue;
-//                }
-//                String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
-//                postImages.setImageUrl(imageUrl);
-//                //保存到数据库
-//                postImagesMapper.insert(postImages);
-//            }
-//        }
         if(postDto.getType()!=2){
             //添加标签
             String[] tags = postDto.getTags();
@@ -163,13 +133,11 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             }
         }
         if (postDto.getType() == 2) {
-            List<String> imageUrls = postImagesMapper.getImagesByPostId(postId);
             PostNoticeDto postNoticeDto = new PostNoticeDto();
             postNoticeDto.setTitle(post.getTitle());
             postNoticeDto.setContent(post.getPostTxt());
             postNoticeDto.setUserId(post.getId());
             postNoticeDto.setCreateAt(post.getPostTime());
-            postNoticeDto.setNoticeUrls(imageUrls);
             postNoticeDto.setNoticeId(postId);
             messageProducer.sendToAll(postNoticeDto,request);
         }
@@ -199,8 +167,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                 Message message = new Message(userInfo.getId(), post.getUserId(), id,4, "管理员删除了您发布的博文");
                 messageProducer.sendToUser(message,request);
             }
-            //删除帖子的图片
-            postImagesMapper.deleteImagesByPostId(id);
             //2.删除帖子对应的标签
             communityTagPostRelationsService.deleteByPostId(id);
             //进行软删除0为正常1为被删除
@@ -240,11 +206,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         User user = userMapper.selectById(postVo.getUserId());
         postVo.setHeadPortrait(user.getHeadPortrait());
         postVo.setName(user.getName());
-        //储存到set中方便进行定时任务
-
-//        //添加图片
-//        List<String> images = postImagesMapper.getImagesByPostId(id);
-//        postVo.setPostImg(images);
         //显示标签
         List<String> tagNames = this.getPostTagsFromCache(id);
         postVo.setPostTags(tagNames);
@@ -281,29 +242,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (!post1.getUserId().equals(userInfo.getId())) {
             return ResponseResult.UPDATE_FAIL;
         }
-//        //修改帖子图片
-//        //先删除帖子图片
-//        postImagesMapper.deleteImagesByPostId(postDto.getId());
-//        //再添加图片
-//        List<MultipartFile> images = postDto.getPostImages();
-//        //如果图片数量大于9，返回图片数量超出限制
-//        if (images != null && images.size() >= 9) {
-//            return ResponseResult.IMAGE_OUT_LIMIT;
-//        }
-//        if (images != null) {
-//            for (MultipartFile image : images) {
-//                PostImages postImages = new PostImages();
-//                postImages.setPostId(postDto.getId());
-//                //如果文件类型不正确，返回文件类型错误
-//                if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
-//                    continue;
-//                }
-//                String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
-//                postImages.setImageUrl(imageUrl);
-//                //保存到数据库
-//                postImagesMapper.insert(postImages);
-//            }
-//        }
         //修改标签
         //1.查询修改传过来的标签
         List<String> postTags = postDto.getPostTags();
@@ -450,14 +388,15 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             Message message = new Message(userInfo.getId(), post.getUserId(), id,4, "管理员删除了您发布的博文");
             messageProducer.sendToUser(message,request);
         }
-        //删除帖子的图片
-        postImagesMapper.deleteImagesByPostId(id);
         //2.删除帖子对应的标签
         communityTagPostRelationsService.deleteByPostId(id);
         //进行软删除0为正常1为被删除
         post.setDeleteFlag(1);
         //保存到数据库
         int row = postMapper.updateById(post);
+        if (row<=0){
+            redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
+        }
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
 
@@ -595,8 +534,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         redisUtil.setRedisObjectWithOutTime(cacheKey, isCollect, Values.OUT_TIME); // 缓存1小时
         return isCollect;
     }
-
-
 }
 
 

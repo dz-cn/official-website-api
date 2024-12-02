@@ -48,9 +48,6 @@ public class PostVo implements Serializable {
     @ApiModelProperty("贴子文本内容(文本 <= 65535)")
     private String postTxt;
 
-//    @ApiModelProperty("贴子图片地址")
-//    private List<String> postImg;
-
     @ApiModelProperty("帖子标签")
     private List<String> postTags;
 

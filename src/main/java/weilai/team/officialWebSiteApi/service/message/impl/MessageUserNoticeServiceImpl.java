@@ -6,17 +6,13 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.transaction.annotation.Transactional;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
-import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
-import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
-import weilai.team.officialWebSiteApi.mapper.post.PostImagesMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
-import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.service.message.MessageUserNoticeService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.service.post.PostService;
@@ -46,8 +42,6 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     @Resource
     PostService postService;
 
-    @Resource
-    PostImagesMapper postImagesMapper;
 
     @Resource
     PostMapper postMapper;
