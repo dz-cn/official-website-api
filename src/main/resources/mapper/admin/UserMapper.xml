@@ -67,10 +67,7 @@
                post_time                               as putTime,
                title,
                post_abstract                           as postAbstract,
-               (select count(*)
-                from like_record
-                where post.id = like_record.post_id
-                  and like_record.delete_flag = 0)     as postLikeCount,
+               like_count                              as postLikeCount,
                ifnull((select oneCount + towCount
                        from (select post_id,
                                     count(*)                             as oneCount,
@@ -98,11 +95,8 @@
     </select>
 
     <select id="getUserPostAllInfo" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO">
-        select (select count(*)
-                from post
-                         right join like_record lr on post.id = lr.post_id and lr.delete_flag = 0
-                where post.user_id = #{userId}
-                  and post.delete_flag = 0) as allLikeCount,
+        select
+               (select sum(like_count) as allLikeCount  from post where user_id = #{userId}) as allLikeCount,
 
                (select count(*)
                 from post
@@ -137,13 +131,7 @@
                post.post_time                                                                       as putTime,
                post.title                                                                           as title,
                post.post_abstract                                                                   as postAbstract,
-
-               (select count(*)
-                from like_record
-                where post.id = like_record.post_id
-                  and like_record.delete_flag = 0)                                                  as postLikeCount,
-
-
+               post.like_count                                                                      as postLikeCount,
                ifnull((select oneCount + towCount
                        from (select post_id,
                                     count(*)                             as oneCount,
