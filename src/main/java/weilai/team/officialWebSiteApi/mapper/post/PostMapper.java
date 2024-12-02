@@ -54,10 +54,12 @@ public interface PostMapper extends BaseMapper<Post> {
 
     /**
      * 根据用户id查询用户曾发过的帖子id
+     *
+     * @param type
      * @param uid
      * @return
      */
-    List<Long> selectPostIdsByUid(@Param("uid") Long uid);
+    List<Long> selectPostIdsByUid(@Param("type") Integer type, @Param("uid") Long uid);
 
     /**
      * 根据帖子id查询帖子标题
@@ -83,6 +85,13 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     List<PagePostVo> selectPostByConditions(Page<PagePostVo> page, Integer type, String condition, Date startTime, Date endTime);
+
+    /**
+     * 根据帖子的id查类型
+     * @return
+     * @param postId
+     */
+    int selectTypeByPostId(Long postId);
 }
 
 
