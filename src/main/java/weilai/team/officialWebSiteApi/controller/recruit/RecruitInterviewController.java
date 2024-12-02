@@ -19,6 +19,15 @@ public class RecruitInterviewController {
     @Resource
     private RecruitInterviewService recruitInterviewService;
 
+
+    @GetMapping("/listAllInterview")
+    @ApiOperation("获取所有面试的人员")
+    @ApiImplicitParam(name = "interviewStatus",value = "面试的等级（2代表一面，4代表二面，6代表待反馈）",dataType = "Integer",required = true)
+    public ResponseResult<?> listAllInterview(PageDTO pageDTO, Integer interviewStatus) {
+        return recruitInterviewService.listAllInterview(pageDTO, interviewStatus);
+    }
+
+
     @PostMapping("/scheduleInterviewer")
     @ApiOperation("安排面试官")
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO){
@@ -36,13 +45,6 @@ public class RecruitInterviewController {
         return recruitInterviewService.insertComment(userId,interviewComment,interviewStatus);
     }
 
-
-    @GetMapping("/listAllInterview")
-    @ApiOperation("获取所有面试的人员")
-    @ApiImplicitParam(name = "interviewStatus",value = "面试的等级（2代表一面，4代表二面，6代表待反馈）",dataType = "Integer",required = true)
-    public ResponseResult<?> listAllInterview(PageDTO pageDTO, Integer interviewStatus){
-        return recruitInterviewService.listAllInterview(pageDTO, interviewStatus);
-    }
 
     @GetMapping("/listAllHr")
     @ApiOperation("获取所有面试官")

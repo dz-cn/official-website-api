@@ -8,7 +8,6 @@
             <id property="tid" column="tid" jdbcType="BIGINT"/>
             <result property="tagName" column="tag_name" jdbcType="VARCHAR"/>
             <result property="tagUses" column="tag_uses" jdbcType="INTEGER"/>
-            <result property="isDeleted" column="is_deleted" jdbcType="INTEGER"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -38,21 +37,27 @@
     </update>
 
     <select id="findByName" resultType="weilai.team.officialWebSiteApi.entity.community.DO.CommunityTag">
-        SELECT tid, tag_name, tag_uses, is_deleted
+        SELECT tid, tag_name, tag_uses
         FROM community_tag
         WHERE tag_name = #{tagName}
     </select>
 
     <select id="findById" resultType="java.lang.String">
-        SELECT tag_name FROM community_tag WHERE tid = #{totalTagId} ORDER BY tag_uses DESC LIMIT 10;
+        SELECT t.tag_name,COUNT(r.tag_id) AS tag_count FROM community_tag t join
+        community_tag_post_relations r on t.tid = #{totalTagId}
+        GROUP BY t.tid,t.tag_name ORDER BY tag_count DESC  LIMIT 6;
     </select>
 
     <select id="findHotTagsByTagUses" resultType="java.lang.String">
-        SELECT tag_name FROM community_tag ORDER BY tag_uses DESC LIMIT 10;
+        SELECT t.tag_name,COUNT(r.tag_id) AS tag_count FROM community_tag t join
+         community_tag_post_relations r on t.tid = r.tag_id WHERE r.type=#{type}
+        GROUP BY t.tid,t.tag_name ORDER BY tag_count DESC  LIMIT 10;
     </select>
 
     <select id="findRecommend" resultType="java.lang.String">
-        SELECT tag_name FROM community_tag ORDER BY tag_uses DESC LIMIT 6;
+        SELECT t.tag_name,COUNT(r.tag_id) AS tag_count FROM community_tag t join
+            community_tag_post_relations r on t.tid = r.tag_id WHERE r.type=#{type}
+GROUP BY t.tid,t.tag_name ORDER BY tag_count DESC  LIMIT 6;
     </select>
 
     <select id="getTagUsage" resultType="java.util.Map">
@@ -70,6 +75,9 @@
     </select>
     <select id="getTagNamesFuzzyMatching" resultType="java.lang.String">
         SELECT tag_name FROM community_tag WHERE tag_name LIKE CONCAT('%', #{str}, '%')
+    </select>
+    <select id="findTagNameById" resultType="java.lang.String">
+        select tag_name from community_tag where tid=#{tagId}
     </select>
 
 

@@ -89,6 +89,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     private RedisTemplate<String,Object> redisTemplate;
     @Resource
     private UserMapper userMapper;
+
+
     /**
      * 发布帖子
      *

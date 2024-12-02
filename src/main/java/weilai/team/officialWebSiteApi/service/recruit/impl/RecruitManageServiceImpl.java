@@ -1,25 +1,28 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
-
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.usermodel.IndexedColors;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitGrade;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.PageVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitResultExcelVO;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitUserVO;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.InterviewStatueEnum;
+import weilai.team.officialWebSiteApi.mapper.recruit.RecruitGradeMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
@@ -28,7 +31,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.stream.Collectors;
 /**
  * @author lzw
  * @date 2024/11/11 15:07
@@ -40,6 +43,10 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Resource
     private RecruitMapper recruitMapper;
+
+
+    @Resource
+    private RecruitGradeMapper recruitGradeMapper;
 
     // 定义一个 DateTimeFormatter，用于解析从前端发送的时间字符串
     private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -81,7 +88,14 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         Page<RecruitUser> page = new Page<>(recruitQueryDTO.getPageNum(),recruitQueryDTO.getPageSize());
         //使用mybatis的BaseMapper进行查询
         Page<RecruitUser> recruitUserPage = recruitMapper.selectPage(page, queryWrapper);
-        PageVO<RecruitUser> pageVO = new PageVO<>(recruitUserPage.getCurrent(), recruitUserPage.getSize(), recruitUserPage.getTotal(), recruitUserPage.getRecords());
+        List<RecruitUser> records = recruitUserPage.getRecords();
+        //将结果转换为vo对象返回
+        List<RecruitUserVO> collect = records.stream().map(recruitUser -> {
+            RecruitUserVO recordVO = new RecruitUserVO();
+            BeanUtils.copyProperties(recruitUser, recordVO);
+            return recordVO;
+        }).collect(Collectors.toList());
+        PageVO<RecruitUserVO> pageVO = new PageVO<>(recruitUserPage.getCurrent(), recruitUserPage.getSize(), recruitUserPage.getTotal(), collect);
         return ResponseResult.OK.put(pageVO);
     }
 
@@ -89,10 +103,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
     public ResponseResult<?> updateRecruitUserStatus(Integer[] ids, Integer interviewStatus) {
         LogUtil.info("前端的状态修改是" + interviewStatus);
         //进行转态的判断，是不是所需要的参数
-        if (interviewStatus.equals(InterviewStatueEnum.REGISTER_FAIL.getCode())
-                || interviewStatus.equals(InterviewStatueEnum.INTERVIEW_PASS.getCode())
-                || interviewStatus.equals(InterviewStatueEnum.WAIT_SECOND_INTERVIEW.getCode())
-                || interviewStatus.equals(InterviewStatueEnum.ELIMINATED.getCode())) {
+        if (interviewStatus >= 0 && interviewStatus <= 6) {
             LambdaUpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<RecruitUser>()
                     .lambda()
                     .in(ids != null, RecruitUser::getId, ids)
@@ -149,6 +160,65 @@ public class RecruitManageServiceImpl implements RecruitManageService {
             LogUtil.Error("导出失败！", e);
             return null;
         }
+    }
+
+    @Override
+    public ResponseResult<?> getResume(String id) {
+        // TO DO 可以改进为redis查询pdf
+        LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>()
+                .lambda()
+                .eq(RecruitUser::getId, id)
+                .select(RecruitUser::getFileUrl);
+        RecruitUser recruitUser = recruitMapper.selectOne(queryWrapper);
+        return ResponseResult.OK.put(recruitUser.getFileUrl());
+    }
+
+    @Override
+    public ResponseResult<?> listAllGrade(PageDTO pageDTO) {
+        Page<RecruitGrade> recruitGradePage = new Page<>(pageDTO.getPageNo(), pageDTO.getPageSize());
+        LambdaQueryWrapper<RecruitGrade> queryWrapper = new QueryWrapper<RecruitGrade>()
+                .lambda()
+                .orderByAsc(RecruitGrade::getCreateTime);
+        Page<RecruitGrade> recruitGradeList = recruitGradeMapper.selectPage(recruitGradePage, queryWrapper);
+        PageVO<RecruitGrade> recruitGradePageVO = new PageVO<>(recruitGradePage.getCurrent(), recruitGradeList.getPages(), recruitGradePage.getTotal(), recruitGradeList.getRecords());
+        return ResponseResult.OK.put(recruitGradePageVO);
+    }
+
+    @Override
+    public ResponseResult<?> updateInfo(UpdateInfoDTO updateInfoDTO) {
+        if (ObjectUtils.isEmpty(updateInfoDTO) || updateInfoDTO.getId() == null){
+            return ResponseResult.INTERVIEW_ID_NOT_BE_NULL;
+        }
+        String studentId = updateInfoDTO.getStudentId();
+        String grade = updateInfoDTO.getGrade();
+        String clazz = updateInfoDTO.getClazz();
+        String sex = updateInfoDTO.getSex();
+        String qq = updateInfoDTO.getQq();
+        String email = updateInfoDTO.getEmail();
+        String name = updateInfoDTO.getName();
+
+        LambdaUpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<RecruitUser>()
+               .lambda()
+                .eq(RecruitUser::getId, updateInfoDTO.getId())
+                .set(studentId != null ,RecruitUser::getStudentId, studentId)
+                .set(email != null ,RecruitUser::getEmail, email)
+                .set(grade != null ,RecruitUser::getGrade, grade)
+                .set(clazz != null ,RecruitUser::getClazz, clazz)
+                .set(sex != null ,RecruitUser::getSex, sex)
+                .set(qq != null ,RecruitUser::getQqNumber, qq)
+                .set(name != null ,RecruitUser::getName, name);
+        recruitMapper.update(null, updateWrapper);
+        return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> deleteRecruitUser(Integer id) {
+        LambdaUpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<RecruitUser>()
+                .lambda()
+                .eq(RecruitUser :: getId, id)
+                .set(RecruitUser::getIsDeleted, 1);
+        recruitMapper.update(null, updateWrapper);
+        return ResponseResult.OK;
     }
 
 }

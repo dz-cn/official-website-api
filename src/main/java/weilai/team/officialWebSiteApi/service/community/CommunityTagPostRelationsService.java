@@ -1,15 +1,11 @@
 package weilai.team.officialWebSiteApi.service.community;
 
-import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
 import com.baomidou.mybatisplus.extension.service.IService;
 import weilai.team.officialWebSiteApi.entity.community.DTO.TagPageDto;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 /**
 * @author Administrator
@@ -36,19 +32,23 @@ public interface CommunityTagPostRelationsService extends IService<CommunityTagP
 
     /**
      * 根据用户使用过的标签进行推荐
+     *
+     * @param type
      * @param uid  当前登录的用户id
      * @return  推荐的标签
      */
-    ResponseResult<?> recommendByUserId(Long uid);
+    ResponseResult<?> recommendByUserId(Integer type, Long uid);
     /**
      * 关联帖子列表
      * @return 使用该标签名称的所有帖子
      */
-    ResponseResult<?> findPostByTagName(TagPageDto pageDto, HttpServletRequest request);
+    ResponseResult<?> findPostByTagName(TagPageDto pageDto, Integer type, HttpServletRequest request);
     /**
      * 标签筛选
      * @param str 匹配的字符串
      * @return
      */
     ResponseResult<?> labelFiltering(String str);
+
+    ResponseResult<?> gettagUsageStatistics(Integer type,Integer pageNum, Integer pageSize);
 }
