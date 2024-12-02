@@ -11,7 +11,7 @@ import weilai.team.officialWebSiteApi.service.message.sendMessage.MessageProduce
 import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import org.springframework.stereotype.Service;
-import weilai.team.officialWebSiteApi.task.PostTask;
+
 import weilai.team.officialWebSiteApi.util.RedisUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
@@ -19,9 +19,9 @@ import weilai.team.officialWebSiteApi.util.Values;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.time.LocalDateTime;
+
 import java.util.Date;
-import java.util.List;
+
 
 /**
 * @author 杜昱徵
@@ -37,8 +37,6 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
     private UserCollectMapper userCollectMapper;
     @Resource
     private UserUtil userUtil;
-    @Resource
-    private PostTask postTask;
     @Resource
     private MessageProducer messageProducer;
     @Resource
@@ -96,10 +94,6 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         row = userCollectMapper.insert(userCollect);
         Message message = new Message(userInfo.getId(), post.getUserId(), id,2, null);
         messageProducer.sendToUser(message,request);
-        }
-        if (row >0){
-             //调用定时任务跟新数据库和redis
-            postTask.task();
         }
         return row>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
     }
