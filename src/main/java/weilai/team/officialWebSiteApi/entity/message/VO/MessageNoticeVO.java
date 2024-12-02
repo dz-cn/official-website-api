@@ -19,8 +19,6 @@ public class MessageNoticeVO implements Serializable {
 
     private Date createAt;
 
-    private List<String> noticeUrls;
-
     private Long senderId;
 
     private  String username;
@@ -30,7 +28,6 @@ public class MessageNoticeVO implements Serializable {
     private Integer status;
 
     public MessageNoticeVO(MessageNoticeDTO messageNoticeDTO, Integer status){
-        this.noticeUrls= messageNoticeDTO.getNoticeUrls();
         this.content= messageNoticeDTO.getContent();
         this.senderId= messageNoticeDTO.getSenderId();
         this.noticeId= messageNoticeDTO.getNoticeId();
@@ -42,7 +39,6 @@ public class MessageNoticeVO implements Serializable {
     }
 
     public MessageNoticeVO(PostNoticeDto postNoticeDto, String username, String headPortrait, int status){
-        this.noticeUrls=postNoticeDto.getNoticeUrls();
         this.content= postNoticeDto.getContent();
         this.senderId= postNoticeDto.getUserId();
         this.noticeId= postNoticeDto.getNoticeId();

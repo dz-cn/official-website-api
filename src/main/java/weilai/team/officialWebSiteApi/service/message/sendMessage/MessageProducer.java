@@ -8,6 +8,7 @@ import weilai.team.officialWebSiteApi.config.message.RabbitMQConfig;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessagePostDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
@@ -59,7 +60,8 @@ public class MessageProducer {
         message.setCreatedAt(new Date());
         //插入mysql数据库
         int n=messageMapper.insert(message);
-        MessageVO messageVO =new MessageVO(message,userUtil.getUserInfo(request).getName(), postMapper.selectPostTitle(message.getPostId()),userUtil.getUserInfo(request).getHeadPortrait());
+        String postTitle= postMapper.selectPostTitle(message.getPostId());
+        MessageVO messageVO =new MessageVO(message,userUtil.getUserInfo(request).getName(), postTitle,userUtil.getUserInfo(request).getHeadPortrait());
         //存入redis中
         String ZSetName ="";
         String stringName1="";
@@ -84,7 +86,8 @@ public class MessageProducer {
                 stringName2=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getCreatedAt().getTime(), message);
+        MessagePostDTO messagePostDTO=new MessagePostDTO(message,postTitle);
+        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getCreatedAt().getTime(), messagePostDTO);
         redisUtil.incrementMessageCount(stringName1);
         redisUtil.incrementMessageCount(stringName2);
         MessageDTO messageDTO=new MessageDTO(messageVO,receiverId);

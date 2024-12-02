@@ -11,6 +11,7 @@ import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
+import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostImagesMapper;
@@ -78,10 +79,6 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
                 Page<MessageNoticeVO> pageInfo=new Page<>(page,size);
                 messageNoticeVOS1=messageUserNoticeMapper.selectNoticeByPageInfo(pageInfo);
             }
-            //将从mysql中获取的信息再次存储到redis中
-            for (MessageNoticeVO messageNoticeVO : messageNoticeVOS1) {
-               messageNoticeVO.setNoticeUrls(postImagesMapper.getImagesByPostId(messageNoticeVO.getNoticeId()));
-            }
             messageNoticeVOS.addAll(messageNoticeVOS1);
         }
         int totalCount= redisUtil.getMessageCount(stringName);
@@ -144,11 +141,15 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         return ResponseResult.OK;
     }
 
-//    public ResponseResult<?> updateNotice(Long noticeId,HttpServletRequest request){
-//        Post post = postMapper.selectPostById(noticeId);
+//    public ResponseResult<?> updateNotice(UpdatePostDto postDto, HttpServletRequest request){
+//        Post post = postMapper.selectPostById(postDto.getId());
 //        if (post==null){
 //            return ResponseResult.POST_ID_ISNULL;
 //        }
+//        if(post.getUserId()!=userUtil.getUserInfo(request).getId()){
+//            return ResponseResult.NO_PERMISSION;
+//        }
+//
 //
 //    }
 
@@ -173,15 +174,10 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 
         //查询redis中的总条数
         long totalCount = zSetOps.zCard(ZSetName);
-        //如果redis中没有一条数据，将从mysql获取最新的30条数据并存储到redis中
-        if(totalCount==0){
+        //如果redis中数据存放数据太少，将从mysql获取最新的30条数据并存储到redis中
+        if(totalCount<5){
             Page<PostNoticeDto> pageInfo=new Page<>(1,30);
             List<PostNoticeDto> postNoticeDtos=messageUserNoticeMapper.selectPostNoticeDtoByPageInfo(pageInfo);
-            for (PostNoticeDto postNoticeDto : postNoticeDtos) {
-                postNoticeDto.setNoticeUrls(postImagesMapper.getImagesByPostId(postNoticeDto.getNoticeId()));
-                //将处理过后的公告信息存入redis中,以时间戳作为分数
-                redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getCreateAt().getTime(), postNoticeDto);
-            }
         }
 
         // 获取指定 setName 的所有数据，按时间戳排序，获取最新的 条数据

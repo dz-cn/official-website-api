@@ -17,8 +17,6 @@ public class MessageNoticeDTO implements Serializable {
 
     private Date createAt;
 
-    private List<String> noticeUrls;
-
     private Long senderId;
 
     private  String username;
@@ -27,7 +25,6 @@ public class MessageNoticeDTO implements Serializable {
 
 
     public MessageNoticeDTO(PostNoticeDto postNoticeDto, String username, String headPortrait){
-        this.noticeUrls=postNoticeDto.getNoticeUrls();
         this.content=postNoticeDto.getContent();
         this.senderId= postNoticeDto.getUserId();
         this.noticeId= postNoticeDto.getNoticeId();

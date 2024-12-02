@@ -5,6 +5,7 @@ import org.springframework.data.repository.query.Param;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessagePostDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 
 import java.util.Date;
@@ -74,6 +75,14 @@ public interface MessageMapper extends BaseMapper<Message> {
      * @return
      */
     List<MessageVO> getMessageFromTimeStamp(@Param("receiverId")Long receiverId, @Param("messageType")int messageType, @Param("limit") int limit, @Param("timeStamp")Date timeStamp);
+
+    /**
+     * 根据分页信息获取MessagePostDTO
+     * @param receiverId 接收信息用户ID
+     * @param messageType 消息类型
+     * @return
+     */
+    List<MessagePostDTO> getMessagePostDTO(Page<MessagePostDTO> pageInfo, @Param("receiverId") Long receiverId, @Param("messageType")int messageType);
 
 }
 
