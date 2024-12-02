@@ -84,7 +84,7 @@ public class MessageProducer {
                 stringName2=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getMessageId(), messageVO,MESSAGE_OUT_TIME);
+        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getCreatedAt().getTime(), message);
         redisUtil.incrementMessageCount(stringName1);
         redisUtil.incrementMessageCount(stringName2);
         MessageDTO messageDTO=new MessageDTO(messageVO,receiverId);
@@ -110,7 +110,7 @@ public class MessageProducer {
         //将数据存入redis中
         String ZSetName=REDIS_ALL_NOTICE;
         String stringName=REDIS_NOTICE_COUNT;
-        redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getNoticeId(), messageNoticeDTO,NOTICE_OUT_TIME);
+        redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getCreateAt().getTime(), postNoticeDto);
         redisUtil.incrementMessageCount(stringName);
         //生产信息
         rabbitTemplate.convertAndSend(RabbitMQConfig.ANNO_EXCHANGE_NAME, "", messageNoticeDTO);

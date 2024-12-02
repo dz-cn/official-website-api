@@ -33,7 +33,7 @@ public class MessageController {
 
     @ApiOperation("获取信息列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，2 评论",required = true,dataType = "String"),
+            @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，3评论  4系统通知",required = true,dataType = "String"),
             @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true,dataType = "String"),
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true,dataType = "String")
     })

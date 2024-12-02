@@ -37,4 +37,6 @@ public class MessageNoticeDTO implements Serializable {
         this.headPortrait=headPortrait;
     }
 
+
+
 }

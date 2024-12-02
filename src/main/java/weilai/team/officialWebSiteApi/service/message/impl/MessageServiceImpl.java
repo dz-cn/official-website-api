@@ -1,7 +1,10 @@
 package weilai.team.officialWebSiteApi.service.message.impl;
 
 
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
@@ -14,9 +17,7 @@ import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
@@ -36,6 +37,9 @@ public class MessageServiceImpl implements MessageService {
 
     @Resource
     private RedisUtil redisUtil;
+
+    @Resource  // 注入 StringRedisTemplate 类
+    private StringRedisTemplate redis;
 
 
     @Override
@@ -58,7 +62,7 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        List<MessageVO> messageVOS =redisUtil.getMessageFromRedis(ZSetName,page,size, MessageVO.class);
+        List<MessageVO> messageVOS =getMessageFromRedis(ZSetName,page,size);
 
         //redis存储数据不够时
         if(messageVOS.size()<size){
@@ -189,6 +193,40 @@ public class MessageServiceImpl implements MessageService {
         }
         return ResponseResult.NOT_FOUND_MESSAGE;
     }
+
+
+    /**
+     * 分页获取redis中的数据
+     * @param ZSetName Redis中Sorted Set的名称
+     * @param page 页数
+     * @param size 每页的数量
+     * @return 泛型列表
+     */
+    private  List<MessageVO> getMessageFromRedis(String ZSetName, int page, int size) {
+        // 获取 Redis 的 Sorted Set 操作接口
+        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
+
+        // 计算 Redis 中分页的起始和结束位置
+        long start = (page - 1) * size;  // 计算开始位置
+        long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
+
+        // 获取指定 setName 的数据，按时间戳排序（假设是降序），获取指定范围的数据
+        Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);
+
+        List<MessageVO> resultList = new ArrayList<>();
+        if (dataSet != null) {
+            // 遍历 Redis 中的所有数据
+            for (String jsonString : dataSet) {
+                // 将 JSON 字符串反序列化为指定类型的对象
+                Message message = JSON.parseObject(jsonString, Message.class);
+
+
+            }
+        }
+
+        return resultList;
+    }
+
 
 
 }

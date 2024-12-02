@@ -49,6 +49,9 @@ public class MessageVO implements Serializable {
      */
     private Date createdAt;
 
+    /**
+     * 信息类型
+     */
     private Integer messageType;
 
     public MessageVO(Message message, String username, String postTitle,String headPortrait){

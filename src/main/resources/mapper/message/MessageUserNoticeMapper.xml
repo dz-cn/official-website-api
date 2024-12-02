@@ -83,10 +83,24 @@
         where user_id=#{userId} and status=0
     </update>
 
-
+    <select id="selectPostNoticeDtoByPageInfo" resultType="weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto">
+        SELECT
+            p.id AS noticeId,
+            p.title AS title,
+            p.post_txt AS content,
+            p.post_time AS createAt,
+            p.user_id AS userId
+        FROM
+            post p
+        WHERE
+            p.type = 2
+          AND p.delete_flag = 0
+        ORDER BY
+            p.post_time DESC
+    </select>
 
     <delete id="deleteNotice">
-        delete message_user_notice
+        delete from message_user_notice
         where notice_id=#{noticeId}
     </delete>
 
