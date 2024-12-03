@@ -19,14 +19,17 @@
     </resultMap>
 
     <update id="updateViewCountById">
-        update post set view_count=#{viewCount} where id=#{id}
+        update post set view_count=#{viewCount} where id=#{id} and view_count=#{viewCount}-1
     </update>
 
 
 
 
     <select id="selectPostIdsByUid" resultType="java.lang.Long">
-        select id from post where user_id=#{uid} and type =#{type}
+        select id from post where user_id=#{uid}
+        <if test="type!=null and type!=''">
+            and type =#{type}
+        </if>
     </select>
 
     <select id="selectPostsByIds" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
@@ -109,6 +112,15 @@
     <select id="selectTypeByPostId" resultType="java.lang.Integer">
         select type from post where id=#{postId}
     </select>
+
+    <delete id="deleteByUserIdIn">
+        delete from post
+        where
+        user_id in
+        <foreach collection="userIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </delete>
 
 
 </mapper>

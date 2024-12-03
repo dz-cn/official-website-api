@@ -45,9 +45,11 @@ public interface CommunityTagPostRelationsMapper extends BaseMapper<CommunityTag
 
     void deleteByTid(@Param("tid")Long tid);
 
-    Set<Long> selectTagsIdByType(@Param("type")Integer type);
+    Set<Long> selectTagsIdByType(@Param("type") Integer type);
 
     int selectCountByTagId(@Param("tagId") Long tagId);
+
+
 }
 
 

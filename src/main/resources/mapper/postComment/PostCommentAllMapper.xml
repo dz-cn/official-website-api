@@ -36,11 +36,9 @@
                point_user                                                                       as pointUser,
                comment_txt                                                                      as commentTxt,
                comment_time                                                                     as commentTime,
-               group_concat(photo_url SEPARATOR ',')                                            as urls,
                like_count                                                                       as likeCount,
-               if(comment_user != #{userId}, 0, 1)                                              as isMyComment
+               if(comment_user != #{userId}, false, true)                                       as isMyComment
         from post_comment_all
-                 left join post_comment_photo on post_comment_photo.comment_id = -post_comment_all.id
         where post_comment_all.comment_id = #{commentId}
           and post_comment_all.delete_flag = 0
         group by post_comment_all.id) as t

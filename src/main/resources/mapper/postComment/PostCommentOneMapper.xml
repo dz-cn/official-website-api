@@ -28,14 +28,12 @@
                comment_user                                                                    as userId,
                comment_txt                                                                     as commentTxt,
                comment_time                                                                    as commentTime,
-               group_concat(photo_url SEPARATOR ',')                                           as urls,
                like_count                                                                      as likeCount,
-               if(comment_user != #{userId}, 0, 1)                                             as isMyComment,
+               if(comment_user != #{userId}, false, true)                                      as isMyComment,
                (select count(*) from post_comment_all
                                 where post_comment_all.comment_id = post_comment_one.id
                                   and post_comment_all.delete_flag = 0)                        as commentCount
         from post_comment_one
-                 left join post_comment_photo on post_comment_one.id = comment_id
         where post_id = #{postId}
           and post_comment_one.delete_flag = 0
         group by post_comment_one.id) as t

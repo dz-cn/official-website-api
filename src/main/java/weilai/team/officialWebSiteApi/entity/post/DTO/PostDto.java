@@ -26,8 +26,6 @@ public class PostDto implements Serializable {
     @ApiModelProperty(value = "类型(1博客|2公告|3交流 |4头脑风暴",required = true)
     private Integer type;
 
-//    @ApiModelProperty(value = "帖子的图片(<=9)")
-//    private List<MultipartFile> images;
 
     @ApiModelProperty(value = "帖子的标签")
     private String[] tags;

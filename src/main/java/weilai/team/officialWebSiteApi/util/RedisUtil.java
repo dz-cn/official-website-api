@@ -1,23 +1,34 @@
 package weilai.team.officialWebSiteApi.util;
 
+import com.alibaba.excel.util.BooleanUtils;
+import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson2.JSON;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
-import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
+import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
+import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
+import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
+import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-import static weilai.team.officialWebSiteApi.util.Values.REDIS_NOTICE_USER_PREFIX;
+import static weilai.team.officialWebSiteApi.util.Values.*;
 
+@Slf4j
 @Component  //将 RedisUtil 类交给 IOC 容器管理，这样再使用是，就可以不用 new 而是注入的方式使用
 public class RedisUtil {
     @Resource  // 注入 StringRedisTemplate 类
@@ -127,92 +138,33 @@ public class RedisUtil {
      * 在指定set集合中添加元素
      * @param ZSetName 表名
      * @param obj 值
-     * @param outTime 有效时间（毫秒）
      * @return true 储存成功
      */
-    public boolean setRedisZSetWithOutTime(String ZSetName,Long id, Object obj, long outTime) {
-        // 获取 Redis 的 Sorted Set 操作接口
+    public boolean setRedisZSetWithOutTime(String ZSetName, Long score, Object obj) {
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
 
         // 将对象转换为 JSON 字符串
         String jsonString = JSON.toJSONString(obj);
 
-        // 获取当前时间戳，作为排序的分数
-        // 将对象添加到 Redis Sorted Set 中，使用时间戳作为分数
-        zSetOps.add(ZSetName, jsonString, id);
+        // 判断 ZSet 是否为空，如果为空则设置过期时间
+        boolean exists = redis.hasKey(ZSetName);
 
-        // 设置集合的过期时间
-        redis.expire(ZSetName, Duration.ofMillis(outTime));
+        // 将对象添加到 Redis Sorted Set 中，使用 时间戳 作为分数，jsonString 作为值
+        boolean added = zSetOps.add(ZSetName, jsonString, score);
 
-        return true;
-    }
-
-
-    /**
-     * 分页获取redis中的数据
-     * @param <T> 泛型类型参数，指定返回对象的类型
-     * @param ZSetName Redis中Sorted Set的名称
-     * @param page 页数
-     * @param size 每页的数量
-     * @param clazz 要反序列化的目标类的Class对象
-     * @return 泛型列表
-     */
-    public <T> List<T> getMessageFromRedis(String ZSetName, int page, int size, Class<T> clazz) {
-        // 获取 Redis 的 Sorted Set 操作接口
-        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
-
-        // 计算 Redis 中分页的起始和结束位置
-        long start = (page - 1) * size;  // 计算开始位置
-        long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
-
-        // 获取指定 setName 的数据，按时间戳排序（假设是降序），获取指定范围的数据
-        Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);
-
-        List<T> resultList = new ArrayList<>();
-        if (dataSet != null) {
-            // 遍历 Redis 中的所有数据
-            for (String jsonString : dataSet) {
-                // 将 JSON 字符串反序列化为指定类型的对象
-                T object = JSON.parseObject(jsonString, clazz);
-                resultList.add(object);
-            }
+        // 如果 ZSet 不存在（即 Redis 中没有此键），我们设置过期时间
+        if (!exists) {
+            // 设置集合的过期时间
+            redis.expire(ZSetName, Duration.ofMillis(NOTICE_OUT_TIME));
         }
 
-        return resultList;
+        return added;
     }
 
-    public List<MessageNoticeVO> getNoticeFromRedis(String ZSetName, int page, int size, HttpServletRequest request) {
-        // 获取 Redis 的 Sorted Set 操作接口
-        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
-
-        // 计算 Redis 中分页的起始和结束位置
-        int start = (page - 1) * size;  // 计算开始位置
-        int end = start + size - 1;     // 计算结束位置
 
 
-        // 获取指定 setName 的所有数据，按时间戳排序，获取最新的 15 条数据
-        Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);  // 获取最新的 15 条数据
 
-        List<MessageNoticeVO> messageNoticeVOS = new ArrayList<>();
 
-        if (dataSet != null) {
-            MessageNoticeVO messageNoticeVO;
-            // 遍历 Redis 中的所有数据
-            for (String jsonString : dataSet) {
-                // 将 JSON 字符串反序列化为 MessageDTO 对象
-                MessageNoticeDTO messageNoticeDTO = JSON.parseObject(jsonString, MessageNoticeDTO.class);
-                String name=REDIS_NOTICE_USER_PREFIX+messageNoticeDTO.getNoticeId();
-                if(isReadNotice(name, userUtil.getUserInfo(request).getId())){
-                    messageNoticeVO=new MessageNoticeVO(messageNoticeDTO,1);
-                }else {
-                    messageNoticeVO=new MessageNoticeVO(messageNoticeDTO,0);
-                }
-                messageNoticeVOS.add(messageNoticeVO);
-            }
-        }
-
-        return messageNoticeVOS;
-    }
 
     /**
      * 判断是否已读
@@ -235,12 +187,128 @@ public class RedisUtil {
         setOps.add(setName, String.valueOf(id));
     }
 
-    public void deleteUserNoticeInfo(String setName){
-        SetOperations<String, String> setOps=redis.opsForSet();
-        setOps.remove(setName);
+    public void deleteUserNoticeSet(String setName){
+        redis.delete(setName);
     }
 
 
+
+    /**
+     * 删除ZSet
+     * @param ZSetName ZSet名字
+     */
+    public void deleteAllMessageFromRedis(String ZSetName){
+        redis.delete(ZSetName);
+    }
+
+    /**
+     * 从redis中删除一条信息
+     * @param ZSetName 名字
+     * @param score 分数时间戳
+     */
+    public void deleteOneMessage(String ZSetName,Long score){
+        // 获取 Redis 的 Sorted Set 操作接口
+        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
+        // 从 Sorted Set 中移除该成员
+        zSetOps.removeRangeByScore(ZSetName,score,score);
+    }
+
+    @Resource
+    MessageMapper messageMapper;
+
+    @Resource
+    MessageUserNoticeMapper messageUserNoticeMapper;
+
+    /**
+     * 信息数量增加
+     * @param stringName 名字
+     */
+    public void incrementMessageCount(String stringName,int messageType,Long receiverId) {
+        // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
+        String countStr=redis.opsForValue().get(stringName);
+        if(countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)){
+            int count = 0;
+            switch (messageType){
+                case 1:
+                case 3:
+                case 4:
+                    count =messageMapper.getMessageCountByMessageType(receiverId,messageType);
+                    break;
+                case 2:
+                case 6:
+                case 8:
+                    count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType/2);
+                    break;
+                case 10:
+                    count=messageUserNoticeMapper.getAllNoticeCount();
+                    break;
+            }
+            redis.opsForValue().set(stringName, String.valueOf(count),OUT_TIME);
+        }else {
+            redis.opsForValue().increment(stringName, 1);
+        }
+
+    }
+
+    /**
+     * 信息数量减少
+     * @param stringName 名字
+     */
+    public void decreaseMessageCount(String stringName) {
+        // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
+        redis.opsForValue().decrement(stringName);
+    }
+
+
+    /**
+     * 设置信息数量
+     * @param stringName 名字
+     * @param count 数量
+     */
+    public void setMessageCount(String stringName,int count){
+        redis.opsForValue().set(stringName, String.valueOf(count));
+    }
+
+    /**
+     * 将未读数量变为0
+     * @param stringName 名字
+     */
+    public void markMessageAsRead(String stringName){
+        // 使用 getAndSet 方法，原子性地获取当前值并设置为 0
+         redis.opsForValue().getAndSet(stringName, "0");
+    }
+
+    /**
+     * 获取信息数量
+     * @param stringName 名字
+     * @return
+     */
+    public int getMessageCount(String stringName,int messageType,Long receiverId){
+        // 从Redis中获取消息数量
+        String countStr = redis.opsForValue().get(stringName);
+        if( countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)) {
+            int count = 0;
+            switch (messageType) {
+                case 1:
+                case 3:
+                case 4:
+                    count = messageMapper.getMessageCountByMessageType(receiverId, messageType);
+                    break;
+                case 2:
+                case 6:
+                case 8:
+                    count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType);
+                    break;
+                case 10:
+                    count = messageUserNoticeMapper.getAllNoticeCount();
+                    break;
+            }
+            redis.opsForValue().set(stringName, String.valueOf(count), OUT_TIME);
+            return count;
+        }else {
+            return Integer.parseInt(countStr);
+        }
+    }
 
     /**
      * 获取最后一条信息
@@ -263,59 +331,38 @@ public class RedisUtil {
 
         return null;  // 如果数据为空，返回 null
     }
-
-
     /**
-     * 删除ZSet
-     * @param ZSetName ZSet名字
-     */
-    public void deleteAllMessageFromRedis(String ZSetName){
-        redis.delete(ZSetName);
-    }
-
-    /**
-     * 从redis中删除一条信息
-     * @param ZSetName 名字
-     * @param messageId 信息ID
-     */
-    public void deleteOneMessage(String ZSetName,Long messageId){
-        // 获取 Redis 的 Sorted Set 操作接口
-        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
-        // 从 Sorted Set 中移除该成员
-        zSetOps.removeRangeByScore(ZSetName,messageId,messageId);
-    }
-
-    /**
-     * 信息数量增加
-     * @param stringName 名字
-     */
-    public void incrementMessageCount(String stringName) {
-        // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
-        redis.opsForValue().setIfAbsent(stringName, "0");
-        redis.opsForValue().increment(stringName, 1);
-    }
-
-    /**
-     * 将未读数量变为0
-     * @param stringName 名字
-     */
-    public void markMessageAsRead(String stringName){
-        // 使用 getAndSet 方法，原子性地获取当前值并设置为 0
-         redis.opsForValue().getAndSet(stringName, "0");
-    }
-
-    /**
-     * 获取信息数量
-     * @param stringName 名字
+     * 判断是否点赞
+     *
+     * @param id
+     * @param request
      * @return
      */
-    public int getMessageCount(String stringName){
-        // 从Redis中获取消息数量
-        String countStr = redis.opsForValue().get(stringName);
-        // 将获取的字符串转换为整数，如果为 null 则返回 0
-        return countStr != null ? Integer.parseInt(countStr) : 0;
+    public Boolean isLike(Long id, HttpServletRequest request) {
+        //获取用户信息
+        User userInfo = userUtil.getUserInfo(request);
+        //判断用户是否点过赞
+        Boolean isLike = redis.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
+        return BooleanUtils.isTrue(isLike);
+    }
+    /**
+     *  添加点赞
+     */
+
+    public void addLike(String key,String userIdStr){
+        SetOperations<String, String> set = redis.opsForSet();
+        //判断用户是否点过赞
+        set.add(key, userIdStr);
     }
 
 
-
+    /**
+     * 删除点赞
+     * @param userIdStr
+     * @param key
+     */
+    public void removeLike(String key, String userIdStr) {
+        SetOperations<String, String> set = redis.opsForSet();
+        set.remove(key, userIdStr);
+    }
 }

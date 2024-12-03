@@ -1,22 +1,25 @@
 package weilai.team.officialWebSiteApi.service.message.impl;
 
 
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessagePostDTO;
 import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
+import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
 import weilai.team.officialWebSiteApi.service.message.MessageService;
 import org.springframework.stereotype.Service;
-import weilai.team.officialWebSiteApi.util.RedisUtil;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
-import weilai.team.officialWebSiteApi.util.UserUtil;
+import weilai.team.officialWebSiteApi.util.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
@@ -36,6 +39,15 @@ public class MessageServiceImpl implements MessageService {
 
     @Resource
     private RedisUtil redisUtil;
+
+    @Resource  // 注入 StringRedisTemplate 类
+    private StringRedisTemplate redis;
+
+    @Resource
+    RedisCacheUtil redisCacheUtil;
+
+    @Resource
+    UserMapper userMapper;
 
 
     @Override
@@ -58,7 +70,7 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        List<MessageVO> messageVOS =redisUtil.getMessageFromRedis(ZSetName,page,size, MessageVO.class);
+        List<MessageVO> messageVOS =getMessageFromRedis(ZSetName,page,size,messageType,request);
 
         //redis存储数据不够时
         if(messageVOS.size()<size){
@@ -74,7 +86,7 @@ public class MessageServiceImpl implements MessageService {
             messageVOS.addAll(messageVOS1);
         }
 
-        int totalCount= redisUtil.getMessageCount(stringName);
+        int totalCount= redisUtil.getMessageCount(stringName,messageType,receiverId);
 
         int totalPage = (totalCount + size - 1) / size;
         int totalSize= messageVOS.size();
@@ -105,7 +117,7 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        int count= redisUtil.getMessageCount(stringName);
+        int count= redisUtil.getMessageCount(stringName,messageType*2,receiverId);
         return ResponseResult.OK.put(count);
     }
 
@@ -180,7 +192,7 @@ public class MessageServiceImpl implements MessageService {
                         break;
                 }
                 //先删除redis中缓存信息
-                redisUtil.deleteOneMessage(ZSetName, messageId);
+                redisUtil.deleteOneMessage(ZSetName, message.getCreatedAt().getTime());
                 //再删除数据库中的信息
                 messageMapper.deleteMessageByMessageId(messageId);
                 return ResponseResult.OK;
@@ -188,6 +200,63 @@ public class MessageServiceImpl implements MessageService {
             return ResponseResult.NO_PERMISSION;
         }
         return ResponseResult.NOT_FOUND_MESSAGE;
+    }
+
+
+    /**
+     * 分页获取redis中的数据
+     * @param ZSetName Redis中Sorted Set的名称
+     * @param page 页数
+     * @param size 每页的数量
+     * @return 泛型列表
+     */
+    private  List<MessageVO> getMessageFromRedis(String ZSetName, int page, int size,int messageType,HttpServletRequest request){
+        // 获取 Redis 的 Sorted Set 操作接口
+        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
+
+        // 计算 Redis 中分页的起始和结束位置
+        long start = (page - 1) * size;  // 计算开始位置
+        long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
+        //如果redis中的数据太少的话，从mysql中获取，放到redis中
+        if(zSetOps.zCard(ZSetName)<5){
+            Page<MessagePostDTO> pageInfo=new Page<>(1,30);
+            List<MessagePostDTO> messagePostDTOS=messageMapper.getMessagePostDTO(pageInfo,userUtil.getUserInfo(request).getId(),messageType);
+            for (MessagePostDTO messagePostDTO : messagePostDTOS) {
+                redisUtil.setRedisZSetWithOutTime(ZSetName,messagePostDTO.getCreatedAt().getTime(),messagePostDTO);
+            }
+        }
+
+        // 获取指定 setName 的数据，按时间戳排序（假设是降序），获取指定范围的数据
+        Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);
+
+        List<MessageVO> resultList = new ArrayList<>();
+        if (dataSet != null) {
+            // 遍历 Redis 中的所有数据
+            MessageVO messageVO;
+            for (String jsonString : dataSet) {
+                // 将 JSON 字符串反序列化为指定类型的对象
+                MessagePostDTO messagePostDTO = JSON.parseObject(jsonString, MessagePostDTO.class);
+                User user=getUserInfo(messagePostDTO.getSenderId());
+                if(user!=null){
+                    messageVO=new MessageVO(messagePostDTO,user.getUsername(),user.getHeadPortrait());
+                }else {
+                    messageVO=new MessageVO(messagePostDTO,null,null);
+                }
+                resultList.add(messageVO);
+            }
+        }
+
+        return resultList;
+    }
+
+
+    private User getUserInfo(Long userId){
+        return redisCacheUtil.queryWithPassThroughByString(
+                Values.USER_INFO_PREFIX,
+                userId,
+                User.class,()-> userMapper.selectById(userId),
+                Values.USER_INFO_OUT_TIME,
+                TimeUnit.HOURS);
     }
 
 

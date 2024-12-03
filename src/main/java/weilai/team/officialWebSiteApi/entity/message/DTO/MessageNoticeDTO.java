@@ -17,17 +17,15 @@ public class MessageNoticeDTO implements Serializable {
 
     private Date createAt;
 
-    private List<String> noticeUrls;
-
     private Long senderId;
 
     private  String username;
 
     private String headPortrait;
 
+    private static final long serialVersionUID = 742976470743692L;
 
     public MessageNoticeDTO(PostNoticeDto postNoticeDto, String username, String headPortrait){
-        this.noticeUrls=postNoticeDto.getNoticeUrls();
         this.content=postNoticeDto.getContent();
         this.senderId= postNoticeDto.getUserId();
         this.noticeId= postNoticeDto.getNoticeId();
@@ -36,5 +34,7 @@ public class MessageNoticeDTO implements Serializable {
         this.username=username;
         this.headPortrait=headPortrait;
     }
+
+
 
 }

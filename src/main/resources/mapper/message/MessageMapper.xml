@@ -34,12 +34,16 @@
                created_at                                                  as createdAt,
                message_type                                                as messageType
         from message
-        where receiver_id=#{receiverId} and message_type=#{messageType}
+        where receiver_id=#{receiverId}
+          and (
+                        #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
+            )
         order by created_at desc
     </select>
 
     <select id="selectMessageByMessageId" resultMap="BaseResultMap">
-        select message_id, sender_id , post_id , receiver_id,message_type
+        select message_id, sender_id , post_id , receiver_id,message_type,created_at
         from message
         where message_id=#{messageId}
     </select>
@@ -47,18 +51,32 @@
     <select id="getNotReadMessageCountByMessageType" resultType="int">
         select count(*)
         from message
-        where receiver_id=#{receiverId} and message_type=#{messageType} and status=0
+        where receiver_id=#{receiverId}
+          and (
+                        #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
+            )
+          AND status = 0
     </select>
 
     <update id="markUnreadMessagesAsReadByMessageType">
         UPDATE message
         SET status = 1
-        WHERE receiver_id = #{receiverId} AND message_type = #{messageType} AND status = 0
+        WHERE receiver_id = #{receiverId}
+          and (
+                        #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
+            )
+          AND status = 0
     </update>
     
     <delete id="deleteAllMessagesByMessageType">
         delete from message
-        WHERE receiver_id = #{receiverId} AND message_type = #{messgeType}
+        WHERE receiver_id = #{receiverId}
+          and (
+                        #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
+            )
     </delete>
 
     <delete id="deleteMessageByMessageId">
@@ -84,10 +102,40 @@
                message_type                                                as messageType
         from message
         where receiver_id = #{receiverId}
-        and message_type = #{messageType}
+        and (
+                #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
+            )
         and created_at > #{timeStamp}
         order by created_at desc
         limit #{limit}
+    </select>
+
+    <select id="getMessagePostDTO" resultType="weilai.team.officialWebSiteApi.entity.message.DTO.MessagePostDTO">
+        select message_id                                                  as messageId,
+               sender_id                                                   as senderId,
+               post_id                                                     as postId,
+               (select title from post where id=message.post_id)           as postTitle,
+               content                                                     as content,
+               created_at                                                  as createdAt,
+               message_type                                                as messageType
+        from message
+        where receiver_id = #{receiverId}
+          and (
+                #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
+            )
+        order by created_at desc
+    </select>
+
+    <select id="getMessageCountByMessageType" resultType="int">
+        select count(*)
+        from message
+        where receiver_id=#{receiverId}
+          and (
+                        #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
+            )
     </select>
 
 

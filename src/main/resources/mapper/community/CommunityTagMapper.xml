@@ -50,20 +50,23 @@
 
     <select id="findHotTagsByTagUses" resultType="java.lang.String">
         SELECT t.tag_name,COUNT(r.tag_id) AS tag_count FROM community_tag t join
-         community_tag_post_relations r on t.tid = r.tag_id WHERE r.type=#{type}
+         community_tag_post_relations r on t.tid = r.tag_id
+        <if test="type!=null and type!=''">
+            WHERE r.type=#{type}
+        </if>
         GROUP BY t.tid,t.tag_name ORDER BY tag_count DESC  LIMIT 10;
     </select>
 
     <select id="findRecommend" resultType="java.lang.String">
         SELECT t.tag_name,COUNT(r.tag_id) AS tag_count FROM community_tag t join
-            community_tag_post_relations r on t.tid = r.tag_id WHERE r.type=#{type}
+            community_tag_post_relations r on t.tid = r.tag_id
+        <if test="type!=null and type!=''">
+            WHERE r.type=#{type}
+        </if>
 GROUP BY t.tid,t.tag_name ORDER BY tag_count DESC  LIMIT 6;
     </select>
 
-    <select id="getTagUsage" resultType="java.util.Map">
-        SELECT tag_name, tag_uses AS tag_usage_count
-        FROM community_tag ORDER BY tag_uses DESC
-    </select>
+
 
     <select id="getAllTagNames" resultType="java.lang.String">
         SELECT tag_name FROM community_tag

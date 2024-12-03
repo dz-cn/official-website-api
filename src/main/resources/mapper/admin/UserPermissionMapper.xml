@@ -21,4 +21,21 @@
         from user_permission
         where user_id = #{userId,jdbcType=NUMERIC}
     </select>
+
+    <delete id="deleteByUserIdAndAuthority">
+        delete
+        from user_permission
+        where user_id = #{userId,jdbcType=NUMERIC}
+          AND authority = #{authority,jdbcType=VARCHAR}
+    </delete>
+
+    <delete id="deleteByUserIdIn">
+        delete from user_permission
+        where
+        user_id in
+        <foreach collection="userIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </delete>
+
 </mapper>

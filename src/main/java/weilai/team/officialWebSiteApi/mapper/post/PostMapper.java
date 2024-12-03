@@ -1,10 +1,12 @@
 package weilai.team.officialWebSiteApi.mapper.post;
+import java.util.Collection;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
@@ -85,6 +87,11 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     List<PagePostVo> selectPostByConditions(Page<PagePostVo> page, Integer type, String condition, Date startTime, Date endTime);
+   @Select("select view_count from post where id=#{id}")
+    int selectViewCountById(Long id);
+
+   @Update("update post set view_count=view_count+1 where id=#{id}")
+    void incrementViewCountById(Long id);
 
     /**
      * 根据帖子的id查类型
@@ -92,6 +99,13 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param postId
      */
     int selectTypeByPostId(Long postId);
+
+    /**
+     * 根据用户id删除用户对应的贴子
+     * @param userIdList 用户id
+     * @return 删除的数量
+     */
+    int deleteByUserIdIn(@Param("userIdList") Collection<Long> userIdList);
 }
 
 

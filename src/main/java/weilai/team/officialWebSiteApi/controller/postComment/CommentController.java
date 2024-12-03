@@ -30,13 +30,13 @@ public class CommentController {
 
     @PostMapping("/writePostComment")
     @ApiOperation("写一级评论")
-    public ResponseResult<?> writePostComment(@Validated WritePostCommentDTO writePostCommentDTO, HttpServletRequest request){
+    public ResponseResult<?> writePostComment(@RequestBody WritePostCommentDTO writePostCommentDTO, HttpServletRequest request){
         return postCommentService.writePostComment(writePostCommentDTO,request);
     }
 
     @PostMapping("/replyComment")
     @ApiOperation("写多级评论")
-    public ResponseResult<?> replyComment(ReplyCommentDTO replyCommentDTO,HttpServletRequest request){
+    public ResponseResult<?> replyComment(@RequestBody ReplyCommentDTO replyCommentDTO,HttpServletRequest request){
         return postCommentService.replyComment(replyCommentDTO,request);
     }
 

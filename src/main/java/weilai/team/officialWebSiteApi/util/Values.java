@@ -70,6 +70,9 @@ public final class Values {
     //redis存储公告数量
     public static  final String REDIS_NOTICE_COUNT="notice_count: ";
 
+    //个人未读公告数量
+    public static  final String REDIS_NO_READ_NOTICE_COUNT_PREFIX="no_read_notice_count: ";
+
     /*
      * 招新报名的验证码前缀
      */
@@ -82,10 +85,9 @@ public final class Values {
 
     //帖子
     public static final Long POST_OUT_TIME=60*60*1000L; //1小时后过期
-    public static final Long PAGE_TTL=1000*5L;//分页缓存时间为五秒
+    public static final Long PAGE_TTL=1000L;//分页缓存时间为1秒
     public static final String KEY_POST_VO="postVo:";
     public static final String COLLECT_COUNT_KEY="post:collectCount:";
-    public static final String KEY_VIEW_COUNT ="post:ViewCount:";
     public static final String KEY_LIKED="post:isLike:";
 
     public static final String PAGE_KEY="page:";

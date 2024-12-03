@@ -51,6 +51,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> USER_DELETE_COURSE_FILE = new ResponseResult<>(6004,"很遗憾，删除失败","");
     public static final ResponseResult<?> USER_UPDATE_COURSE_FILE = new ResponseResult<>(6005,"很遗憾，修改失败","");
     public static final ResponseResult<?> USER_NOT_FOUND = new ResponseResult<>(6006,"用户不存在","");
+    public static final ResponseResult<?> USER_AUTHORITY_ERROR = new ResponseResult<>(6007,"权限不存在","");
 
     /*
       帖子状态码
@@ -84,7 +85,7 @@ public class ResponseResult<T>{
     /**
      * 消息状态码
      */
-    public static final ResponseResult<?> NO_PERMISSION=new ResponseResult<>(4000,"没有权限删除信息","");
+    public static final ResponseResult<?> NO_PERMISSION=new ResponseResult<>(4000,"没有权限","");
     public static final ResponseResult<?> SSE_CONNECTION_SUCCESS=new ResponseResult<>(4001,"sse连接成功","");
     public static final ResponseResult<?> FAILED_TO_SEND=new ResponseResult<>(4002,"发送失败","");
     public static final ResponseResult<?> NOT_FOUND_MESSAGE=new ResponseResult<>(4003,"未查找到信息","");

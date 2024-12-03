@@ -1,26 +1,29 @@
 package weilai.team.officialWebSiteApi.service.message.impl;
 
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
+import org.springframework.transaction.annotation.Transactional;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.message.DTO.UpdateNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
+import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
+import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
+import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
-import weilai.team.officialWebSiteApi.mapper.post.PostImagesMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.service.message.MessageUserNoticeService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.service.post.PostService;
-import weilai.team.officialWebSiteApi.util.RedisUtil;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
-import weilai.team.officialWebSiteApi.util.UserUtil;
+import weilai.team.officialWebSiteApi.util.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
@@ -41,8 +44,6 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     @Resource
     PostService postService;
 
-    @Resource
-    PostImagesMapper postImagesMapper;
 
     @Resource
     PostMapper postMapper;
@@ -50,29 +51,33 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     @Resource
     MessageUserNoticeMapper messageUserNoticeMapper;
 
+    @Resource  // 注入 StringRedisTemplate 类
+    private StringRedisTemplate redis;
+
+    @Resource
+    UserMapper userMapper;
+
+    @Resource
+    private RedisCacheUtil redisCacheUtil;
+
     @Override
     public ResponseResult<?> getNotice(int page, int size, HttpServletRequest request) {
         String ZSetName=REDIS_ALL_NOTICE;
         String stringName=REDIS_NOTICE_COUNT;
-        List<MessageNoticeVO> messageNoticeVOS=redisUtil.getNoticeFromRedis(ZSetName,page,size,request);
+        List<MessageNoticeVO> messageNoticeVOS=getNoticeFromRedis(page,size,request);
         if(messageNoticeVOS.size()<size){
             List<MessageNoticeVO> messageNoticeVOS1;
-            MessageNoticeDTO messageNoticeDTO;
+            PostNoticeDto postNoticeDto;
             int n=size-messageNoticeVOS.size();
-            if((messageNoticeDTO=redisUtil.getLastMessageFromRedis(ZSetName, MessageNoticeDTO.class))!=null){
-                messageNoticeVOS1=messageUserNoticeMapper.selectNoticeFromTimeStamp(n,messageNoticeDTO.getCreateAt());
-                System.out.println("1111111111");
+            if((postNoticeDto=redisUtil.getLastMessageFromRedis(ZSetName, PostNoticeDto.class))!=null){
+                messageNoticeVOS1=messageUserNoticeMapper.selectNoticeFromTimeStamp(n,postNoticeDto.getCreateAt());
             }else {
-                Page<MessageNoticeVO> pageInfo=new Page<>();
+                Page<MessageNoticeVO> pageInfo=new Page<>(page,size);
                 messageNoticeVOS1=messageUserNoticeMapper.selectNoticeByPageInfo(pageInfo);
-                System.out.println("2222222222");
-            }
-            for (MessageNoticeVO messageNoticeVO : messageNoticeVOS1) {
-               messageNoticeVO.setNoticeUrls(postImagesMapper.getImagesByPostId(messageNoticeVO.getNoticeId()));
             }
             messageNoticeVOS.addAll(messageNoticeVOS1);
         }
-        int totalCount= redisUtil.getMessageCount(stringName);
+        int totalCount= redisUtil.getMessageCount(stringName,10,null);
         int totalPage = (totalCount + size - 1) / size;
         int totalSize= messageNoticeVOS.size();
         // 将分页信息封装到一个Pagination对象中
@@ -85,6 +90,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     }
 
     @Override
+    @Transactional
     public ResponseResult<?> markUnReadNoticeAsRead(Long noticeId, HttpServletRequest request) {
         Post post = postMapper.selectPostById(noticeId);
         if (post==null){
@@ -100,6 +106,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     }
 
     @Override
+    @Transactional
     public ResponseResult<?> markAllUnReadNoticeAsRead(HttpServletRequest request) {
         Long userId=userUtil.getUserInfo(request).getId();
         //存储到mysql
@@ -115,6 +122,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     }
 
     @Override
+    @Transactional
     public ResponseResult<?> deleteNotice(Long noticeId, HttpServletRequest request) {
         Post post = postMapper.selectPostById(noticeId);
         if (post==null){
@@ -123,13 +131,116 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         //删除缓存
         String ZSetName=REDIS_ALL_NOTICE;
         String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
-        redisUtil.deleteOneMessage(ZSetName,noticeId);
-        redisUtil.deleteUserNoticeInfo(setName);
+        String stringName=REDIS_NOTICE_COUNT;
+        redisUtil.decreaseMessageCount(stringName);
+        redisUtil.deleteOneMessage(ZSetName,post.getPostTime().getTime());
+        redisUtil.deleteUserNoticeSet(setName);
         //软删除mysql中记录
         postService.deletePostById(noticeId,request);
         messageUserNoticeMapper.deleteNotice(noticeId);
         return ResponseResult.OK;
     }
+
+    @Override
+    @Transactional
+    public ResponseResult<?> updateNotice(UpdateNoticeDTO updateNoticeDTO, HttpServletRequest request){
+        User user=userUtil.getUserInfo(request);
+
+        Post post = postMapper.selectPostById(updateNoticeDTO.getId());
+        if (post==null){
+            return ResponseResult.POST_ID_ISNULL;
+        }
+        //管理员的权限认证
+        if(post.getUserId()!=userUtil.getUserInfo(request).getId()){
+            return ResponseResult.NO_PERMISSION;
+        }
+        Date time=post.getPostTime();
+        String postTxt=updateNoticeDTO.getPostTxt();
+        String title= updateNoticeDTO.getTitle();
+        Long userId= user.getId();
+        Date newTime=new Date();
+        post.setPostTxt(postTxt);
+        post.setTitle(title);
+        post.setUserId(userId);
+        post.setPostTime(newTime);
+        //在数据库中修改
+        postMapper.updateById(post);
+        messageUserNoticeMapper.updateStatus(post.getId());
+        //更改redis中的缓存
+        PostNoticeDto postNoticeDto=new PostNoticeDto(updateNoticeDTO.getId(),title,postTxt,userId,newTime);
+        redisUtil.deleteOneMessage(REDIS_ALL_NOTICE,time.getTime());
+        redisUtil.setRedisZSetWithOutTime(REDIS_ALL_NOTICE,newTime.getTime(),postNoticeDto);
+        redisUtil.deleteUserNoticeSet(REDIS_NOTICE_USER_PREFIX+post.getUserId());
+        return ResponseResult.OK;
+    }
+
+    /**
+     * 从redis中获取数据
+     * @param page
+     * @param size
+     * @param request
+     * @return
+     */
+    private List<MessageNoticeVO> getNoticeFromRedis( int page, int size, HttpServletRequest request) {
+
+        String ZSetName=REDIS_ALL_NOTICE;
+
+
+        // 获取 Redis 的 Sorted Set 操作接口
+        ZSetOperations<String, String> zSetOps = redis.opsForZSet();
+
+        // 计算 Redis 中分页的起始和结束位置
+        int start = (page - 1) * size;  // 计算开始位置
+        int end = start + size - 1;     // 计算结束位置
+
+        //查询redis中的总条数
+        long totalCount = zSetOps.zCard(ZSetName);
+        //如果redis中数据存放数据太少，将从mysql获取最新的30条数据并存储到redis中
+        if(totalCount<5){
+            Page<PostNoticeDto> pageInfo=new Page<>(1,30);
+            List<PostNoticeDto> postNoticeDtos=messageUserNoticeMapper.selectPostNoticeDtoByPageInfo(pageInfo);
+        }
+
+        // 获取指定 setName 的所有数据，按时间戳排序，获取最新的 条数据
+        Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);  // 获取最新的数据
+        List<MessageNoticeVO> messageNoticeVOS = new ArrayList<>();
+        if (dataSet != null) {
+            MessageNoticeVO messageNoticeVO;
+            // 遍历 Redis 中的所有数据
+            for (String jsonString : dataSet) {
+                // 将 JSON 字符串反序列化为 MessageDTO 对象
+                PostNoticeDto postNoticeDto = JSON.parseObject(jsonString, PostNoticeDto.class);
+                String name=REDIS_NOTICE_USER_PREFIX+postNoticeDto.getNoticeId();
+                //获取用户信息
+                User user=getUserInfo(postNoticeDto.getUserId());
+                //将信息和发送信息的用户信息以及status封装到一起
+                if(user==null){
+                    if(redisUtil.isReadNotice(name, userUtil.getUserInfo(request).getId())){
+                        messageNoticeVO=new MessageNoticeVO(postNoticeDto,null,null,1);
+                    }else {
+                        messageNoticeVO=new MessageNoticeVO(postNoticeDto,null,null,0);
+                    }
+                }else{
+                    if(redisUtil.isReadNotice(name, userUtil.getUserInfo(request).getId())){
+                        messageNoticeVO=new MessageNoticeVO(postNoticeDto, user.getName(), user.getHeadPortrait(), 1);
+                    }else {
+                        messageNoticeVO=new MessageNoticeVO(postNoticeDto,user.getName(), user.getHeadPortrait(),0);
+                    }
+                }
+                messageNoticeVOS.add(messageNoticeVO);
+            }
+        }
+        return messageNoticeVOS;
+    }
+
+   private User getUserInfo(Long userId){
+       return redisCacheUtil.queryWithPassThroughByString(
+               Values.USER_INFO_PREFIX,
+               userId,
+               User.class,()-> userMapper.selectById(userId),
+               Values.USER_INFO_OUT_TIME,
+               TimeUnit.HOURS);
+   }
 
 
 }

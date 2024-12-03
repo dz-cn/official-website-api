@@ -76,13 +76,6 @@ public class tagController {
     public ResponseResult<?> findHotTagsByTagUses(Integer type){
         return communityTagService.findHotTagsByTagUses(type);
     }
-    /**
-     * 标签的使用统计
-     */
-    @GetMapping("/UsageStatistics1")
-    public ResponseResult<?>UsageStatistics1(Integer type){
-        return communityTagService. getTagUsageStatistics(type);
-    }
 
     /**
      * 标签的云展示
@@ -116,7 +109,7 @@ public class tagController {
      * 标签的使用统计
      */
     @GetMapping("/UsageStatistics")
-    public ResponseResult<?>UsageStatistics(Integer type,Integer pageNum, Integer pageSize){
-        return communityTagPostRelationsService. gettagUsageStatistics(type,pageNum,pageSize);
+    public ResponseResult<?>UsageStatistics(Integer type){
+        return communityTagPostRelationsService. gettagUsageStatistics(type);
     }
 }

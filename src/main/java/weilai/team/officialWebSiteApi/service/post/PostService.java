@@ -23,8 +23,7 @@ import java.util.Set;
 * @createDate 2024-11-11 17:01:02
 */
 public interface PostService extends IService<Post> {
-  Set<String> keyPostVoSet=new HashSet<>();
-  Set<String> keyViewCountSet=new HashSet<>();
+
     /**
      * 发布帖子
      * @param postDto

@@ -1,6 +1,8 @@
 package weilai.team.officialWebSiteApi.service.message;
 
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.entity.message.DTO.UpdateNoticeDTO;
+import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.servlet.http.HttpServletRequest;
 
@@ -43,4 +45,12 @@ public interface MessageUserNoticeService {
      * @return
      */
     ResponseResult<?> deleteNotice(Long noticeId,HttpServletRequest request);
+
+    /**
+     * 修改公告
+     * @param updatePostDto 修改公告实体类
+     * @param request
+     * @return
+     */
+    ResponseResult<?> updateNotice(UpdateNoticeDTO updateNoticeDTO, HttpServletRequest request);
 }

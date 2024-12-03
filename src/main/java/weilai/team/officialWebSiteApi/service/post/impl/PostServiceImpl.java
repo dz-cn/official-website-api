@@ -1,32 +1,28 @@
 package weilai.team.officialWebSiteApi.service.post.impl;
 
-import com.alibaba.excel.util.BooleanUtils;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.redis.core.RedisTemplate;
+
+
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
-import weilai.team.officialWebSiteApi.entity.post.DO.PostImages;
 import weilai.team.officialWebSiteApi.entity.post.DTO.*;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 
-import weilai.team.officialWebSiteApi.mapper.post.PostImagesMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentAllMapper;
@@ -35,8 +31,7 @@ import weilai.team.officialWebSiteApi.service.community.impl.CommunityTagPostRel
 import weilai.team.officialWebSiteApi.service.message.sendMessage.MessageProducer;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 
-import weilai.team.officialWebSiteApi.service.recruit.FileService;
-import weilai.team.officialWebSiteApi.task.PostTask;
+
 import weilai.team.officialWebSiteApi.util.*;
 
 import javax.annotation.Resource;
@@ -65,10 +60,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     @Resource
     private UserUtil userUtil;
     @Resource
-    private PostImagesMapper postImagesMapper;
-    @Resource
-    private FileService fileService;
-    @Resource
     private CommunityTagPostRelationsServiceImpl communityTagPostRelationsService;
     @Resource
     private CommunityTagPostRelationsMapper communityTagPostRelationsMapper;
@@ -83,12 +74,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     @Resource
     private UserCollectMapper userCollectMapper;
     @Resource
-    private PostTask pageTask;
-    @Resource
     private MessageProducer messageProducer;
 
-    @Resource
-    private RedisTemplate<String,Object> redisTemplate;
     @Resource
     private UserMapper userMapper;
 
@@ -135,26 +122,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         post.setUserId(userInfo.getId());
         int row = postMapper.insert(post);
         Long postId = post.getId();
-//        //添加图片
-//        List<MultipartFile> images = postDto.getImages();
-//        //如果图片数量大于9，返回图片数量超出限制
-//        if (images != null && images.size() >= 9) {
-//            return ResponseResult.IMAGE_OUT_LIMIT;
-//        }
-//        if (images != null) {
-//            for (MultipartFile image : images) {
-//                PostImages postImages = new PostImages();
-//                postImages.setPostId(postId);
-//                //如果文件类型不正确，返回文件类型错误
-//                if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
-//                    continue;
-//                }
-//                String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
-//                postImages.setImageUrl(imageUrl);
-//                //保存到数据库
-//                postImagesMapper.insert(postImages);
-//            }
-//        }
         if(postDto.getType()!=2){
             //添加标签
             String[] tags = postDto.getTags();
@@ -165,17 +132,14 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             }
         }
         if (postDto.getType() == 2) {
-            List<String> imageUrls = postImagesMapper.getImagesByPostId(postId);
             PostNoticeDto postNoticeDto = new PostNoticeDto();
             postNoticeDto.setTitle(post.getTitle());
             postNoticeDto.setContent(post.getPostTxt());
             postNoticeDto.setUserId(post.getId());
             postNoticeDto.setCreateAt(post.getPostTime());
-            postNoticeDto.setNoticeUrls(imageUrls);
             postNoticeDto.setNoticeId(postId);
             messageProducer.sendToAll(postNoticeDto,request);
         }
-
         return row > 0 ? ResponseResult.POST_PUT_SUCCESS : ResponseResult.POST_PUT_FAIL;
     }
 
@@ -202,17 +166,16 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                 Message message = new Message(userInfo.getId(), post.getUserId(), id,4, "管理员删除了您发布的博文");
                 messageProducer.sendToUser(message,request);
             }
-            //删除帖子的图片
-            postImagesMapper.deleteImagesByPostId(id);
             //2.删除帖子对应的标签
             communityTagPostRelationsService.deleteByPostId(id);
             //进行软删除0为正常1为被删除
             post.setDeleteFlag(1);
             //保存到数据库
             row = postMapper.updateById(post);
+            if(row>0){
+                redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
+            }
         }
-        //调用定时任务跟新数据库和redis
-        pageTask.task();
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
     /**
@@ -232,24 +195,19 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                 return ResponseResult.POST_ID_ISNULL;
             }
             //每访问一次访问量加1
-            postVo.setViewCount(postVo.getViewCount() + 1);
+            postMapper.incrementViewCountById(id);
             //设置有效期为3天
             redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, postVo, Values.POST_OUT_TIME);
         } else {
             //如果存在就直接从redis中获取数据
             postVo = (PostVo) redisUtil.getRedisObject(Values.KEY_POST_VO + id, PostVo.class);
-            postVo.setViewCount(postVo.getViewCount() + 1);
-            redisUtil.setRedisObject(Values.KEY_POST_VO + id, postVo);
+            postMapper.incrementViewCountById(id);
         }
+       postVo.setViewCount(postMapper.selectViewCountById(id));
         //添加用户头像和昵称
         User user = userMapper.selectById(postVo.getUserId());
         postVo.setHeadPortrait(user.getHeadPortrait());
         postVo.setName(user.getName());
-        //储存到set中方便进行定时任务
-        keyPostVoSet.add(Values.KEY_POST_VO + id);
-//        //添加图片
-//        List<String> images = postImagesMapper.getImagesByPostId(id);
-//        postVo.setPostImg(images);
         //显示标签
         List<String> tagNames = this.getPostTagsFromCache(id);
         postVo.setPostTags(tagNames);
@@ -258,7 +216,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Integer commentCount = getCommentCountFromCache(id);
         postVo.setCommentCount(commentCount);
         //判断是否点赞
-        Boolean isLike = this.isLike(id, request);
+        Boolean isLike = redisUtil.isLike(id, request);
         //判断是否收藏
         Boolean isCollect = this.isCollectFromCache(id, request);
         //查询收藏数
@@ -266,17 +224,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         postVo.setIsLike(isLike);
         postVo.setIsCollect(isCollect);
         postVo.setCollectCount(collectCount);
-        //将访问量添加到redis中
-        redisUtil.setRedisObject(Values.KEY_VIEW_COUNT + id, postVo.getViewCount());
-        keyViewCountSet.add(Values.KEY_VIEW_COUNT + id);
-        //如果访问量大于等于10000则更新数据库
-        Integer redisObject = redisUtil.getRedisObject(Values.KEY_VIEW_COUNT + id, Integer.class);
-        if (redisObject % 10000 == 0) {
-            postMapper.updateViewCountById(postVo.getViewCount(), id);
-            //更新完数据库后删除redis中的数据
-            redisUtil.deleteRedis(Values.KEY_VIEW_COUNT + id);
-            redisUtil.deleteRedis(Values.KEY_POST_VO + id);
-        }
         return ResponseResult.GET_POST_SUCCESS.put(postVo);
     }
 
@@ -297,29 +244,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (!post1.getUserId().equals(userInfo.getId())) {
             return ResponseResult.UPDATE_FAIL;
         }
-//        //修改帖子图片
-//        //先删除帖子图片
-//        postImagesMapper.deleteImagesByPostId(postDto.getId());
-//        //再添加图片
-//        List<MultipartFile> images = postDto.getPostImages();
-//        //如果图片数量大于9，返回图片数量超出限制
-//        if (images != null && images.size() >= 9) {
-//            return ResponseResult.IMAGE_OUT_LIMIT;
-//        }
-//        if (images != null) {
-//            for (MultipartFile image : images) {
-//                PostImages postImages = new PostImages();
-//                postImages.setPostId(postDto.getId());
-//                //如果文件类型不正确，返回文件类型错误
-//                if (!FileUtil.isExpectedFileType(image, FileTypeEnum.IMAGE)) {
-//                    continue;
-//                }
-//                String imageUrl = fileService.uploadFile(image, FileDirEnum.POST);
-//                postImages.setImageUrl(imageUrl);
-//                //保存到数据库
-//                postImagesMapper.insert(postImages);
-//            }
-//        }
         //修改标签
         //1.查询修改传过来的标签
         List<String> postTags = postDto.getPostTags();
@@ -334,6 +258,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Post post = new Post();
         //将postDto中的属性复制到post中
         BeanUtils.copyProperties(postDto, post);
+        redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
         return postMapper.updateById(post) > 0 ? ResponseResult.UPDATE_SUCCESS : ResponseResult.UPDATE_FAIL;
     }
     /**
@@ -357,8 +282,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             Page page =  redisUtil.getRedisObject(cacheKey, Page.class);
             return ResponseResult.GET_POST_SUCCESS.put(page);
         }
-        //调用定时任务跟新数据库和redis
-        pageTask.task();
         Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
         //如果类型为0则不传类型为综合
         if(pageQueryDto.getType()==0){
@@ -384,7 +307,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //查询收藏数
             Integer collectCount = this.getCollectCountFromCache(postVo.getId());
             //判断是否点赞
-            Boolean like = this.isLike(postVo.getId(), request);
+            Boolean like = redisUtil.isLike(postVo.getId(), request);
             postVo.setIsLike(like);
             postVo.setCollectCount(collectCount);
             postVo.setIsCollect(collect);
@@ -410,15 +333,17 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
+        if(redisUtil.isExist(Values.KEY_POST_VO + id)){
+            redisUtil.deleteRedis(Values.KEY_POST_VO + id);
+        }
         //判断是否点赞
-        Boolean isLike = redisTemplate.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
         Post post = postMapper.selectPostById(id);
         //如果帖子为空则返回帖子为空
         if (post == null) {
             return ResponseResult.POST_ID_ISNULL;
         }
-        //如果为点赞则点赞
-        if (BooleanUtils.isFalse(isLike)) {
+        //如果未点赞则点赞
+        if (!redisUtil.isLike(id, request)) {
             //点赞数+1
             post.setLikeCount(post.getLikeCount() + 1);
             int row = postMapper.updateById(post);
@@ -426,7 +351,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             if (row > 0) {
                 Message message = new Message(userInfo.getId(), post.getUserId(), id,1, null);
                 messageProducer.sendToUser(message,request);
-                redisTemplate.opsForSet().add(Values.KEY_LIKED + id, userInfo.getId().toString());
+               redisUtil.addLike(Values.KEY_LIKED + id, userInfo.getId().toString());
                 return ResponseResult.POST_LIKE_SUCCESS;
             }
             return ResponseResult.POST_LIKE_FAIL;
@@ -436,7 +361,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             int row = postMapper.updateById(post);
             //如果取消点赞成功则将用户id从redis的set集合中删除
             if (row > 0) {
-                redisTemplate.opsForSet().remove(Values.KEY_LIKED + id, userInfo.getId().toString());
+                redisUtil.removeLike(Values.KEY_LIKED + id, userInfo.getId().toString());
                 return ResponseResult.UN_LIKE_SUCCESS;
             }
             return ResponseResult.UN_LIKE_FAIL;
@@ -460,21 +385,19 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (post == null) {
             return ResponseResult.POST_ID_ISNULL;
         }
-        //判断是否为帖子的发布者 如果不是发布者则给写帖人发送消息
+        //判断是否为帖子的发布者 如果不是则无法删除
         if (!post.getUserId().equals(userInfo.getId()) ) {
-            Message message = new Message(userInfo.getId(), post.getUserId(), id,4, "管理员删除了您发布的博文");
-            messageProducer.sendToUser(message,request);
+         return ResponseResult.POST_DELETE_FAIL;
         }
-        //删除帖子的图片
-        postImagesMapper.deleteImagesByPostId(id);
         //2.删除帖子对应的标签
         communityTagPostRelationsService.deleteByPostId(id);
         //进行软删除0为正常1为被删除
         post.setDeleteFlag(1);
         //保存到数据库
         int row = postMapper.updateById(post);
-        //调用定时任务跟新数据库和redis
-        pageTask.task();
+        if (row<=0){
+            redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
+        }
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
 
@@ -499,7 +422,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //查询收藏数
             Integer collectCount = this.getCollectCountFromCache(postVo.getId());
             //判断是否点赞
-            Boolean like = isLike(postVo.getId(), request);
+            Boolean like = redisUtil.isLike(postVo.getId(), request);
             postVo.setIsLike(like);
             postVo.setCollectCount(collectCount);
             postVo.setIsCollect(collect);
@@ -511,21 +434,21 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         page.setRecords(postVos);
         return page;
     }
-
-    /**
-     * 判断是否点赞
-     *
-     * @param id
-     * @param request
-     * @return
-     */
-    public Boolean isLike(Long id, HttpServletRequest request) {
-        //获取用户信息
-        User userInfo = userUtil.getUserInfo(request);
-        //判断用户是否点过赞
-        Boolean isLike = redisTemplate.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
-        return BooleanUtils.isTrue(isLike);
-    }
+//
+//    /**
+//     * 判断是否点赞
+//     *
+//     * @param id
+//     * @param request
+//     * @return
+//     */
+//    public Boolean isLike(Long id, HttpServletRequest request) {
+//        //获取用户信息
+//        User userInfo = userUtil.getUserInfo(request);
+//        //判断用户是否点过赞
+//        Boolean isLike = redisTemplate.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
+//        return BooleanUtils.isTrue(isLike);
+//    }
 
 
     /**
@@ -612,8 +535,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         redisUtil.setRedisObjectWithOutTime(cacheKey, isCollect, Values.OUT_TIME); // 缓存1小时
         return isCollect;
     }
-
-
 }
 
 

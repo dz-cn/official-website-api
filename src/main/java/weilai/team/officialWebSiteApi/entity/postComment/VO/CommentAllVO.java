@@ -27,20 +27,10 @@ public class CommentAllVO{
 
     private Date commentTime;
 
-    private List<String> urls;
-
     private Long likeCount;
 
     private Boolean isLike;
 
-    private Integer isMyComment;
-
-    /*
-    重写set方法，适应数据库中存储的格式
-     */
-    public void setUrls(String urls) {
-        // 分割负，一般文件名不会有这些特殊符号
-        this.urls = Arrays.asList(urls.split(","));
-    }
+    private Boolean isMyComment;
 
 }

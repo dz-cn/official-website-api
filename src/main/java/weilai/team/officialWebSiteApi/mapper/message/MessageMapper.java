@@ -5,6 +5,7 @@ import org.springframework.data.repository.query.Param;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageDTO;
+import weilai.team.officialWebSiteApi.entity.message.DTO.MessagePostDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 
 import java.util.Date;
@@ -34,14 +35,23 @@ public interface MessageMapper extends BaseMapper<Message> {
      */
     Message selectMessageByMessageId(@Param("messageId")Long messageId);
     /**
-     * 获取未读评论数量
+     * 获取未读数量
      * @param receiverId 接收信息用户ID
      * @return
      */
     int getNotReadMessageCountByMessageType(@Param("receiverId") Long receiverId,@Param("messageType")int messageType);
 
+
     /**
-     * 将所有未读评论标记已读
+     * 获取信息总量
+     * @param receiverId 接收信息用户ID
+     * @param messageType 消息类型
+     * @return
+     */
+    int getMessageCountByMessageType(@Param("receiverId") Long receiverId,@Param("messageType")int messageType);
+
+    /**
+     * 将所有未读标记已读
      * @param receiverId 接收信息用户ID
      */
     void markUnreadMessagesAsReadByMessageType(@Param("receiverId")Long receiverId,@Param("messageType")int messageType);
@@ -74,6 +84,14 @@ public interface MessageMapper extends BaseMapper<Message> {
      * @return
      */
     List<MessageVO> getMessageFromTimeStamp(@Param("receiverId")Long receiverId, @Param("messageType")int messageType, @Param("limit") int limit, @Param("timeStamp")Date timeStamp);
+
+    /**
+     * 根据分页信息获取MessagePostDTO
+     * @param receiverId 接收信息用户ID
+     * @param messageType 消息类型
+     * @return
+     */
+    List<MessagePostDTO> getMessagePostDTO(Page<MessagePostDTO> pageInfo, @Param("receiverId") Long receiverId, @Param("messageType")int messageType);
 
 }
 
