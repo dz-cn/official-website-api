@@ -12,7 +12,9 @@ import lombok.Setter;
 @Getter
 public enum InterviewStatueEnum {
 
-
+    /*
+    数据库里的状态
+     */
     WAIT_ARRANGE(0,"待安排"),
     REGISTER_FAIL(1,"报名失败"),
     WAIT_INTERVIEW(2,"待面试"),

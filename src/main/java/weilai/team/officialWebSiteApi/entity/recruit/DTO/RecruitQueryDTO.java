@@ -1,22 +1,25 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
+
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
+
 /**
  * @author lzw
  * @date 2024/11/15 8:36
- * @description 作用： 管理面试报名人员的查询接口
+ * @description 作用： 候选人页面的查询参数
  */
 @ApiModel("查询的参数接口")
 @Data
 public class RecruitQueryDTO {
 
     /*
-     * 报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰
+     * 报名用户的状态，0代表待安排；1代表待面试；2代表已录取；3代表未录取
      */
-    @ApiModelProperty("报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰")
-    private Integer interviewStatus;
+    @ApiModelProperty("报名用户的状态，0代表待安排；1代表待面试；2代表已录取；3代表未录取")
+    private Integer status;
 
     /*
      * 姓名
@@ -50,32 +53,10 @@ public class RecruitQueryDTO {
     private String dateString;
 
     /*
-     * 页数
+     * 分页参数
      */
-    @ApiModelProperty("每页的数量，默认10条")
-    private Long pageNum = 1L;
-
-    /*
-     * 每页数量
-     */
-    @ApiModelProperty("当前的页码，默认第一页")
-    private Long pageSize = 10L;
-
-
-    public void setPageNum(Long pageNum) {
-        if (pageNum != null) {
-            this.pageNum = pageNum;
-        } else {
-            this.pageNum = 1L;
-        }
-    }
-
-    public void setPageSize(Long pageSize) {
-        if (pageSize != null) {
-            this.pageSize = pageSize;
-        } else {
-            this.pageSize = 10L;
-        }
-    }
+    @ApiModelProperty("分页的参数")
+    @NotNull
+    private PageDTO pageDTO;
 
 }

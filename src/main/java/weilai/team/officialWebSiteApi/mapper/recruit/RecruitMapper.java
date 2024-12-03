@@ -1,8 +1,12 @@
 package weilai.team.officialWebSiteApi.mapper.recruit;
-
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO;
 
 /**
  * @author lzw
@@ -11,5 +15,16 @@ import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
  */
 @Mapper
 public interface RecruitMapper extends BaseMapper<RecruitUser> {
+
+    /**
+     * 查询面试页面的信息
+     * @param recruitInterviewPage  分页对象
+     * @param wrapper 查询的Wrapper
+     */
+    IPage<RecruitInterviewVO> selectMyPage(Page<RecruitUser> recruitInterviewPage, @Param("ew") LambdaQueryWrapper<RecruitUser> wrapper);
+
+
+
+
 
 }

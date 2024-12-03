@@ -59,6 +59,6 @@ public class RecruitUserVO {
     /**
      * 报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰
      */
-    @ApiModelProperty("报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰")
-    private Integer interviewStatus;
+    @ApiModelProperty("0代表待安排；1代表待面试；2代表已录取；3代表未录")
+    private Integer status;
 }

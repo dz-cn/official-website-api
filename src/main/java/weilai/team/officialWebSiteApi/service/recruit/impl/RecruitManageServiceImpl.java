@@ -32,6 +32,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.IS_NOT_DELETED;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:07
@@ -69,10 +72,10 @@ public class RecruitManageServiceImpl implements RecruitManageService {
             }
         }
         LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>().lambda()
-                .eq(RecruitUser::getIsDeleted, 0)
+                .eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
                 //该语句放在最前面
                 .between(dateString != null,RecruitUser::getCreateTime, startTime, endTime)
-                .eq(recruitQueryDTO.getInterviewStatus() != null, RecruitUser::getInterviewStatus, recruitQueryDTO.getInterviewStatus())
+                .eq(recruitQueryDTO.getStatus() != null, RecruitUser::getStatus, recruitQueryDTO.getStatus())
                 .like(recruitQueryDTO.getCondition() != null, RecruitUser::getName, recruitQueryDTO.getCondition())
                 .or()
                 .like(recruitQueryDTO.getCondition() != null, RecruitUser::getQqNumber, recruitQueryDTO.getCondition())
@@ -85,7 +88,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
                 .eq(recruitQueryDTO.getClazz() != null, RecruitUser::getClazz, recruitQueryDTO.getClazz())
                 .select();
         //创建分页的page对象，设置分页的参数,在set方法中指定，当参数为null时，默认是第一页和10条数据
-        Page<RecruitUser> page = new Page<>(recruitQueryDTO.getPageNum(),recruitQueryDTO.getPageSize());
+        Page<RecruitUser> page = new Page<>(recruitQueryDTO.getPageDTO().getPageNo(),recruitQueryDTO.getPageDTO().getPageSize());
         //使用mybatis的BaseMapper进行查询
         Page<RecruitUser> recruitUserPage = recruitMapper.selectPage(page, queryWrapper);
         List<RecruitUser> records = recruitUserPage.getRecords();
@@ -101,65 +104,66 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Override
     public ResponseResult<?> updateRecruitUserStatus(Integer[] ids, Integer interviewStatus) {
-        LogUtil.info("前端的状态修改是" + interviewStatus);
-        //进行转态的判断，是不是所需要的参数
-        if (interviewStatus >= 0 && interviewStatus <= 6) {
-            LambdaUpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<RecruitUser>()
-                    .lambda()
-                    .in(ids != null, RecruitUser::getId, ids)
-                    .set(RecruitUser::getInterviewStatus, interviewStatus);
-            //第一个参数可以不写，因为update方法第一个参数是实体类，第二个参数是条件
-            recruitMapper.update(null, updateWrapper);
-            return ResponseResult.OK;
-        }
+//        LogUtil.info("前端的状态修改是" + interviewStatus);
+//        //进行转态的判断，是不是所需要的参数
+//        if (interviewStatus >= 0 && interviewStatus <= 6) {
+//            LambdaUpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<RecruitUser>()
+//                    .lambda()
+//                    .in(ids != null, RecruitUser::getId, ids)
+//                    .set(RecruitUser::getInterviewStatus, interviewStatus);
+//            //第一个参数可以不写，因为update方法第一个参数是实体类，第二个参数是条件
+//            recruitMapper.update(null, updateWrapper);
+//            return ResponseResult.OK;
+//        }
         return ResponseResult.INTERVIEW_STATUS_ERROR;
     }
 
     @Override
     public ResponseResult<?> resultExport(HttpServletResponse response) {
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setCharacterEncoding("utf-8");
-        // 这里URLEncoder.encode可以防止中文乱码 当然和easyexcel没有关系
-        String fileName = "录取结果.xlsx";
-        try {
-            // 设置响应头，使浏览器弹出下载框
-            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
-
-            //查询数据
-            LambdaQueryWrapper<RecruitUser> lambdaQueryWrapper = new QueryWrapper<RecruitUser>()
-                    .lambda()
-                    .select(RecruitUser::getName, RecruitUser::getClazz, RecruitUser::getUpdateTime, RecruitUser::getInterviewStatus)
-                    .eq(RecruitUser::getInterviewStatus, InterviewStatueEnum.INTERVIEW_PASS.getCode())
-                    .or()
-                    .eq(RecruitUser::getInterviewStatus, InterviewStatueEnum.WAIT_SECOND_INTERVIEW.getCode())
-                    .or()
-                    .eq(RecruitUser::getInterviewStatus, InterviewStatueEnum.ELIMINATED.getCode())
-                    //升序排序
-                    .orderByAsc(RecruitUser::getInterviewStatus);
-            List<RecruitUser> recruitUserList = recruitMapper.selectList(lambdaQueryWrapper);
-            List<RecruitResultExcelVO> resultList = new ArrayList<>();
-            recruitUserList.forEach(recruitResult -> {
-                //面试的状态
-                String interviewStatus = "";
-                Integer status = recruitResult.getInterviewStatus();
-                if (status.equals(InterviewStatueEnum.INTERVIEW_PASS.getCode())) {
-                    interviewStatus = InterviewStatueEnum.INTERVIEW_PASS.getMessage();
-                } else if (status.equals(InterviewStatueEnum.WAIT_SECOND_INTERVIEW.getCode())) {
-                    interviewStatus = InterviewStatueEnum.WAIT_SECOND_INTERVIEW.getMessage();
-                } else {
-                    interviewStatus = InterviewStatueEnum.ELIMINATED.getMessage();
-                }
-                LocalDateTime updateTime = recruitResult.getUpdateTime();
-                resultList.add(new RecruitResultExcelVO(recruitResult.getName(), recruitResult.getClazz(), updateTime.toString().substring(0, 10), interviewStatus));
-            });
-
-            // 使用EasyExcel写入到输出流
-            EasyExcel.write(response.getOutputStream(), RecruitResultExcelVO.class).sheet("模板").doWrite(resultList);
-            return null;
-        } catch (Exception e) {
-            LogUtil.Error("导出失败！", e);
-            return null;
-        }
+//        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+//        response.setCharacterEncoding("utf-8");
+//        // 这里URLEncoder.encode可以防止中文乱码 当然和easyexcel没有关系
+//        String fileName = "录取结果.xlsx";
+//        try {
+//            // 设置响应头，使浏览器弹出下载框
+//            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
+//
+//            //查询数据
+//            LambdaQueryWrapper<RecruitUser> lambdaQueryWrapper = new QueryWrapper<RecruitUser>()
+//                    .lambda()
+//                    .select(RecruitUser::getName, RecruitUser::getClazz, RecruitUser::getUpdateTime, RecruitUser::getInterviewStatus)
+//                    .eq(RecruitUser::getInterviewStatus, InterviewStatueEnum.INTERVIEW_PASS.getCode())
+//                    .or()
+//                    .eq(RecruitUser::getInterviewStatus, InterviewStatueEnum.WAIT_SECOND_INTERVIEW.getCode())
+//                    .or()
+//                    .eq(RecruitUser::getInterviewStatus, InterviewStatueEnum.ELIMINATED.getCode())
+//                    //升序排序
+//                    .orderByAsc(RecruitUser::getInterviewStatus);
+//            List<RecruitUser> recruitUserList = recruitMapper.selectList(lambdaQueryWrapper);
+//            List<RecruitResultExcelVO> resultList = new ArrayList<>();
+//            recruitUserList.forEach(recruitResult -> {
+//                //面试的状态
+//                String interviewStatus = "";
+//                Integer status = recruitResult.getInterviewStatus();
+//                if (status.equals(InterviewStatueEnum.INTERVIEW_PASS.getCode())) {
+//                    interviewStatus = InterviewStatueEnum.INTERVIEW_PASS.getMessage();
+//                } else if (status.equals(InterviewStatueEnum.WAIT_SECOND_INTERVIEW.getCode())) {
+//                    interviewStatus = InterviewStatueEnum.WAIT_SECOND_INTERVIEW.getMessage();
+//                } else {
+//                    interviewStatus = InterviewStatueEnum.ELIMINATED.getMessage();
+//                }
+//                LocalDateTime updateTime = recruitResult.getUpdateTime();
+//                resultList.add(new RecruitResultExcelVO(recruitResult.getName(), recruitResult.getClazz(), updateTime.toString().substring(0, 10), interviewStatus));
+//            });
+//
+//            // 使用EasyExcel写入到输出流
+//            EasyExcel.write(response.getOutputStream(), RecruitResultExcelVO.class).sheet("模板").doWrite(resultList);
+//            return null;
+//        } catch (Exception e) {
+//            LogUtil.Error("导出失败！", e);
+//            return null;
+//        }
+        return ResponseResult.OK;
     }
 
     @Override
