@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
 import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -68,4 +69,25 @@ public interface UserManagerService {
      * @return 响应结果
      */
     ResponseResult<?> reachUser(String content, Integer[] authorities, Integer pageNumber, Integer pageSize);
+
+    /**
+     * 搜索通讯录的用户
+     * @param content 搜索框内容
+     * @return 响应结果
+     */
+    ResponseResult<?> searchTeamUser(String content);
+
+    /**
+     * 根据用户的id获取团队用户
+     * @param userId 用户id
+     * @return 响应结果
+     */
+    ResponseResult<?> getTeamUser(Long userId);
+
+    /**
+     * 设置组长
+     * @param setUserGroupLadle 设置的信息
+     * @return 响应结果
+     */
+    ResponseResult<?> setGroupLabel(SetUserGroupLadle setUserGroupLadle);
 }

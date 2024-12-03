@@ -124,35 +124,29 @@ create table recruit_interview
     third_hr         bigint       not null comment '面试官3，和面试官的id关联',
     interview_time   varchar(50)  null comment '面试的时间',
     place            varchar(30)  null comment '面试的地点',
-    first_comment    varchar(500) null comment '500字以内的面评(一面)',
-    interview_status tinyint      null comment '面试的状态（2待面试3面试通过4待二面5淘汰6待反馈，和recruit_user表中的状态同步）',
-    second_comment   varchar(500) null comment '500字以内的面评(二面)'
+    comment          varchar(500) null comment '500字以内的面评(一面)',
+    interview_status tinyint      null comment '面试的结果：1待反馈；2已录取；3未录取',
+    round            tinyint      null comment '面试的轮次：1代表一面；2代表二面',
+    name             varchar(255) null comment '面试人的姓名'
 )
     comment '面试评价表' collate = utf8mb4_unicode_ci;
 
 create table recruit_user
 (
-    id               bigint auto_increment comment '报名用户id，主键自增'
+    id          bigint auto_increment comment '报名用户id，主键自增'
         primary key,
-    name             varchar(10)                                null comment '姓名',
-    grade            varchar(10)                                null comment '年级',
-    clazz            varchar(15)                                null comment '班级',
-    student_id       varchar(15)                                null comment '学号',
-    sex              varchar(2)                                 null comment '性别',
-    qq_number        varchar(15)                                null comment 'QQ',
-    email            varchar(25)                                null comment '邮箱',
-    file_url         varchar(500)                               not null comment '报名要的word文件的地址',
-    create_time      datetime         default CURRENT_TIMESTAMP null comment '投递简历的时间',
-    update_time      datetime         default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '上次状态修改的时间',
-    is_deleted       tinyint unsigned default '0'               null comment '是否删除，0表示未删除，1表示已删除',
-    interview_status tinyint unsigned default '0'               null comment '报名状态0待安排1报名失败2待面试3面试通过4待二面5淘汰6待反馈',
-    first_hr         bigint                                     null comment '面试官1,和面试官的id关联',
-    second_hr        bigint                                     null comment '面试官2,和面试官的id关联',
-    third_hr         bigint                                     null comment '面试官3,和面试官的id关联',
-    interview_time   varchar(50)                                null comment '面试时间',
-    place            varchar(255)                               null comment '面试地点',
-    first_comment    varchar(255)                               null comment '一面的面评',
-    second_comment   varchar(255)                               null comment '二面的面评',
+    name        varchar(10)                                null comment '姓名',
+    grade       varchar(10)                                null comment '年级',
+    clazz       varchar(15)                                null comment '班级',
+    student_id  varchar(15)                                null comment '学号',
+    sex         varchar(2)                                 null comment '性别',
+    qq_number   varchar(15)                                null comment 'QQ',
+    email       varchar(25)                                null comment '邮箱',
+    file_url    varchar(500)                               not null comment '报名要的word文件的地址',
+    create_time datetime         default CURRENT_TIMESTAMP null comment '投递简历的时间',
+    update_time datetime         default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '上次状态修改的时间',
+    is_deleted  tinyint unsigned default '0'               null comment '是否删除，0表示未删除，1表示已删除',
+    status      tinyint                                    null comment '报名用户的状态，0代表待安排；1代表待面试；2代表已录取；3代表未录取',
     constraint student_id
         unique (student_id)
 )
@@ -217,6 +211,14 @@ create table user_course
     delete_flag tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
 )
     comment '用户的课程表';
+
+create table user_group_leader
+(
+    id              bigint auto_increment comment '主键自增'
+        primary key,
+    group_leader_id bigint      null comment '组长id',
+    group_postiton  varchar(15) null comment '组的位置(那一组)'
+);
 
 create table user_permission
 (
