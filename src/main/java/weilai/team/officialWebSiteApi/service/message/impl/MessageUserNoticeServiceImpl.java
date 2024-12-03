@@ -64,8 +64,9 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     public ResponseResult<?> getNotice(int page, int size, HttpServletRequest request) {
         String ZSetName=REDIS_ALL_NOTICE;
         String stringName=REDIS_NOTICE_COUNT;
+        int totalCount= redisUtil.getMessageCount(stringName,10,null);
         List<MessageNoticeVO> messageNoticeVOS=getNoticeFromRedis(page,size,request);
-        if(messageNoticeVOS.size()<size){
+        if(messageNoticeVOS.size()<size && messageNoticeVOS.size()<totalCount){
             List<MessageNoticeVO> messageNoticeVOS1;
             PostNoticeDto postNoticeDto;
             int n=size-messageNoticeVOS.size();
@@ -77,7 +78,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
             }
             messageNoticeVOS.addAll(messageNoticeVOS1);
         }
-        int totalCount= redisUtil.getMessageCount(stringName,10,null);
+
         int totalPage = (totalCount + size - 1) / size;
         int totalSize= messageNoticeVOS.size();
         // 将分页信息封装到一个Pagination对象中

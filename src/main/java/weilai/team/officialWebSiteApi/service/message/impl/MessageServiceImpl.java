@@ -218,8 +218,8 @@ public class MessageServiceImpl implements MessageService {
         long start = (page - 1) * size;  // 计算开始位置
         long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
         //如果redis中的数据太少的话，从mysql中获取，放到redis中
-        if(zSetOps.zCard(ZSetName)<5){
-            Page<MessagePostDTO> pageInfo=new Page<>(1,30);
+        if(zSetOps.zCard(ZSetName)<3){
+            Page<MessagePostDTO> pageInfo=new Page<>(1,10);
             List<MessagePostDTO> messagePostDTOS=messageMapper.getMessagePostDTO(pageInfo,userUtil.getUserInfo(request).getId(),messageType);
             for (MessagePostDTO messagePostDTO : messagePostDTOS) {
                 redisUtil.setRedisZSetWithOutTime(ZSetName,messagePostDTO.getCreatedAt().getTime(),messagePostDTO);
