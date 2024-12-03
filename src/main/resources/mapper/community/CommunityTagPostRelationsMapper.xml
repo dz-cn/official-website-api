@@ -45,7 +45,10 @@
 
 
     <select id="findPostIdByTid" resultType="java.lang.Long">
-        select post_id from community_tag_post_relations where tag_id=#{tid} and type=#{type}
+        select post_id from community_tag_post_relations where tag_id=#{tid}
+                                                     <if test="type!=null and type!=''">
+                                                         and type=#{type}
+                                                     </if>
     </select>
 
 
@@ -56,7 +59,9 @@
     <select id="selectTagsIdByType" resultType="java.lang.Long">
         SELECT DISTINCT tag_id
         FROM community_tag_post_relations
-        WHERE type = #{type};
+        <if test="type!=null and type!=''">
+            WHERE type = #{type};
+        </if>
     </select>
 
     <select id="selectCountByTagId" resultType="java.lang.Integer">
