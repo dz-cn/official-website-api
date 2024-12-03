@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
+import weilai.team.officialWebSiteApi.entity.message.DTO.UpdateNoticeDTO;
+import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.service.message.MessageUserNoticeService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -27,6 +29,12 @@ public class MessageNoticeController {
     @GetMapping("/getNoticeInfo")
     public ResponseResult<?> getNoticeInfo(Integer pageNumber,Integer pageSize,HttpServletRequest request){
         return messageUserNoticeService.getNotice(pageNumber,pageSize,request);
+    }
+
+    @ApiOperation("修改公告")
+    @PostMapping("/updateNotice")
+    public ResponseResult<?> updateNotice(UpdateNoticeDTO updateNoticeDTO, HttpServletRequest request){
+        return messageUserNoticeService.updateNotice(updateNoticeDTO,request);
     }
 
     @ApiOperation("将单个公告标记已读")

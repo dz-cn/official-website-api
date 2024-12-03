@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.message;
 
 
+import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletRequest;
@@ -52,6 +53,4 @@ public interface MessageService {
      * @return
      */
     ResponseResult<?> deleteMessageByMessageId(Long messageId,HttpServletRequest request);
-
-
 }

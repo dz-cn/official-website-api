@@ -1,10 +1,11 @@
 package weilai.team.officialWebSiteApi.service.post.impl;
 
-import com.alibaba.excel.util.BooleanUtils;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.redis.core.RedisTemplate;
+
+
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,8 +76,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     @Resource
     private MessageProducer messageProducer;
 
-    @Resource
-    private RedisTemplate<String,Object> redisTemplate;
     @Resource
     private UserMapper userMapper;
 
@@ -173,6 +172,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             post.setDeleteFlag(1);
             //保存到数据库
             row = postMapper.updateById(post);
+            if(row>0){
+                redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
+            }
         }
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
     }
@@ -214,7 +216,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Integer commentCount = getCommentCountFromCache(id);
         postVo.setCommentCount(commentCount);
         //判断是否点赞
-        Boolean isLike = this.isLike(id, request);
+        Boolean isLike = redisUtil.isLike(id, request);
         //判断是否收藏
         Boolean isCollect = this.isCollectFromCache(id, request);
         //查询收藏数
@@ -256,6 +258,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Post post = new Post();
         //将postDto中的属性复制到post中
         BeanUtils.copyProperties(postDto, post);
+        redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
         return postMapper.updateById(post) > 0 ? ResponseResult.UPDATE_SUCCESS : ResponseResult.UPDATE_FAIL;
     }
     /**
@@ -304,7 +307,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //查询收藏数
             Integer collectCount = this.getCollectCountFromCache(postVo.getId());
             //判断是否点赞
-            Boolean like = this.isLike(postVo.getId(), request);
+            Boolean like = redisUtil.isLike(postVo.getId(), request);
             postVo.setIsLike(like);
             postVo.setCollectCount(collectCount);
             postVo.setIsCollect(collect);
@@ -334,14 +337,13 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             redisUtil.deleteRedis(Values.KEY_POST_VO + id);
         }
         //判断是否点赞
-        Boolean isLike = redisTemplate.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
         Post post = postMapper.selectPostById(id);
         //如果帖子为空则返回帖子为空
         if (post == null) {
             return ResponseResult.POST_ID_ISNULL;
         }
-        //如果为点赞则点赞
-        if (BooleanUtils.isFalse(isLike)) {
+        //如果未点赞则点赞
+        if (!redisUtil.isLike(id, request)) {
             //点赞数+1
             post.setLikeCount(post.getLikeCount() + 1);
             int row = postMapper.updateById(post);
@@ -349,7 +351,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             if (row > 0) {
                 Message message = new Message(userInfo.getId(), post.getUserId(), id,1, null);
                 messageProducer.sendToUser(message,request);
-                redisTemplate.opsForSet().add(Values.KEY_LIKED + id, userInfo.getId().toString());
+               redisUtil.addLike(Values.KEY_LIKED + id, userInfo.getId().toString());
                 return ResponseResult.POST_LIKE_SUCCESS;
             }
             return ResponseResult.POST_LIKE_FAIL;
@@ -359,7 +361,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             int row = postMapper.updateById(post);
             //如果取消点赞成功则将用户id从redis的set集合中删除
             if (row > 0) {
-                redisTemplate.opsForSet().remove(Values.KEY_LIKED + id, userInfo.getId().toString());
+                redisUtil.removeLike(Values.KEY_LIKED + id, userInfo.getId().toString());
                 return ResponseResult.UN_LIKE_SUCCESS;
             }
             return ResponseResult.UN_LIKE_FAIL;
@@ -383,10 +385,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (post == null) {
             return ResponseResult.POST_ID_ISNULL;
         }
-        //判断是否为帖子的发布者 如果不是发布者则给写帖人发送消息
+        //判断是否为帖子的发布者 如果不是则无法删除
         if (!post.getUserId().equals(userInfo.getId()) ) {
-            Message message = new Message(userInfo.getId(), post.getUserId(), id,4, "管理员删除了您发布的博文");
-            messageProducer.sendToUser(message,request);
+         return ResponseResult.POST_DELETE_FAIL;
         }
         //2.删除帖子对应的标签
         communityTagPostRelationsService.deleteByPostId(id);
@@ -421,7 +422,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //查询收藏数
             Integer collectCount = this.getCollectCountFromCache(postVo.getId());
             //判断是否点赞
-            Boolean like = isLike(postVo.getId(), request);
+            Boolean like = redisUtil.isLike(postVo.getId(), request);
             postVo.setIsLike(like);
             postVo.setCollectCount(collectCount);
             postVo.setIsCollect(collect);
@@ -433,21 +434,21 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         page.setRecords(postVos);
         return page;
     }
-
-    /**
-     * 判断是否点赞
-     *
-     * @param id
-     * @param request
-     * @return
-     */
-    public Boolean isLike(Long id, HttpServletRequest request) {
-        //获取用户信息
-        User userInfo = userUtil.getUserInfo(request);
-        //判断用户是否点过赞
-        Boolean isLike = redisTemplate.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
-        return BooleanUtils.isTrue(isLike);
-    }
+//
+//    /**
+//     * 判断是否点赞
+//     *
+//     * @param id
+//     * @param request
+//     * @return
+//     */
+//    public Boolean isLike(Long id, HttpServletRequest request) {
+//        //获取用户信息
+//        User userInfo = userUtil.getUserInfo(request);
+//        //判断用户是否点过赞
+//        Boolean isLike = redisTemplate.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
+//        return BooleanUtils.isTrue(isLike);
+//    }
 
 
     /**

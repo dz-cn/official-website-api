@@ -6,10 +6,12 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.transaction.annotation.Transactional;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.message.DTO.UpdateNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
+import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
@@ -75,7 +77,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
             }
             messageNoticeVOS.addAll(messageNoticeVOS1);
         }
-        int totalCount= redisUtil.getMessageCount(stringName);
+        int totalCount= redisUtil.getMessageCount(stringName,10,null);
         int totalPage = (totalCount + size - 1) / size;
         int totalSize= messageNoticeVOS.size();
         // 将分页信息封装到一个Pagination对象中
@@ -88,6 +90,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     }
 
     @Override
+    @Transactional
     public ResponseResult<?> markUnReadNoticeAsRead(Long noticeId, HttpServletRequest request) {
         Post post = postMapper.selectPostById(noticeId);
         if (post==null){
@@ -103,6 +106,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     }
 
     @Override
+    @Transactional
     public ResponseResult<?> markAllUnReadNoticeAsRead(HttpServletRequest request) {
         Long userId=userUtil.getUserInfo(request).getId();
         //存储到mysql
@@ -127,6 +131,8 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         //删除缓存
         String ZSetName=REDIS_ALL_NOTICE;
         String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
+        String stringName=REDIS_NOTICE_COUNT;
+        redisUtil.decreaseMessageCount(stringName);
         redisUtil.deleteOneMessage(ZSetName,post.getPostTime().getTime());
         redisUtil.deleteUserNoticeSet(setName);
         //软删除mysql中记录
@@ -135,17 +141,38 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         return ResponseResult.OK;
     }
 
-//    public ResponseResult<?> updateNotice(UpdatePostDto postDto, HttpServletRequest request){
-//        Post post = postMapper.selectPostById(postDto.getId());
-//        if (post==null){
-//            return ResponseResult.POST_ID_ISNULL;
-//        }
-//        if(post.getUserId()!=userUtil.getUserInfo(request).getId()){
-//            return ResponseResult.NO_PERMISSION;
-//        }
-//
-//
-//    }
+    @Override
+    @Transactional
+    public ResponseResult<?> updateNotice(UpdateNoticeDTO updateNoticeDTO, HttpServletRequest request){
+        User user=userUtil.getUserInfo(request);
+
+        Post post = postMapper.selectPostById(updateNoticeDTO.getId());
+        if (post==null){
+            return ResponseResult.POST_ID_ISNULL;
+        }
+        //管理员的权限认证
+        if(post.getUserId()!=userUtil.getUserInfo(request).getId()){
+            return ResponseResult.NO_PERMISSION;
+        }
+        Date time=post.getPostTime();
+        String postTxt=updateNoticeDTO.getPostTxt();
+        String title= updateNoticeDTO.getTitle();
+        Long userId= user.getId();
+        Date newTime=new Date();
+        post.setPostTxt(postTxt);
+        post.setTitle(title);
+        post.setUserId(userId);
+        post.setPostTime(newTime);
+        //在数据库中修改
+        postMapper.updateById(post);
+        messageUserNoticeMapper.updateStatus(post.getId());
+        //更改redis中的缓存
+        PostNoticeDto postNoticeDto=new PostNoticeDto(updateNoticeDTO.getId(),title,postTxt,userId,newTime);
+        redisUtil.deleteOneMessage(REDIS_ALL_NOTICE,time.getTime());
+        redisUtil.setRedisZSetWithOutTime(REDIS_ALL_NOTICE,newTime.getTime(),postNoticeDto);
+        redisUtil.deleteUserNoticeSet(REDIS_NOTICE_USER_PREFIX+post.getUserId());
+        return ResponseResult.OK;
+    }
 
     /**
      * 从redis中获取数据
@@ -214,6 +241,8 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
                Values.USER_INFO_OUT_TIME,
                TimeUnit.HOURS);
    }
+
+
 }
 
 
