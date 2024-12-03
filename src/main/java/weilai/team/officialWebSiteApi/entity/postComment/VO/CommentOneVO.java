@@ -37,7 +37,9 @@ public class CommentOneVO {
     重写set方法，适应数据库中存储的格式
      */
     public void setUrls(String urls) {
-        // 分割负，一般文件名不会有这些特殊符号
-        this.urls = Arrays.asList(urls.split(","));
+        if(urls != null)
+            // 分割负，一般文件名不会有这些特殊符号
+            this.urls = Arrays.asList(urls.split(","));
+        else this.urls = null;
     }
 }
