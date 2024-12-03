@@ -2,9 +2,10 @@ package weilai.team.officialWebSiteApi.service.admin.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
-import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserPermission;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TeamUserListVO;
@@ -18,10 +19,7 @@ import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * ClassName:UserManagerServiceImpl
@@ -48,6 +46,15 @@ public class UserManagerServiceImpl implements UserManagerService {
     @Resource
     private UserCollectMapper userCollectMapper;
 
+    /*
+        查看社区，个人资料，消息 -- 不需要权限，登录即可
+        通讯录、概况权限
+        社区管理权限
+        招新管理权限
+        权限管理的权限
+     */
+    private final String[] authorities = {"team_admin","community_admin","recruit_admin","admin_plus"};
+
     @Override
     public ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize) {
         Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
@@ -59,63 +66,45 @@ public class UserManagerServiceImpl implements UserManagerService {
     }
 
     @Override
-    public ResponseResult<?> setUserAuthorities(Long userId, Integer authority) {
-        //判断用户是否存在
-        User user = userMapper.selectById(userId);
-        if(user == null){
-            return ResponseResult.USER_NOT_FOUND;
+    @Transactional
+    public ResponseResult<?> modifyUserAuthorities(ModifyUserAuthDTO modifyUserAuthDTO) {
+        //获取用户的id
+        Long userId = modifyUserAuthDTO.getUserId();
+
+        //删除用户以前的权限
+        userPermissionMapper.deleteByUserIdIn(Collections.singletonList(userId));
+
+        //添加用户的权限
+        Integer[] authority = modifyUserAuthDTO.getAuthority();
+        int t = 0;
+        for(Integer i : authority){
+            t++;
+            if(i < 0 || i > 3 || t > 4) return ResponseResult.PARAM_ERROR;
+            UserPermission userPermission = new UserPermission();
+            userPermission.setUserId(userId);
+            userPermission.setAuthority(authorities[i]);
+            //添加用户的权限
+            userPermissionMapper.insert(userPermission);
         }
 
-        //解析权限
-        String authorityStr = null;
-        switch (authority){
-            case 1: authorityStr = "ordinary";break; //查看社区权，个人资料，消息
-            case 2: authorityStr = "Address_book_permissions";break; //通讯录、概况权限
-            case 3: authorityStr = "community_admin";break; //社区管理权限
-            case 4: authorityStr = "recruit_admin";break; //招新管理权限
-            case 5: authorityStr = "admin_plus";break; //权限管理的权限
-        }
-
-        //判断权限是否存在
-        if(authorityStr == null){
-            return ResponseResult.USER_AUTHORITY_ERROR;
-        }
-
-        //创建权限对象
-        UserPermission userPermission = new UserPermission();
-        userPermission.setUserId(userId);
-        userPermission.setAuthority(authorityStr);
-        int insert = userPermissionMapper.insert(userPermission);
-
-        return insert <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+        return ResponseResult.OK;
     }
 
     @Override
-    public ResponseResult<?> deleteUserAuthorities(Long userId, Integer authority) {
-        //判断用户是否存在
-        User user = userMapper.selectById(userId);
-        if(user == null){
-            return ResponseResult.USER_NOT_FOUND;
+    public ResponseResult<?> reachUser(String content, Integer[] auth, Integer pageNumber, Integer pageSize) {
+        if(auth.length > 4) return ResponseResult.PARAM_ERROR;
+        List<String> list = new ArrayList<>();
+        for (Integer integer : auth) {
+            if (integer < 0 || integer > 4) return ResponseResult.PARAM_ERROR;
+            list.add(authorities[integer]);
         }
 
-        //解析权限
-        String authorityStr = null;
-        switch (authority){
-            case 1: authorityStr = "ordinary";break; //查看社区权，个人资料，消息
-            case 2: authorityStr = "Address_book_permissions";break; //通讯录、概况权限
-            case 3: authorityStr = "community_admin";break; //社区管理权限
-            case 4: authorityStr = "recruit_admin";break; //招新管理权限
-            case 5: authorityStr = "admin_plus";break; //权限管理的权限
-        }
-
-        //判断权限是否存在
-        if(authorityStr == null){
-            return ResponseResult.USER_AUTHORITY_ERROR;
-        }
-
-        int i = userPermissionMapper.deleteByUserIdAndAuthority(userId, authorityStr);
-
-        return i <= 0 ? ResponseResult.USER_AUTHORITY_ERROR : ResponseResult.OK;
+        Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
+        List<UserListVO> userListVOS = userMapper.reachUserLike(pageInfo,"%"+content+"%",list);
+        Map<String,Object> map = new HashMap<>();
+        map.put("pageInfo",pageInfo);
+        map.put("userList",userListVOS);
+        return ResponseResult.OK.put(map);
     }
 
     @Override
