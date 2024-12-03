@@ -3,6 +3,7 @@ package weilai.team.officialWebSiteApi.util;
 import com.alibaba.excel.util.BooleanUtils;
 import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson2.JSON;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.formula.functions.T;
 import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -27,6 +28,7 @@ import java.util.Set;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
+@Slf4j
 @Component  //将 RedisUtil 类交给 IOC 容器管理，这样再使用是，就可以不用 new 而是注入的方式使用
 public class RedisUtil {
     @Resource  // 注入 StringRedisTemplate 类
@@ -216,6 +218,7 @@ public class RedisUtil {
 
     @Resource
     MessageUserNoticeMapper messageUserNoticeMapper;
+
     /**
      * 信息数量增加
      * @param stringName 名字
