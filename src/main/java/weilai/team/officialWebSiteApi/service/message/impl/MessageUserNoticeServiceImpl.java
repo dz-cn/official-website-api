@@ -11,7 +11,6 @@ import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
-import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
@@ -66,21 +65,15 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         String stringName=REDIS_NOTICE_COUNT;
         int totalCount= redisUtil.getMessageCount(stringName,10,null);
         List<MessageNoticeVO> messageNoticeVOS=getNoticeFromRedis(page,size,request);
-        if(messageNoticeVOS.size()<size && messageNoticeVOS.size()<totalCount){
-            List<MessageNoticeVO> messageNoticeVOS1;
-            PostNoticeDto postNoticeDto;
-            int n=size-messageNoticeVOS.size();
-            if((postNoticeDto=redisUtil.getLastMessageFromRedis(ZSetName, PostNoticeDto.class))!=null){
-                messageNoticeVOS1=messageUserNoticeMapper.selectNoticeFromTimeStamp(n,postNoticeDto.getCreateAt());
-            }else {
-                Page<MessageNoticeVO> pageInfo=new Page<>(page,size);
-                messageNoticeVOS1=messageUserNoticeMapper.selectNoticeByPageInfo(pageInfo);
-            }
-            messageNoticeVOS.addAll(messageNoticeVOS1);
+        int n=messageNoticeVOS.size();
+        if(n<size && page*(size-1)+n<totalCount){
+            Page<MessageNoticeVO> pageInfo=new Page<>(page,size);
+            messageNoticeVOS=messageUserNoticeMapper.selectNoticeByPageInfo(pageInfo);
+            n=messageNoticeVOS.size();
         }
 
         int totalPage = (totalCount + size - 1) / size;
-        int totalSize= messageNoticeVOS.size();
+        int totalSize= n;
         // 将分页信息封装到一个Pagination对象中
         Pagination pagination = new Pagination(page, totalSize, totalCount, totalPage);
         Map<String,Object> map =new HashMap<>();
@@ -102,7 +95,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         messageUserNoticeMapper.markUnReadAsRead(userId,noticeId);
         //缓存到redis
         String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
-        redisUtil.setRedisSetWithOutTime(setName,userId);
+        redisUtil.setRedisSet(setName,userId);
         return ResponseResult.OK;
     }
 
@@ -117,7 +110,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         String setName;
         for (Long unReadNoticeId : unReadNoticeIds) {
             setName=REDIS_NOTICE_USER_PREFIX+unReadNoticeId;
-            redisUtil.setRedisSetWithOutTime(setName,userId);
+            redisUtil.setRedisSet(setName,userId);
         }
         return ResponseResult.OK;
     }
@@ -197,9 +190,13 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         //查询redis中的总条数
         long totalCount = zSetOps.zCard(ZSetName);
         //如果redis中数据存放数据太少，将从mysql获取最新的30条数据并存储到redis中
-        if(totalCount<5){
-            Page<PostNoticeDto> pageInfo=new Page<>(1,30);
+        if(totalCount<3){
+            Page<PostNoticeDto> pageInfo=new Page<>(1,20);
             List<PostNoticeDto> postNoticeDtos=messageUserNoticeMapper.selectPostNoticeDtoByPageInfo(pageInfo);
+            for (PostNoticeDto postNoticeDto : postNoticeDtos) {
+                redisUtil.setRedisZSetWithOutTime(ZSetName,postNoticeDto.getCreateAt().getTime(),postNoticeDto);
+            }
+
         }
 
         // 获取指定 setName 的所有数据，按时间戳排序，获取最新的 条数据
@@ -214,15 +211,16 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
                 String name=REDIS_NOTICE_USER_PREFIX+postNoticeDto.getNoticeId();
                 //获取用户信息
                 User user=getUserInfo(postNoticeDto.getUserId());
+                boolean f=redisUtil.isReadNotice(name, userUtil.getUserInfo(request).getId());
                 //将信息和发送信息的用户信息以及status封装到一起
                 if(user==null){
-                    if(redisUtil.isReadNotice(name, userUtil.getUserInfo(request).getId())){
+                    if(f){
                         messageNoticeVO=new MessageNoticeVO(postNoticeDto,null,null,1);
                     }else {
                         messageNoticeVO=new MessageNoticeVO(postNoticeDto,null,null,0);
                     }
                 }else{
-                    if(redisUtil.isReadNotice(name, userUtil.getUserInfo(request).getId())){
+                    if(f){
                         messageNoticeVO=new MessageNoticeVO(postNoticeDto, user.getName(), user.getHeadPortrait(), 1);
                     }else {
                         messageNoticeVO=new MessageNoticeVO(postNoticeDto,user.getName(), user.getHeadPortrait(),0);

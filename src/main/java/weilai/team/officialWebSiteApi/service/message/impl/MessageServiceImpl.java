@@ -72,24 +72,16 @@ public class MessageServiceImpl implements MessageService {
         }
         List<MessageVO> messageVOS =getMessageFromRedis(ZSetName,page,size,messageType,request);
 
-        //redis存储数据不够时
-        if(messageVOS.size()<size){
-            List<MessageVO> messageVOS1;
-            MessageVO messageVO;
-            int n=size-messageVOS.size();
-            if((messageVO=redisUtil.getLastMessageFromRedis(ZSetName,MessageVO.class))!=null){
-                messageVOS1=messageMapper.getMessageFromTimeStamp(receiverId,messageType,n,messageVO.getCreatedAt());
-            }else {
-                Page<MessageVO> pageInfo=new Page<>(page,size);
-                messageVOS1=messageMapper.selectMessageByReceiverId(pageInfo,receiverId,messageType);
-            }
-            messageVOS.addAll(messageVOS1);
-        }
-
         int totalCount= redisUtil.getMessageCount(stringName,messageType,receiverId);
-
+        //redis存储数据不够时
+        int n=messageVOS.size();
+        if(n<size && page*(size-1)+n<totalCount){
+            Page<MessageVO> pageInfo=new Page<>(page,size);
+            messageVOS=messageMapper.selectMessageByReceiverId(pageInfo,receiverId,messageType);
+            n=messageVOS.size();
+        }
         int totalPage = (totalCount + size - 1) / size;
-        int totalSize= messageVOS.size();
+        int totalSize= n;
         // 将分页信息封装到一个Pagination对象中
         Pagination pagination = new Pagination(page, totalSize, totalCount, totalPage);
         Map<String,Object> map =new HashMap<>();
@@ -218,8 +210,8 @@ public class MessageServiceImpl implements MessageService {
         long start = (page - 1) * size;  // 计算开始位置
         long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
         //如果redis中的数据太少的话，从mysql中获取，放到redis中
-        if(zSetOps.zCard(ZSetName)<3){
-            Page<MessagePostDTO> pageInfo=new Page<>(1,10);
+        if(zSetOps.zCard(ZSetName)<10){
+            Page<MessagePostDTO> pageInfo=new Page<>(1,30);
             List<MessagePostDTO> messagePostDTOS=messageMapper.getMessagePostDTO(pageInfo,userUtil.getUserInfo(request).getId(),messageType);
             for (MessagePostDTO messagePostDTO : messagePostDTOS) {
                 redisUtil.setRedisZSetWithOutTime(ZSetName,messagePostDTO.getCreatedAt().getTime(),messagePostDTO);

@@ -4,26 +4,18 @@ import com.alibaba.excel.util.BooleanUtils;
 import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson2.JSON;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
-import weilai.team.officialWebSiteApi.entity.message.DO.Message;
-import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
-import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
-import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 import java.util.Set;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
@@ -182,7 +174,7 @@ public class RedisUtil {
      * @param setName
      * @param id 用户ID
      */
-    public void setRedisSetWithOutTime(String setName,Long id){
+    public void setRedisSet(String setName, Long id){
         SetOperations<String, String> setOps=redis.opsForSet();
         setOps.add(setName, String.valueOf(id));
     }
