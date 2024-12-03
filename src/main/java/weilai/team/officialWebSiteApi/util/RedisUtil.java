@@ -29,6 +29,12 @@ public class RedisUtil {
     @Resource
     UserUtil userUtil;
 
+    @Resource
+    MessageMapper messageMapper;
+
+    @Resource
+    MessageUserNoticeMapper messageUserNoticeMapper;
+
     /**
      * 储存 String 类型的数据
      * @param key 键
@@ -205,19 +211,13 @@ public class RedisUtil {
         zSetOps.removeRangeByScore(ZSetName,score,score);
     }
 
-    @Resource
-    MessageMapper messageMapper;
-
-    @Resource
-    MessageUserNoticeMapper messageUserNoticeMapper;
-
     /**
      * 信息数量增加
      * @param stringName 名字
      */
     public void incrementMessageCount(String stringName,int messageType,Long receiverId) {
-        // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
-        String countStr=redis.opsForValue().get(stringName);
+        ValueOperations<String, String> str = redis.opsForValue();
+        String countStr=str.get(stringName);
         if(countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)){
             int count = 0;
             switch (messageType){
@@ -235,9 +235,9 @@ public class RedisUtil {
                     count=messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
-            redis.opsForValue().set(stringName, String.valueOf(count),OUT_TIME);
+            str.set(stringName,count+"",OUT_TIME);
         }else {
-            redis.opsForValue().increment(stringName, 1);
+            str.increment(stringName, 1);
         }
 
     }
@@ -276,8 +276,10 @@ public class RedisUtil {
      * @return
      */
     public int getMessageCount(String stringName,int messageType,Long receiverId){
+        ValueOperations<String, String> str = redis.opsForValue();
+
         // 从Redis中获取消息数量
-        String countStr = redis.opsForValue().get(stringName);
+        String countStr = str.get(stringName);
         if( countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)) {
             int count = 0;
             switch (messageType) {
@@ -295,7 +297,7 @@ public class RedisUtil {
                     count = messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
-            redis.opsForValue().set(stringName, String.valueOf(count), OUT_TIME);
+            str.set(stringName,count+"", OUT_TIME);
             return count;
         }else {
             return Integer.parseInt(countStr);

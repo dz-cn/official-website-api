@@ -179,7 +179,6 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 
         String ZSetName=REDIS_ALL_NOTICE;
 
-
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
 
