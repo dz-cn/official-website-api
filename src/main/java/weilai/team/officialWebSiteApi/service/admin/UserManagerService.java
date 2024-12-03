@@ -55,4 +55,14 @@ public interface UserManagerService {
      * @return 响应结果
      */
     ResponseResult<?> deleteTeamUserInfo(List<Long> id);
+
+    /**
+     * 获取用户列表
+     * @param grade 年级
+     * @param group 组
+     * @param pageNumber 页码
+     * @param pageSize 页面大小
+     * @return 响应结果
+     */
+    ResponseResult<?> getUserListByGroup(String grade, String group, Integer pageNumber, Integer pageSize);
 }
