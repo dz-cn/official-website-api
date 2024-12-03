@@ -26,7 +26,10 @@
 
 
     <select id="selectPostIdsByUid" resultType="java.lang.Long">
-        select id from post where user_id=#{uid} and type =#{type}
+        select id from post where user_id=#{uid}
+        <if test="type!=null and type!=''">
+            and type =#{type}
+        </if>
     </select>
 
     <select id="selectPostsByIds" resultType="weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo">
