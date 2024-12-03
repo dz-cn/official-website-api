@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
+import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -19,22 +20,6 @@ public interface UserManagerService {
      * @return 用户列表
      */
     ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize);
-
-    /**
-     * 设置用户权限
-     * @param userId 用户id
-     * @param authority 权限
-     * @return 响应结果
-     */
-    ResponseResult<?> setUserAuthorities(Long userId, Integer authority);
-
-    /**
-     * 删除用户权限
-     * @param userId 用户id
-     * @param authority 权限
-     * @return 响应结果
-     */
-    ResponseResult<?> deleteUserAuthorities(Long userId, Integer authority);
 
     /**
      * 获取团队用户列表
@@ -65,4 +50,22 @@ public interface UserManagerService {
      * @return 响应结果
      */
     ResponseResult<?> getUserListByGroup(String grade, String group, Integer pageNumber, Integer pageSize);
+
+    /**
+     * 修改用户的权限
+     * @param modifyUserAuthDTO 修改的信息
+     * @return 响应结果
+     */
+    ResponseResult<?> modifyUserAuthorities(ModifyUserAuthDTO modifyUserAuthDTO);
+
+    /**
+     * 模糊查询用户，根据权限和搜索框内容（根据姓名查询）
+     *
+     * @param content     搜索框内容
+     * @param authorities 权限
+     * @param pageNumber  页码
+     * @param pageSize    页面大小
+     * @return 响应结果
+     */
+    ResponseResult<?> reachUser(String content, Integer[] authorities, Integer pageNumber, Integer pageSize);
 }

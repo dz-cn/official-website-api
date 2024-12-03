@@ -95,19 +95,18 @@
     </select>
 
     <select id="getUserPostAllInfo" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO">
-        select
-               (select sum(like_count) as allLikeCount  from post where user_id = #{userId}) as allLikeCount,
+        select (select sum(like_count) as allLikeCount from post where user_id = #{userId}) as allLikeCount,
 
                (select count(*)
                 from post
                 where user_id = #{userId}
-                  and delete_flag = 0)      as allPostCount,
+                  and delete_flag = 0)                                                      as allPostCount,
 
                (select count(*)
                 from post
                          right join user_collect on post.id = user_collect.collect_post and user_collect.delete_flag = 0
                 where post.user_id = #{userId}
-                  and post.delete_flag = 0) as allCollectCount,
+                  and post.delete_flag = 0)                                                 as allCollectCount,
 
                (select count(*)
                 from post
@@ -122,7 +121,7 @@
                                      from post
                                               right join post_comment_one on post.id = post_comment_one.post_id
                                      where user_id = #{userId})
-                  and delete_flag = 0)      as allCommentCount
+                  and delete_flag = 0)                                                      as allCommentCount
     </select>
 
     <select id="geUserCollect" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO">
@@ -179,18 +178,20 @@
     </select>
 
     <select id="getTeamAble" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO">
-        select grade,group_concat(`group` separator ',') as `group` from
-            (select
-                 distinct grade,
-                          concat(`group`,'$',count(*) over (partition by  grade, `group`)) as `group`
-             from user
-             where delete_flag = 0
-             order by grade desc , `group`) as temp
-        group by grade order by grade desc
+        select grade, group_concat(`group` separator ',') as `group`
+        from (select distinct grade,
+                              concat(`group`, '$', count(*) over (partition by grade, `group`)) as `group`
+              from user
+              where delete_flag = 0
+              order by grade desc, `group`) as temp
+        group by grade
+        order by grade desc
     </select>
 
     <select id="getUserCount" resultType="long">
-        select count(*) as userCount from user where delete_flag = 0
+        select count(*) as userCount
+        from user
+        where delete_flag = 0
     </select>
 
     <select id="selectAll" resultMap="BaseResultMap">
@@ -207,5 +208,21 @@
         grade = #{grade,jdbcType=VARCHAR}
         and `group` = #{group,jdbcType=VARCHAR}
         and delete_flag = 0
+    </select>
+
+    <select id="reachUserLike" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserListVO">
+        select user.id,username,name,sex,group_concat(authority separator ',') as authority
+        from user
+        left join user_permission on user.id = user_permission.user_id
+        where
+        delete_flag = 0
+        and user.id in (
+        select user_id from user_permission where authority in
+        <foreach collection="authorities" open="(" close=")" separator="," item="item">
+            #{item,jdbcType=VARCHAR}
+        </foreach>
+        )
+        and name like #{content}
+        group by user.id
     </select>
 </mapper>
