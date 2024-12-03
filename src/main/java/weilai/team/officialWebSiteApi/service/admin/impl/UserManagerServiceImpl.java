@@ -69,11 +69,11 @@ public class UserManagerServiceImpl implements UserManagerService {
         //解析权限
         String authorityStr = null;
         switch (authority){
-            case 1: authorityStr = "community";break;
-            case 2: authorityStr = "admin";break;
-            case 3: authorityStr = "community_admin";break;
-            case 4: authorityStr = "recruit";break;
-            case 5: authorityStr = "admin_plus";break;
+            case 1: authorityStr = "ordinary";break; //查看社区权，个人资料，消息
+            case 2: authorityStr = "Address_book_permissions";break; //通讯录、概况权限
+            case 3: authorityStr = "community_admin";break; //社区管理权限
+            case 4: authorityStr = "recruit_admin";break; //招新管理权限
+            case 5: authorityStr = "admin_plus";break; //权限管理的权限
         }
 
         //判断权限是否存在
@@ -101,11 +101,11 @@ public class UserManagerServiceImpl implements UserManagerService {
         //解析权限
         String authorityStr = null;
         switch (authority){
-            case 1: authorityStr = "community";break;
-            case 2: authorityStr = "admin";break;
-            case 3: authorityStr = "community_admin";break;
-            case 4: authorityStr = "recruit";break;
-            case 5: authorityStr = "admin_plus";break;
+            case 1: authorityStr = "ordinary";break; //查看社区权，个人资料，消息
+            case 2: authorityStr = "Address_book_permissions";break; //通讯录、概况权限
+            case 3: authorityStr = "community_admin";break; //社区管理权限
+            case 4: authorityStr = "recruit_admin";break; //招新管理权限
+            case 5: authorityStr = "admin_plus";break; //权限管理的权限
         }
 
         //判断权限是否存在
@@ -116,6 +116,22 @@ public class UserManagerServiceImpl implements UserManagerService {
         int i = userPermissionMapper.deleteByUserIdAndAuthority(userId, authorityStr);
 
         return i <= 0 ? ResponseResult.USER_AUTHORITY_ERROR : ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> getUserListByGroup(String grade, String group, Integer pageNumber, Integer pageSize) {
+        //查询
+        Page<User> pageInfo = new Page<>(pageNumber, pageSize);
+        List<User> users = userMapper.selectAllByGradeAndGroup(pageInfo,grade, group);
+        List<TeamUserListVO> teamUserList = new ArrayList<>();
+        users.forEach((u)->teamUserList.add(new TeamUserListVO(u)));
+
+        //返回数据
+        Map<String,Object> map = new HashMap<>();
+        map.put("teamUserList",teamUserList);
+        map.put("pageInfo",pageInfo);
+
+        return ResponseResult.OK.put(map);
     }
 
     @Override

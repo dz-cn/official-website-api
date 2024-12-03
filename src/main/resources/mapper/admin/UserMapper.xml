@@ -179,11 +179,14 @@
     </select>
 
     <select id="getTeamAble" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO">
-        select
-            grade,
-            group_concat(`group` separator ',') as `group`,
-            count(*) as count
-        from user where delete_flag = 0 group by grade order by grade
+        select grade,group_concat(`group` separator ',') as `group` from
+            (select
+                 distinct grade,
+                          concat(`group`,'$',count(*) over (partition by  grade, `group`)) as `group`
+             from user
+             where delete_flag = 0
+             order by grade desc , `group`) as temp
+        group by grade order by grade desc
     </select>
 
     <select id="getUserCount" resultType="long">
@@ -194,5 +197,15 @@
         select
         <include refid="Base_Column_List"/>
         from user
+    </select>
+
+    <select id="selectAllByGradeAndGroup" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from user
+        where
+        grade = #{grade,jdbcType=VARCHAR}
+        and `group` = #{group,jdbcType=VARCHAR}
+        and delete_flag = 0
     </select>
 </mapper>

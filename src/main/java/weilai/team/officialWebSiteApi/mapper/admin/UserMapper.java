@@ -98,6 +98,16 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 用户列表
      */
     List<User> selectAll(Page<User> pageInfo);
+
+    /**
+     * 根据年级和组别查询用户
+     *
+     * @param pageInfo 分页信息
+     * @param grade 年级
+     * @param group 组别
+     * @return 用户列表
+     */
+    List<User> selectAllByGradeAndGroup(Page<User> pageInfo, @Param("grade") String grade, @Param("group") String group);
 }
 
 

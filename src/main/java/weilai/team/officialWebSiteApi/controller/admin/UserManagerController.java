@@ -1,6 +1,8 @@
 package weilai.team.officialWebSiteApi.controller.admin;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
@@ -31,19 +33,19 @@ public class UserManagerController {
     /*
     权限管理
      */
-    @GetMapping("/getUserList")
+    @GetMapping("/permission/getUserList")
     @ApiOperation("获取用户的列表")
     public ResponseResult<?> getUserList(Integer pageNumber,Integer pageSize){
         return userManagerService.getUserList(pageNumber,pageSize);
     }
 
-    @PutMapping("/resetUserAuthorities/{userId}/{authority}")
-    @ApiOperation("添加用户的权限")
+    @PutMapping("/permission/resetUserAuthorities/{userId}/{authority}")
+    @ApiOperation("添加用户的权限[]")
     public ResponseResult<?> setUserAuthorities(@PathVariable Long userId, @PathVariable Integer authority){
         return userManagerService.setUserAuthorities(userId,authority);
     }
 
-    @PutMapping("/deleteUserAuthorities/{userId}/{authority}")
+    @DeleteMapping("/permission/deleteUserAuthorities/{userId}/{authority}")
     @ApiOperation("删除用户的权限")
     public ResponseResult<?> deleteUserAuthorities(@PathVariable Long userId, @PathVariable Integer authority){
         return userManagerService.deleteUserAuthorities(userId,authority);
@@ -56,6 +58,18 @@ public class UserManagerController {
     @ApiOperation("获取团队用户的列表")
     public ResponseResult<?> getTeamUserList(@PathVariable Integer pageNumber,@PathVariable Integer pageSize){
         return userManagerService.getTeamUserList(pageNumber,pageSize);
+    }
+
+    @GetMapping("/teamInfo/getUserListByGroup")
+    @ApiOperation("根据年级和组别获取用户列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "grade",value = "年级",required = true),
+            @ApiImplicitParam(name = "group",value = "组别",required = true),
+            @ApiImplicitParam(name = "pageNumber",value = "页码",required = true),
+            @ApiImplicitParam(name = "pageSize",value = "页面大小",required = true)
+    })
+    public ResponseResult<?> getUserListByGroup(String grade,String group,Integer pageNumber,Integer pageSize){
+        return userManagerService.getUserListByGroup(grade,group,pageNumber,pageSize);
     }
 
     @PutMapping("/teamInfo/modifyTeamUserInfo")

@@ -94,16 +94,6 @@ create table post_comment_one
 )
     comment '帖子一级评论';
 
-create table post_comment_photo
-(
-    id          bigint auto_increment comment '主键自增'
-        primary key,
-    comment_id  bigint            null comment '评论id 一级评论 > 0，多级评论 < 0',
-    photo_url   varchar(200)      null comment '图片url',
-    delete_flag tinyint default 0 null comment '是否删除0否，1是'
-)
-    comment '评论的图片';
-
 create table recruit_class
 (
     id          bigint auto_increment comment 'ID，主键自增'
@@ -159,7 +149,7 @@ create table recruit_user
     first_hr         bigint                                     null comment '面试官1,和面试官的id关联',
     second_hr        bigint                                     null comment '面试官2,和面试官的id关联',
     third_hr         bigint                                     null comment '面试官3,和面试官的id关联',
-    interview_time   datetime                                   null comment '面试时间',
+    interview_time   varchar(50)                                null comment '面试时间',
     place            varchar(255)                               null comment '面试地点',
     first_comment    varchar(255)                               null comment '一面的面评',
     second_comment   varchar(255)                               null comment '二面的面评',

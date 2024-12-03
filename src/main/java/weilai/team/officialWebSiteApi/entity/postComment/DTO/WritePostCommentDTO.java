@@ -18,12 +18,8 @@ import java.util.List;
 public class WritePostCommentDTO {
 
     @ApiModelProperty(value = "贴子id",required = true)
-    @NotNull(message = "贴子id不能为空")
     private Long postId;
 
-    @ApiModelProperty("评论")
+    @ApiModelProperty(value = "评论",required = true)
     private String commentTxt;
-
-    @ApiModelProperty("评论图片, 最多3张")
-    private List<MultipartFile> photoUrls;
 }
