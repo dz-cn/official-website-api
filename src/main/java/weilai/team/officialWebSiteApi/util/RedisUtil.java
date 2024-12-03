@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.util;
 
 import com.alibaba.excel.util.BooleanUtils;
+import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson2.JSON;
 import org.apache.poi.ss.formula.functions.T;
 import org.springframework.data.redis.core.SetOperations;
@@ -221,7 +222,8 @@ public class RedisUtil {
      */
     public void incrementMessageCount(String stringName,int messageType,Long receiverId) {
         // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
-        if(redis.opsForValue().get(stringName)==null){
+        String countStr=redis.opsForValue().get(stringName);
+        if(countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)){
             int count = 0;
             switch (messageType){
                 case 1:
@@ -281,7 +283,7 @@ public class RedisUtil {
     public int getMessageCount(String stringName,int messageType,Long receiverId){
         // 从Redis中获取消息数量
         String countStr = redis.opsForValue().get(stringName);
-        if(countStr==null) {
+        if( countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)) {
             int count = 0;
             switch (messageType) {
                 case 1:

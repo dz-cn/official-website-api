@@ -43,6 +43,8 @@ public class MessagePostDTO {
      */
     private Integer messageType;
 
+    private static final long serialVersionUID = 34742976474L;
+
 
     public MessagePostDTO(Message message,String postTitle){
         this.messageId=message.getMessageId();
