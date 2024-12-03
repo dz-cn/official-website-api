@@ -4,13 +4,17 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.admin.DO.UserGroupLeader;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserPermission;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.TeamSearchUserVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TeamUserListVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.UserListVO;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
+import weilai.team.officialWebSiteApi.mapper.admin.UserGroupLeaderMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserPermissionMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
@@ -45,6 +49,9 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Resource
     private UserCollectMapper userCollectMapper;
+
+    @Resource
+    private UserGroupLeaderMapper userGroupLeaderMapper;
 
     /*
         查看社区，个人资料，消息 -- 不需要权限，登录即可
@@ -115,9 +122,16 @@ public class UserManagerServiceImpl implements UserManagerService {
         List<TeamUserListVO> teamUserList = new ArrayList<>();
         users.forEach((u)->teamUserList.add(new TeamUserListVO(u)));
 
+        //查询组长
+        Long groupLeader = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(grade + "$" + group);
+
+        User user = userMapper.selectById(groupLeader);
+        TeamUserListVO userGroupLeader = new TeamUserListVO(user);
+
         //返回数据
         Map<String,Object> map = new HashMap<>();
         map.put("teamUserList",teamUserList);
+        map.put("userGroupLeader",userGroupLeader);
         map.put("pageInfo",pageInfo);
 
         return ResponseResult.OK.put(map);
@@ -183,5 +197,31 @@ public class UserManagerServiceImpl implements UserManagerService {
         //删除用户的课程表
         userCourseMapper.deleteByUseIdIn(id);
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> searchTeamUser(String content) {
+        List<TeamSearchUserVO> teamSearchUser = userMapper.searchUserByNameLike("%" + content + "%");
+        return ResponseResult.OK.put(teamSearchUser);
+    }
+
+    @Override
+    public ResponseResult<?> getTeamUser(Long userId) {
+        User user = userMapper.selectById(userId);
+        if(user == null) return ResponseResult.USER_NOT_FOUND;
+        return ResponseResult.OK.put(new TeamUserListVO(user));
+    }
+
+    @Override
+    public ResponseResult<?> setGroupLabel(SetUserGroupLadle setUserGroupLadle) {
+        //查询用户是否存在
+        User user = userMapper.selectById(setUserGroupLadle.getUserId());
+        if(user == null) return ResponseResult.USER_NOT_FOUND;
+
+        UserGroupLeader userGroupLeader = new UserGroupLeader();
+        userGroupLeader.setGroupLeaderId(setUserGroupLadle.getUserId());
+        userGroupLeader.setGroupPostiton(setUserGroupLadle.getGroup());
+        userGroupLeaderMapper.insert(userGroupLeader);
+        return ResponseResult.OK;
     }
 }

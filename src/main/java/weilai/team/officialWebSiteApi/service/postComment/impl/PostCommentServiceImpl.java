@@ -251,7 +251,7 @@ public class PostCommentServiceImpl implements PostCommentService {
         if(postCommentAll.isEmpty()) return ResponseResult.NOT_FOUND;
 
         //填充isLike字段
-        postCommentAll.forEach((p)-> p.setIsLike(isLike(Values.LIKE_COMMENTS_PREFIX + p.getCommentId(),userId)));
+        postCommentAll.forEach((p)-> p.setIsLike(isLike(Values.LIKE_COMMENTS_PREFIX + -p.getCommentId(),userId)));
 
         //返回数据
         Map<String,Object> map = new HashMap<>();
