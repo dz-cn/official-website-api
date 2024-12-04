@@ -54,6 +54,11 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> USER_AUTHORITY_ERROR = new ResponseResult<>(6007,"权限不存在","");
 
     /*
+    通讯录管理
+     */
+    public static final ResponseResult<?> GROUP_LADLE_EXIT = new ResponseResult<>(6020,"组长已经存在，不可再次添加","");
+
+    /*
       帖子状态码
      */
     public static final ResponseResult<?> POST_PUT_SUCCESS =  new ResponseResult<>(2000,"发表成功","");

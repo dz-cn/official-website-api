@@ -17,6 +17,6 @@ public class SetUserGroupLadle {
     @ApiModelProperty(value = "用户id",required = true)
     private Long userId;
 
-    @ApiModelProperty(value = "组别",example = "2024级2组组长 ---> 2024$2",required = true)
+    @ApiModelProperty(value = "组别",example = "2024$2",required = true)
     private String group;
 }
