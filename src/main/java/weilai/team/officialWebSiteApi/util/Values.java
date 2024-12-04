@@ -109,4 +109,9 @@ public final class Values {
     public static final long USER_COLLECT_OUT_TIME = 1L; // 1小时后过期(单位为小时)
 
     public static final String LIKE_COMMENTS_PREFIX = "like_comment: "; //用户个人中心的收藏前缀
+    public static final String USER_AUTHORITY_PREFIX = "userAuthority"; //查询用户权限列表缓存
+    public static final long USER_AUTHORITY_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String TEAM_GROUP_PREFIX = "teamGroup: "; //查询通讯录的用户缓存
+    public static final long TEAM_GROUP_OUT_TIME = 1L; // 1小时后过期(单位为小时)
 }

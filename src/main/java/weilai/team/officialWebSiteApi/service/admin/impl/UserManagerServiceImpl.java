@@ -20,10 +20,13 @@ import weilai.team.officialWebSiteApi.mapper.admin.UserPermissionMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
+import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.Values;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * ClassName:UserManagerServiceImpl
@@ -53,6 +56,9 @@ public class UserManagerServiceImpl implements UserManagerService {
     @Resource
     private UserGroupLeaderMapper userGroupLeaderMapper;
 
+    @Resource
+    private RedisCacheUtil redisCacheUtil;
+
     /*
         查看社区，个人资料，消息 -- 不需要权限，登录即可
         通讯录、概况权限
@@ -64,12 +70,22 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Override
     public ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize) {
-        Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
-        List<UserListVO> userList = userMapper.getUserList(pageInfo);
-        Map<String,Object> map = new HashMap<>();
-        map.put("pageInfo",pageInfo);
-        map.put("userList",userList);
-        return ResponseResult.OK.put(map);
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(
+                Values.USER_AUTHORITY_PREFIX,
+                "",
+                pageNumber + "." + pageSize,
+                Map.class,
+                () -> {
+                    Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
+                    List<UserListVO> userList = userMapper.getUserList(pageInfo);
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("pageInfo", pageInfo);
+                    map.put("userList", userList);
+                    return map;
+                },
+                Values.USER_AUTHORITY_OUT_TIME, TimeUnit.HOURS
+        );
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
@@ -94,6 +110,9 @@ public class UserManagerServiceImpl implements UserManagerService {
             userPermissionMapper.insert(userPermission);
         }
 
+        //删除redis中的缓存
+        redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
+
         return ResponseResult.OK;
     }
 
@@ -116,51 +135,69 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Override
     public ResponseResult<?> getUserListByGroup(String grade, String group, Integer pageNumber, Integer pageSize) {
-        //查询
-        Page<User> pageInfo = new Page<>(pageNumber, pageSize);
-        List<User> users = userMapper.selectAllByGradeAndGroup(pageInfo,grade, group);
-        List<TeamUserListVO> teamUserList = new ArrayList<>();
-        users.forEach((u)->teamUserList.add(new TeamUserListVO(u)));
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(
+                Values.TEAM_GROUP_PREFIX,
+                "teamListByGroup",
+                grade + "." + group + "." + pageNumber + "." + pageSize,
+                Map.class,
+                () -> {
+                    //查询
+                    Page<User> pageInfo = new Page<>(pageNumber, pageSize);
+                    List<User> users = userMapper.selectAllByGradeAndGroup(pageInfo, grade, group);
+                    List<TeamUserListVO> teamUserList = new ArrayList<>();
+                    users.forEach((u) -> teamUserList.add(new TeamUserListVO(u)));
 
-        //查询组长
-        TeamUserListVO userGroupLeader = null;
-        Long groupLeader = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(grade + "$" + group);
-        if(groupLeader != null){
-            User user = userMapper.selectById(groupLeader);
-            userGroupLeader = new TeamUserListVO(user);
-        }
+                    //查询组长
+                    TeamUserListVO userGroupLeader = null;
+                    Long groupLeader = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(grade + "$" + group);
+                    if (groupLeader != null) {
+                        User user = userMapper.selectById(groupLeader);
+                        userGroupLeader = new TeamUserListVO(user);
+                    }
 
-        //返回数据
-        Map<String,Object> map = new HashMap<>();
-        map.put("teamUserList",teamUserList);
-        map.put("userGroupLeader",userGroupLeader);
-        map.put("pageInfo",pageInfo);
+                    //返回数据
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("teamUserList", teamUserList);
+                    map.put("userGroupLeader", userGroupLeader);
+                    map.put("pageInfo", pageInfo);
+                    return map;
+                }, Values.TEAM_GROUP_OUT_TIME, TimeUnit.HOURS
+        );
 
-        return ResponseResult.OK.put(map);
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
     public ResponseResult<?> getTeamUserList(Integer pageNumber, Integer pageSize) {
-        //查询数量
-        Long userCount = userMapper.getUserCount();
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(
+                Values.TEAM_GROUP_PREFIX,
+                "teamList",
+                pageNumber + "." + pageSize,
+                Map.class,
+                () -> {
+                    //查询数量
+                    Long userCount = userMapper.getUserCount();
 
-        //查询团队的概况
-        List<TeamAbleVO> teamAble = userMapper.getTeamAble();
+                    //查询团队的概况
+                    List<TeamAbleVO> teamAble = userMapper.getTeamAble();
 
-        //查询团队的用户
-        Page<User> pageInfo = new Page<>(pageNumber, pageSize);
-        List<User> users = userMapper.selectAll(pageInfo);
-        List<TeamUserListVO> teamUserList = new ArrayList<>();
-        users.forEach((u)-> teamUserList.add(new TeamUserListVO(u)));
+                    //查询团队的用户
+                    Page<User> pageInfo = new Page<>(pageNumber, pageSize);
+                    List<User> users = userMapper.selectAll(pageInfo);
+                    List<TeamUserListVO> teamUserList = new ArrayList<>();
+                    users.forEach((u) -> teamUserList.add(new TeamUserListVO(u)));
 
-        //返回数据
-        Map<String,Object> map = new HashMap<>();
-        map.put("userCount",userCount);
-        map.put("teamAble",teamAble);
-        map.put("teamUserList",teamUserList);
-        map.put("pageInfo",pageInfo);
+                    //返回数据
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("userCount", userCount);
+                    map.put("teamAble", teamAble);
+                    map.put("teamUserList", teamUserList);
+                    map.put("pageInfo", pageInfo);
+                    return map;
+                }, Values.TEAM_GROUP_OUT_TIME, TimeUnit.HOURS
+        );
 
-        return ResponseResult.OK.put(map);
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
@@ -182,6 +219,11 @@ public class UserManagerServiceImpl implements UserManagerService {
         if(studyId!= null &&!studyId.isEmpty()) user.setStudyId(studyId);
 
         int i = userMapper.updateById(user);
+
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 
@@ -198,6 +240,11 @@ public class UserManagerServiceImpl implements UserManagerService {
         userPermissionMapper.deleteByUserIdIn(id);
         //删除用户的课程表
         userCourseMapper.deleteByUseIdIn(id);
+
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 
@@ -228,6 +275,10 @@ public class UserManagerServiceImpl implements UserManagerService {
         userGroupLeader.setGroupLeaderId(setUserGroupLadle.getUserId());
         userGroupLeader.setGroupPostiton(setUserGroupLadle.getGroup());
         userGroupLeaderMapper.insert(userGroupLeader);
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
         return ResponseResult.OK;
     }
 }
