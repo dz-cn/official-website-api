@@ -17,6 +17,9 @@
             (#{item.userId},#{item.collectPost},#{item.collectTime})
         </foreach>
     </insert>
+    <delete id="deleteByPost" parameterType="java.lang.Long">
+        DELETE FROM user_collect WHERE collect_post=#{id}
+    </delete>
     <select id="selectAllIds" resultType="java.lang.Long">
         SELECT collect_post FROM user_collect WHERE delete_flag=0
     </select>

@@ -70,8 +70,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     @Resource
     private PostCommentAllMapper postCommentAllMapper;
     @Resource
-    private UserCollectServiceImpl userCollectService;
-    @Resource
     private UserCollectMapper userCollectMapper;
     @Resource
     private MessageProducer messageProducer;
@@ -173,6 +171,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //保存到数据库
             row = postMapper.updateById(post);
             if(row>0){
+                userCollectMapper.deleteByPost(id);
+                redisUtil.removeAllCollect(Values.IS_COLLECT__KEY + id);
                 redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
             }
         }
@@ -218,9 +218,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //判断是否点赞
         Boolean isLike = redisUtil.isLike(id, request);
         //判断是否收藏
-        Boolean isCollect = this.isCollectFromCache(id, request);
+        Boolean isCollect = redisUtil.isCollect(id, request);
         //查询收藏数
-        Integer collectCount = this.getCollectCountFromCache(id);
+        Integer collectCount = redisUtil.getCollectCount(Values.IS_COLLECT__KEY+id);
         postVo.setIsLike(isLike);
         postVo.setIsCollect(isCollect);
         postVo.setCollectCount(collectCount);
@@ -254,6 +254,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             String[] tags = postTags.toArray(new String[0]);
             communityTagPostRelationsService.addTagById(postDto.getId(), tags);
         }
+        //如果修改了帖子则更新一下redis缓存
+        redisUtil.deleteRedis(Values.POST_TAGS_KEY + postDto.getId());
         //创建一个post对象
         Post post = new Post();
         //将postDto中的属性复制到post中
@@ -287,7 +289,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(pageQueryDto.getType()==0){
             pageQueryDto.setType(null);
         }
-        Integer type = pageQueryDto.getType();
         // 查询到的该页数据
         List<PagePostVo> postVos;
         if (pageQueryDto.getSort()==1){
@@ -303,9 +304,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             postVo.setCommentCount(commentCount);
             //查寻点赞数
             //判断是否收藏
-            Boolean collect = this.isCollectFromCache(postVo.getId(), request);
+            Boolean collect = redisUtil.isCollect(postVo.getId(), request);
             //查询收藏数
-            Integer collectCount = this.getCollectCountFromCache(postVo.getId());
+            Integer collectCount = redisUtil.getCollectCount(Values.IS_COLLECT__KEY+postVo.getId());
             //判断是否点赞
             Boolean like = redisUtil.isLike(postVo.getId(), request);
             postVo.setIsLike(like);
@@ -395,7 +396,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         post.setDeleteFlag(1);
         //保存到数据库
         int row = postMapper.updateById(post);
-        if (row<=0){
+        if (row>=0){
+            userCollectMapper.deleteByPost(id);
+            redisUtil.removeAllCollect(Values.IS_COLLECT__KEY + id);
             redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
         }
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
@@ -418,9 +421,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             Integer commentCount = getCommentCountFromCache(postVo.getId());
             postVo.setCommentCount(commentCount);
             //判断是否收藏
-            Boolean collect = this.isCollectFromCache(postVo.getId(), request);
+            Boolean collect =redisUtil.isCollect(postVo.getId(), request);
             //查询收藏数
-            Integer collectCount = this.getCollectCountFromCache(postVo.getId());
+            Integer collectCount = redisUtil.getCollectCount(Values.IS_COLLECT__KEY+postVo.getId());
             //判断是否点赞
             Boolean like = redisUtil.isLike(postVo.getId(), request);
             postVo.setIsLike(like);
@@ -434,22 +437,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         page.setRecords(postVos);
         return page;
     }
-//
-//    /**
-//     * 判断是否点赞
-//     *
-//     * @param id
-//     * @param request
-//     * @return
-//     */
-//    public Boolean isLike(Long id, HttpServletRequest request) {
-//        //获取用户信息
-//        User userInfo = userUtil.getUserInfo(request);
-//        //判断用户是否点过赞
-//        Boolean isLike = redisTemplate.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
-//        return BooleanUtils.isTrue(isLike);
-//    }
-
 
     /**
      * 缓存标签信息
@@ -496,44 +483,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         redisUtil.setRedisObjectWithOutTime(cacheKey, commentCount+OneCount, Values.OUT_TIME); // 缓存1小时
         return commentCount;
-    }
-
-
-
-    /**
-     * 缓存收藏数
-     *
-     * @param postId
-     * @return
-     */
-    private Integer getCollectCountFromCache(Long postId) {
-        String cacheKey = Values.COLLECT_COUNT_KEY + postId;
-        if (redisUtil.isExist(cacheKey)) {
-            return (Integer) redisUtil.getRedisObject(cacheKey, Integer.class);
-        }
-        Integer collectCount = userCollectMapper.selectCountByPostId(postId);
-        if (collectCount == null) {
-            collectCount = 0;
-        }
-        redisUtil.setRedisObjectWithOutTime(cacheKey, collectCount, Values.OUT_TIME); // 缓存1小时
-        return collectCount;
-    }
-
-    /**
-     * 是否收藏
-     *
-     * @param postId
-     * @param request
-     * @return
-     */
-    private Boolean isCollectFromCache(Long postId, HttpServletRequest request) {
-        String cacheKey = Values.IS_COLLECT__KEY + postId + ":" + userUtil.getUserInfo(request).getId();
-        if (redisUtil.isExist(cacheKey)) {
-            return (Boolean) redisUtil.getRedisObject(cacheKey, Boolean.class);
-        }
-        Boolean isCollect = userCollectService.isCollect(postId, request);
-        redisUtil.setRedisObjectWithOutTime(cacheKey, isCollect, Values.OUT_TIME); // 缓存1小时
-        return isCollect;
     }
 }
 

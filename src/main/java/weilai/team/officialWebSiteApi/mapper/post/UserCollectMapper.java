@@ -1,10 +1,8 @@
 package weilai.team.officialWebSiteApi.mapper.post;
-import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.*;
+
 import java.util.Collection;
 
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
 import weilai.team.officialWebSiteApi.entity.post.DO.UserCollect;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
@@ -73,6 +71,13 @@ public interface UserCollectMapper extends BaseMapper<UserCollect> {
      * @return 影响行数
      */
     int deleteByUserIdIn(@Param("userIdList") Collection<Long> userIdList);
+
+    /**
+     * 根据帖子id删除帖子的所有收藏
+     * @param id 帖子id
+     */
+
+    int deleteByPost(Long id);
 }
 
 

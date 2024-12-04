@@ -48,19 +48,11 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
      */
     @Override
     public ResponseResult<?> collect(Long id, HttpServletRequest request) {
-        String cacheKey = Values.IS_COLLECT__KEY + id + ":" + userUtil.getUserInfo(request).getId();
         int row=0;
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
         if (userInfo==null){
             return ResponseResult.Unauthorized;
-        }
-        //如果存在该键值对，则删除来更新
-        if(redisUtil.isExist(Values.COLLECT_COUNT_KEY+id)){
-            redisUtil.deleteRedis(Values.COLLECT_COUNT_KEY+id);
-        }
-        if (redisUtil.isExist(cacheKey)){
-            redisUtil.deleteRedis(cacheKey);
         }
         Post post = postMapper.selectPostById(id);
         //如果查询不到该帖子则返回帖子不存在
@@ -74,12 +66,14 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
         //未收藏
         if (flag!=null&&flag==1){
+            redisUtil.addCollect(Values.IS_COLLECT__KEY+id, userInfo.getId().toString());
             Message message = new Message(userInfo.getId(), post.getUserId(), id,2, null);
             messageProducer.sendToUser(message,request);
             return userCollectMapper.addCollect(userInfo.getId(), id)>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
         }
         //已收藏
         if(flag!=null&&flag==0){
+            redisUtil.removeCollect(Values.IS_COLLECT__KEY+id, userInfo.getId().toString());
            return userCollectMapper.deleteByPostId(userInfo.getId(), id)?ResponseResult.DELETE_COLLECTION_SUCCESS:ResponseResult.DELETE_COLLECTION_FAIL;
         }else{
             //未收藏
@@ -94,29 +88,9 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         row = userCollectMapper.insert(userCollect);
         Message message = new Message(userInfo.getId(), post.getUserId(), id,2, null);
         messageProducer.sendToUser(message,request);
+        redisUtil.addCollect(Values.IS_COLLECT__KEY+id, userInfo.getId().toString());
         }
         return row>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
-    }
-     /**
-     * 判断是否收藏
-     * @param id
-     * @param request
-     * @return
-     */
-    public Boolean isCollect(Long id,HttpServletRequest request){
-         User userInfo = userUtil.getUserInfo(request);
-        Integer flag = userCollectMapper.getFlagByPostId(id, userInfo.getId());
-        //未点赞
-        if (flag!=null&&flag==1){
-            return false;
-        }
-        //已点赞
-        if(flag!=null&&flag==0){
-            return true;
-        }else{
-            //未点赞
-            return false;
-        }
     }
 }
 

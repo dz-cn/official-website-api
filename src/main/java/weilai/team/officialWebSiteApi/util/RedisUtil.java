@@ -274,6 +274,21 @@ public class RedisUtil {
         Boolean isLike = redis.opsForSet().isMember(Values.KEY_LIKED + id, userInfo.getId().toString());
         return BooleanUtils.isTrue(isLike);
     }
+
+    /**
+     * 判断是否收藏
+     *
+     * @param id
+     * @param request
+     * @return
+     */
+    public Boolean isCollect(Long id, HttpServletRequest request) {
+        //获取用户信息
+        User userInfo = userUtil.getUserInfo(request);
+        //判断用户是否点过赞
+        Boolean isCollect = redis.opsForSet().isMember(Values.IS_COLLECT__KEY + id, userInfo.getId().toString());
+        return BooleanUtils.isTrue(isCollect);
+    }
     /**
      *  添加点赞
      */
@@ -284,7 +299,15 @@ public class RedisUtil {
         set.add(key, userIdStr);
     }
 
+    /**
+     *  添加收藏
+     */
 
+    public void addCollect(String key,String userIdStr){
+        SetOperations<String, String> set = redis.opsForSet();
+        //判断用户是否点过赞
+        set.add(key, userIdStr);
+    }
     /**
      * 删除点赞
      * @param userIdStr
@@ -293,5 +316,38 @@ public class RedisUtil {
     public void removeLike(String key, String userIdStr) {
         SetOperations<String, String> set = redis.opsForSet();
         set.remove(key, userIdStr);
+    }
+
+    /**
+     * 删除收藏
+     * @param userIdStr
+     * @param key
+     */
+    public void removeCollect(String key, String userIdStr) {
+        SetOperations<String, String> set = redis.opsForSet();
+        set.remove(key, userIdStr);
+    }
+
+    /**
+     * 查询收藏数量
+     * @param key
+     * @return
+     */
+    public int getCollectCount(String key){
+        SetOperations<String, String> set = redis.opsForSet();
+        Long size = set.size(key);
+        if (size == null){
+            size = 0L;
+        }
+        return size.intValue();
+    }
+    /**
+     * 删除所有收藏
+     *
+     * @param key
+     */
+    public void removeAllCollect(String key) {
+        SetOperations<String, String> set = redis.opsForSet();
+        set.remove(key);
     }
 }
