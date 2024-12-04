@@ -21,6 +21,8 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.FileUtil;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.Values;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
@@ -201,6 +203,8 @@ public class FileServiceImpl implements FileService {
                     BeanUtils.copyProperties(userInfo, user);
                     //设置时间戳
                     user.setDingUserId(String.valueOf(System.currentTimeMillis()));
+                    user.setUsername(userInfo.getStudyId());
+                    user.setPassword(Values.DEFAULT_PASSWORD);
                     userMapper.insert(user);
                 }
             })).sheet().doRead();

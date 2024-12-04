@@ -81,8 +81,4 @@ public class UserInfoExcel {
 
     private String password;
 
-    public void setPassword(String password) {
-        this.password = Values.;
-    }
-
 }
