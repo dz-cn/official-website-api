@@ -118,16 +118,16 @@ create table recruit_interview
 (
     id               bigint auto_increment comment 'ID，主键自增'
         primary key,
-    user_id          bigint       not null comment '面试人的ID，与面试人表关联',
-    first_hr         bigint       not null comment '面试官1,和面试官的id关联',
-    second_hr        bigint       not null comment '面试官2，和面试官的id关联',
-    third_hr         bigint       not null comment '面试官3，和面试官的id关联',
-    interview_time   varchar(50)  null comment '面试的时间',
-    place            varchar(30)  null comment '面试的地点',
-    comment          varchar(500) null comment '500字以内的面评(一面)',
-    interview_status tinyint      null comment '面试的结果：1待反馈；2已录取；3未录取',
-    round            tinyint      null comment '面试的轮次：1代表一面；2代表二面',
-    name             varchar(255) null comment '面试人的姓名'
+    user_id          bigint            null comment '面试人的ID，与面试人表关联',
+    first_hr         bigint            null comment '面试官1,和面试官的id关联',
+    second_hr        bigint            null comment '面试官2，和面试官的id关联',
+    third_hr         bigint            null comment '面试官3，和面试官的id关联',
+    interview_time   varchar(50)       null comment '面试的时间',
+    place            varchar(30)       null comment '面试的地点',
+    comment          varchar(500)      null comment '500字以内的面评(一面)',
+    interview_status tinyint           null comment '面试的结果：1待反馈；2已录取；3未录取',
+    round            tinyint default 1 null comment '面试的轮次：1代表一面；2代表二面（默认值是1）',
+    name             varchar(255)      null comment '面试人的姓名'
 )
     comment '面试评价表' collate = utf8mb4_unicode_ci;
 
