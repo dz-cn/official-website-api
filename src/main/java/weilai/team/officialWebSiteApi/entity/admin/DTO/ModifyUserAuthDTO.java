@@ -17,5 +17,5 @@ public class ModifyUserAuthDTO {
     private Long userId;
 
     @ApiModelProperty("权限")
-    private Integer[] authority;
+    private String[] authority;
 }

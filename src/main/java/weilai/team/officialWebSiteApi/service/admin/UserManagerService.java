@@ -68,7 +68,7 @@ public interface UserManagerService {
      * @param pageSize    页面大小
      * @return 响应结果
      */
-    ResponseResult<?> reachUser(String content, Integer[] authorities, Integer pageNumber, Integer pageSize);
+    ResponseResult<?> reachUser(String content, String[] authorities, Integer pageNumber, Integer pageSize);
 
     /**
      * 搜索通讯录的用户

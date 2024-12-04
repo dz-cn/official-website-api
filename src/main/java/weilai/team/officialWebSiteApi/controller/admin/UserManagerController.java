@@ -55,7 +55,7 @@ public class UserManagerController {
             @ApiImplicitParam(name = "pageNumber", value = "页码", required = true),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", required = true)
     })
-    public ResponseResult<?> reachUser(String content, Integer[] authorities, Integer pageNumber, Integer pageSize) {
+    public ResponseResult<?> reachUser(String content, String[] authorities, Integer pageNumber, Integer pageSize) {
         return userManagerService.reachUser(content, authorities, pageNumber, pageSize);
     }
 
@@ -82,13 +82,13 @@ public class UserManagerController {
 
     @PutMapping("/teamInfo/modifyTeamUserInfo")
     @ApiOperation("修改团队用户的信息")
-    public ResponseResult<?> modifyTeamUserInfo(@RequestBody UpdateTeamUserInfoDTO updateTeamUserInfoDTO) {
+    public synchronized ResponseResult<?> modifyTeamUserInfo(@RequestBody UpdateTeamUserInfoDTO updateTeamUserInfoDTO) {
         return userManagerService.modifyTeamUserInfo(updateTeamUserInfoDTO);
     }
 
     @DeleteMapping("/teamInfo/deleteTeamUserInfo")
     @ApiOperation("删除团队用户的信息")
-    public ResponseResult<?> deleteTeamUserInfo(Long[] id) {
+    public synchronized ResponseResult<?> deleteTeamUserInfo(Long[] id) {
         return userManagerService.deleteTeamUserInfo(Arrays.asList(id));
     }
 
