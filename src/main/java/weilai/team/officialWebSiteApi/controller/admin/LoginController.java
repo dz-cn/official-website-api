@@ -10,6 +10,8 @@ import weilai.team.officialWebSiteApi.service.admin.LoginService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 @RestController
@@ -22,7 +24,7 @@ public class LoginController {
 
     @ApiOperation("登录")
     @PostMapping("/login")
-    public synchronized ResponseResult<?> login(@RequestBody AccountPasswordDTO accountPasswordDTO){
+    public synchronized ResponseResult<?> login(@Valid @RequestBody AccountPasswordDTO accountPasswordDTO){
         return loginService.login(accountPasswordDTO);
     }
 
@@ -31,13 +33,13 @@ public class LoginController {
             @ApiImplicitParam(name = "email",value = "邮箱",dataType = "String",paramType = "path")
     })
     @GetMapping("/sendEmailCode/{email}")
-    public synchronized ResponseResult<?> sendEmailCode(@PathVariable String email){
+    public synchronized ResponseResult<?> sendEmailCode(@NotBlank(message = "邮箱不能为空") @PathVariable String email){
         return loginService.sendEmailCode(email);
     }
 
     @ApiOperation("找回密码")
     @PutMapping("/findPassword")
-    public synchronized ResponseResult<?> findPassword(@Validated @RequestBody FindPasswordDTO findPasswordDTO){
+    public synchronized ResponseResult<?> findPassword(@Valid @RequestBody FindPasswordDTO findPasswordDTO){
         return loginService.findPassword(findPasswordDTO);
     }
 

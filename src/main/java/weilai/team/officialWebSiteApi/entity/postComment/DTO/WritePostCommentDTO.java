@@ -4,8 +4,10 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Map;
 
 /**
  * ClassName:WriteCommentDTO
@@ -18,8 +20,10 @@ import java.util.List;
 public class WritePostCommentDTO {
 
     @ApiModelProperty(value = "贴子id",required = true)
+    @NotNull(message = "贴子id不能为空")
     private Long postId;
 
     @ApiModelProperty(value = "评论",required = true)
+    @NotBlank(message = "评论不能为空")
     private String commentTxt;
 }
