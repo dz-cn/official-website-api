@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.entity.admin.VO;
 
 import lombok.Data;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -24,8 +25,8 @@ public class UserListVO {
 
         private List<String> authority;
 
-        public List<String> setAuthority(String authority){
-                if(authority != null) return this.authority = Arrays.asList(authority.split(","));
-                else return null;
+        public void setAuthority(String authority){
+                if(authority != null) this.authority = Arrays.asList(authority.split(","));
+                else this.authority = new ArrayList<>();
         }
 }
