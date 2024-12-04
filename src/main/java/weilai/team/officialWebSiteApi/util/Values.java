@@ -114,4 +114,6 @@ public final class Values {
 
     public static final String TEAM_GROUP_PREFIX = "teamGroup: "; //查询通讯录的用户缓存
     public static final long TEAM_GROUP_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String DEFAULT_PASSWORD = "$2a$10$diEHiLoxOssiYcYdvbb0XOwc2fmy0y.WRx2IH/rlcTxnutI1kqMLe"; //默认密码
 }

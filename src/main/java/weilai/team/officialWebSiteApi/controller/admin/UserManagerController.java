@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.AddUserDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
@@ -110,5 +112,17 @@ public class UserManagerController {
     @ApiOperation("设置组长")
     public ResponseResult<?> setGroupLabel(@RequestBody SetUserGroupLadle setUserGroupLadle) {
         return userManagerService.setGroupLabel(setUserGroupLadle);
+    }
+
+    @PostMapping("/teamInfo/addUsers")
+    @ApiOperation("批量导入用户")
+    public ResponseResult<?> addUsers(MultipartFile file){
+        return userManagerService.addUsers(file);
+    }
+
+    @PostMapping("/teamInfo/assUser")
+    @ApiOperation("添加用户")
+    public ResponseResult<?> addUser(@RequestBody AddUserDTO addUserDTO){
+        return userManagerService.addUser(addUserDTO);
     }
 }

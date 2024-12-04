@@ -3,9 +3,11 @@ package weilai.team.officialWebSiteApi.service.admin.impl;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserGroupLeader;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserPermission;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.AddUserDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
@@ -17,6 +19,7 @@ import weilai.team.officialWebSiteApi.mapper.admin.UserPermissionMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
+import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.Values;
@@ -55,6 +58,9 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Resource
     private RedisCacheUtil redisCacheUtil;
+
+    @Resource
+    private FileService fileService;
 
     /*
         查看社区，个人资料，消息 -- 不需要权限，登录即可
@@ -283,5 +289,45 @@ public class UserManagerServiceImpl implements UserManagerService {
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
         return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> addUsers(MultipartFile file) {
+        return fileService.uploadExcelFile(file);
+    }
+
+    @Override
+    public ResponseResult<?> addUser(AddUserDTO addUserDTO) {
+        User user = new User();
+        String name = addUserDTO.getName();
+        String studyId = addUserDTO.getStudyId();
+        String grade = addUserDTO.getGrade();
+        String clazz = addUserDTO.getClazz();
+        String group = addUserDTO.getGroup();
+        String sex = addUserDTO.getSex();
+        String qq = addUserDTO.getQQ();
+        String email = addUserDTO.getEmail();
+        String phone = addUserDTO.getPhone();
+
+        if(name == null || studyId == null ||
+                grade == null || clazz == null ||
+                group == null || sex == null ||
+                qq == null || email == null || phone == null)
+            return ResponseResult.PARAM_ERROR;
+
+        user.setName(name);
+        user.setUsername(studyId);
+        user.setPassword(Values.DEFAULT_PASSWORD);
+        user.setStudyId(studyId);
+        user.setGrade(grade);
+        user.setClazz(clazz);
+        user.setGroup(group);
+        user.setSex(sex);
+        user.setQq(qq);
+        user.setEmail(email);
+        user.setPhone(phone);
+        user.setDingUserId(String.valueOf(System.currentTimeMillis()));
+        int insert = userMapper.insert(user);
+        return insert <= 0? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 }

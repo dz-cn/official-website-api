@@ -1,5 +1,7 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
+import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.AddUserDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
@@ -90,4 +92,18 @@ public interface UserManagerService {
      * @return 响应结果
      */
     ResponseResult<?> setGroupLabel(SetUserGroupLadle setUserGroupLadle);
+
+    /**
+     * 根据excel表批量导入用户
+     * @param file excel表
+     * @return 响应结果
+     */
+    ResponseResult<?> addUsers(MultipartFile file);
+
+    /**
+     * 添加单独的用户
+     * @param addUserDTO 添加的用户
+     * @return 响应结果
+     */
+    ResponseResult<?> addUser(AddUserDTO addUserDTO);
 }
