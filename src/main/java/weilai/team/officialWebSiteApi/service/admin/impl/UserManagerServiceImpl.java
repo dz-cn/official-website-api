@@ -66,7 +66,7 @@ public class UserManagerServiceImpl implements UserManagerService {
         招新管理权限
         权限管理的权限
      */
-    private final String[] authorities = {"team_admin","community_admin","recruit_admin","admin_plus"};
+    private static final Set<String> authoritySet = new HashSet<>(Arrays.asList("notice_admin","team_admin","community_admin","recruit_admin","admin_plus"));
 
     @Override
     public ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize) {
@@ -98,14 +98,21 @@ public class UserManagerServiceImpl implements UserManagerService {
         userPermissionMapper.deleteByUserIdIn(Collections.singletonList(userId));
 
         //添加用户的权限
-        Integer[] authority = modifyUserAuthDTO.getAuthority();
-        int t = 0;
-        for(Integer i : authority){
-            t++;
-            if(i < 0 || i > 3 || t > 4) return ResponseResult.PARAM_ERROR;
+        String[] authority = modifyUserAuthDTO.getAuthority();
+
+        //判断权限是否存在，是否符合预期
+        if(authority == null || authority.length == 0 || authority.length > 5)
+            return ResponseResult.PARAM_ERROR;
+
+        for(String s : authority){
+            boolean contains = authoritySet.contains(s);
+            if(!contains)
+                //有不存在的权限
+                return ResponseResult.PARAM_ERROR;
+            //添加用户的权限
             UserPermission userPermission = new UserPermission();
             userPermission.setUserId(userId);
-            userPermission.setAuthority(authorities[i]);
+            userPermission.setAuthority(s);
             //添加用户的权限
             userPermissionMapper.insert(userPermission);
         }
@@ -117,16 +124,10 @@ public class UserManagerServiceImpl implements UserManagerService {
     }
 
     @Override
-    public ResponseResult<?> reachUser(String content, Integer[] auth, Integer pageNumber, Integer pageSize) {
-        if(auth.length > 4) return ResponseResult.PARAM_ERROR;
-        List<String> list = new ArrayList<>();
-        for (Integer integer : auth) {
-            if (integer < 0 || integer > 4) return ResponseResult.PARAM_ERROR;
-            list.add(authorities[integer]);
-        }
-
+    public ResponseResult<?> reachUser(String content, String[] auth, Integer pageNumber, Integer pageSize) {
+        if(auth.length > 5) return ResponseResult.PARAM_ERROR;
         Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
-        List<UserListVO> userListVOS = userMapper.reachUserLike(pageInfo,"%"+content+"%",list);
+        List<UserListVO> userListVOS = userMapper.reachUserLike(pageInfo,"%"+content+"%",Arrays.asList(auth));
         Map<String,Object> map = new HashMap<>();
         map.put("pageInfo",pageInfo);
         map.put("userList",userListVOS);
