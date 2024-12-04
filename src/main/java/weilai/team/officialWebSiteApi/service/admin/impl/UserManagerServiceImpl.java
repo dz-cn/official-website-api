@@ -123,10 +123,12 @@ public class UserManagerServiceImpl implements UserManagerService {
         users.forEach((u)->teamUserList.add(new TeamUserListVO(u)));
 
         //查询组长
+        TeamUserListVO userGroupLeader = null;
         Long groupLeader = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(grade + "$" + group);
-
-        User user = userMapper.selectById(groupLeader);
-        TeamUserListVO userGroupLeader = new TeamUserListVO(user);
+        if(groupLeader != null){
+            User user = userMapper.selectById(groupLeader);
+            userGroupLeader = new TeamUserListVO(user);
+        }
 
         //返回数据
         Map<String,Object> map = new HashMap<>();
@@ -217,6 +219,10 @@ public class UserManagerServiceImpl implements UserManagerService {
         //查询用户是否存在
         User user = userMapper.selectById(setUserGroupLadle.getUserId());
         if(user == null) return ResponseResult.USER_NOT_FOUND;
+
+        //判断是否已经存在组长了
+        Long l = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(setUserGroupLadle.getGroup());
+        if(l != null) return ResponseResult.GROUP_LADLE_EXIT;
 
         UserGroupLeader userGroupLeader = new UserGroupLeader();
         userGroupLeader.setGroupLeaderId(setUserGroupLadle.getUserId());
