@@ -3,23 +3,30 @@ package weilai.team.officialWebSiteApi.service.admin.impl;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.admin.DO.UserGroupLeader;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserPermission;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.AddUserDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.TeamUserListVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserListVO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
+import weilai.team.officialWebSiteApi.mapper.admin.UserGroupLeaderMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserPermissionMapper;
 import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
+import weilai.team.officialWebSiteApi.service.recruit.FileService;
+import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.Values;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 /**
  * ClassName:UserManagerServiceImpl
@@ -46,6 +53,15 @@ public class UserManagerServiceImpl implements UserManagerService {
     @Resource
     private UserCollectMapper userCollectMapper;
 
+    @Resource
+    private UserGroupLeaderMapper userGroupLeaderMapper;
+
+    @Resource
+    private RedisCacheUtil redisCacheUtil;
+
+    @Resource
+    private FileService fileService;
+
     /*
         查看社区，个人资料，消息 -- 不需要权限，登录即可
         通讯录、概况权限
@@ -53,16 +69,26 @@ public class UserManagerServiceImpl implements UserManagerService {
         招新管理权限
         权限管理的权限
      */
-    private final String[] authorities = {"team_admin","community_admin","recruit_admin","admin_plus"};
+    private static final Set<String> authoritySet = new HashSet<>(Arrays.asList("notice_admin","team_admin","community_admin","recruit_admin","admin_plus"));
 
     @Override
     public ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize) {
-        Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
-        List<UserListVO> userList = userMapper.getUserList(pageInfo);
-        Map<String,Object> map = new HashMap<>();
-        map.put("pageInfo",pageInfo);
-        map.put("userList",userList);
-        return ResponseResult.OK.put(map);
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(
+                Values.USER_AUTHORITY_PREFIX,
+                "",
+                pageNumber + "." + pageSize,
+                Map.class,
+                () -> {
+                    Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
+                    List<UserListVO> userList = userMapper.getUserList(pageInfo);
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("pageInfo", pageInfo);
+                    map.put("userList", userList);
+                    return map;
+                },
+                Values.USER_AUTHORITY_OUT_TIME, TimeUnit.HOURS
+        );
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
@@ -75,32 +101,36 @@ public class UserManagerServiceImpl implements UserManagerService {
         userPermissionMapper.deleteByUserIdIn(Collections.singletonList(userId));
 
         //添加用户的权限
-        Integer[] authority = modifyUserAuthDTO.getAuthority();
-        int t = 0;
-        for(Integer i : authority){
-            t++;
-            if(i < 0 || i > 3 || t > 4) return ResponseResult.PARAM_ERROR;
+        String[] authority = modifyUserAuthDTO.getAuthority();
+
+        //判断权限是否存在，是否符合预期
+        if(authority == null || authority.length == 0 || authority.length > 5)
+            return ResponseResult.PARAM_ERROR;
+
+        for(String s : authority){
+            boolean contains = authoritySet.contains(s);
+            if(!contains)
+                //有不存在的权限
+                return ResponseResult.PARAM_ERROR;
+            //添加用户的权限
             UserPermission userPermission = new UserPermission();
             userPermission.setUserId(userId);
-            userPermission.setAuthority(authorities[i]);
+            userPermission.setAuthority(s);
             //添加用户的权限
             userPermissionMapper.insert(userPermission);
         }
+
+        //删除redis中的缓存
+        redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
 
         return ResponseResult.OK;
     }
 
     @Override
-    public ResponseResult<?> reachUser(String content, Integer[] auth, Integer pageNumber, Integer pageSize) {
-        if(auth.length > 4) return ResponseResult.PARAM_ERROR;
-        List<String> list = new ArrayList<>();
-        for (Integer integer : auth) {
-            if (integer < 0 || integer > 4) return ResponseResult.PARAM_ERROR;
-            list.add(authorities[integer]);
-        }
-
+    public ResponseResult<?> reachUser(String content, String[] auth, Integer pageNumber, Integer pageSize) {
+        if(auth.length > 5) return ResponseResult.PARAM_ERROR;
         Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
-        List<UserListVO> userListVOS = userMapper.reachUserLike(pageInfo,"%"+content+"%",list);
+        List<UserListVO> userListVOS = userMapper.reachUserLike(pageInfo,"%"+content+"%",Arrays.asList(auth));
         Map<String,Object> map = new HashMap<>();
         map.put("pageInfo",pageInfo);
         map.put("userList",userListVOS);
@@ -109,42 +139,69 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Override
     public ResponseResult<?> getUserListByGroup(String grade, String group, Integer pageNumber, Integer pageSize) {
-        //查询
-        Page<User> pageInfo = new Page<>(pageNumber, pageSize);
-        List<User> users = userMapper.selectAllByGradeAndGroup(pageInfo,grade, group);
-        List<TeamUserListVO> teamUserList = new ArrayList<>();
-        users.forEach((u)->teamUserList.add(new TeamUserListVO(u)));
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(
+                Values.TEAM_GROUP_PREFIX,
+                "teamListByGroup",
+                grade + "." + group + "." + pageNumber + "." + pageSize,
+                Map.class,
+                () -> {
+                    //查询
+                    Page<User> pageInfo = new Page<>(pageNumber, pageSize);
+                    List<User> users = userMapper.selectAllByGradeAndGroup(pageInfo, grade, group);
+                    List<TeamUserListVO> teamUserList = new ArrayList<>();
+                    users.forEach((u) -> teamUserList.add(new TeamUserListVO(u)));
 
-        //返回数据
-        Map<String,Object> map = new HashMap<>();
-        map.put("teamUserList",teamUserList);
-        map.put("pageInfo",pageInfo);
+                    //查询组长
+                    TeamUserListVO userGroupLeader = null;
+                    Long groupLeader = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(grade + "$" + group);
+                    if (groupLeader != null) {
+                        User user = userMapper.selectById(groupLeader);
+                        userGroupLeader = new TeamUserListVO(user);
+                    }
 
-        return ResponseResult.OK.put(map);
+                    //返回数据
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("teamUserList", teamUserList);
+                    map.put("userGroupLeader", userGroupLeader);
+                    map.put("pageInfo", pageInfo);
+                    return map;
+                }, Values.TEAM_GROUP_OUT_TIME, TimeUnit.HOURS
+        );
+
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
     public ResponseResult<?> getTeamUserList(Integer pageNumber, Integer pageSize) {
-        //查询数量
-        Long userCount = userMapper.getUserCount();
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(
+                Values.TEAM_GROUP_PREFIX,
+                "teamList",
+                pageNumber + "." + pageSize,
+                Map.class,
+                () -> {
+                    //查询数量
+                    Long userCount = userMapper.getUserCount();
 
-        //查询团队的概况
-        List<TeamAbleVO> teamAble = userMapper.getTeamAble();
+                    //查询团队的概况
+                    List<TeamAbleVO> teamAble = userMapper.getTeamAble();
 
-        //查询团队的用户
-        Page<User> pageInfo = new Page<>(pageNumber, pageSize);
-        List<User> users = userMapper.selectAll(pageInfo);
-        List<TeamUserListVO> teamUserList = new ArrayList<>();
-        users.forEach((u)-> teamUserList.add(new TeamUserListVO(u)));
+                    //查询团队的用户
+                    Page<User> pageInfo = new Page<>(pageNumber, pageSize);
+                    List<User> users = userMapper.selectAll(pageInfo);
+                    List<TeamUserListVO> teamUserList = new ArrayList<>();
+                    users.forEach((u) -> teamUserList.add(new TeamUserListVO(u)));
 
-        //返回数据
-        Map<String,Object> map = new HashMap<>();
-        map.put("userCount",userCount);
-        map.put("teamAble",teamAble);
-        map.put("teamUserList",teamUserList);
-        map.put("pageInfo",pageInfo);
+                    //返回数据
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("userCount", userCount);
+                    map.put("teamAble", teamAble);
+                    map.put("teamUserList", teamUserList);
+                    map.put("pageInfo", pageInfo);
+                    return map;
+                }, Values.TEAM_GROUP_OUT_TIME, TimeUnit.HOURS
+        );
 
-        return ResponseResult.OK.put(map);
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
@@ -166,6 +223,11 @@ public class UserManagerServiceImpl implements UserManagerService {
         if(studyId!= null &&!studyId.isEmpty()) user.setStudyId(studyId);
 
         int i = userMapper.updateById(user);
+
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 
@@ -182,6 +244,90 @@ public class UserManagerServiceImpl implements UserManagerService {
         userPermissionMapper.deleteByUserIdIn(id);
         //删除用户的课程表
         userCourseMapper.deleteByUseIdIn(id);
+
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> searchTeamUser(String content) {
+        List<TeamSearchUserVO> teamSearchUser = userMapper.searchUserByNameLike("%" + content + "%");
+        return ResponseResult.OK.put(teamSearchUser);
+    }
+
+    @Override
+    public ResponseResult<?> getTeamUser(Long userId) {
+        User user = userMapper.selectById(userId);
+        if(user == null) return ResponseResult.USER_NOT_FOUND;
+        Long l = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(user.getGrade() + "$" + user.getGroup());
+        User ladleUser = null;
+        if(l != null) {
+            ladleUser = userMapper.selectById(l);
+        }
+        return ResponseResult.OK.put(new TeamUserVO(user,ladleUser));
+    }
+
+    @Override
+    public ResponseResult<?> setGroupLabel(SetUserGroupLadle setUserGroupLadle) {
+        //查询用户是否存在
+        User user = userMapper.selectById(setUserGroupLadle.getUserId());
+        if(user == null) return ResponseResult.USER_NOT_FOUND;
+
+        //判断是否已经存在组长了
+        Long l = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(setUserGroupLadle.getGroup());
+        if(l != null) return ResponseResult.GROUP_LADLE_EXIT;
+
+        UserGroupLeader userGroupLeader = new UserGroupLeader();
+        userGroupLeader.setGroupLeaderId(setUserGroupLadle.getUserId());
+        userGroupLeader.setGroupPostiton(setUserGroupLadle.getGroup());
+        userGroupLeaderMapper.insert(userGroupLeader);
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> addUsers(MultipartFile file) {
+        return fileService.uploadExcelFile(file);
+    }
+
+    @Override
+    public ResponseResult<?> addUser(AddUserDTO addUserDTO) {
+        User user = new User();
+        String name = addUserDTO.getName();
+        String studyId = addUserDTO.getStudyId();
+        String grade = addUserDTO.getGrade();
+        String clazz = addUserDTO.getClazz();
+        String group = addUserDTO.getGroup();
+        String sex = addUserDTO.getSex();
+        String qq = addUserDTO.getQQ();
+        String email = addUserDTO.getEmail();
+        String phone = addUserDTO.getPhone();
+
+        if(name == null || studyId == null ||
+                grade == null || clazz == null ||
+                group == null || sex == null ||
+                qq == null || email == null || phone == null)
+            return ResponseResult.PARAM_ERROR;
+
+        user.setName(name);
+        user.setUsername(studyId);
+        user.setPassword(Values.DEFAULT_PASSWORD);
+        user.setStudyId(studyId);
+        user.setGrade(grade);
+        user.setClazz(clazz);
+        user.setGroup(group);
+        user.setSex(sex);
+        user.setQq(qq);
+        user.setEmail(email);
+        user.setPhone(phone);
+        user.setDingUserId(String.valueOf(System.currentTimeMillis()));
+        int insert = userMapper.insert(user);
+        return insert <= 0? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 }

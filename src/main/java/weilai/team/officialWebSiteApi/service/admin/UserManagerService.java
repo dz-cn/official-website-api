@@ -1,6 +1,9 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
+import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.AddUserDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -67,5 +70,40 @@ public interface UserManagerService {
      * @param pageSize    页面大小
      * @return 响应结果
      */
-    ResponseResult<?> reachUser(String content, Integer[] authorities, Integer pageNumber, Integer pageSize);
+    ResponseResult<?> reachUser(String content, String[] authorities, Integer pageNumber, Integer pageSize);
+
+    /**
+     * 搜索通讯录的用户
+     * @param content 搜索框内容
+     * @return 响应结果
+     */
+    ResponseResult<?> searchTeamUser(String content);
+
+    /**
+     * 根据用户的id获取团队用户
+     * @param userId 用户id
+     * @return 响应结果
+     */
+    ResponseResult<?> getTeamUser(Long userId);
+
+    /**
+     * 设置组长
+     * @param setUserGroupLadle 设置的信息
+     * @return 响应结果
+     */
+    ResponseResult<?> setGroupLabel(SetUserGroupLadle setUserGroupLadle);
+
+    /**
+     * 根据excel表批量导入用户
+     * @param file excel表
+     * @return 响应结果
+     */
+    ResponseResult<?> addUsers(MultipartFile file);
+
+    /**
+     * 添加单独的用户
+     * @param addUserDTO 添加的用户
+     * @return 响应结果
+     */
+    ResponseResult<?> addUser(AddUserDTO addUserDTO);
 }

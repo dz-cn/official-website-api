@@ -117,6 +117,13 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 用户列表
      */
     List<UserListVO> reachUserLike(Page<UserListVO> pageInfo, @Param("content") String content, @Param("authorities") List<String> authorities);
+
+    /**
+     * 根据姓名模糊查询用户
+     * @param content  搜索内容
+     * @return 用户列表
+     */
+    List<TeamSearchUserVO> searchUserByNameLike(@Param("content") String content);
 }
 
 

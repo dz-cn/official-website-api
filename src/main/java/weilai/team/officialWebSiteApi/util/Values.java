@@ -109,4 +109,19 @@ public final class Values {
     public static final long USER_COLLECT_OUT_TIME = 1L; // 1小时后过期(单位为小时)
 
     public static final String LIKE_COMMENTS_PREFIX = "like_comment: "; //用户个人中心的收藏前缀
+    public static final String USER_AUTHORITY_PREFIX = "userAuthority"; //查询用户权限列表缓存
+    public static final long USER_AUTHORITY_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String TEAM_GROUP_PREFIX = "teamGroup: "; //查询通讯录的用户缓存
+    public static final long TEAM_GROUP_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String DEFAULT_PASSWORD = "$2a$10$diEHiLoxOssiYcYdvbb0XOwc2fmy0y.WRx2IH/rlcTxnutI1kqMLe"; //默认密码
+
+    //评论的Redis缓存
+    public static final String COMMENT_ONE_PREFIX="commentOne: ";
+    public static final long COMMENT_ONE_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String COMMENT_ALL_PREFIX="commentAll: ";
+    public static final long COMMENT_ALL_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
 }
