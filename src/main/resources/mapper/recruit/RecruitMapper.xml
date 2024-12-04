@@ -6,14 +6,17 @@
 
 
     <select id="selectMyPage" resultType="weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO">
-        SELECT
-        t.id,
-        t.name,
-        t.place,
-        t.interview_time,
-        t.interview_status
+        SELECT t.id,
+               t.name,
+               t.place,
+               t.interview_time,
+               t.interview_status
         from recruit_user t
-        ${ew.customSqlSegment}
+            ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectIdAndNameList" resultType="weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview">
+        SELECT id,name FROM recruit_user ${ew.customSqlSegment}
     </select>
 
 </mapper>

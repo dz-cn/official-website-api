@@ -130,8 +130,8 @@ public class ResponseResult<T>{
      */
     public static final ResponseResult<?> TIME_FORMAT_ERROR = new ResponseResult<>(3200,"筛选的时间格式不对","哈哈😄，不对的,滚回去按要求输入！");
     public static final ResponseResult<?> INTERVIEW_STATUS_ERROR = new ResponseResult<>(3201,"报名状态修改不合法","哈哈😄，不对的,滚回去按要求输入！");
-
     public static final ResponseResult<?> INTERVIEW_ID_NOT_BE_NULL = new ResponseResult<>(3202,"修改人的id不能为空","");
+    public static final ResponseResult<?> NOT_FOUND_RESOURCE = new ResponseResult<>(3203,"未找到该用户的简历","");
 
     /*
     3300以上的状态码:招新面试的返回验证

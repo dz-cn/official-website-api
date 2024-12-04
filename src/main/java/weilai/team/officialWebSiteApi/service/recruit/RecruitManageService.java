@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.service.recruit;
+import io.swagger.models.auth.In;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
@@ -40,7 +41,7 @@ public interface RecruitManageService {
      * @param id 用户的id
      * @return 返回的是一个pdf文件的url地址
      */
-    ResponseResult<?> getResume(String id);
+    ResponseResult<?> getResume(Integer id);
 
     /**
      * 获取所有的年级

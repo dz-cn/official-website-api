@@ -1,6 +1,8 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
 import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.*;
+import weilai.team.officialWebSiteApi.util.Values;
+
 /**
  * @author lzw
  * @date 2024/12/1 8:44
@@ -17,7 +19,7 @@ public class UserInfoExcel {
     /**
      * 学号[账号]
      */
-    @ExcelProperty("学号")
+    @ExcelProperty("用户名")
     private String username;
 
     /**
@@ -75,5 +77,12 @@ public class UserInfoExcel {
     钉钉号
      */
     private String dingUserId;
+
+
+    private String password;
+
+    public void setPassword(String password) {
+        this.password = Values.;
+    }
 
 }

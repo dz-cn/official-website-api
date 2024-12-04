@@ -7,8 +7,19 @@ package weilai.team.officialWebSiteApi.entity.recruit.enums;
  */
 public class MysqlConstant {
 
+    /*
+    * 用户是否被删除，0未删除，1已删除
+     */
     public static final Integer IS_NOT_DELETED = 0;
-
     public static final Integer IS_DELETED = 1;
+
+
+    /*
+    * 招新报名用户的状态，0代表待安排；1代表待面试；2代表已录取；3代表未录取
+     */
+    public static final Integer STATUS_WAIT_ARRANGE = 0;
+    public static final Integer STATUS_WAIT_INTERVIEW = 1;
+    public static final Integer STATUS_ADMIT = 2;
+    public static final Integer STATUS_NOT_ADMIT = 3;
 
 }
