@@ -21,19 +21,23 @@ public class SseService {
     @Resource
     UserUtil userUtil;
 
-    private final Map<Long, SseEmitter> userEmitters = new ConcurrentHashMap<>();
+    private static final Map<Long, SseEmitter> userEmitters = new ConcurrentHashMap<>();
     /**
      * 添加连接的客户端
-     * @param request
+     * @param userId 用户ID
      * @return
      */
-    public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response) {
+    public SseEmitter addClient(Long userId) {
         log.info("--------------------");
-        response.reset();
-        response.setContentType("text/event-stream");
-        response.setCharacterEncoding("UTF-8");
+//        response.reset();
+//        response.setContentType("text/event-stream");
+//        response.setCharacterEncoding("UTF-8");
 
-        Long userId = userUtil.getUserInfo(request).getId();
+        if(userEmitters.containsKey(userId)){
+            SseEmitter sseEmitter =userEmitters.get(userId);
+            userEmitters.remove(userId);
+            sseEmitter.complete();
+        }
         SseEmitter emitter = new SseEmitter(1000 * 60 * 30L); // 30分钟超时
 
         // 存储用户ID和Emitter的映射
@@ -59,6 +63,9 @@ public class SseService {
                 emitter.send(messageVO);  // 向指定的用户发送消息
             } catch (IOException e) {
                 userEmitters.remove(receiverId);  // 如果发送失败，移除这个 emitter
+                //关闭与客户端的连接
+                emitter.complete();
+
             }
         }
     }
@@ -68,12 +75,17 @@ public class SseService {
      * @param messageNoticeDTO 公告信息
      */
     public void sendToAll(MessageNoticeDTO messageNoticeDTO) {
+        SseEmitter sseEmitter = null;
         //循环遍历每个在线用户
         for (Map.Entry<Long, SseEmitter> entry : userEmitters.entrySet()) {
+
             try {
-                entry.getValue().send(messageNoticeDTO);
+                sseEmitter=entry.getValue();
+                sseEmitter.send(messageNoticeDTO);
             } catch (IOException e) {
                 userEmitters.remove(entry.getKey());
+                //关闭与客户端的连接
+                sseEmitter.complete();
             }
         }
     }

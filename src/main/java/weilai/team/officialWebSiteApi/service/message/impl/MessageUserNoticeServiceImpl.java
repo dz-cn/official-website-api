@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.service.message.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ import static weilai.team.officialWebSiteApi.util.Values.*;
 * @description 针对表【message_user(公告-用户表)】的数据库操作Service实现
 * @createDate 2024-11-18 17:40:43
 */
+@Slf4j
 @Service
 public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 
@@ -66,7 +68,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         int totalCount= redisUtil.getMessageCount(stringName,10,null);
         List<MessageNoticeVO> messageNoticeVOS=getNoticeFromRedis(page,size,request);
         int n=messageNoticeVOS.size();
-        if(n<size && page*(size-1)+n<totalCount){
+        if(n<size && (page-1)*size+n<totalCount){
             Page<MessageNoticeVO> pageInfo=new Page<>(page,size);
             messageNoticeVOS=messageUserNoticeMapper.selectNoticeByPageInfo(pageInfo);
             n=messageNoticeVOS.size();
@@ -86,7 +88,8 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     @Override
     @Transactional
     public ResponseResult<?> markUnReadNoticeAsRead(Long noticeId, HttpServletRequest request) {
-        Post post = postMapper.selectPostById(noticeId);
+        log.info(String.valueOf(noticeId));
+           Post post = postMapper.selectPostById(noticeId);
         if (post==null){
             return ResponseResult.POST_ID_ISNULL;
         }

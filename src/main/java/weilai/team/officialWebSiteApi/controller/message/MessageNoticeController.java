@@ -32,15 +32,15 @@ public class MessageNoticeController {
     }
 
     @ApiOperation("修改公告")
-    @PostMapping("/updateNotice")
+    @PutMapping("/updateNotice")
     public ResponseResult<?> updateNotice(UpdateNoticeDTO updateNoticeDTO, HttpServletRequest request){
         return messageUserNoticeService.updateNotice(updateNoticeDTO,request);
     }
 
     @ApiOperation("将单个公告标记已读")
     @ApiImplicitParam(name = "noticeId" ,value = "公告ID",required = true,dataType = "String")
-    @PutMapping("/markUnReadNoticeAsRead")
-    public ResponseResult<?> markUnReadNoticeAsRead(Long noticeId,HttpServletRequest request){
+    @PutMapping("/markUnReadNoticeAsRead/{noticeId}")
+    public ResponseResult<?> markUnReadNoticeAsRead(@PathVariable Long noticeId,HttpServletRequest request){
         return messageUserNoticeService.markUnReadNoticeAsRead(noticeId,request);
     }
 
@@ -52,7 +52,7 @@ public class MessageNoticeController {
 
     @ApiOperation("删除公告")
     @ApiImplicitParam(name = "noticeId" ,value = "公告ID",required = true,dataType = "String")
-    @PutMapping("/deleteNotice/{noticeId}")
+    @DeleteMapping ("/deleteNotice/{noticeId}")
     public ResponseResult<?> deleteNotice(@PathVariable Long noticeId, HttpServletRequest request){
         return messageUserNoticeService.deleteNotice(noticeId,request);
     }

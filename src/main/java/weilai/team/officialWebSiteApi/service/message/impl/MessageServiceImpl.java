@@ -75,7 +75,7 @@ public class MessageServiceImpl implements MessageService {
         int totalCount= redisUtil.getMessageCount(stringName,messageType,receiverId);
         //redis存储数据不够时
         int n=messageVOS.size();
-        if(n<size && page*(size-1)+n<totalCount){
+        if(n<size && (page-1)*size+n<totalCount){
             Page<MessageVO> pageInfo=new Page<>(page,size);
             messageVOS=messageMapper.selectMessageByReceiverId(pageInfo,receiverId,messageType);
             n=messageVOS.size();

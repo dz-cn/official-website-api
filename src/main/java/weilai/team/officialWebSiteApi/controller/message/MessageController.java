@@ -4,6 +4,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import weilai.team.officialWebSiteApi.service.message.MessageService;
@@ -26,9 +27,9 @@ public class MessageController {
     MessageService messageService;
 
     @ApiOperation("连接sse")
-    @GetMapping(value = "/addClient")
-    public SseEmitter addClient(HttpServletRequest request, HttpServletResponse response){
-        return sseService.addClient(request,response);
+    @GetMapping(value = "sse/addClient/{userId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter addClient(@PathVariable Long userId){
+        return sseService.addClient(userId);
     }
 
     @ApiOperation("获取信息列表")
