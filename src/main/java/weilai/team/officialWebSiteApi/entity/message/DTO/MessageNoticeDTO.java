@@ -23,6 +23,7 @@ public class MessageNoticeDTO implements Serializable {
 
     private String headPortrait;
 
+    private static final long serialVersionUID = 742976470743692L;
 
     public MessageNoticeDTO(PostNoticeDto postNoticeDto, String username, String headPortrait){
         this.content=postNoticeDto.getContent();

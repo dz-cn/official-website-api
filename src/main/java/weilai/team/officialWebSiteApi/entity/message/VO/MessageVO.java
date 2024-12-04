@@ -55,6 +55,9 @@ public class MessageVO implements Serializable {
      */
     private Integer messageType;
 
+
+    private static final long serialVersionUID = 4297707492L;
+
     public MessageVO(Message message, String username, String postTitle,String headPortrait){
         if(message.getContent()!=null){
             this.content=message.getContent();

@@ -19,6 +19,7 @@ public class MessageDTO implements Serializable {
     private Long receiverId;
 
 
+    private static final long serialVersionUID = -793474297692L;
 
     public MessageDTO(MessageVO messageVO, Long receiverId){
        this.messageVO=messageVO;

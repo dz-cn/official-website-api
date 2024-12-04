@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -29,11 +30,10 @@ public interface RecruitInterviewService{
 
     /**
      * 获取所有的面试人员
-     * @param pageDTO 分页参数
-     * @param interviewStatus 面试的状态
+     * @param interviewDTO 查询的参数
      * @return 返回结果
      */
-    ResponseResult<?> listAllInterview(PageDTO pageDTO, Integer interviewStatus);
+    ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO);
 
     /**
      * 获取所有的面试官

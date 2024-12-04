@@ -2,10 +2,13 @@ package weilai.team.officialWebSiteApi.controller.recruit;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
+import javax.validation.Valid;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:03
@@ -22,9 +25,8 @@ public class RecruitInterviewController {
 
     @GetMapping("/listAllInterview")
     @ApiOperation("获取所有面试的人员")
-    @ApiImplicitParam(name = "interviewStatus",value = "面试的等级（2代表一面，4代表二面，6代表待反馈）",dataType = "Integer",required = true)
-    public ResponseResult<?> listAllInterview(PageDTO pageDTO, Integer interviewStatus) {
-        return recruitInterviewService.listAllInterview(pageDTO, interviewStatus);
+    public ResponseResult<?> listAllInterview(@Valid RecruitInterviewDTO interviewDTO) {
+        return recruitInterviewService.listAllInterview(interviewDTO);
     }
 
 

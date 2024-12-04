@@ -1,5 +1,7 @@
 package weilai.team.officialWebSiteApi.entity.recruit.VO;
 
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
@@ -12,13 +14,16 @@ public class HrVO {
     /*
      面试官的id
      */
+    @ApiModelProperty("面试官的id")
     private Integer id;
     /*
      面试官的姓名
      */
+    @ApiModelProperty("面试官的姓名")
     private String name;
     /*
      面试官的头像
      */
+    @ApiModelProperty("面试管的头像")
     private String headPortrait;
 }

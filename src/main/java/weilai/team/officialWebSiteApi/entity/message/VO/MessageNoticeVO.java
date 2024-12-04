@@ -27,6 +27,8 @@ public class MessageNoticeVO implements Serializable {
 
     private Integer status;
 
+    private static final long serialVersionUID = 934976743692L;
+
     public MessageNoticeVO(MessageNoticeDTO messageNoticeDTO, Integer status){
         this.content= messageNoticeDTO.getContent();
         this.senderId= messageNoticeDTO.getSenderId();

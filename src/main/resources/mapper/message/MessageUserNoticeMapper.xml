@@ -38,7 +38,8 @@
                 LEFT JOIN message_user_notice m ON m.notice_id = p.id AND m.user_id = p.user_id
         WHERE
             p.post_time > #{timeStamp}
-          AND p.type = 3
+          AND p.type = 2
+          AND p.delete_flag = 0
         ORDER BY
             p.post_time DESC
             LIMIT
@@ -83,6 +84,12 @@
         where user_id=#{userId} and status=0
     </update>
 
+    <update id="updateStatus">
+        update message_user_notice
+        set status=0
+        where  notice_id=#{noticeId} and status=1
+    </update>
+
     <select id="selectPostNoticeDtoByPageInfo" resultType="weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto">
         SELECT
             p.id AS noticeId,
@@ -103,6 +110,14 @@
         delete from message_user_notice
         where notice_id=#{noticeId}
     </delete>
+
+    <select id="getAllNoticeCount" resultType="int">
+        select count(*)
+        from post p
+        where
+            p.type = 2
+          AND p.delete_flag = 0
+    </select>
 
 
 </mapper>

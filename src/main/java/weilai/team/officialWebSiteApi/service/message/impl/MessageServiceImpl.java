@@ -12,7 +12,6 @@ import weilai.team.officialWebSiteApi.entity.message.Pagination;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
-import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.service.message.MessageService;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.util.*;
@@ -73,24 +72,16 @@ public class MessageServiceImpl implements MessageService {
         }
         List<MessageVO> messageVOS =getMessageFromRedis(ZSetName,page,size,messageType,request);
 
+        int totalCount= redisUtil.getMessageCount(stringName,messageType,receiverId);
         //redis存储数据不够时
-        if(messageVOS.size()<size){
-            List<MessageVO> messageVOS1;
-            MessageVO messageVO;
-            int n=size-messageVOS.size();
-            if((messageVO=redisUtil.getLastMessageFromRedis(ZSetName,MessageVO.class))!=null){
-                messageVOS1=messageMapper.getMessageFromTimeStamp(receiverId,messageType,n,messageVO.getCreatedAt());
-            }else {
-                Page<MessageVO> pageInfo=new Page<>(page,size);
-                messageVOS1=messageMapper.selectMessageByReceiverId(pageInfo,receiverId,messageType);
-            }
-            messageVOS.addAll(messageVOS1);
+        int n=messageVOS.size();
+        if(n<size && page*(size-1)+n<totalCount){
+            Page<MessageVO> pageInfo=new Page<>(page,size);
+            messageVOS=messageMapper.selectMessageByReceiverId(pageInfo,receiverId,messageType);
+            n=messageVOS.size();
         }
-
-        int totalCount= redisUtil.getMessageCount(stringName);
-
         int totalPage = (totalCount + size - 1) / size;
-        int totalSize= messageVOS.size();
+        int totalSize= n;
         // 将分页信息封装到一个Pagination对象中
         Pagination pagination = new Pagination(page, totalSize, totalCount, totalPage);
         Map<String,Object> map =new HashMap<>();
@@ -118,7 +109,7 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        int count= redisUtil.getMessageCount(stringName);
+        int count= redisUtil.getMessageCount(stringName,messageType*2,receiverId);
         return ResponseResult.OK.put(count);
     }
 
@@ -193,7 +184,7 @@ public class MessageServiceImpl implements MessageService {
                         break;
                 }
                 //先删除redis中缓存信息
-                redisUtil.deleteOneMessage(ZSetName, messageId);
+                redisUtil.deleteOneMessage(ZSetName, message.getCreatedAt().getTime());
                 //再删除数据库中的信息
                 messageMapper.deleteMessageByMessageId(messageId);
                 return ResponseResult.OK;
@@ -219,7 +210,7 @@ public class MessageServiceImpl implements MessageService {
         long start = (page - 1) * size;  // 计算开始位置
         long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
         //如果redis中的数据太少的话，从mysql中获取，放到redis中
-        if(zSetOps.zCard(ZSetName)<5){
+        if(zSetOps.zCard(ZSetName)<10){
             Page<MessagePostDTO> pageInfo=new Page<>(1,30);
             List<MessagePostDTO> messagePostDTOS=messageMapper.getMessagePostDTO(pageInfo,userUtil.getUserInfo(request).getId(),messageType);
             for (MessagePostDTO messagePostDTO : messagePostDTOS) {
@@ -259,6 +250,7 @@ public class MessageServiceImpl implements MessageService {
                 Values.USER_INFO_OUT_TIME,
                 TimeUnit.HOURS);
     }
+
 
 }
 

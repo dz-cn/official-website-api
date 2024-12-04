@@ -2,6 +2,10 @@ package weilai.team.officialWebSiteApi.entity.recruit.DTO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+
 /**
  * @author lzw
  * @date 2024/11/30 20:24
@@ -11,24 +15,26 @@ import lombok.Data;
 public class PageDTO {
 
     @ApiModelProperty("页码（默认是1）")
-    private Integer pageNo = 1;
+    @NotNull
+    private Long pageNo;
 
     @ApiModelProperty("每页数量（默认是10）")
-    private Integer pageSize = 10;
+    @NotNull
+    private Long pageSize;
 
-    public void setPageNo(Integer pageNo) {
+    public void setPageNo(Long pageNo) {
         if (pageNo != null){
             this.pageNo = pageNo;
             return;
         }
-        this.pageNo = 1;
+        this.pageNo = 1L;
     }
 
-    public void setPageSize(Integer pageSize) {
+    public void setPageSize(Long pageSize) {
         if (pageSize != null){
             this.pageSize = pageSize;
             return;
         }
-        this.pageSize = 1;
+        this.pageSize = 10L;
     }
 }

@@ -8,6 +8,8 @@ import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:04
@@ -27,7 +29,7 @@ public class RecruitManageController {
 
     @GetMapping("/listAllRecruitUser")
     @ApiOperation("获取所有提交报名的人员（或按条件查询）")
-    public ResponseResult<?> listAllRecruitUser(RecruitQueryDTO recruitQueryDTO) {
+    public ResponseResult<?> listAllRecruitUser(@Valid RecruitQueryDTO recruitQueryDTO) {
         return recruitManageService.listAllRecruitUser(recruitQueryDTO);
     }
 
@@ -73,6 +75,17 @@ public class RecruitManageController {
     public ResponseResult<?> deleteRecruitUser(@RequestParam@ApiParam("候选人人的id") Integer id){
         return recruitManageService.deleteRecruitUser(id);
     }
+
+
+
+    @GetMapping("/listAboutMe")
+    @ApiOperation("获取与我相关的招新面试人员")
+    @ApiImplicitParam(name = "status",value = "状态，1待我反馈，2我录取的，3我淘汰的",dataType = "Integer")
+    public ResponseResult<?> listAboutMe(PageDTO pageDTO,Integer status){
+//        return recruitManageService.listAboutMe(pageDTO);
+        return null;
+    }
+
 
 
 

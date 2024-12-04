@@ -35,14 +35,23 @@ public interface MessageMapper extends BaseMapper<Message> {
      */
     Message selectMessageByMessageId(@Param("messageId")Long messageId);
     /**
-     * 获取未读评论数量
+     * 获取未读数量
      * @param receiverId 接收信息用户ID
      * @return
      */
     int getNotReadMessageCountByMessageType(@Param("receiverId") Long receiverId,@Param("messageType")int messageType);
 
+
     /**
-     * 将所有未读评论标记已读
+     * 获取信息总量
+     * @param receiverId 接收信息用户ID
+     * @param messageType 消息类型
+     * @return
+     */
+    int getMessageCountByMessageType(@Param("receiverId") Long receiverId,@Param("messageType")int messageType);
+
+    /**
+     * 将所有未读标记已读
      * @param receiverId 接收信息用户ID
      */
     void markUnreadMessagesAsReadByMessageType(@Param("receiverId")Long receiverId,@Param("messageType")int messageType);

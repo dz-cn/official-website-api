@@ -54,6 +54,11 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> USER_AUTHORITY_ERROR = new ResponseResult<>(6007,"权限不存在","");
 
     /*
+    通讯录管理
+     */
+    public static final ResponseResult<?> GROUP_LADLE_EXIT = new ResponseResult<>(6020,"组长已经存在，不可再次添加","");
+
+    /*
       帖子状态码
      */
     public static final ResponseResult<?> POST_PUT_SUCCESS =  new ResponseResult<>(2000,"发表成功","");
@@ -124,7 +129,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> STUDENT_ID_IS_NOT_VALID = new ResponseResult<>(3100,"学号应该为11位数字","");
     public static final ResponseResult<?> SEX_IS_NOT_VALID = new ResponseResult<>(3101,"性别只能是男或女","");
     public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
-    public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配","");
+    public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配,或文件大小为空","");
     /*
     3200以上的状态码:招新名单管理的返回验证
      */

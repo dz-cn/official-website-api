@@ -1,36 +1,41 @@
 package weilai.team.officialWebSiteApi.util;
 
 import com.alibaba.excel.util.BooleanUtils;
+import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson2.JSON;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
-import weilai.team.officialWebSiteApi.entity.message.DO.Message;
-import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
-import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
-import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
+import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
+import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
-import static weilai.team.officialWebSiteApi.util.Values.NOTICE_OUT_TIME;
-import static weilai.team.officialWebSiteApi.util.Values.REDIS_NOTICE_USER_PREFIX;
+import static weilai.team.officialWebSiteApi.util.Values.*;
 
+@Slf4j
 @Component  //将 RedisUtil 类交给 IOC 容器管理，这样再使用是，就可以不用 new 而是注入的方式使用
 public class RedisUtil {
+
     @Resource  // 注入 StringRedisTemplate 类
     private StringRedisTemplate redis;
 
     @Resource
     UserUtil userUtil;
+
+    @Resource
+    MessageMapper messageMapper;
+
+    @Resource
+    MessageUserNoticeMapper messageUserNoticeMapper;
 
     /**
      * 储存 String 类型的数据
@@ -177,7 +182,7 @@ public class RedisUtil {
      * @param setName
      * @param id 用户ID
      */
-    public void setRedisSetWithOutTime(String setName,Long id){
+    public void setRedisSet(String setName, Long id){
         SetOperations<String, String> setOps=redis.opsForSet();
         setOps.add(setName, String.valueOf(id));
     }
@@ -212,10 +217,50 @@ public class RedisUtil {
      * 信息数量增加
      * @param stringName 名字
      */
-    public void incrementMessageCount(String stringName) {
+    public void incrementMessageCount(String stringName,int messageType,Long receiverId) {
+        ValueOperations<String, String> str = redis.opsForValue();
+        String countStr=str.get(stringName);
+        if(countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)){
+            int count = 0;
+            switch (messageType){
+                case 1:
+                case 3:
+                case 4:
+                    count =messageMapper.getMessageCountByMessageType(receiverId,messageType);
+                    break;
+                case 2:
+                case 6:
+                case 8:
+                    count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType/2);
+                    break;
+                case 10:
+                    count=messageUserNoticeMapper.getAllNoticeCount();
+                    break;
+            }
+            str.set(stringName,count+"",60L, TimeUnit.MINUTES);
+        }else {
+            str.increment(stringName, 1);
+        }
+
+    }
+
+    /**
+     * 信息数量减少
+     * @param stringName 名字
+     */
+    public void decreaseMessageCount(String stringName) {
         // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
-        redis.opsForValue().setIfAbsent(stringName, "0");
-        redis.opsForValue().increment(stringName, 1);
+        redis.opsForValue().decrement(stringName);
+    }
+
+
+    /**
+     * 设置信息数量
+     * @param stringName 名字
+     * @param count 数量
+     */
+    public void setMessageCount(String stringName,int count){
+        redis.opsForValue().set(stringName, String.valueOf(count));
     }
 
     /**
@@ -232,11 +277,33 @@ public class RedisUtil {
      * @param stringName 名字
      * @return
      */
-    public int getMessageCount(String stringName){
+    public int getMessageCount(String stringName,int messageType,Long receiverId){
+        ValueOperations<String, String> str = redis.opsForValue();
+
         // 从Redis中获取消息数量
-        String countStr = redis.opsForValue().get(stringName);
-        // 将获取的字符串转换为整数，如果为 null 则返回 0
-        return countStr != null ? Integer.parseInt(countStr) : 0;
+        String countStr = str.get(stringName);
+        if( countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)) {
+            int count = 0;
+            switch (messageType) {
+                case 1:
+                case 3:
+                case 4:
+                    count = messageMapper.getMessageCountByMessageType(receiverId, messageType);
+                    break;
+                case 2:
+                case 6:
+                case 8:
+                    count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType);
+                    break;
+                case 10:
+                    count = messageUserNoticeMapper.getAllNoticeCount();
+                    break;
+            }
+            str.set(stringName,count+"", 60L, TimeUnit.MINUTES);
+            return count;
+        }else {
+            return Integer.parseInt(countStr);
+        }
     }
 
     /**
