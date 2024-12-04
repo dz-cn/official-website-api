@@ -4,38 +4,38 @@ import com.alibaba.excel.util.BooleanUtils;
 import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson2.JSON;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
-import weilai.team.officialWebSiteApi.entity.message.DO.Message;
-import weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO;
-import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
-import weilai.team.officialWebSiteApi.entity.post.DTO.PostNoticeDto;
 import weilai.team.officialWebSiteApi.mapper.message.MessageMapper;
 import weilai.team.officialWebSiteApi.mapper.message.MessageUserNoticeMapper;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
 @Slf4j
 @Component  //将 RedisUtil 类交给 IOC 容器管理，这样再使用是，就可以不用 new 而是注入的方式使用
 public class RedisUtil {
+
     @Resource  // 注入 StringRedisTemplate 类
     private StringRedisTemplate redis;
 
     @Resource
     UserUtil userUtil;
+
+    @Resource
+    MessageMapper messageMapper;
+
+    @Resource
+    MessageUserNoticeMapper messageUserNoticeMapper;
 
     /**
      * 储存 String 类型的数据
@@ -182,7 +182,7 @@ public class RedisUtil {
      * @param setName
      * @param id 用户ID
      */
-    public void setRedisSetWithOutTime(String setName,Long id){
+    public void setRedisSet(String setName, Long id){
         SetOperations<String, String> setOps=redis.opsForSet();
         setOps.add(setName, String.valueOf(id));
     }
@@ -213,19 +213,13 @@ public class RedisUtil {
         zSetOps.removeRangeByScore(ZSetName,score,score);
     }
 
-    @Resource
-    MessageMapper messageMapper;
-
-    @Resource
-    MessageUserNoticeMapper messageUserNoticeMapper;
-
     /**
      * 信息数量增加
      * @param stringName 名字
      */
     public void incrementMessageCount(String stringName,int messageType,Long receiverId) {
-        // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
-        String countStr=redis.opsForValue().get(stringName);
+        ValueOperations<String, String> str = redis.opsForValue();
+        String countStr=str.get(stringName);
         if(countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)){
             int count = 0;
             switch (messageType){
@@ -243,9 +237,9 @@ public class RedisUtil {
                     count=messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
-            redis.opsForValue().set(stringName, String.valueOf(count),OUT_TIME);
+            str.set(stringName,count+"",60L, TimeUnit.MINUTES);
         }else {
-            redis.opsForValue().increment(stringName, 1);
+            str.increment(stringName, 1);
         }
 
     }
@@ -284,8 +278,10 @@ public class RedisUtil {
      * @return
      */
     public int getMessageCount(String stringName,int messageType,Long receiverId){
+        ValueOperations<String, String> str = redis.opsForValue();
+
         // 从Redis中获取消息数量
-        String countStr = redis.opsForValue().get(stringName);
+        String countStr = str.get(stringName);
         if( countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)) {
             int count = 0;
             switch (messageType) {
@@ -303,7 +299,7 @@ public class RedisUtil {
                     count = messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
-            redis.opsForValue().set(stringName, String.valueOf(count), OUT_TIME);
+            str.set(stringName,count+"", 60L, TimeUnit.MINUTES);
             return count;
         }else {
             return Integer.parseInt(countStr);
