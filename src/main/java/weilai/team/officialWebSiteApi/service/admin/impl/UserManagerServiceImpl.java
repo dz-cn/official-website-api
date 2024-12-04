@@ -9,10 +9,7 @@ import weilai.team.officialWebSiteApi.entity.admin.DO.UserPermission;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.TeamSearchUserVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.TeamUserListVO;
-import weilai.team.officialWebSiteApi.entity.admin.VO.UserListVO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserGroupLeaderMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
@@ -259,7 +256,12 @@ public class UserManagerServiceImpl implements UserManagerService {
     public ResponseResult<?> getTeamUser(Long userId) {
         User user = userMapper.selectById(userId);
         if(user == null) return ResponseResult.USER_NOT_FOUND;
-        return ResponseResult.OK.put(new TeamUserListVO(user));
+        Long l = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(user.getGrade() + "$" + user.getGroup());
+        User ladleUser = null;
+        if(l != null) {
+            ladleUser = userMapper.selectById(l);
+        }
+        return ResponseResult.OK.put(new TeamUserVO(user,ladleUser));
     }
 
     @Override

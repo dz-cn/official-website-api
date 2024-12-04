@@ -1,0 +1,46 @@
+package weilai.team.officialWebSiteApi.entity.admin.VO;
+
+import lombok.Data;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+
+/**
+ * ClassName:TeamUserVO
+ * Description:
+ *
+ * @Author:独酌
+ * @Create:2024/12/4 11:36
+ */
+@Data
+public class TeamUserVO {
+    private Long id;
+
+    private String name;
+
+    private String group;
+
+    private String grade;
+
+    private String studyId;
+
+    private String clazz;
+
+    private Long ladleUserId;
+
+    private String ladleName;
+
+    private String ladleGrade;
+
+    public TeamUserVO(User user,User ladeleUser){
+        this.id = user.getId();
+        this.studyId = user.getStudyId();
+        this.name = user.getName();
+        this.grade = user.getGrade();
+        this.group = user.getGroup();
+        this.clazz = user.getClazz();
+        if(ladeleUser != null){
+            this.ladleUserId = ladeleUser.getId();
+            this.ladleName = ladeleUser.getName();
+            this.ladleGrade = ladeleUser.getGrade();
+        }
+    }
+}
