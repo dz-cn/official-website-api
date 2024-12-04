@@ -91,9 +91,9 @@ public class PostCommentServiceImpl implements PostCommentService {
         if(i1 <= 0) return ResponseResult.SERVICE_ERROR;
 
         //发送信息提醒贴子用户，由用户评论了
-//        Message message =
-//                new Message(userId,post.getUserId(),writePostCommentDTO.getPostId(),3,writePostCommentDTO.getCommentTxt());
-//        messageProducer.sendToUser(message, request);
+        Message message =
+                new Message(userId,post.getUserId(),writePostCommentDTO.getPostId(),3,writePostCommentDTO.getCommentTxt());
+        messageProducer.sendToUser(message, request);
 
         return ResponseResult.OK;
     }
@@ -127,9 +127,9 @@ public class PostCommentServiceImpl implements PostCommentService {
         if(i1 <= 0) return ResponseResult.SERVICE_ERROR;
 
         //发送信息提醒贴子用户，有用户@你了评论了
-//        Message message =
-//                new Message(userId,replyCommentDTO.getUserId(),Long.valueOf(postId),3,replyCommentDTO.getCommentTxt());
-//        messageProducer.sendToUser(message, request);
+        Message message =
+                new Message(userId,replyCommentDTO.getUserId(),Long.valueOf(postId),3,replyCommentDTO.getCommentTxt());
+        messageProducer.sendToUser(message, request);
 
         return ResponseResult.OK;
     }
