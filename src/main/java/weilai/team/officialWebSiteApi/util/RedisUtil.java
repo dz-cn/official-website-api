@@ -17,12 +17,14 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
 @Slf4j
 @Component  //将 RedisUtil 类交给 IOC 容器管理，这样再使用是，就可以不用 new 而是注入的方式使用
 public class RedisUtil {
+
     @Resource  // 注入 StringRedisTemplate 类
     private StringRedisTemplate redis;
 
@@ -235,7 +237,7 @@ public class RedisUtil {
                     count=messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
-            str.set(stringName,count+"",OUT_TIME);
+            str.set(stringName,count+"",60L, TimeUnit.MINUTES);
         }else {
             str.increment(stringName, 1);
         }
@@ -297,7 +299,7 @@ public class RedisUtil {
                     count = messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
-            str.set(stringName,count+"", OUT_TIME);
+            str.set(stringName,count+"", 60L, TimeUnit.MINUTES);
             return count;
         }else {
             return Integer.parseInt(countStr);
