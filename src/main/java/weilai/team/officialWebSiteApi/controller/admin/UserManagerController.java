@@ -12,15 +12,9 @@ import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
 import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.annotation.Resource;
 import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 /**
  * ClassName:UserManagerController
@@ -43,7 +37,7 @@ public class UserManagerController {
      */
     @GetMapping("/permission/getUserList")
     @ApiOperation("获取用户的列表")
-    public ResponseResult<?> getUserList(@NotNull Integer pageNumber,@NotNull Integer pageSize) {
+    public ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize) {
         return userManagerService.getUserList(pageNumber, pageSize);
     }
 
@@ -61,7 +55,7 @@ public class UserManagerController {
             @ApiImplicitParam(name = "pageNumber", value = "页码", required = true),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", required = true)
     })
-    public ResponseResult<?> reachUser(String content, String[] authorities,@NotNull Integer pageNumber,@NotNull Integer pageSize) {
+    public ResponseResult<?> reachUser(String content, String[] authorities, Integer pageNumber, Integer pageSize) {
         return userManagerService.reachUser(content, authorities, pageNumber, pageSize);
     }
 
@@ -70,7 +64,7 @@ public class UserManagerController {
      */
     @GetMapping("/teamInfo/getTeamUserList/{pageNumber}/{pageSize}")
     @ApiOperation("获取团队用户的列表")
-    public ResponseResult<?> getTeamUserList(@NotNull @PathVariable Integer pageNumber,@NotNull @PathVariable Integer pageSize) {
+    public ResponseResult<?> getTeamUserList(@PathVariable Integer pageNumber, @PathVariable Integer pageSize) {
         return userManagerService.getTeamUserList(pageNumber, pageSize);
     }
 
@@ -82,7 +76,7 @@ public class UserManagerController {
             @ApiImplicitParam(name = "pageNumber", value = "页码", required = true),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", required = true)
     })
-    public ResponseResult<?> getUserListByGroup(@NotBlank String grade,@NotBlank String group,@NotNull Integer pageNumber,@NotNull Integer pageSize) {
+    public ResponseResult<?> getUserListByGroup(String grade, String group, Integer pageNumber, Integer pageSize) {
         return userManagerService.getUserListByGroup(grade, group, pageNumber, pageSize);
     }
 
@@ -94,21 +88,21 @@ public class UserManagerController {
 
     @DeleteMapping("/teamInfo/deleteTeamUserInfo")
     @ApiOperation("删除团队用户的信息")
-    public synchronized ResponseResult<?> deleteTeamUserInfo(@NotEmpty Long[] id) {
+    public synchronized ResponseResult<?> deleteTeamUserInfo(Long[] id) {
         return userManagerService.deleteTeamUserInfo(Arrays.asList(id));
     }
 
     @GetMapping("/teamInfo/searchTeamUser")
     @ApiOperation("模糊查询团队用户")
     @ApiImplicitParam(name = "content", value = "搜索内容", required = true)
-    public ResponseResult<?> searchTeamUser(@NotBlank String content) {
+    public ResponseResult<?> searchTeamUser(String content) {
         return userManagerService.searchTeamUser(content);
     }
 
     @GetMapping("/teamInfo/getTeamUser")
     @ApiOperation("获取团队用户")
     @ApiImplicitParam(name = "userId", value = "用户id", required = true)
-    public ResponseResult<?> getTeamUser(@NotNull Long userId) {
+    public ResponseResult<?> getTeamUser(Long userId) {
         return userManagerService.getTeamUser(userId);
     }
 
@@ -120,7 +114,7 @@ public class UserManagerController {
 
     @PostMapping("/teamInfo/addUsers")
     @ApiOperation("批量导入用户")
-    public ResponseResult<?> addUsers(@NotNull MultipartFile file){
+    public ResponseResult<?> addUsers(MultipartFile file){
         return userManagerService.addUsers(file);
     }
 

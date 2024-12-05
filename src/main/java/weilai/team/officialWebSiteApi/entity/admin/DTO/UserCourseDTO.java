@@ -56,6 +56,5 @@ public class UserCourseDTO {
      * 课程id
      */
     @ApiModelProperty(value = "课程id[仅当修改时使用]")
-    @NotNull(message = "课程id不能为空")
     private Long oneCourseId;
 }

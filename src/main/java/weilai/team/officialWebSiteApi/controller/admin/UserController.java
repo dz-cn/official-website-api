@@ -11,9 +11,6 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -36,7 +33,7 @@ public class UserController {
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "userId",value = "用户id",paramType = "path",required = true)
     })
-    public ResponseResult<?> getUserInfoByUserId(@NotNull @PathVariable Long userId){
+    public ResponseResult<?> getUserInfoByUserId(@PathVariable Long userId){
         return userService.getUserInfoByUserId(userId);
     }
 
@@ -49,20 +46,20 @@ public class UserController {
     @PutMapping("/updateUserHeadPortrait")
     @ApiOperation("更新当前用户头像")
     @ApiImplicitParam(name = "headPortrait",value = "头像文件",required = true)
-    public ResponseResult<?> updateUserHeadPortrait(@NotNull MultipartFile headPortrait, HttpServletRequest request){
+    public ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request){
         return userService.updateUserHeadPortrait(headPortrait,request);
     }
 
     @PutMapping("/updateUserLifePhoto")
     @ApiOperation("更新当前用户生活照片")
     @ApiImplicitParam(name = "lifePhoto",value = "生活照片文件",required = true)
-    public ResponseResult<?> updateUserLifePhoto(@NotEmpty List<MultipartFile> lifePhoto, HttpServletRequest request){
+    public ResponseResult<?> updateUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request){
         return userService.updateUserLifePhoto(lifePhoto,request);
     }
 
     @GetMapping("/getUserCourse/{userId}")
     @ApiOperation("获取指定用户的课表")
-    public ResponseResult<?> getUserCourse(@NotNull @PathVariable Long userId){
+    public ResponseResult<?> getUserCourse(@PathVariable Long userId){
         return userService.getUserCourse(userId);
     }
 
@@ -75,13 +72,12 @@ public class UserController {
     @DeleteMapping("/deleteUserCourse/{oneCourseId}")
     @ApiOperation("删除当前用户的某个课程")
     @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
-    public ResponseResult<?> deleteUserCourse(@NotNull @PathVariable Long oneCourseId,HttpServletRequest request) {
+    public ResponseResult<?> deleteUserCourse(@PathVariable Long oneCourseId,HttpServletRequest request) {
         return userService.deleteUserCourse(oneCourseId,request);
     }
 
     @PutMapping("/updateUserCourse")
     @ApiOperation("更新当前用户的某个课程")
-    @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
     public ResponseResult<?> updateUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO,HttpServletRequest request) throws MysqlDataTruncation {
         return userService.updateUserCourse(userCourseDTO,request);
     }
@@ -93,7 +89,7 @@ public class UserController {
             @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
     })
-    public ResponseResult<?> getUserPost(@NotNull Long userId, @NotNull Integer pageNumber,@NotNull Integer pageSize){
+    public ResponseResult<?> getUserPost(Long userId,Integer pageNumber,Integer pageSize){
         return userService.getUserPost(userId,pageNumber,pageSize);
     }
 
@@ -104,7 +100,7 @@ public class UserController {
             @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
     })
-    public ResponseResult<?> getUserCollect(@NotNull Long userId,@NotNull Integer pageNumber,@NotNull Integer pageSize){
+    public ResponseResult<?> getUserCollect(Long userId,Integer pageNumber,Integer pageSize){
         return userService.getUserCollect(userId,pageNumber,pageSize);
     }
 
@@ -115,7 +111,7 @@ public class UserController {
             @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true),
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
     })
-    public ResponseResult<?> searchUser(String content,@NotNull Integer pageNumber,@NotNull Integer pageSize){
+    public ResponseResult<?> searchUser(String content,Integer pageNumber,Integer pageSize){
         return userService.searchUser(content,pageNumber,pageSize);
     }
 }

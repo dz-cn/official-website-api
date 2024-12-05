@@ -1,14 +1,18 @@
 package weilai.team.officialWebSiteApi.config;
 
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.WebUtil;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * ClassName:GlobalExceptionHandler
@@ -22,5 +26,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MysqlDataTruncation.class)
     public void handleException(MysqlDataTruncation e, HttpServletResponse response) {
         WebUtil.sendResponse(response,ResponseResult.Bad_Request.put("数据过长，写入失败"),"application/json;charset=UTF-8");
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public void handleException(MethodArgumentNotValidException e, HttpServletResponse response) {
+        Map<String, String> errors = new HashMap<>();
+        e.getBindingResult().getFieldErrors().forEach(error -> {
+            errors.put(error.getField(), error.getDefaultMessage());
+        });
+        WebUtil.sendResponse(response,ResponseResult.Bad_Request.put(errors),"application/json;charset=UTF-8");
     }
 }
