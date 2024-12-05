@@ -8,8 +8,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @MapperScan("weilai.team.officialWebSiteApi.mapper")
-@EnableScheduling
-@EnableAsync
+@EnableScheduling /// 开启定时任务支持
+@EnableAsync /// 开启异步任务支持
 public class OfficialWebsiteApiApplication {
 
     public static void main(String[] args) {

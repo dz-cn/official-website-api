@@ -54,4 +54,16 @@
             #{item,jdbcType=NUMERIC}
         </foreach>
     </update>
+
+    <delete id="softDeleteClear">
+        delete from user_course
+        where (monday is null
+            and thursday is null
+            and tuesday is null
+            and wednesday is null
+            and friday is null
+            and saturday is null
+            and sunday is null)
+           or delete_flag = 1;
+    </delete>
 </mapper>

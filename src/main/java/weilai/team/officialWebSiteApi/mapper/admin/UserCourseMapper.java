@@ -38,6 +38,12 @@ public interface UserCourseMapper extends BaseMapper<UserCourse> {
      * @return 影响数据库的行数
      */
     int deleteByUseIdIn(@Param("useIdList") Collection<Long> useIdList);
+
+    /**
+     * 针对软删除的清理
+     * @return 影响数据库的行数
+     */
+    int softDeleteClear();
 }
 
 

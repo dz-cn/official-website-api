@@ -124,6 +124,12 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 用户列表
      */
     List<TeamSearchUserVO> searchUserByNameLike(@Param("content") String content);
+
+    /**
+     * 定时清理软删除
+     * @return 影响的行数
+     */
+    int softDeleteClear();
 }
 
 

@@ -67,5 +67,7 @@
         where id = #{id,jdbcType=NUMERIC}
     </update>
 
-
+    <delete id="softDeleteClear">
+        delete from post_comment_all where delete_flag = 1;
+    </delete>
 </mapper>

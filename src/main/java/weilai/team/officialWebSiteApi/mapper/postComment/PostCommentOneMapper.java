@@ -47,4 +47,10 @@ public interface PostCommentOneMapper extends BaseMapper<PostCommentOne> {
      * @return 影响的行数
      */
     int updateLikeCountById(@Param("likeCount") long likeCount, @Param("id") Long id);
+
+    /**
+     * 定时清理软删除
+     * @return 影响的行数
+     */
+    int softDeleteClear();
 }
