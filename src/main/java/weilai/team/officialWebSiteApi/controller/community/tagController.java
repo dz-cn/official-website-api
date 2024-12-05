@@ -110,6 +110,6 @@ public class tagController {
      */
     @GetMapping("/UsageStatistics")
     public ResponseResult<?>UsageStatistics(Integer type){
-        return communityTagPostRelationsService. gettagUsageStatistics(type);
+        return communityTagPostRelationsService. getTagUsageStatistics(type);
     }
 }
