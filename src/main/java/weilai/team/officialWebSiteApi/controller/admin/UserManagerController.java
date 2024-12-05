@@ -31,16 +31,9 @@ public class UserManagerController {
     @Resource
     private UserManagerService userManagerService;
 
-
     /*
     权限管理
      */
-    @GetMapping("/permission/getUserList")
-    @ApiOperation("获取用户的列表")
-    public ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize) {
-        return userManagerService.getUserList(pageNumber, pageSize);
-    }
-
     @PutMapping("/permission/resetUserAuthorities")
     @ApiOperation("修改用户的权限")
     public synchronized ResponseResult<?> modifyUserAuthorities(@Valid @RequestBody ModifyUserAuthDTO modifyUserAuthDTO) {
@@ -48,7 +41,7 @@ public class UserManagerController {
     }
 
     @GetMapping("/permission/searchUser")
-    @ApiOperation("模糊查询用户")
+    @ApiOperation("模糊查询用户，空白查询所有用户")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "content", value = "搜索内容"),
             @ApiImplicitParam(name = "authorities", value = "权限"),

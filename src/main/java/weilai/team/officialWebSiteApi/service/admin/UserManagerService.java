@@ -19,12 +19,6 @@ import java.util.List;
 public interface UserManagerService {
 
     /**
-     * 获取用户列表
-     * @return 用户列表
-     */
-    ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize);
-
-    /**
      * 获取团队用户列表
      * @return 响应结果
      */

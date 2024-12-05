@@ -72,26 +72,6 @@ public class UserManagerServiceImpl implements UserManagerService {
     private static final Set<String> authoritySet = new HashSet<>(Arrays.asList("notice_admin","team_admin","community_admin","recruit_admin","admin_plus"));
 
     @Override
-    public ResponseResult<?> getUserList(Integer pageNumber, Integer pageSize) {
-        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(
-                Values.USER_AUTHORITY_PREFIX,
-                "",
-                pageNumber + "." + pageSize,
-                Map.class,
-                () -> {
-                    Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
-                    List<UserListVO> userList = userMapper.getUserList(pageInfo);
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("pageInfo", pageInfo);
-                    map.put("userList", userList);
-                    return map;
-                },
-                Values.USER_AUTHORITY_OUT_TIME, TimeUnit.HOURS
-        );
-        return ResponseResult.OK.put(reMap);
-    }
-
-    @Override
     @Transactional
     public ResponseResult<?> modifyUserAuthorities(ModifyUserAuthDTO modifyUserAuthDTO) {
         //获取用户的id
@@ -128,13 +108,42 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Override
     public ResponseResult<?> reachUser(String content, String[] auth, Integer pageNumber, Integer pageSize) {
-        if(auth.length > 5) return ResponseResult.PARAM_ERROR;
-        Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
-        List<UserListVO> userListVOS = userMapper.reachUserLike(pageInfo,"%"+content+"%",Arrays.asList(auth));
-        Map<String,Object> map = new HashMap<>();
-        map.put("pageInfo",pageInfo);
-        map.put("userList",userListVOS);
-        return ResponseResult.OK.put(map);
+        //判断权限是否存在，是否符合预期
+        if(auth != null && auth.length > 5) return ResponseResult.PARAM_ERROR;
+
+        //添加缓存
+        Map<?,?> reMap = redisCacheUtil.queryWithPassThroughByHash(
+                Values.USER_AUTHORITY_PREFIX,
+                "",
+                content + "." + Arrays.toString(auth) + "." + pageNumber + "." + pageSize,
+                Map.class,
+                () -> {
+                    //由于在函数中，不能改变变量的值，只能创建一个临时变量来储存查询的内容
+                    String countTemp = content;
+
+                    //创建权限列表用于查询
+                    List<String> list = null;
+                    if (auth != null) list = Arrays.asList(auth);
+
+                    //判断搜索框是否为空，为空查询全部，否则，查询
+                    if (countTemp == null || countTemp.isEmpty()) countTemp = "%";
+                    else countTemp = "%" + countTemp + "%";
+
+                    //查询
+                    Page<UserListVO> pageInfo = new Page<>(pageNumber, pageSize);
+                    List<UserListVO> userListVOS = userMapper.reachUserLike(pageInfo, countTemp, list);
+
+                    //返回数据
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("pageInfo", pageInfo);
+                    map.put("userList", userListVOS);
+                    return map;
+                },
+                Values.USER_AUTHORITY_OUT_TIME,
+                TimeUnit.HOURS
+        );
+
+        return ResponseResult.OK.put(reMap);
     }
 
     @Override
