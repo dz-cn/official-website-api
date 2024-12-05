@@ -56,16 +56,32 @@
         select count(tag_id) from community_tag_post_relations where post_id=#{postId}
     </select>
 
-    <select id="selectTagsIdByType" resultType="java.lang.Long">
-        SELECT DISTINCT tag_id
-        FROM community_tag_post_relations
-        <if test="type!=null and type!=''">
-            WHERE type = #{type};
-        </if>
-    </select>
+
 
     <select id="selectCountByTagId" resultType="java.lang.Integer">
-        select count(*) from community_tag_post_relations where tag_id=#{tagId}
+        select  count(*) from community_tag_post_relations where tag_id=#{tagId}
     </select>
+
+    <select id="selectTagIdByType" resultType="java.lang.Long">
+        SELECT tag_id
+        FROM community_tag_post_relations
+        <where>
+            <if test="type != null and type != ''">
+                type = #{type}
+            </if>
+        </where>
+    </select>
+    <select id="selectTagsIdByType" resultType="java.lang.Long">
+        SELECT DISTINCT tag_id, COUNT(*) as tag_count
+        FROM community_tag_post_relations
+        <where>
+            <if test="type != null and type != ''">
+                type = #{type}
+            </if>
+        </where>
+        GROUP BY tag_id
+        ORDER BY tag_count DESC;
+    </select>
+
 
 </mapper>
