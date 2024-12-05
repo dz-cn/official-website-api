@@ -123,10 +123,10 @@ public class UserManagerServiceImpl implements UserManagerService {
 
                     //创建权限列表用于查询
                     List<String> list = null;
-                    if (auth != null) list = Arrays.asList(auth);
+                    if (auth != null && auth.length != 0) list = Arrays.asList(auth);
 
                     //判断搜索框是否为空，为空查询全部，否则，查询
-                    if (countTemp == null || countTemp.isEmpty()) countTemp = "%";
+                    if (countTemp == null || countTemp.trim().isEmpty()) countTemp = "%";
                     else countTemp = "%" + countTemp + "%";
 
                     //查询
