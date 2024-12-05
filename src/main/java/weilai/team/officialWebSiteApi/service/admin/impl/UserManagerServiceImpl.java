@@ -164,7 +164,7 @@ public class UserManagerServiceImpl implements UserManagerService {
                     TeamUserListVO userGroupLeader = null;
                     Long groupLeader = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(grade + "$" + group);
                     if (groupLeader != null) {
-                        User user = userMapper.selectById(groupLeader);
+                        User user = getUser(groupLeader);
                         userGroupLeader = new TeamUserListVO(user);
                     }
 
@@ -216,7 +216,7 @@ public class UserManagerServiceImpl implements UserManagerService {
     @Override
     public ResponseResult<?> modifyTeamUserInfo(UpdateTeamUserInfoDTO updateTeamUserInfoDTO) {
         Long id = updateTeamUserInfoDTO.getId();
-        User user = userMapper.selectById(id);
+        User user = getUser(id);
         if(user == null) return ResponseResult.USER_NOT_FOUND;
 
         String name = updateTeamUserInfoDTO.getName();
@@ -225,7 +225,11 @@ public class UserManagerServiceImpl implements UserManagerService {
         String clazz = updateTeamUserInfoDTO.getClazz();
         String studyId = updateTeamUserInfoDTO.getStudyId();
 
-        if(name != null && !name.isEmpty()) user.setName(name);
+        if(name != null && !name.isEmpty()) {
+            user.setName(name);
+            //删除redis中的缓存
+            redisCacheUtil.deleteRedis(Values.TEAM_SEARCH_PREFIX);
+        }
         if(group!= null &&!group.isEmpty()) user.setGroup(group);
         if(grade!= null &&!grade.isEmpty()) user.setGrade(grade);
         if(clazz!= null &&!clazz.isEmpty()) user.setClazz(clazz);
@@ -258,12 +262,24 @@ public class UserManagerServiceImpl implements UserManagerService {
         //删除第一次请求的缓存
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
+        redisCacheUtil.deleteRedis(Values.TEAM_SEARCH_PREFIX);
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 
     @Override
     public ResponseResult<?> searchTeamUser(String content) {
-        List<TeamSearchUserVO> teamSearchUser = userMapper.searchUserByNameLike("%" + content + "%");
+        //查询用户，只有用户姓名被修改时，才需要更新数据
+        List<?> teamSearchUser =
+                redisCacheUtil.queryWithPassThroughByHash(
+                Values.TEAM_SEARCH_PREFIX,
+                "",
+                content,
+                List.class,
+                ()->userMapper.searchUserByNameLike("%" + content + "%"),
+                Values.TEAM_SEARCH_OUT_TIME,
+                TimeUnit.HOURS
+        );
         return ResponseResult.OK.put(teamSearchUser);
     }
 
@@ -276,13 +292,14 @@ public class UserManagerServiceImpl implements UserManagerService {
         if(l != null) {
             ladleUser = userMapper.selectById(l);
         }
-        return ResponseResult.OK.put(new TeamUserVO(user,ladleUser));
+        List<Integer> groupByGrade = userMapper.getGroupByGrade(user.getGrade());
+        return ResponseResult.OK.put(new TeamUserVO(user,ladleUser,groupByGrade));
     }
 
     @Override
     public ResponseResult<?> setGroupLabel(SetUserGroupLadle setUserGroupLadle) {
         //查询用户是否存在
-        User user = userMapper.selectById(setUserGroupLadle.getUserId());
+        User user = getUser(setUserGroupLadle.getUserId());
         if(user == null) return ResponseResult.USER_NOT_FOUND;
 
         //判断是否已经存在组长了
@@ -302,6 +319,13 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Override
     public ResponseResult<?> addUsers(MultipartFile file) {
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
+        redisCacheUtil.deleteRedis(Values.TEAM_SEARCH_PREFIX);
+
         return fileService.uploadExcelFile(file);
     }
 
@@ -337,6 +361,25 @@ public class UserManagerServiceImpl implements UserManagerService {
         user.setPhone(phone);
         user.setDingUserId(String.valueOf(System.currentTimeMillis()));
         int insert = userMapper.insert(user);
+
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
+        redisCacheUtil.deleteRedis(Values.TEAM_SEARCH_PREFIX);
+
         return insert <= 0? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+    }
+
+    private User getUser(Long userId){
+        //利用Redis进行缓存
+        return redisCacheUtil.queryWithPassThroughByString(
+                Values.USER_INFO_PREFIX,
+                userId,
+                User.class,()-> userMapper.selectById(userId),
+                Values.USER_INFO_OUT_TIME,
+                TimeUnit.HOURS
+        );
     }
 }

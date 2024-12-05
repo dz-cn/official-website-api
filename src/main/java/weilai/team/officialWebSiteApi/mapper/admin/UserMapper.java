@@ -3,6 +3,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import io.swagger.models.auth.In;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
@@ -130,6 +131,13 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 影响的行数
      */
     int softDeleteClear();
+
+    /**
+     * 根据年级获取组别
+     * @param grade 年级
+     * @return 组别
+     */
+    List<Integer> getGroupByGrade(@Param("grade") String grade);
 }
 
 
