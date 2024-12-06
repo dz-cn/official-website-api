@@ -22,6 +22,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * ClassName:UserServiceImpl
@@ -244,16 +245,18 @@ public class UserServiceImpl implements UserService {
         if (userCourse == null) { //第一次添加课程表
             List<UserCourseBO> temp = new ArrayList<>();
             temp.add(new UserCourseBO(userCourseDTO));
+            //排序：
+            temp = temp.stream().sorted(Comparator.comparingInt(s -> s.getCourseTime().charAt(0))).collect(Collectors.toList());
             String jsonString = JSON.toJSONString(temp);
             userCourse = new UserCourse();
             switch (weekTime) {
-                case 1: userCourse.setMonday(jsonString); break;
-                case 2: userCourse.setTuesday(jsonString); break;
-                case 3: userCourse.setWednesday(jsonString); break;
-                case 4: userCourse.setThursday(jsonString); break;
-                case 5: userCourse.setFriday(jsonString); break;
-                case 6: userCourse.setSaturday(jsonString); break;
-                case 7: userCourse.setSunday(jsonString); break;
+                case 0: userCourse.setMonday(jsonString); break;
+                case 1: userCourse.setTuesday(jsonString); break;
+                case 2: userCourse.setWednesday(jsonString); break;
+                case 3: userCourse.setThursday(jsonString); break;
+                case 4: userCourse.setFriday(jsonString); break;
+                case 5: userCourse.setSaturday(jsonString); break;
+                case 6: userCourse.setSunday(jsonString); break;
             }
             userCourse.setUseId(userId);
             int i = userCourseMapper.insert(userCourse);
@@ -266,13 +269,13 @@ public class UserServiceImpl implements UserService {
             userCourse.setMonday(courseJson);
             */
             switch (weekTime) {
-                case 1: userCourse.setMonday(getCourseJson(userCourse.getMonday(), userCourseDTO)); break;
-                case 2: userCourse.setTuesday(getCourseJson(userCourse.getTuesday(), userCourseDTO)); break;
-                case 3: userCourse.setWednesday(getCourseJson(userCourse.getWednesday(), userCourseDTO)); break;
-                case 4: userCourse.setThursday(getCourseJson(userCourse.getThursday(), userCourseDTO));break;
-                case 5: userCourse.setFriday(getCourseJson(userCourse.getFriday(), userCourseDTO));break;
-                case 6: userCourse.setSaturday(getCourseJson(userCourse.getSaturday(), userCourseDTO));break;
-                case 7: userCourse.setSunday(getCourseJson(userCourse.getSunday(), userCourseDTO));break;
+                case 0: userCourse.setMonday(getCourseJson(userCourse.getMonday(), userCourseDTO)); break;
+                case 1: userCourse.setTuesday(getCourseJson(userCourse.getTuesday(), userCourseDTO)); break;
+                case 2: userCourse.setWednesday(getCourseJson(userCourse.getWednesday(), userCourseDTO)); break;
+                case 3: userCourse.setThursday(getCourseJson(userCourse.getThursday(), userCourseDTO));break;
+                case 4: userCourse.setFriday(getCourseJson(userCourse.getFriday(), userCourseDTO));break;
+                case 5: userCourse.setSaturday(getCourseJson(userCourse.getSaturday(), userCourseDTO));break;
+                case 6: userCourse.setSunday(getCourseJson(userCourse.getSunday(), userCourseDTO));break;
             }
             int i = userCourseMapper.updateById(userCourse);
             //删除缓存
@@ -287,11 +290,15 @@ public class UserServiceImpl implements UserService {
             //星期还未添加
             List<UserCourseBO> temp = new ArrayList<>();
             temp.add(new UserCourseBO(userCourseDTO));
+            //排序
+            temp = temp.stream().sorted(Comparator.comparingInt(s -> s.getCourseTime().charAt(0))).collect(Collectors.toList());
             jsonString = JSON.toJSONString(temp);
         } else {
             //星期已经添加
             List<UserCourseBO> temp = JSON.parseArray(course, UserCourseBO.class);
             temp.add(new UserCourseBO(userCourseDTO));
+            //排序
+            temp = temp.stream().sorted(Comparator.comparingInt(s -> s.getCourseTime().charAt(0))).collect(Collectors.toList());
             jsonString = JSON.toJSONString(temp);
         }
         return jsonString;
