@@ -127,7 +127,8 @@ create table recruit_interview
     comment          varchar(500)      null comment '500字以内的面评(一面)',
     interview_status tinyint           null comment '面试的结果：1待反馈；2已录取；3未录取',
     round            tinyint default 1 null comment '面试的轮次：1代表一面；2代表二面（默认值是1）',
-    name             varchar(255)      null comment '面试人的姓名'
+    name             varchar(255)      null comment '面试人的姓名',
+    grade            varchar(255)      null comment '年纪'
 )
     comment '面试评价表' collate = utf8mb4_unicode_ci;
 
@@ -172,7 +173,7 @@ create table user
     qq                     varchar(15)                        null comment 'qq号',
     graduation_destination varchar(20) default '暂无'         null comment '毕业去向',
     user_destination       varchar(50) default '暂无个性签名' null comment '个性签名',
-    life_photo             varchar(1000)                      null comment '生活照(文本为json格式的集合)',
+    life_photo             varchar(5000)                      null comment '生活照(文本为json格式的集合)',
     last_login_time        datetime                           null comment '最后登录时间,格式为YYYY-MM-DD HH:MM:SS',
     is_interview           tinyint     default 0              null comment '是否为面试官 1 为 是 | 0 为不是',
     delete_flag            tinyint     default 0              null comment '是否删除,0:未删除,1:已删除',
