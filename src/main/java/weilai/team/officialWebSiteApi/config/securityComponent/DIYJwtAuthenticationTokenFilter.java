@@ -15,6 +15,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 @Component
 public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
@@ -79,6 +80,10 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
         // 不同的请求的 SecurityContextHolder 不相同
         //因此，退出登录时，不用删除 SecurityContextHolder 中的值
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+
+        //重新定义用户凭据的过期时间，保证用户在登录过程中，不会出现token过期的现象
+        redisUtil.reSetOutTime(Values.REDIS_TOKEN_ID + username,Values.OUT_TIME, TimeUnit.MILLISECONDS);
+        redisUtil.reSetOutTime(redisKey,Values.OUT_TIME, TimeUnit.MILLISECONDS);
 
         //放行
         filterChain.doFilter(request, response);
