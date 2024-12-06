@@ -193,6 +193,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         long totalCount = zSetOps.zCard(ZSetName);
         //如果redis中数据存放数据太少，将从mysql获取最新的30条数据并存储到redis中
         if(totalCount<3){
+            redisUtil.deleteAllMessageFromRedis(ZSetName);
             Page<PostNoticeDto> pageInfo=new Page<>(1,20);
             List<PostNoticeDto> postNoticeDtos=messageUserNoticeMapper.selectPostNoticeDtoByPageInfo(pageInfo);
             for (PostNoticeDto postNoticeDto : postNoticeDtos) {

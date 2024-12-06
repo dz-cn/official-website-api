@@ -42,7 +42,7 @@ public class SseService {
         // 注册回调
         sseEmitter.onCompletion(completionCallBack(userId));     // 长链接完成后回调接口(即关闭连接时调用)
         sseEmitter.onTimeout(timeoutCallBack(userId));        // 连接超时回调
-        sseEmitter.onError(errorCallBack(userId));          // 推送消息异常时，回调方法
+//        sseEmitter.onError(errorCallBack(userId));          // 推送消息异常时，回调方法
 
         // 存储用户ID和Emitter的映射
         sseCache.put(userId, sseEmitter);

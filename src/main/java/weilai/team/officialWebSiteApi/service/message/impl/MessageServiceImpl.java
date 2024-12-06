@@ -211,6 +211,7 @@ public class MessageServiceImpl implements MessageService {
         long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
         //如果redis中的数据太少的话，从mysql中获取，放到redis中
         if(zSetOps.zCard(ZSetName)<10){
+            redisUtil.deleteAllMessageFromRedis(ZSetName);
             Page<MessagePostDTO> pageInfo=new Page<>(1,30);
             List<MessagePostDTO> messagePostDTOS=messageMapper.getMessagePostDTO(pageInfo,userUtil.getUserInfo(request).getId(),messageType);
             for (MessagePostDTO messagePostDTO : messagePostDTOS) {
