@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.service.message.sendMessage;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
@@ -11,6 +12,7 @@ import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.util.Date;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -19,10 +21,10 @@ import java.util.function.Consumer;
 @Service
 public class SseService {
 
-    @Resource
-    UserUtil userUtil;
 
     private static final Map<Long, SseEmitter> sseCache = new ConcurrentHashMap<>();
+
+
     /**
      * 添加连接的客户端
      * @param userId 用户ID
@@ -72,6 +74,21 @@ public class SseService {
                 //关闭与客户端的连接
                 emitter.complete();
 
+            }
+        }
+
+    }
+
+    @Scheduled(fixedRate = 30000) // 每60秒执行一次
+    public void sendScheduledMessage() {
+        MessageVO messageVO = new MessageVO(1L, 3L, "肖晴", null, 2L, "考试", "不想和考试", new Date(), 1);
+        SseEmitter emitter = sseCache.get(5L);
+        if (emitter != null) {
+            try {
+                emitter.send(messageVO); // 这里可能需要将MessageVO转换为String或其他客户端可理解的格式
+            } catch (IOException e) {
+                sseCache.remove(5L); // 如果发送失败，从缓存中移除emitter
+                emitter.completeWithError(e); // 向客户端发送错误并完成连接
             }
         }
     }
