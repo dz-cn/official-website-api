@@ -37,7 +37,7 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
         String info = null;
         try{
             //解析token
-            info = JWTUtil.getInformation(token);
+            info = JWTUtil.getInformation(token.split(" ")[1]);
         } catch (ExpiredJwtException e){
             //如果token超时，就直接放行
             filterChain.doFilter(request, response);
