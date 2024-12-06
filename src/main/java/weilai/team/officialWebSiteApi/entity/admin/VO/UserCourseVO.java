@@ -20,7 +20,6 @@ public class UserCourseVO{
 
     public UserCourseVO(UserCourse userCourse){
         if(userCourse != null){
-            courseId = userCourse.getId();
             allCourse = new ArrayList<>();
             allCourse.add(JSON.parseArray(userCourse.getMonday(),UserCourseBO.class));
             allCourse.add(JSON.parseArray(userCourse.getTuesday(),UserCourseBO.class));
@@ -31,11 +30,5 @@ public class UserCourseVO{
             allCourse.add(JSON.parseArray(userCourse.getSunday(),UserCourseBO.class));
         }
     }
-
-    /**
-     * 课程id
-     */
-    private Long courseId;
-
     private List<List<UserCourseBO>> allCourse;
 }
