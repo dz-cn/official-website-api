@@ -22,12 +22,12 @@ public class RecruitInterviewDTO {
     @ApiModelProperty("按照年级查询")
     private String grade;
 
-    @ApiModelProperty("面试的轮次(2代表一面、4代表二面)")
+    @ApiModelProperty("面试的轮次(默认是1全部，1代表一面、2代表二面)")
     private Integer round;
 
-    @ApiModelProperty(value = "面试的状态（默认是查询全部，-2代表全部、-1代表待我面试、3代表已录取、5代表未录取、6代表待反馈）",required = true)
+    @ApiModelProperty(value = "面试的状态（-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）",required = true)
     @NotNull
-    private Integer interviewStatus;
+    private Integer status;
 
     @ApiModelProperty("分页的参数")
     @NotNull

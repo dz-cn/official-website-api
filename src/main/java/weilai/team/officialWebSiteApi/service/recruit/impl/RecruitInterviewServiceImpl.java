@@ -27,6 +27,9 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:08
@@ -34,21 +37,6 @@ import java.util.stream.Collectors;
  */
 @Service
 public class RecruitInterviewServiceImpl implements RecruitInterviewService {
-
-    /*
-     * 0代表未删除，1代表已删除
-     */
-    private static final Integer IS_NOT_DELETE = 0;
-    private static final Integer IS_DELETE = 1;
-
-    /*
-     * 查询条件：-1代表待我面试的，-2代表全部（静态变量），      3代表已录取，5代表未录取，6代表待反馈（枚举类）
-     */
-   private static final Integer WAIT_FOR_ME = -1;
-   private static final Integer ALL_INTERVIEW  = -2;
-
-
-
 
 
     @Resource
@@ -94,35 +82,29 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
 
     @Override
     public ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO) {
-//        //默认是全部、-1代表带我面试、3代表已录取、5代表未录取、6代表待反馈
-//        Page<RecruitUser> recruitInterviewPage = new Page<>(interviewDTO.getPageDTO().getPageNo(), interviewDTO.getPageDTO().getPageSize());
-//        LambdaQueryWrapper<RecruitUser> wrapper = new QueryWrapper<RecruitUser>().lambda();
-//        //设置必要的查询参数
-//        wrapper.like(StringUtils.isNotBlank(interviewDTO.getName()), RecruitUser::getName, interviewDTO.getName())
-//                .eq(StringUtils.isNotBlank(interviewDTO.getGrade()), RecruitUser::getGrade, interviewDTO.getGrade())
-//                .eq(interviewDTO.getRound() != null, RecruitUser::getInterviewStatus, interviewDTO.getRound())
-//                .eq(RecruitUser::getIsDeleted, IS_NOT_DELETE);
-//        //获取面试的状态
-//        Integer interviewStatus = interviewDTO.getInterviewStatus();
-//        //面试的状态为空
-//        if (interviewStatus.equals(ALL_INTERVIEW)) {
-//            //-2,查询所有面试人员
-//            wrapper.eq(RecruitUser::getInterviewStatus, InterviewStatueEnum.INTERVIEW_PASS.getCode())
-//                    .or()
-//                    .eq(RecruitUser::getInterviewStatus,InterviewStatueEnum.ELIMINATED.getCode())
-//                    .or()
-//                    .eq(RecruitUser::getInterviewStatus, InterviewStatueEnum.WAIT_FEEDBACK.getCode());
-//        }else if (interviewStatus.equals(WAIT_FOR_ME)){
-//            //-1,查询带我面试的
-//            //TO DO 查询待我面试的
-//            return ResponseResult.OK.put("i will do！！！");
-//        }else {
-//            wrapper.eq(RecruitUser::getInterviewStatus, interviewStatus);
-//        }
-//        //联表查询用户的数据
-//        IPage<RecruitInterviewVO> page = recruitMapper.selectMyPage(recruitInterviewPage, wrapper);
-//        return ResponseResult.OK.put(page);
-        return ResponseResult.OK;
+        //面试的状态（-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）
+        Page<RecruitUser> recruitInterviewPage = new Page<>(interviewDTO.getPageDTO().getPageNo(), interviewDTO.getPageDTO().getPageSize());
+        LambdaQueryWrapper<RecruitInterview> wrapper = new QueryWrapper<RecruitInterview>().lambda();
+        Integer interviewStatus = interviewDTO.getStatus();
+        if (interviewStatus < ALL_INTERVIEW || interviewStatus > NOT_ADMIT){
+            return ResponseResult.INTERVIEW_PARAM_ILLEGAL;
+        }
+        //设置必要的查询参数
+        wrapper.like(StringUtils.isNotBlank(interviewDTO.getName()), RecruitInterview::getName, interviewDTO.getName())
+                .eq(StringUtils.isNotBlank(interviewDTO.getGrade()), RecruitInterview::getGrade, interviewDTO.getGrade())
+                .eq(interviewDTO.getRound() != null, RecruitInterview::getRound, interviewDTO.getRound());
+        //获取面试的状态
+        if (interviewStatus.equals(WAIT_MY_INTERVIEW)){
+            //查询待我面试的数据
+        }else if (interviewStatus.equals(ALL_INTERVIEW)){
+            //查询全部的数据
+        }else {
+            wrapper.eq(RecruitInterview::getInterviewStatus, interviewStatus);
+        }
+        //联表查询用户的数据
+        IPage<RecruitInterviewVO> page = recruitMapper.selectMyPage(recruitInterviewPage, wrapper);
+        PageVO<RecruitInterviewVO> pageVO = new PageVO<>(page.getCurrent(), page.getSize(), page.getTotal(), page.getRecords());
+        return ResponseResult.OK.put(pageVO);
     }
 
 

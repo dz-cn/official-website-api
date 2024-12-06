@@ -4,19 +4,31 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper">
 
-
-    <select id="selectMyPage" resultType="weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO">
-        SELECT t.id,
-               t.name,
-               t.place,
-               t.interview_time,
-               t.interview_status
-        from recruit_user t
+    <select id="selectMyPage" resultMap="selectRecruitInterviewMap">
+        SELECT ri.id,
+               ri.grade,
+               ri.user_id,
+               ri.name,
+               ri.place,
+               ri.interview_time,
+               ri.interview_status,
+               ri.first_hr,
+               ri.second_hr,
+               ri.third_hr
+        from recruit_interview ri
+                 left join user u on u.id = ri.user_id
             ${ew.customSqlSegment}
     </select>
 
+
+    <resultMap id="selectRecruitInterviewMap" type="weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO">
+        <collection property="firstHr" column="first_hr" select="weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper.getHrById"></collection>
+        <collection property="secondHr" column="second_hr" select="weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper.getHrById"></collection>
+        <collection property="thirdHr" column="third_hr" select="weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper.getHrById"></collection>
+    </resultMap>
+
     <select id="selectIdAndNameList" resultType="weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview">
-        SELECT id,name FROM recruit_user ${ew.customSqlSegment}
+        SELECT id,name,grade FROM recruit_user ${ew.customSqlSegment}
     </select>
 
 </mapper>

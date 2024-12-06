@@ -6,6 +6,6 @@
 
 
     <insert id="insertInterviewUser">
-        INSERT INTO recruit_interview(user_id,name) VALUES (#{userId},#{name})
+        INSERT INTO recruit_interview(user_id,name,grade) VALUES (#{userId},#{name},#{grade})
     </insert>
 </mapper>

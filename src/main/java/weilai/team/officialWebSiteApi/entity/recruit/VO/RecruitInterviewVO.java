@@ -15,14 +15,21 @@ import java.io.Serializable;
 @Data
 public class RecruitInterviewVO implements Serializable {
 
-    @ApiModelProperty("面试人的id")
+    @ApiModelProperty("面试记录的id")
     private Long id;
+
+    @ApiModelProperty("面试人的id")
+    private  Integer userId;
 
     @ApiModelProperty("面试人的姓名")
     private String name;
 
     @ApiModelProperty("面试的地点")
     private String place;
+
+
+    @ApiModelProperty("年级")
+    private String grade;
 
     @ApiModelProperty("面试的时间")
     private String interviewTime;
@@ -31,14 +38,12 @@ public class RecruitInterviewVO implements Serializable {
     private Integer interviewStatus;
 
     @ApiModelProperty("第一个面试管的信息")
-    private HrVO firstHrVO;
+    private HrVO firstHr;
 
     @ApiModelProperty("第二个面试管的信息")
-    private HrVO secondHrVO;
+    private HrVO secondHr;
 
     @ApiModelProperty("第三个面试管的信息")
-    private HrVO thirdHrVO;
-
-
+    private HrVO thirdHr;
 
 }

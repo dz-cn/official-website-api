@@ -122,6 +122,8 @@ public class ResponseResult<T>{
      */
     public static final ResponseResult<?> FILE_IS_NULL = new ResponseResult<>(3001,"文件不能为空","");
     public static final ResponseResult<?> PARAM_IS_NOT_VALID = new ResponseResult<>(3002,"请求参数不合法","");
+    public static final ResponseResult<?> INSERT_ERROR = new ResponseResult<>(3003,"数据插入失败，请检查数据是否重复插入","");
+
 
     /*
     3100以上的状态码 : 招新报名的返回验证
@@ -142,7 +144,9 @@ public class ResponseResult<T>{
     3300以上的状态码:招新面试的返回验证
      */
     public static final ResponseResult<?> INTERVIEW_STATUS_NOT_EXIST = new ResponseResult<>(3300,"设置面评只能是一面或二面","");
-    public static final ResponseResult<?> PARAM_IS_NULL_OR_EMPTY = new ResponseResult<>(3300,"参数为空或参数的值是空字符串","");
+    public static final ResponseResult<?> PARAM_IS_NULL_OR_EMPTY = new ResponseResult<>(3301,"参数为空或参数的值是空字符串","");
+    public static final ResponseResult<?> INTERVIEW_PARAM_ILLEGAL = new ResponseResult<>(3302,"查询参数不合法","");
+
 
 
 

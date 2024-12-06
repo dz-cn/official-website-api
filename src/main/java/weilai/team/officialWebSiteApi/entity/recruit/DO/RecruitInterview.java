@@ -77,4 +77,7 @@ public class RecruitInterview implements Serializable {
     @ApiModelProperty("姓名")
     private String name;
 
+    @ApiModelProperty("年级")
+    private String grade;
+
 }

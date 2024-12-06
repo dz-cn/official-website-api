@@ -30,12 +30,8 @@ public class UpdateInfoDTO {
     @ApiModelProperty("班级")
     private String clazz;
 
-    @ApiModelProperty("学号")
-    private String studyId;
-
     @ApiModelProperty("qq")
     private String qq;
-
 
 
 }

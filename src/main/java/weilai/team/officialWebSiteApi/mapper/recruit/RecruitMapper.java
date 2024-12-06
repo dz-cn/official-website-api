@@ -6,8 +6,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.HrVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO;
 
 import java.util.List;
@@ -25,7 +27,7 @@ public interface RecruitMapper extends BaseMapper<RecruitUser> {
      * @param recruitInterviewPage  分页对象
      * @param wrapper 查询的Wrapper
      */
-    IPage<RecruitInterviewVO> selectMyPage(Page<RecruitUser> recruitInterviewPage, @Param("ew") LambdaQueryWrapper<RecruitUser> wrapper);
+    IPage<RecruitInterviewVO> selectMyPage(Page<RecruitUser> recruitInterviewPage, @Param("ew") LambdaQueryWrapper<RecruitInterview> wrapper);
 
 
     /**
@@ -34,4 +36,14 @@ public interface RecruitMapper extends BaseMapper<RecruitUser> {
      * @return 返回结果
      */
     List<RecruitInterview> selectIdAndNameList(@Param("ew")LambdaQueryWrapper<RecruitUser> queryWrapper);
+
+
+    /**
+     * 根据id获取面试官的信息
+     * @param id 面试官的id
+     * @return 返回信息
+     */
+    @Select("select id,name,head_portrait from user where id = #{id}")
+    HrVO getHrById(@Param("id") Integer id);
+
 }

@@ -18,5 +18,5 @@ public interface RecruitInterviewMapper extends BaseMapper<RecruitInterview> {
      * @param userId 用户id
      * @param name 用户姓名
      */
-    void insertInterviewUser(@Param("userId") Long userId, @Param("name") String name);
+    void insertInterviewUser(@Param("userId") Long userId, @Param("name") String name, @Param("grade") String grade);
 }

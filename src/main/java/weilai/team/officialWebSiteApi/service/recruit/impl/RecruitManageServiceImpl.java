@@ -133,7 +133,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
             List<RecruitInterview> insertList = recruitMapper.selectIdAndNameList(queryWrapper);
             for (RecruitInterview recruitInterview : insertList) {
                 // TO DO 插入数据的优化,改为使用mp批量插入
-                recruitInterviewMapper.insertInterviewUser(recruitInterview.getId(), recruitInterview.getName());
+                recruitInterviewMapper.insertInterviewUser(recruitInterview.getId(), recruitInterview.getName(),recruitInterview.getGrade());
             }
         }
         //如果不是待面试，直接修改状态

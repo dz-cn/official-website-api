@@ -22,4 +22,15 @@ public class MysqlConstant {
     public static final Integer STATUS_ADMIT = 2;
     public static final Integer STATUS_NOT_ADMIT = 3;
 
+
+    /*
+    面试的状态：-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）
+     */
+    public static final Integer ALL_INTERVIEW = -1;
+    public static final Integer WAIT_MY_INTERVIEW = 0;
+    public static final Integer WAIT_FEEDBACK = 1;
+    public static final Integer ADMIT = 2;
+    public static final Integer NOT_ADMIT = 3;
+
+
 }
