@@ -417,4 +417,12 @@ public class RedisUtil {
         SetOperations<String, String> set = redis.opsForSet();
         set.remove(key);
     }
+
+
+    /**
+     *  重置过期时间
+     */
+    public void reSetOutTime(String key,long time,TimeUnit timeUnit){
+        redis.expire(key,time,timeUnit);
+    }
 }
