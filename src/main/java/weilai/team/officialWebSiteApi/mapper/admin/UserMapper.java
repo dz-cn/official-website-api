@@ -39,7 +39,7 @@ public interface UserMapper extends BaseMapper<User> {
      * @param account 账号或邮箱
      * @return 影响行数
      */
-    int updateLastLoginTimeByUsernameOrEmail(@Param("lastLoginTime") Date lastLoginTime, @Param("account") String account);
+    int updateLastLoginTimeByUsernameOrEmail(@Param("lastLoginTime") Date lastLoginTime,@Param("currentLoginTime") Date currentLoginTime, @Param("account") String account);
 
     /**
      * 根据用户id 获取用户的帖子

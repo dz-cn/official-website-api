@@ -126,6 +126,12 @@ public class User implements Serializable, UserDetails {
      */
     private Date lastLoginTime;
 
+
+    /**
+     * 当前登录时间,格式为YYYY-MM-DD HH:MM:SS
+     */
+    private Date currentLoginTime;
+
     /**
      * 是否是面试官,0:不是,1:是
      */
