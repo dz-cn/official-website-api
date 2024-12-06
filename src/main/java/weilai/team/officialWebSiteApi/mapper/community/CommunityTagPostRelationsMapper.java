@@ -4,8 +4,10 @@ import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.community.DO.CommunityTagPostRelations;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.TreeMap;
 
 /**
 * @author Administrator
@@ -45,11 +47,15 @@ public interface CommunityTagPostRelationsMapper extends BaseMapper<CommunityTag
 
     void deleteByTid(@Param("tid")Long tid);
 
-    Set<Long> selectTagsIdByType(@Param("type") Integer type);
+
 
     int selectCountByTagId(@Param("tagId") Long tagId);
 
 
+    List<Long> selectTagsIdByType(@Param("type") Integer type);
+
+
+    List<Long> selectTagIdByType(Integer type);
 }
 
 

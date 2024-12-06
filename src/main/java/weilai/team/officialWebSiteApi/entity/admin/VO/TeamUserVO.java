@@ -3,6 +3,8 @@ package weilai.team.officialWebSiteApi.entity.admin.VO;
 import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 
+import java.util.List;
+
 /**
  * ClassName:TeamUserVO
  * Description:
@@ -30,7 +32,9 @@ public class TeamUserVO {
 
     private String ladleGrade;
 
-    public TeamUserVO(User user,User ladeleUser){
+    private List<Integer> allGroup;
+
+    public TeamUserVO(User user,User ladeleUser,List<Integer> allGroup){
         this.id = user.getId();
         this.studyId = user.getStudyId();
         this.name = user.getName();
@@ -42,5 +46,6 @@ public class TeamUserVO {
             this.ladleName = ladeleUser.getName();
             this.ladleGrade = ladeleUser.getGrade();
         }
+        this.allGroup = allGroup;
     }
 }

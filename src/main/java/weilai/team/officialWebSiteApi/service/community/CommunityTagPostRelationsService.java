@@ -50,5 +50,5 @@ public interface CommunityTagPostRelationsService extends IService<CommunityTagP
      */
     ResponseResult<?> labelFiltering(String str);
 
-    ResponseResult<?> gettagUsageStatistics(Integer type);
+    ResponseResult<?> getTagUsageStatistics(Integer type);
 }

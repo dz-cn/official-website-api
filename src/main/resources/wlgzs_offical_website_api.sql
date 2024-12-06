@@ -165,7 +165,7 @@ create table user
     clazz                  varchar(15)                        null comment '班级<= 10',
     grade                  varchar(5)                         null comment '年级 <= 5',
     `group`                varchar(5)                         null comment '组别<= 5',
-    direction              varchar(10)                        null comment '方向<= 10',
+    direction              varchar(10) default '暂未分端'     null comment '方向<= 10',
     study_id               varchar(15)                        null comment '学号<= 15',
     head_portrait          varchar(150)                       null comment '头像',
     phone                  varchar(11)                        null comment '手机号',
@@ -208,7 +208,7 @@ create table user_course
     friday      varchar(1000)     null comment '星期五的课表',
     saturday    varchar(1000)     null comment '星期六的课表',
     sunday      varchar(1000)     null comment '星期日的课表',
-    delete_flag tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
+    delete_flag tinyint default 0 null comment '是否删除，0 未删除 1 已删除'
 )
     comment '用户的课程表';
 
