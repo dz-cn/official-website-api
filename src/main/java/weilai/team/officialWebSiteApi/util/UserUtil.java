@@ -29,7 +29,7 @@ public class UserUtil {
         if(token == null){
             return null;
         }
-        String username = JWTUtil.getInformation(token).split("\\$")[0];
+        String username = JWTUtil.getInformation(token.split(" ")[1]).split("\\$")[0];
         return redisUtil.getRedisObject(Values.REDIS_TOKEN_PREFIX + username, User.class);
     }
 }
