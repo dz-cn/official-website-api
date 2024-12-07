@@ -15,6 +15,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 @Component
 public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
@@ -27,6 +28,7 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
         //获取token
         String token = request.getHeader(Values.TOKEN_PARAM_NAME);
 
+
         //判断是否携带token
         if(MyString.isNull(token)){
             //如果token不存在，直接放行
@@ -34,10 +36,17 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
             return;
         }
 
+        String[] tokenSplit = token.split(" ");
+        if(tokenSplit.length != 2 || !Values.TOKEN_PREFIX.equals(tokenSplit[0])){
+            //如果token不合法，直接放行
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String info = null;
         try{
             //解析token
-            info = JWTUtil.getInformation(token);
+            info = JWTUtil.getInformation(tokenSplit[1]);
         } catch (ExpiredJwtException e){
             //如果token超时，就直接放行
             filterChain.doFilter(request, response);
@@ -79,6 +88,10 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
         // 不同的请求的 SecurityContextHolder 不相同
         //因此，退出登录时，不用删除 SecurityContextHolder 中的值
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+
+        //重新定义用户凭据的过期时间，保证用户在登录过程中，不会出现token过期的现象
+        redisUtil.reSetOutTime(Values.REDIS_TOKEN_ID + username,Values.OUT_TIME, TimeUnit.MILLISECONDS);
+        redisUtil.reSetOutTime(redisKey,Values.OUT_TIME, TimeUnit.MILLISECONDS);
 
         //放行
         filterChain.doFilter(request, response);

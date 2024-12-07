@@ -74,14 +74,17 @@ public class LoginServiceImpl implements LoginService {
         //认证通过，获取用户信息
         User user = (User) authenticate.getPrincipal();
 
+
         //向redis中存入用户的登录时间
-        user.setLastLoginTime(new Date());
+        Date currentLoginTime = user.getCurrentLoginTime();
+        user.setLastLoginTime(currentLoginTime);
+        user.setCurrentLoginTime(new Date());
 
         //销毁密码
         user.setPassword(null);
 
         //更新数据库中的登录时间
-        int i = userMapper.updateLastLoginTimeByUsernameOrEmail(new Date(),accountPasswordDTO.getAccount());
+        int i = userMapper.updateLastLoginTimeByUsernameOrEmail(user.getLastLoginTime(),user.getCurrentLoginTime(),accountPasswordDTO.getAccount());
         if(i <= 0){
             return ResponseResult.SERVICE_ERROR;
         }

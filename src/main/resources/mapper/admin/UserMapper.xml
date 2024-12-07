@@ -24,6 +24,7 @@
         <result property="userDestination" column="user_destination" jdbcType="VARCHAR"/>
         <result property="lifePhoto" column="life_photo" jdbcType="VARCHAR"/>
         <result property="lastLoginTime" column="last_login_time" jdbcType="TIMESTAMP"/>
+        <result property="currentLoginTime" column="current_login_time" jdbcType="TIMESTAMP"/>
         <result property="isInterview" column="is_interview" jdbcType="TIMESTAMP"/>
         <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
@@ -35,7 +36,7 @@
             sex,clazz,grade,
             `group`,direction,study_id,
             head_portrait,phone,qq,user_destination,
-            graduation_destination,life_photo,last_login_time,is_interview,
+            graduation_destination,life_photo,last_login_time,current_login_time,is_interview,
             delete_flag
         </if>
     </sql>
@@ -56,7 +57,7 @@
 
     <update id="updateLastLoginTimeByUsernameOrEmail">
         update user
-        set last_login_time = #{lastLoginTime}
+        set last_login_time = #{lastLoginTime},current_login_time = #{currentLoginTime}
         where username = #{account,jdbcType=VARCHAR}
            OR email = #{account,jdbcType=VARCHAR}
     </update>

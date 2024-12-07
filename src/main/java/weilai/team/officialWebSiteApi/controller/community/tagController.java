@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.controller.community;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.community.DTO.TagPageDto;
@@ -36,6 +37,7 @@ public class tagController {
      * @param TagNames 标签名称
      * @return  添加标签成功的信息
      */
+    @ApiOperation("根据帖子的id给帖子添加标签")
     @PostMapping("/addTagById")
     public ResponseResult<?> addTagById(Long PostId, @RequestParam String[]TagNames ){
         return communityTagPostRelationsService.addTagById(PostId,TagNames);
@@ -47,6 +49,7 @@ public class tagController {
      * @param TagName  标签名称
      * @return 删除成功的信息
      */
+    @ApiOperation("根据帖子的id和要删除的标签的名称来删除文章的标签")
     @DeleteMapping("/deleteByIdAndTagName")
     public ResponseResult<?> deleteByIdAndTagName(Long PostId,String TagName){
         return communityTagPostRelationsService.deleteByIdAndTagName(PostId,TagName);
@@ -56,6 +59,7 @@ public class tagController {
      * 根据用户使用过的标签进行推荐
      * @return  推荐的标签
      */
+    @ApiOperation("根据用户使用过的标签进行推荐")
     @GetMapping("/recommend")
     public ResponseResult<?> recommend(Integer type,HttpServletRequest request){
         User userInfo =userUtil.getUserInfo(request);
@@ -72,6 +76,7 @@ public class tagController {
      * 热门标签展示
      * @return 热门标签
      */
+    @ApiOperation("热门标签展示")
     @GetMapping("/hotTags")
     public ResponseResult<?> findHotTagsByTagUses(Integer type){
         return communityTagService.findHotTagsByTagUses(type);
@@ -80,6 +85,7 @@ public class tagController {
     /**
      * 标签的云展示
      */
+    @ApiOperation("标签的云展示")
     @GetMapping("/getTagNames")
     public ResponseResult<?>getTagNames(){
         return communityTagService.getAllTagNames();
@@ -90,6 +96,7 @@ public class tagController {
      * @param
      * @return 使用该标签名称的所有帖子
      */
+    @ApiOperation("关联帖子列表")
     @GetMapping("/relativePost")
     public ResponseResult<?>findPostByTagName(TagPageDto pageDto,Integer type, HttpServletRequest request){
         return communityTagPostRelationsService.findPostByTagName(pageDto,type,request);
@@ -100,6 +107,7 @@ public class tagController {
      * @param str 匹配的字符串
      * @return
      */
+    @ApiOperation("标签筛选")
     @GetMapping("/LabelFiltering")
     public ResponseResult<?>LabelFiltering(String str){
         return communityTagPostRelationsService.labelFiltering(str);
@@ -108,6 +116,7 @@ public class tagController {
     /**
      * 标签的使用统计
      */
+    @ApiOperation("标签的使用统计")
     @GetMapping("/UsageStatistics")
     public ResponseResult<?>UsageStatistics(Integer type){
         return communityTagPostRelationsService. getTagUsageStatistics(type);

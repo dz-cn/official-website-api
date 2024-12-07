@@ -138,7 +138,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             postNoticeDto.setNoticeId(postId);
             messageProducer.sendToAll(postNoticeDto,request);
         }
-        return row > 0 ? ResponseResult.POST_PUT_SUCCESS : ResponseResult.POST_PUT_FAIL;
+        return row > 0 ? ResponseResult.POST_PUT_SUCCESS.put("postId:"+ postId) : ResponseResult.POST_PUT_FAIL;
     }
 
     /**

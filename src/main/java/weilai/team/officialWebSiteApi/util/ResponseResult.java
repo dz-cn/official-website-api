@@ -17,7 +17,7 @@ public class ResponseResult<T>{
      */
     public static final ResponseResult<?> OK = new ResponseResult<>(200,"请求成功","");
     public static final ResponseResult<?> Bad_Request = new ResponseResult<>(400,"请求无效或参数错误","");
-    public static final ResponseResult<?> Unauthorized = new ResponseResult<>(401,"未经授权，需认证","");
+    public static final ResponseResult<?> Unauthorized = new ResponseResult<>(401,"请检查token的完整性","");
     public static final ResponseResult<?> FORBIDDEN = new ResponseResult<>(403,"禁止访问","");
     public static final ResponseResult<?> NOT_FOUND = new ResponseResult<>(404,"资源未找到","");
     public static final ResponseResult<?> SERVICE_ERROR = new ResponseResult<>(500,"服务器内部错误","");
