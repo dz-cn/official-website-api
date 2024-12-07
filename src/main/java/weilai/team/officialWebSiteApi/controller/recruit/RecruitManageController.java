@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
+
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
@@ -6,8 +7,11 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:04
@@ -23,7 +27,6 @@ public class RecruitManageController {
      */
     @Resource
     private RecruitManageService recruitManageService;
-
 
 
     @GetMapping("/listAllRecruitUser")
@@ -51,42 +54,46 @@ public class RecruitManageController {
 
     @GetMapping("/getResume/{id}")
     @ApiOperation("获取某人的简历")
-    public ResponseResult<?> getResume(@PathVariable Integer id){
+    public ResponseResult<?> getResume(@PathVariable Integer id) {
         return recruitManageService.getResume(id);
     }
 
 
     @GetMapping("/listAllGrade")
     @ApiOperation("获取所有的年级")
-    public ResponseResult<?> listAllGrade(@Valid PageDTO pageDTO){
+    public ResponseResult<?> listAllGrade(@Valid PageDTO pageDTO) {
         return recruitManageService.listAllGrade(pageDTO);
     }
 
 
     @PutMapping("/updateInfo")
     @ApiOperation("修改招新报名人员信息")
-    public ResponseResult<?> updateInfo(UpdateInfoDTO updateInfoDTO){
+    public ResponseResult<?> updateInfo(@RequestBody @Valid UpdateInfoDTO updateInfoDTO) {
         return recruitManageService.updateInfo(updateInfoDTO);
     }
 
     @DeleteMapping("/deleteRecruitUser")
     @ApiOperation("删除候选人(软删除)")
-    public ResponseResult<?> deleteRecruitUser(@RequestParam@ApiParam("候选人人的id") Integer id){
+    public ResponseResult<?> deleteRecruitUser(@RequestParam @ApiParam("候选人人的id") Integer id) {
         return recruitManageService.deleteRecruitUser(id);
     }
 
 
-
-//    @GetMapping("/listAboutMe")
-//    @ApiOperation("获取与我相关的招新面试人员")
-//    @ApiImplicitParam(name = "status",value = "状态，1待我反馈，2我录取的，3我淘汰的",dataType = "Integer")
-//    public ResponseResult<?> listAboutMe(PageDTO pageDTO,Integer status){
-////        return recruitManageService.listAboutMe(pageDTO);
-//        return null;
-//    }
+    @GetMapping("/getCount/{status}")
+    @ApiOperation("获取  待安排/已录取  的数量")
+    public ResponseResult<?> getCount(@ApiParam(required = true, value = "0代表待安排，2代表已录取") @PathVariable Integer status) {
+        return recruitManageService.getCount(status);
+    }
 
 
-
+    @GetMapping("/getAboutMe")
+    @ApiOperation("获取  待我反馈/我录取的/我淘汰的 面试记录")
+    public ResponseResult<?> getAboutMe(
+            @RequestParam @ApiParam(required = true, value = "1待反馈；2已录取；3未录取") Integer status,
+            HttpServletRequest request,
+            @Valid PageDTO pageDTO) {
+        return recruitManageService.getAboutMe(status,request,pageDTO);
+    }
 
 
 }

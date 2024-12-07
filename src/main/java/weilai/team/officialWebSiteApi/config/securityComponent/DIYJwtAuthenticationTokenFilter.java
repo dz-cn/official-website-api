@@ -28,6 +28,7 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
         //获取token
         String token = request.getHeader(Values.TOKEN_PARAM_NAME);
 
+
         //判断是否携带token
         if(MyString.isNull(token)){
             //如果token不存在，直接放行
@@ -35,10 +36,17 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
             return;
         }
 
+        String[] tokenSplit = token.split(" ");
+        if(tokenSplit.length != 2 || !Values.TOKEN_PREFIX.equals(tokenSplit[0])){
+            //如果token不合法，直接放行
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String info = null;
         try{
             //解析token
-            info = JWTUtil.getInformation(token.split(" ")[1]);
+            info = JWTUtil.getInformation(tokenSplit[1]);
         } catch (ExpiredJwtException e){
             //如果token超时，就直接放行
             filterChain.doFilter(request, response);

@@ -26,9 +26,15 @@ public class UserUtil {
      */
     public User getUserInfo(HttpServletRequest request){
         String token = request.getHeader(Values.TOKEN_PARAM_NAME);
-        if(token == null){
+
+        if(token == null) return null;
+
+        String[] tokenSplit = token.split(" ");
+        if(tokenSplit.length != 2 || !Values.TOKEN_PREFIX.equals(tokenSplit[0])){
+            //如果token不合法，直接放行
             return null;
         }
+
         String username = JWTUtil.getInformation(token.split(" ")[1]).split("\\$")[0];
         return redisUtil.getRedisObject(Values.REDIS_TOKEN_PREFIX + username, User.class);
     }

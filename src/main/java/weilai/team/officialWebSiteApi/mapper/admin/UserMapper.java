@@ -138,6 +138,23 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 组别
      */
     List<Integer> getGroupByGrade(@Param("grade") String grade);
+
+    /**
+     * 根据年级获取用户
+     * @param grade 年级
+     * @return 用户
+     */
+    List<TeamSearchUserVO> getUsersByGrade(@Param("grade") String grade);
+
+    /**
+     * 修改用户信息
+     * @param ids   用户id
+     * @param group  组别
+     * @param grade  年级
+     * @param clazz  班级
+     * @return 影响的行数
+     */
+    int modifyManyUser(List<Long> ids, String group, String grade, String clazz);
 }
 
 

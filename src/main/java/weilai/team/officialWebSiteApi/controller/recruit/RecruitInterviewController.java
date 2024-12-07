@@ -2,11 +2,13 @@ package weilai.team.officialWebSiteApi.controller.recruit;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 /**
@@ -25,33 +27,37 @@ public class RecruitInterviewController {
 
     @GetMapping("/listAllInterview")
     @ApiOperation("获取所有面试的人员")
-    public ResponseResult<?> listAllInterview(@Valid RecruitInterviewDTO interviewDTO) {
-        return recruitInterviewService.listAllInterview(interviewDTO);
+    public ResponseResult<?> listAllInterview(@Valid RecruitInterviewDTO interviewDTO, HttpServletRequest request) {
+        return recruitInterviewService.listAllInterview(interviewDTO,request);
     }
 
 
     @PostMapping("/scheduleInterviewer")
     @ApiOperation("安排面试官")
-    public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO){
+    public ResponseResult<?> scheduleInterviewer(@RequestBody @Valid ScheduleInterviewDTO scheduleInterviewDTO){
         return recruitInterviewService.scheduleInterviewer(scheduleInterviewDTO);
     }
 
     @PostMapping("/comment")
     @ApiOperation("面试官评价")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "userId",value = "用户的id",dataType = "Long",required = true),
-            @ApiImplicitParam(name = "interviewComment",value = "面试官的评价",dataType = "String",required = true),
-            @ApiImplicitParam(name = "interviewStatus",value = "面试的等级（2代表一面评价，4代表二面的评价）",dataType = "Integer",required = true)
-    })
-    public ResponseResult<?> insertComment(Long userId,String interviewComment,Integer interviewStatus){
-        return recruitInterviewService.insertComment(userId,interviewComment,interviewStatus);
+    public ResponseResult<?> insertComment(@Valid @RequestBody RecruitCommentDTO recordDTO){
+        return recruitInterviewService.insertComment(recordDTO);
     }
 
 
     @GetMapping("/listAllHr")
     @ApiOperation("获取所有面试官")
     @ApiImplicitParam(name = "name",value = "面试官的名字(查询)",dataType = "String")
-    public ResponseResult<?> listAllHr(PageDTO pageDTO,String name){
+    public ResponseResult<?> listAllHr(@Valid PageDTO pageDTO, String name){
         return recruitInterviewService.listAllHr(pageDTO,name);
     }
+
+
+    @GetMapping("/getComment/{id}")
+    @ApiOperation("根据面试记录的id获取面评")
+    @ApiImplicitParam(name = "id",value = "根据id查询",dataType = "Integer")
+    public ResponseResult<?> getComment(@PathVariable Integer id){
+        return recruitInterviewService.getComment(id);
+    }
+
 }

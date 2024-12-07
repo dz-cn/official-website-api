@@ -5,6 +5,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 /**
@@ -62,4 +63,20 @@ public interface RecruitManageService {
      * @return 返回信息
      */
     ResponseResult<?> deleteRecruitUser(Integer id);
+
+    /**
+     * 获取待安排面试的数量
+     * @param status 待安排面试的状态
+     * @return 返回数量
+     */
+    ResponseResult<?> getCount(Integer status);
+
+    /**
+     * 获取待我反馈/我录取/我淘汰的面试记录
+     * @param status 状态
+     * @param request 请求
+     * @param pageDTO 分页参数
+     * @return 返回结果
+     */
+    ResponseResult<?> getAboutMe(Integer status, HttpServletRequest request,PageDTO pageDTO);
 }

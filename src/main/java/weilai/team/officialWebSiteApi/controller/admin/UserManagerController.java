@@ -6,10 +6,7 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.AddUserDTO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.*;
 import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
@@ -115,5 +112,18 @@ public class UserManagerController {
     @ApiOperation("添加用户")
     public ResponseResult<?> addUser(@Valid @RequestBody AddUserDTO addUserDTO){
         return userManagerService.addUser(addUserDTO);
+    }
+
+    @GetMapping("/teamInfo/getUsersByGrade")
+    @ApiOperation("根据年级获取用户")
+    @ApiImplicitParam(name = "grade", value = "年级", required = true)
+    public ResponseResult<?> getUsersByGrade(String grade){
+        return userManagerService.getUsersByGrade(grade);
+    }
+
+    @PutMapping("/teamInfo/modifyManyUser")
+    @ApiOperation("修改多个用户")
+    public ResponseResult<?> modifyManyUser(@Valid @RequestBody ModifyManyUserDTO modifyManyUserDTO){
+        return userManagerService.modifyManyUser(modifyManyUserDTO);
     }
 }

@@ -1,9 +1,14 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
+import org.springframework.http.HttpRequest;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+
+import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
 
 /**
  * @author lzw
@@ -21,19 +26,17 @@ public interface RecruitInterviewService{
 
     /**
      * 面试官评价
-     * @param userId 用户的id
-     * @param interviewComment 面试官的评价
-     * @param interviewStatus 一面或二面
+     * @param recordDTO 参数
      * @return 返回结果
      */
-    ResponseResult<?> insertComment(Long userId, String interviewComment, Integer interviewStatus);
+    ResponseResult<?> insertComment(RecruitCommentDTO recordDTO);
 
     /**
      * 获取所有的面试人员
      * @param interviewDTO 查询的参数
      * @return 返回结果
      */
-    ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO);
+    ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO, HttpServletRequest request);
 
     /**
      * 获取所有的面试官
@@ -42,4 +45,11 @@ public interface RecruitInterviewService{
      * @return 返回结果
      */
     ResponseResult<?> listAllHr(PageDTO pageDTO,String name);
+
+    /**
+     * 获取评价
+     * @param id 面试记录的id
+     * @return 返回结果
+     */
+    ResponseResult<?> getComment(Integer id);
 }
