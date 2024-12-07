@@ -16,18 +16,18 @@ import java.util.Date;
 @Data
 public class ScheduleInterviewDTO {
 
-    @ApiModelProperty("用户的id")
-    private Long userId;
+    @ApiModelProperty("面试记录的id")
+    private Long id;
     @ApiModelProperty("面试官1的id")
     private Long firstHr;
     @ApiModelProperty("面试官2的id")
     private Long secondHr;
     @ApiModelProperty("面试官3的id")
     private Long thirdHr;
-    @ApiModelProperty("面试的时间")
+    @ApiModelProperty("面试的时间(字符串)")
     private String interviewTime;
     @ApiModelProperty("面试的地点")
     private String place;
-    @ApiModelProperty("2待面试3面试通过4待二面5淘汰6待反馈，和recruit_user表中的状态同步")
-    private Integer interviewStatus;
+    @ApiModelProperty("面试轮次，1:一面;2:二面")
+    private Integer round;
 }

@@ -146,6 +146,10 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> INTERVIEW_STATUS_NOT_EXIST = new ResponseResult<>(3300,"设置面评只能是一面或二面","");
     public static final ResponseResult<?> PARAM_IS_NULL_OR_EMPTY = new ResponseResult<>(3301,"参数为空或参数的值是空字符串","");
     public static final ResponseResult<?> INTERVIEW_PARAM_ILLEGAL = new ResponseResult<>(3302,"查询参数不合法","");
+    public static final ResponseResult<?> STATUS_NOT_FOUND = new ResponseResult<>(3303,"修改的状态不存在","");
+    public static final ResponseResult<?> ROUND_NOT_EXIST = new ResponseResult<>(3300,"只能是一面或二面","");
+
+
 
 
 

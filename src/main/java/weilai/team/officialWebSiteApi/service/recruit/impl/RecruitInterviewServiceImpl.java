@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -7,7 +8,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.web.filter.RequestContextFilter;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
@@ -24,7 +28,13 @@ import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.UserUtil;
+
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -48,45 +58,56 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     @Resource
     private RecruitMapper recruitMapper;
 
+    @Resource
+    private UserUtil userUtil;
+
 
     @Override
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO) {
         RecruitInterview recruitInterview = new RecruitInterview();
         BeanUtils.copyProperties(scheduleInterviewDTO, recruitInterview);
-        LogUtil.info("插入的对象为：" + recruitInterview);
-        recruitInterviewMapper.insert(recruitInterview);
+        //修改面试的状态
+        LambdaUpdateWrapper<RecruitInterview> updateWrapper = new UpdateWrapper<RecruitInterview>()
+                .lambda()
+                .eq(RecruitInterview::getId, recruitInterview.getId())
+                .set(StringUtils.isNotBlank(scheduleInterviewDTO.getInterviewTime()), RecruitInterview::getInterviewTime, scheduleInterviewDTO.getInterviewTime())
+                .set(StringUtils.isNotBlank(scheduleInterviewDTO.getPlace()), RecruitInterview::getPlace, scheduleInterviewDTO.getPlace())
+                .set(scheduleInterviewDTO.getFirstHr() != null, RecruitInterview::getFirstHr, scheduleInterviewDTO.getFirstHr())
+                .set(scheduleInterviewDTO.getSecondHr() != null, RecruitInterview::getSecondHr, scheduleInterviewDTO.getSecondHr())
+                .set(scheduleInterviewDTO.getThirdHr() != null, RecruitInterview::getThirdHr, scheduleInterviewDTO.getThirdHr())
+                .set(scheduleInterviewDTO.getRound() != null, RecruitInterview::getRound, scheduleInterviewDTO.getRound());
+        recruitInterviewMapper.update(null, updateWrapper);
         return ResponseResult.OK;
     }
 
     @Override
-    public ResponseResult<?> insertComment(Long userId, String interviewComment, Integer interviewStatus) {
-//        if (userId == null || interviewStatus == null || StringUtils.isBlank(interviewComment)) {
-//            return ResponseResult.PARAM_IS_NULL_OR_EMPTY;
-//        }
-//
-//        LambdaUpdateWrapper<RecruitInterview> updateWrapper = new UpdateWrapper<RecruitInterview>()
-//                .lambda()
-//                .eq(RecruitInterview::getUserId, userId);
-//        if (interviewStatus.equals(InterviewStatueEnum.WAIT_INTERVIEW.getCode())) {
-//            //代表一面
-//            updateWrapper.set(RecruitInterview::getFirstComment, interviewComment);
-//        } else if (interviewStatus.equals(InterviewStatueEnum.WAIT_SECOND_INTERVIEW.getCode())) {
-//            //代表二面
-//            updateWrapper.set(RecruitInterview::getFirstComment, interviewComment);
-//        } else {
-//            return ResponseResult.INTERVIEW_STATUS_NOT_EXIST;
-//        }
-//        recruitInterviewMapper.update(null, updateWrapper);
+    public ResponseResult<?> insertComment(Long id, String comment, Integer status, Integer round) {
+        if (id == null || status == null || StringUtils.isBlank(comment)) {
+            return ResponseResult.PARAM_IS_NULL_OR_EMPTY;
+        }
+        if (status < WAIT_FEEDBACK || status > NOT_ADMIT) {
+            return ResponseResult.STATUS_NOT_FOUND;
+        }
+        if (round != null && !round.equals(0) && !round.equals(1)) {
+            return ResponseResult.ROUND_NOT_EXIST;
+        }
+        LambdaUpdateWrapper<RecruitInterview> updateWrapper = new UpdateWrapper<RecruitInterview>()
+                .lambda()
+                .eq(RecruitInterview::getId, id)
+                .set(RecruitInterview::getComment, comment)
+                .set(RecruitInterview::getInterviewStatus, status)
+                .set(round != null, RecruitInterview::getRound, round);
+        recruitInterviewMapper.update(null, updateWrapper);
         return ResponseResult.OK;
     }
 
     @Override
-    public ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO) {
+    public ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO, HttpServletRequest request) {
         //面试的状态（-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）
         Page<RecruitUser> recruitInterviewPage = new Page<>(interviewDTO.getPageDTO().getPageNo(), interviewDTO.getPageDTO().getPageSize());
         LambdaQueryWrapper<RecruitInterview> wrapper = new QueryWrapper<RecruitInterview>().lambda();
         Integer interviewStatus = interviewDTO.getStatus();
-        if (interviewStatus < ALL_INTERVIEW || interviewStatus > NOT_ADMIT){
+        if (interviewStatus < ALL_INTERVIEW || interviewStatus > NOT_ADMIT) {
             return ResponseResult.INTERVIEW_PARAM_ILLEGAL;
         }
         //设置必要的查询参数
@@ -94,11 +115,19 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
                 .eq(StringUtils.isNotBlank(interviewDTO.getGrade()), RecruitInterview::getGrade, interviewDTO.getGrade())
                 .eq(interviewDTO.getRound() != null, RecruitInterview::getRound, interviewDTO.getRound());
         //获取面试的状态
-        if (interviewStatus.equals(WAIT_MY_INTERVIEW)){
+        if (interviewStatus.equals(WAIT_MY_INTERVIEW)) {
             //查询待我面试的数据
-        }else if (interviewStatus.equals(ALL_INTERVIEW)){
-            //查询全部的数据
-        }else {
+            User userInfo = userUtil.getUserInfo(request);
+            LogUtil.info("当前登录用户的信息是" + userInfo);
+            Long id = userInfo.getId();
+            wrapper.eq(RecruitInterview::getFirstHr, id)
+                    .or()
+                    .eq(RecruitInterview::getSecondHr, id)
+                    .or()
+                    .eq(RecruitInterview::getThirdHr, id);
+        } else if (interviewStatus.equals(ALL_INTERVIEW)) {
+            //查询全部的数据，不用设置条件，就是查询的全部
+        } else {
             wrapper.eq(RecruitInterview::getInterviewStatus, interviewStatus);
         }
         //联表查询用户的数据
@@ -114,7 +143,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         //查询面试官的id、姓名、头像
         LambdaQueryWrapper<User> queryWrapper = new QueryWrapper<User>()
                 .lambda()
-                .eq(User::getIsInterview, 1)
+                .eq(User::getIsInterview, IS_HR)
                 .like(name != null, User::getName, name)
                 .select(User::getId, User::getName, User::getHeadPortrait);
 

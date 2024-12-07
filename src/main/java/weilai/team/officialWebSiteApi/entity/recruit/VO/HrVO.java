@@ -15,7 +15,7 @@ public class HrVO {
      面试官的id
      */
     @ApiModelProperty("面试官的id")
-    private Integer id;
+    private Long id;
     /*
      面试官的姓名
      */

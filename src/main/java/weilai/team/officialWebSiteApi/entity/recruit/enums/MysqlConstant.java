@@ -32,5 +32,11 @@ public class MysqlConstant {
     public static final Integer ADMIT = 2;
     public static final Integer NOT_ADMIT = 3;
 
+    /*
+    是不是面试官
+     */
+    public static final Integer IS_NOT_HR = 0;
+    public static final Integer IS_HR = 1;
+
 
 }
