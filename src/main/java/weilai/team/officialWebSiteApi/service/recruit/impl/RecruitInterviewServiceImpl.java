@@ -27,10 +27,10 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
-
 /**
  * @author lzw
  * @date 2024/11/11 15:08
@@ -47,10 +47,10 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     private UserMapper userMapper;
 
     @Resource
-    private RecruitMapper recruitMapper;
+    private UserUtil userUtil;
 
     @Resource
-    private UserUtil userUtil;
+    private RecruitMapper recruitMapper;
 
 
     @Override
@@ -95,6 +95,8 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
                 .set(RecruitInterview::getComment, comment)
                 .set(RecruitInterview::getInterviewStatus, status)
                 .set(round != null, RecruitInterview::getRound, round);
+        //更新recruitUser表中的时间
+        recruitMapper.update(null, new UpdateWrapper<RecruitUser>().lambda().eq(RecruitUser::getId, recordDTO.getUserId()).set(RecruitUser::getUpdateTime, LocalDateTime.now()));
         recruitInterviewMapper.update(null, updateWrapper);
         return ResponseResult.OK;
     }

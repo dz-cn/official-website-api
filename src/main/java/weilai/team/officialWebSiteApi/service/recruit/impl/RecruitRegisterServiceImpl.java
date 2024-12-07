@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,8 +18,7 @@ import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
-
-import javax.validation.Valid;
+import javax.annotation.Resource;
 import java.util.List;
 import java.util.stream.Collectors;
 /**
@@ -34,32 +32,32 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
     /*
          注入招新用户的mapper
      */
-    @Autowired
+    @Resource
     private RecruitMapper recruitMapper;
 
     /*
          注入招新班级mapper
      */
-    @Autowired
+    @Resource
     private RecruitClassMapper recruitClassMapper;
 
 
     /*
          注入文件上传服务
      */
-    @Autowired
+    @Resource
     private FileService fileService;
 
     /*
          注入redis的工具类
      */
-    @Autowired
+    @Resource
     private RedisUtil redisUtil;
 
     /*
          注入邮件发送工具类
      */
-    @Autowired
+    @Resource
     private JavaMailSender javaMailSender;
 
 
@@ -119,12 +117,7 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
             LogUtil.info("文件为空或文件类型不正确");
             return ResponseResult.FILE_TYPE_ERROR;
         }
-        //将word文件转化为pdf
-        MultipartFile multipartFile = FileUtil.wordToPdf(file);
-        if (ObjectUtils.isEmpty(multipartFile)) {
-            return ResponseResult.SERVICE_ERROR;
-        }
-        String fileUrl = fileService.uploadFile(multipartFile, FileDirEnum.RECRUIT);
+        String fileUrl = fileService.uploadFile(file, FileDirEnum.RECRUIT);
         //判断是否上传成功
         if (StringUtils.isEmpty(fileUrl)) {
             return ResponseResult.SERVICE_ERROR;

@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 import io.swagger.models.auth.In;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.ExportDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
@@ -35,7 +36,7 @@ public interface RecruitManageService {
      * @param response  响应
      * @return 返回excel
      */
-    ResponseResult<?> resultExport(HttpServletResponse response);
+    ResponseResult<?> resultExport(HttpServletResponse response, ExportDTO exportDTO);
 
     /**
      * 获取简历

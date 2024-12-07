@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -11,6 +12,7 @@ import javax.validation.constraints.NotNull;
  * @description 作用： 修改信息的表单
  */
 @Data
+@ApiModel("招新修改信息的表单")
 public class UpdateInfoDTO {
 
     @ApiModelProperty("用户的id")
