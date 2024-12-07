@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.service.recruit;
 
 import org.springframework.http.HttpRequest;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
@@ -25,13 +26,10 @@ public interface RecruitInterviewService{
 
     /**
      * 面试官评价
-     * @param id 用户的id
-     * @param comment 面试官的评价
-     * @param status 1:待反馈；2已录取；3未录取
-     * @param round 面试轮次
+     * @param recordDTO 参数
      * @return 返回结果
      */
-    ResponseResult<?> insertComment(Long id, String comment, Integer status,Integer round);
+    ResponseResult<?> insertComment(RecruitCommentDTO recordDTO);
 
     /**
      * 获取所有的面试人员

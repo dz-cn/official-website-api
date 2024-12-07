@@ -14,11 +14,11 @@ import javax.validation.constraints.NotNull;
 @Data
 public class PageDTO {
 
-    @ApiModelProperty("页码（默认是1）")
+    @ApiModelProperty(value = "页码（默认是1）",required = true)
     @NotNull
     private Long pageNo;
 
-    @ApiModelProperty("每页数量（默认是10）")
+    @ApiModelProperty(value = "每页数量（默认是10）",required = true)
     @NotNull
     private Long pageSize;
 

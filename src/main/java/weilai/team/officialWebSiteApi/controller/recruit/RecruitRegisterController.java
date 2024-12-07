@@ -53,12 +53,5 @@ public class RecruitRegisterController {
         return recruitRegisterService.listAllClass();
     }
 
-    @PostMapping("/upload")
-    @ApiOperation("上传文件")
-    public ResponseResult<?> uploadUpload(MultipartFile file) {
-        return fileService.uploadExcelFile(file);
-    }
-
-
 
 }

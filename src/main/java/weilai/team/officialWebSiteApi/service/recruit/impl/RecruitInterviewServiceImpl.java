@@ -12,6 +12,7 @@ import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.HrVO;
@@ -55,6 +56,9 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     @Override
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO) {
         RecruitInterview recruitInterview = new RecruitInterview();
+        if (scheduleInterviewDTO.getRound() != 1 && scheduleInterviewDTO.getRound() != 2){
+            return ResponseResult.ROUND_NOT_EXIST;
+        }
         BeanUtils.copyProperties(scheduleInterviewDTO, recruitInterview);
         //修改面试的状态
         LambdaUpdateWrapper<RecruitInterview> updateWrapper = new UpdateWrapper<RecruitInterview>()
@@ -71,7 +75,11 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     }
 
     @Override
-    public ResponseResult<?> insertComment(Long id, String comment, Integer status, Integer round) {
+    public ResponseResult<?> insertComment(RecruitCommentDTO recordDTO) {
+        Long id = recordDTO.getId();
+        Integer status = recordDTO.getStatus();
+        Integer round = recordDTO.getRound();
+        String comment = recordDTO.getComment();
         if (id == null || status == null || StringUtils.isBlank(comment)) {
             return ResponseResult.PARAM_IS_NULL_OR_EMPTY;
         }

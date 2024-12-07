@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.controller.recruit;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
@@ -33,20 +34,14 @@ public class RecruitInterviewController {
 
     @PostMapping("/scheduleInterviewer")
     @ApiOperation("安排面试官")
-    public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO){
+    public ResponseResult<?> scheduleInterviewer(@RequestBody @Valid ScheduleInterviewDTO scheduleInterviewDTO){
         return recruitInterviewService.scheduleInterviewer(scheduleInterviewDTO);
     }
 
     @PostMapping("/comment")
     @ApiOperation("面试官评价")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "id",value = "面试记录的id",dataType = "Long",required = true),
-            @ApiImplicitParam(name = "comment",value = "面试官的评价",dataType = "String",required = true),
-            @ApiImplicitParam(name = "status",value = "1待反馈；2已录取；3未录取）",dataType = "Integer",required = true),
-            @ApiImplicitParam(name = "round", value = "1是一面，2是二面",dataType = "Integer")
-    })
-    public ResponseResult<?> insertComment(Long id,String comment,Integer status,Integer round){
-        return recruitInterviewService.insertComment(id,comment,status,round);
+    public ResponseResult<?> insertComment(@Valid @RequestBody RecruitCommentDTO recordDTO){
+        return recruitInterviewService.insertComment(recordDTO);
     }
 
 
@@ -64,8 +59,5 @@ public class RecruitInterviewController {
     public ResponseResult<?> getComment(@PathVariable Integer id){
         return recruitInterviewService.getComment(id);
     }
-
-
-
 
 }

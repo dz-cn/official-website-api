@@ -19,6 +19,8 @@ import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
+
+import javax.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 /**
@@ -63,7 +65,7 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
 
     @Transactional
     @Override
-    public ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO) {
+    public ResponseResult<?> recruitRegister( RecruitFormDTO recruitFormDTO) {
         LogUtil.info("前端传来数据：" + recruitFormDTO);
         //1.先进行参数校验
         if (ObjectUtils.isEmpty(recruitFormDTO)) {

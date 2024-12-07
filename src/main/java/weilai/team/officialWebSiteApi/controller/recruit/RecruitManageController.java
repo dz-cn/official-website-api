@@ -68,7 +68,7 @@ public class RecruitManageController {
 
     @PutMapping("/updateInfo")
     @ApiOperation("修改招新报名人员信息")
-    public ResponseResult<?> updateInfo(UpdateInfoDTO updateInfoDTO) {
+    public ResponseResult<?> updateInfo(@RequestBody @Valid UpdateInfoDTO updateInfoDTO) {
         return recruitManageService.updateInfo(updateInfoDTO);
     }
 

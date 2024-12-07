@@ -1,6 +1,10 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+
 /**
  * @author lzw
  * @date 2024/12/2 15:05
@@ -10,27 +14,35 @@ import lombok.Data;
 public class UpdateInfoDTO {
 
     @ApiModelProperty("用户的id")
+    @NotNull
     private Long id;
 
     @ApiModelProperty("姓名")
+    @NotBlank
     private String name;
 
     @ApiModelProperty("年级")
+    @NotBlank
     private String grade;
 
     @ApiModelProperty("学号")
+    @NotBlank
     private String studentId;
 
     @ApiModelProperty("邮箱")
+    @NotBlank
     private String email;
 
     @ApiModelProperty("性别")
+    @NotBlank
     private String sex;
 
     @ApiModelProperty("班级")
+    @NotBlank
     private String clazz;
 
     @ApiModelProperty("qq")
+    @NotBlank
     private String qq;
 
 

@@ -233,17 +233,16 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         String qq = updateInfoDTO.getQq();
         String email = updateInfoDTO.getEmail();
         String name = updateInfoDTO.getName();
-
         LambdaUpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<RecruitUser>()
                 .lambda()
                 .eq(RecruitUser::getId, updateInfoDTO.getId())
-                .set(studentId != null, RecruitUser::getStudentId, studentId)
-                .set(email != null, RecruitUser::getEmail, email)
-                .set(grade != null, RecruitUser::getGrade, grade)
-                .set(clazz != null, RecruitUser::getClazz, clazz)
-                .set(sex != null, RecruitUser::getSex, sex)
-                .set(qq != null, RecruitUser::getQqNumber, qq)
-                .set(name != null, RecruitUser::getName, name);
+                .set(StringUtils.isNotBlank(studentId) , RecruitUser::getStudentId, studentId)
+                .set(StringUtils.isNotBlank(email), RecruitUser::getEmail, email)
+                .set(StringUtils.isNotBlank(grade), RecruitUser::getGrade, grade)
+                .set(StringUtils.isNotBlank(clazz), RecruitUser::getClazz, clazz)
+                .set(StringUtils.isNotBlank(sex), RecruitUser::getSex, sex)
+                .set(StringUtils.isNotBlank(qq), RecruitUser::getQqNumber, qq)
+                .set(StringUtils.isNotBlank(name), RecruitUser::getName, name);
         recruitMapper.update(null, updateWrapper);
         return ResponseResult.OK;
     }

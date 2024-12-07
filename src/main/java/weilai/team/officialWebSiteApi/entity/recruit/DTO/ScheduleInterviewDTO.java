@@ -4,6 +4,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -17,6 +20,7 @@ import java.util.Date;
 public class ScheduleInterviewDTO {
 
     @ApiModelProperty("面试记录的id")
+    @NotNull
     private Long id;
     @ApiModelProperty("面试官1的id")
     private Long firstHr;
