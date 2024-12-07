@@ -47,4 +47,11 @@ public interface RecruitInterviewService{
      * @return 返回结果
      */
     ResponseResult<?> listAllHr(PageDTO pageDTO,String name);
+
+    /**
+     * 获取评价
+     * @param id 面试记录的id
+     * @return 返回结果
+     */
+    ResponseResult<?> getComment(Integer id);
 }

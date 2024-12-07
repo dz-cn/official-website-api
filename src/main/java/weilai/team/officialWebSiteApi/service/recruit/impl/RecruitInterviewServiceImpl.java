@@ -1,5 +1,4 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -8,10 +7,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.web.filter.RequestContextFilter;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
@@ -21,7 +17,6 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.HrVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.PageVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.InterviewStatueEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitInterviewMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
@@ -29,15 +24,10 @@ import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
 
 /**
@@ -104,7 +94,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     @Override
     public ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO, HttpServletRequest request) {
         //面试的状态（-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）
-        Page<RecruitUser> recruitInterviewPage = new Page<>(interviewDTO.getPageDTO().getPageNo(), interviewDTO.getPageDTO().getPageSize());
+        Page<RecruitInterview> recruitInterviewPage = new Page<>(interviewDTO.getPageDTO().getPageNo(), interviewDTO.getPageDTO().getPageSize());
         LambdaQueryWrapper<RecruitInterview> wrapper = new QueryWrapper<RecruitInterview>().lambda();
         Integer interviewStatus = interviewDTO.getStatus();
         if (interviewStatus < ALL_INTERVIEW || interviewStatus > NOT_ADMIT) {
@@ -131,7 +121,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
             wrapper.eq(RecruitInterview::getInterviewStatus, interviewStatus);
         }
         //联表查询用户的数据
-        IPage<RecruitInterviewVO> page = recruitMapper.selectMyPage(recruitInterviewPage, wrapper);
+        IPage<RecruitInterviewVO> page = recruitInterviewMapper.selectMyPage(recruitInterviewPage, wrapper);
         PageVO<RecruitInterviewVO> pageVO = new PageVO<>(page.getCurrent(), page.getSize(), page.getTotal(), page.getRecords());
         return ResponseResult.OK.put(pageVO);
     }
@@ -158,5 +148,18 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         //返回分页的对象
         PageVO<HrVO> hrVOPageVO = new PageVO<>(userPage.getCurrent(), userPage.getSize(), userPage.getTotal(), hrVOList);
         return ResponseResult.OK.put(hrVOPageVO);
+    }
+
+    @Override
+    public ResponseResult<?> getComment(Integer id) {
+        LambdaQueryWrapper<RecruitInterview> wrapper = new QueryWrapper<RecruitInterview>()
+                .lambda()
+                .eq(RecruitInterview::getId, id)
+                .select(RecruitInterview::getComment);
+        RecruitInterview recruitInterview = recruitInterviewMapper.selectOne(wrapper);
+        if (recruitInterview == null){
+            return ResponseResult.INTERVIEW_NOT_FOUND;
+        }
+        return ResponseResult.OK.put(recruitInterview.getComment());
     }
 }

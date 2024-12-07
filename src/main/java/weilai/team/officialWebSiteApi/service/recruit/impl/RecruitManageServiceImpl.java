@@ -1,16 +1,16 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 
-import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import io.swagger.models.auth.In;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitGrade;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
@@ -18,24 +18,21 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.PageVO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitResultExcelVO;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitUserVO;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.InterviewStatueEnum;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitGradeMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitInterviewMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.net.URLEncoder;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -60,6 +57,10 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Resource
     private RecruitInterviewMapper recruitInterviewMapper;
+
+
+    @Resource
+    private UserUtil userUtil;
 
     // 定义一个 DateTimeFormatter，用于解析从前端发送的时间字符串
     private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -133,7 +134,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
             List<RecruitInterview> insertList = recruitMapper.selectIdAndNameList(queryWrapper);
             for (RecruitInterview recruitInterview : insertList) {
                 // TO DO 插入数据的优化,改为使用mp批量插入
-                recruitInterviewMapper.insertInterviewUser(recruitInterview.getId(), recruitInterview.getName(),recruitInterview.getGrade());
+                recruitInterviewMapper.insertInterviewUser(recruitInterview.getId(), recruitInterview.getName(), recruitInterview.getGrade());
             }
         }
         //如果不是待面试，直接修改状态
@@ -255,6 +256,37 @@ public class RecruitManageServiceImpl implements RecruitManageService {
                 .set(RecruitUser::getIsDeleted, IS_DELETED);
         recruitMapper.update(null, updateWrapper);
         return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> getCount(Integer status) {
+        LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>()
+                .lambda()
+                .eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
+                .eq(RecruitUser::getStatus, status);
+        Long count = recruitMapper.selectCount(queryWrapper);
+        return ResponseResult.OK.put(count);
+    }
+
+    @Override
+    public ResponseResult<?> getAboutMe(Integer status, HttpServletRequest request,PageDTO pageDTO) {
+        if (!status.equals(WAIT_FEEDBACK) && !status.equals(ADMIT) && !status.equals(NOT_ADMIT)) {
+            return ResponseResult.PARAM_ILLEGAL;
+        }
+        Page<RecruitInterview> page = new Page<>(pageDTO.getPageNo(), pageDTO.getPageSize());
+        User userInfo = userUtil.getUserInfo(request);
+        Long id = userInfo.getId();
+        LambdaQueryWrapper<RecruitInterview> queryWrapper = new QueryWrapper<RecruitInterview>()
+                .lambda()
+                .eq(RecruitInterview::getInterviewStatus, status)
+                .eq(RecruitInterview::getFirstHr, id)
+                .or()
+                .eq(RecruitInterview::getSecondHr, id)
+                .or()
+                .eq(RecruitInterview::getThirdHr, id);
+        IPage<RecruitInterviewVO> pageRes = recruitInterviewMapper.selectMyPage(page, queryWrapper);
+        PageVO<RecruitInterviewVO> pageVO = new PageVO<>(pageRes.getCurrent(), pageRes.getSize(), pageRes.getTotal(), pageRes.getRecords());
+        return ResponseResult.OK.put(pageVO);
     }
 
 }

@@ -39,4 +39,5 @@ public class MysqlConstant {
     public static final Integer IS_HR = 1;
 
 
+
 }

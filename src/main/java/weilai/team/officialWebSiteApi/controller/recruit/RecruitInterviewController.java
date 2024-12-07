@@ -1,7 +1,5 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
 import io.swagger.annotations.*;
-import org.springframework.http.HttpRequest;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
@@ -58,4 +56,16 @@ public class RecruitInterviewController {
     public ResponseResult<?> listAllHr(@Valid PageDTO pageDTO, String name){
         return recruitInterviewService.listAllHr(pageDTO,name);
     }
+
+
+    @GetMapping("/getComment/{id}")
+    @ApiOperation("根据面试记录的id获取面评")
+    @ApiImplicitParam(name = "id",value = "根据id查询",dataType = "Integer")
+    public ResponseResult<?> getComment(@PathVariable Integer id){
+        return recruitInterviewService.getComment(id);
+    }
+
+
+
+
 }

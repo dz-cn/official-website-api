@@ -139,6 +139,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> INTERVIEW_STATUS_ERROR = new ResponseResult<>(3201,"报名状态修改不合法","哈哈😄，不对的,滚回去按要求输入！");
     public static final ResponseResult<?> INTERVIEW_ID_NOT_BE_NULL = new ResponseResult<>(3202,"修改人的id不能为空","");
     public static final ResponseResult<?> NOT_FOUND_RESOURCE = new ResponseResult<>(3203,"未找到该用户的简历","");
+    public static final ResponseResult<?> PARAM_ILLEGAL = new ResponseResult<>(3204,"查询参数不对","");
 
     /*
     3300以上的状态码:招新面试的返回验证
@@ -147,7 +148,8 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> PARAM_IS_NULL_OR_EMPTY = new ResponseResult<>(3301,"参数为空或参数的值是空字符串","");
     public static final ResponseResult<?> INTERVIEW_PARAM_ILLEGAL = new ResponseResult<>(3302,"查询参数不合法","");
     public static final ResponseResult<?> STATUS_NOT_FOUND = new ResponseResult<>(3303,"修改的状态不存在","");
-    public static final ResponseResult<?> ROUND_NOT_EXIST = new ResponseResult<>(3300,"只能是一面或二面","");
+    public static final ResponseResult<?> ROUND_NOT_EXIST = new ResponseResult<>(3304,"只能是一面或二面","");
+    public static final ResponseResult<?> INTERVIEW_NOT_FOUND = new ResponseResult<>(3305,"面试记录不存在或面评为空","");
 
 
 
