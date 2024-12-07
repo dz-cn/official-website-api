@@ -1,17 +1,16 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
-
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.ExportDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
-
 /**
  * @author lzw
  * @date 2024/11/11 15:04
@@ -46,11 +45,11 @@ public class RecruitManageController {
     }
 
 
-//    @GetMapping("/resultExport")
-//    @ApiOperation("导出全部的录取结果")
-//    public ResponseResult<?> resultExport(HttpServletResponse response) {
-//        return recruitManageService.resultExport(response);
-//    }
+    @GetMapping("/resultExport")
+    @ApiOperation("导出全部的录取结果")
+    public ResponseResult<?> resultExport(HttpServletResponse response,@RequestBody ExportDTO exportDTO) {
+        return recruitManageService.resultExport(response,exportDTO);
+    }
 
     @GetMapping("/getResume/{id}")
     @ApiOperation("获取某人的简历")

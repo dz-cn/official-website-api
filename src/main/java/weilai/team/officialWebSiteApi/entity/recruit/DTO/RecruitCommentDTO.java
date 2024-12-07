@@ -21,6 +21,11 @@ public class RecruitCommentDTO {
     @NotNull
     @ApiModelProperty("面试记录的id")
     private  Long id;
+
+    @NotNull
+    @ApiModelProperty("用户的id")
+    private  Long userId;
+
     @NotBlank
     @ApiModelProperty("面试官的评价")
     private  String comment;

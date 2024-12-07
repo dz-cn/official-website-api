@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -12,6 +13,7 @@ import javax.validation.constraints.NotNull;
  * @description 作用：
  */
 @Data
+@ApiModel("招新分页参数")
 public class PageDTO {
 
     @ApiModelProperty(value = "页码（默认是1）",required = true)
