@@ -1,10 +1,7 @@
 package weilai.team.officialWebSiteApi.service.admin;
 
 import org.springframework.web.multipart.MultipartFile;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.AddUserDTO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.*;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import java.util.List;
@@ -100,4 +97,18 @@ public interface UserManagerService {
      * @return 响应结果
      */
     ResponseResult<?> addUser(AddUserDTO addUserDTO);
+
+    /**
+     * 根据年级获取用户
+     * @param grade 年级
+     * @return 响应结果
+     */
+    ResponseResult<?> getUsersByGrade(String grade);
+
+    /**
+     * 修改多个用户的信息
+     * @param modifyManyUserDTO 修改的信息
+     * @return 响应结果
+     */
+    ResponseResult<?> modifyManyUser(ModifyManyUserDTO modifyManyUserDTO);
 }

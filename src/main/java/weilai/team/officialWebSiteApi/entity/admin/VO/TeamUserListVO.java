@@ -27,12 +27,15 @@ public class TeamUserListVO {
 
     private String clazz;
 
-    public TeamUserListVO(User user){
+    private Boolean isLeader;
+
+    public TeamUserListVO(User user,Boolean isLeader){
         this.id = user.getId();
         this.studyId = user.getStudyId();
         this.name = user.getName();
         this.grade = user.getGrade();
         this.group = user.getGroup();
         this.clazz = user.getClazz();
+        this.isLeader = isLeader;
     }
 }
