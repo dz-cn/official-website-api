@@ -9,6 +9,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.UserUtil;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Date;
 import java.util.Map;
@@ -21,15 +25,51 @@ import java.util.function.Consumer;
 public class SseService {
 
 
+    @Resource
+    UserUtil userUtil;
+
     private static final Map<Long, SseEmitter> sseCache = new ConcurrentHashMap<>();
 
 
+//    /**
+//     * 添加连接的客户端
+//     * @param userId 用户ID
+//     * @return
+//     */
+//    public SseEmitter addClient(Long userId) {
+//        log.info("--------------------");
+//        if(sseCache.containsKey(userId)){
+//            SseEmitter sseEmitter = sseCache.get(userId);
+//            sseCache.remove(userId);
+//            sseEmitter.complete();
+//        }
+//        SseEmitter sseEmitter = new SseEmitter(1000 * 60 * 30L); // 30分钟超时
+//
+//        // 注册回调
+//        sseEmitter.onCompletion(completionCallBack(userId));     // 长链接完成后回调接口(即关闭连接时调用)
+//        sseEmitter.onTimeout(timeoutCallBack(userId));        // 连接超时回调
+////        sseEmitter.onError(errorCallBack(userId));          // 推送消息异常时，回调方法
+//
+//        // 存储用户ID和Emitter的映射
+//        sseCache.put(userId, sseEmitter);
+//
+//        try {
+//            sseEmitter.send(SseEmitter.event().data(ResponseResult.SSE_CONNECTION_SUCCESS, MediaType.APPLICATION_JSON));
+//        }catch (Exception e){
+//            System.out.println("创建ss连接异常,客户端id:"+userId);
+//            e.printStackTrace();
+//        }
+//        log.info("客户端连接成功，用户ID: " + userId);
+//        log.info(String.valueOf(sseCache.containsKey(userId)));
+//        return sseEmitter;
+//    }
+
     /**
      * 添加连接的客户端
-     * @param userId 用户ID
      * @return
      */
-    public SseEmitter addClient(Long userId) {
+    public SseEmitter addClient(HttpServletRequest request) {
+        Long userId=userUtil.getUserInfo(request).getId();
         log.info("--------------------");
         if(sseCache.containsKey(userId)){
             SseEmitter sseEmitter = sseCache.get(userId);

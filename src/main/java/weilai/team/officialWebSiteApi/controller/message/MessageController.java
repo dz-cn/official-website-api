@@ -26,10 +26,16 @@ public class MessageController {
     @Resource
     MessageService messageService;
 
+//    @ApiOperation("连接sse")
+//    @GetMapping(value = "sse/addClient/{userId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+//    public SseEmitter addClient(@PathVariable Long userId){
+//        return sseService.addClient(userId);
+//    }
+
     @ApiOperation("连接sse")
-    @GetMapping(value = "sse/addClient/{userId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter addClient(@PathVariable Long userId){
-        return sseService.addClient(userId);
+    @GetMapping(value = "sse/addClient", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter addClient(HttpServletRequest request){
+        return sseService.addClient(request);
     }
 
     @ApiOperation("获取信息列表")
