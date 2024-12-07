@@ -7,10 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserGroupLeader;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserPermission;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.AddUserDTO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.ModifyUserAuthDTO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.SetUserGroupLadle;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateTeamUserInfoDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.*;
 import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserGroupLeaderMapper;
@@ -158,20 +155,19 @@ public class UserManagerServiceImpl implements UserManagerService {
                     Page<User> pageInfo = new Page<>(pageNumber, pageSize);
                     List<User> users = userMapper.selectAllByGradeAndGroup(pageInfo, grade, group);
                     List<TeamUserListVO> teamUserList = new ArrayList<>();
-                    users.forEach((u) -> teamUserList.add(new TeamUserListVO(u)));
+                    users.forEach((u) -> teamUserList.add(new TeamUserListVO(u,false)));
 
                     //查询组长
-                    TeamUserListVO userGroupLeader = null;
                     Long groupLeader = userGroupLeaderMapper.selectGroupLeaderIdByGroupPostiton(grade + "$" + group);
                     if (groupLeader != null) {
                         User user = getUser(groupLeader);
-                        userGroupLeader = new TeamUserListVO(user);
+                        TeamUserListVO userGroupLeader = new TeamUserListVO(user,true);
+                        teamUserList.add(0, userGroupLeader);
                     }
 
                     //返回数据
                     Map<String, Object> map = new HashMap<>();
                     map.put("teamUserList", teamUserList);
-                    map.put("userGroupLeader", userGroupLeader);
                     map.put("pageInfo", pageInfo);
                     return map;
                 }, Values.TEAM_GROUP_OUT_TIME, TimeUnit.HOURS
@@ -198,7 +194,7 @@ public class UserManagerServiceImpl implements UserManagerService {
                     Page<User> pageInfo = new Page<>(pageNumber, pageSize);
                     List<User> users = userMapper.selectAll(pageInfo);
                     List<TeamUserListVO> teamUserList = new ArrayList<>();
-                    users.forEach((u) -> teamUserList.add(new TeamUserListVO(u)));
+                    users.forEach((u) -> teamUserList.add(new TeamUserListVO(u,false)));
 
                     //返回数据
                     Map<String, Object> map = new HashMap<>();
@@ -241,6 +237,8 @@ public class UserManagerServiceImpl implements UserManagerService {
         //删除第一次请求的缓存
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGrade");
+        redisCacheUtil.deleteRedis(Values.TEAM_SEARCH_PREFIX);
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 
@@ -262,8 +260,9 @@ public class UserManagerServiceImpl implements UserManagerService {
         //删除第一次请求的缓存
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
-        redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGrade");
         redisCacheUtil.deleteRedis(Values.TEAM_SEARCH_PREFIX);
+        redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 
@@ -323,6 +322,7 @@ public class UserManagerServiceImpl implements UserManagerService {
         //删除第一次请求的缓存
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGrade");
         redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
         redisCacheUtil.deleteRedis(Values.TEAM_SEARCH_PREFIX);
 
@@ -366,10 +366,41 @@ public class UserManagerServiceImpl implements UserManagerService {
         //删除第一次请求的缓存
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGrade");
         redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
         redisCacheUtil.deleteRedis(Values.TEAM_SEARCH_PREFIX);
 
         return insert <= 0? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> getUsersByGrade(String grade) {
+        List<?> usersByGrade = redisCacheUtil.queryWithPassThroughByHash(
+                Values.TEAM_GROUP_PREFIX,
+                "teamListByGrade",
+                grade,
+                List.class,
+                ()->{
+                    return userMapper.getUsersByGrade(grade);
+
+                },
+                Values.TEAM_GROUP_OUT_TIME,
+                TimeUnit.HOURS
+        );
+        return ResponseResult.OK.put(usersByGrade);
+    }
+
+    @Override
+    public ResponseResult<?> modifyManyUser(ModifyManyUserDTO modifyManyUserDTO) {
+        int i = userMapper.modifyManyUser(Arrays.asList(modifyManyUserDTO.getIds()),
+                modifyManyUserDTO.getGroup(), modifyManyUserDTO.getGrade(),
+                modifyManyUserDTO.getClazz());
+
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGrade");
+
+        return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
     }
 
     private User getUser(Long userId){
