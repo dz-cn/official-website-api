@@ -127,13 +127,13 @@ public class SseService {
     @Async
     public CompletableFuture<Void> sendMessageAsync() {
         MessageVO messageVO = new MessageVO(1L, 3L, "肖晴", null, 2L, "考试", "不想和考试", new Date(), 1);
-        SseEmitter emitter = sseCache.get(5L);
+        SseEmitter emitter = sseCache.get(18L);
         if (emitter != null) {
             try {
                 log.info("发送了一条信息");
                 emitter.send(messageVO);
             } catch (IOException e) {
-                sseCache.remove(5L); // 如果发送失败，从缓存中移除emitter
+                sseCache.remove(18L); // 如果发送失败，从缓存中移除emitter
                 emitter.completeWithError(e); // 向客户端发送错误并完成连接
             }
         }
