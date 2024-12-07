@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
 import com.alibaba.excel.annotation.ExcelProperty;
+import io.swagger.annotations.ApiModel;
 import lombok.*;
 import weilai.team.officialWebSiteApi.util.Values;
 
@@ -9,6 +10,7 @@ import weilai.team.officialWebSiteApi.util.Values;
  * @description 作用： 用户信息导入模板
  */
 @Data
+@ApiModel("信息导入表格")
 public class UserInfoExcel {
     /**
      * 姓名 <= 5

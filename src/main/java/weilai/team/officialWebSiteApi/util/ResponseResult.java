@@ -140,6 +140,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> INTERVIEW_ID_NOT_BE_NULL = new ResponseResult<>(3202,"修改人的id不能为空","");
     public static final ResponseResult<?> NOT_FOUND_RESOURCE = new ResponseResult<>(3203,"未找到该用户的简历","");
     public static final ResponseResult<?> PARAM_ILLEGAL = new ResponseResult<>(3204,"查询参数不对","");
+    public static final ResponseResult<?> ERROR_RESULT_EXPORT = new ResponseResult<>(3205,"结果导出失败","");
 
     /*
     3300以上的状态码:招新面试的返回验证

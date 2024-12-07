@@ -1,7 +1,6 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.read.listener.PageReadListener;
-import com.alibaba.fastjson2.JSON;
 import io.minio.*;
 import io.minio.messages.DeleteError;
 import io.minio.messages.DeleteObject;
@@ -22,11 +21,8 @@ import weilai.team.officialWebSiteApi.util.FileUtil;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.Values;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.io.File;
-import java.io.IOException;
 import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -58,7 +54,6 @@ public class FileServiceImpl implements FileService {
      * 比如http://49.232.183.67:19000/wlgzs-official-website/recruit/2024-11-11/
      * f094cdd2-2360-40b1-b6b3-33b22860d307eff668cd10369b30551f4029bc311cff.jpeg
      * 此时的文件名是：/recruit/2024-11-11/f094cdd2-2360-40b1-b6b3-33b22860d307eff668cd10369b30551f4029bc311cff.jpeg
-     *
      * @param filePath 文件的url
      * @param response 响应
      * @return 返回下载的结果   暂时不使用
