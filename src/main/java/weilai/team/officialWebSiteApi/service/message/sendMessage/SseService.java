@@ -67,7 +67,9 @@ public class SseService {
         if (emitter != null) {
             try {
                 log.info("sse发送了一条用户信息");
-                emitter.send(messageVO);  // 向指定的用户发送消息
+                emitter.send(SseEmitter.event()
+                        .name("message")
+                        .data(messageVO));  // 向指定的用户发送消息
             } catch (IOException e) {
                 sseCache.remove(receiverId);  // 如果发送失败，移除这个 emitter
                 //关闭与客户端的连接
@@ -106,13 +108,14 @@ public class SseService {
      * @param messageNoticeDTO 公告信息
      */
     public void sendToAll(MessageNoticeDTO messageNoticeDTO) {
-        SseEmitter sseEmitter = null;
         //循环遍历每个在线用户
         for (Map.Entry<Long, SseEmitter> entry : sseCache.entrySet()) {
-
+            SseEmitter sseEmitter = entry.getValue();
             try {
                 sseEmitter=entry.getValue();
-                sseEmitter.send(messageNoticeDTO);
+                sseEmitter.send(SseEmitter.event()
+                        .name("notice")
+                        .data(messageNoticeDTO));
             } catch (IOException e) {
                 sseCache.remove(entry.getKey());
                 //关闭与客户端的连接

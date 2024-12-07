@@ -266,11 +266,14 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 //
 //    }
 //
-//    private boolean checkIsRead(String setName, Long id){
+//    private boolean checkIsRead(Long noticeId, Long id){
+//        String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
 //        if(redis.hasKey(setName)){
 //            SetOperations<String, String> setOps=redis.opsForSet();
 //            return setOps.isMember(setName, String.valueOf(id));
 //        }else{
+//            //将关于该贴的用户是否已读信息存储起来
+//
 //            return false;
 //        }
 //
