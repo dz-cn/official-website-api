@@ -3,6 +3,7 @@ package weilai.team.officialWebSiteApi.service.message.impl;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.transaction.annotation.Transactional;
@@ -139,6 +140,13 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     }
 
     @Override
+    public ResponseResult<?> getNotReadNoticeCount(HttpServletRequest request) {
+        Long userId=userUtil.getUserInfo(request).getId();
+        int count=messageUserNoticeMapper.getUnreadNoticeCount(userId);
+        return ResponseResult.OK.put(count);
+    }
+
+    @Override
     @Transactional
     public ResponseResult<?> updateNotice(UpdateNoticeDTO updateNoticeDTO, HttpServletRequest request){
         User user=userUtil.getUserInfo(request);
@@ -244,6 +252,29 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
                TimeUnit.HOURS);
    }
 
+
+//    /**
+//     * 存储关于某个公告的已读人员
+//     * @param setName
+//     * @param id 用户ID
+//     */
+//    private void setRedisSet(String setName, Long id){
+//        if(redis.hasKey(setName)){
+//            SetOperations<String, String> setOps=redis.opsForSet();
+//            setOps.add(setName, String.valueOf(id));
+//        }
+//
+//    }
+//
+//    private boolean checkIsRead(String setName, Long id){
+//        if(redis.hasKey(setName)){
+//            SetOperations<String, String> setOps=redis.opsForSet();
+//            return setOps.isMember(setName, String.valueOf(id));
+//        }else{
+//            return false;
+//        }
+//
+//    }
 
 }
 

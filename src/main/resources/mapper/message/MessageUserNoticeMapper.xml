@@ -119,5 +119,10 @@
           AND p.delete_flag = 0
     </select>
 
+    <select id="getUnreadNoticeCount" resultType="int" parameterType="java.lang.Long">
+        select count(*)
+        from message_user_notice
+        where user_id = #{userId} and status = 0
+    </select>
 
 </mapper>

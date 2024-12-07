@@ -70,6 +70,7 @@ public final class Values {
     //redis存储公告数量
     public static  final String REDIS_NOTICE_COUNT="notice_count: ";
 
+
     //个人未读公告数量
     public static  final String REDIS_NO_READ_NOTICE_COUNT_PREFIX="no_read_notice_count: ";
 

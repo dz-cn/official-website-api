@@ -249,8 +249,10 @@ public class RedisUtil {
      * @param stringName 名字
      */
     public void decreaseMessageCount(String stringName) {
-        // 使用 setnx 命令，如果键不存在则设置值为 0，并返回 1；如果键存在，则不做任何操作，并返回 0
-        redis.opsForValue().decrement(stringName);
+        //如果键不存在就不做操作了
+        if (redis.hasKey(stringName)) {
+            redis.opsForValue().decrement(stringName);
+        }
     }
 
 
@@ -293,7 +295,7 @@ public class RedisUtil {
                 case 2:
                 case 6:
                 case 8:
-                    count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType);
+                    count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType/2);
                     break;
                 case 10:
                     count = messageUserNoticeMapper.getAllNoticeCount();

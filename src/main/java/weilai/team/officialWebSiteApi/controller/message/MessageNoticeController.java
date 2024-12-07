@@ -57,4 +57,11 @@ public class MessageNoticeController {
         return messageUserNoticeService.deleteNotice(noticeId,request);
     }
 
+    @ApiOperation("获取公告数量")
+    @GetMapping("/getNotReadCount")
+    public ResponseResult<?> getNotReadCount(HttpServletRequest request){
+        return messageUserNoticeService.getNotReadNoticeCount(request);
+    }
+
+
 }

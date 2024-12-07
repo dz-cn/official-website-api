@@ -48,9 +48,16 @@ public interface MessageUserNoticeService {
 
     /**
      * 修改公告
-     * @param updatePostDto 修改公告实体类
+     * @param updateNoticeDTO 修改公告实体类
      * @param request
      * @return
      */
     ResponseResult<?> updateNotice(UpdateNoticeDTO updateNoticeDTO, HttpServletRequest request);
+
+    /**
+     * 获取未读公告数量
+     * @param request
+     * @return
+     */
+    ResponseResult<?> getNotReadNoticeCount(HttpServletRequest request);
 }

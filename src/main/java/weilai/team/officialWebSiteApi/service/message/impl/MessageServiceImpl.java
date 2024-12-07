@@ -70,9 +70,8 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        List<MessageVO> messageVOS =getMessageFromRedis(ZSetName,page,size,messageType,request);
-
         int totalCount= redisUtil.getMessageCount(stringName,messageType,receiverId);
+        List<MessageVO> messageVOS =getMessageFromRedis(ZSetName,page,size,messageType,totalCount,request);
         //redis存储数据不够时
         int n=messageVOS.size();
         if(n<size && (page-1)*size+n<totalCount){
@@ -100,13 +99,13 @@ public class MessageServiceImpl implements MessageService {
         switch (messageType){
             case 1:
             case 2:
-                stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
                 break;
             case 3:
-                stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
+                stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 break;
             case 4:
-                stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                stringName=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
         int count= redisUtil.getMessageCount(stringName,messageType*2,receiverId);
@@ -121,13 +120,13 @@ public class MessageServiceImpl implements MessageService {
         switch (messageType){
             case 1:
             case 2:
-                stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
                 break;
             case 3:
-                stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
+                stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 break;
             case 4:
-                stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                stringName=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
         redisUtil.markMessageAsRead(stringName);
@@ -140,21 +139,34 @@ public class MessageServiceImpl implements MessageService {
     @Override
     public ResponseResult<?> deleteAllMessages(int messageType,HttpServletRequest request) {
         Long receiverId=userUtil.getUserInfo(request).getId();
-        String ZSetName="";
+        String ZSetName ="";
+        String stringName1="";
+        String stringName2="";
         switch (messageType){
             case 1:
             case 2:
                 ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+                stringName1=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                stringName2=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+
                 break;
             case 3:
+                //插入redis
                 ZSetName =REDIS_COMMENT_PREFIX+receiverId;
+                stringName1=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
+                stringName2=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                 break;
             case 4:
                 ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
+                stringName1=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                stringName2=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
         //删除redis缓存中的数据
         redisUtil.deleteAllMessageFromRedis(ZSetName);
+        //将数量置为0
+        redisUtil.markMessageAsRead(stringName1);
+        redisUtil.markMessageAsRead(stringName2);
         messageMapper.deleteAllMessagesByMessageType(receiverId,messageType);
         return ResponseResult.OK;
     }
@@ -170,21 +182,30 @@ public class MessageServiceImpl implements MessageService {
             if(receiverId== message.getReceiverId())
             {
                 String ZSetName="";
+                String stringName = "";
                 int messageType=message.getMessageType();
                 switch (messageType){
                     case 1:
                     case 2:
                         ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
+                        stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+
                         break;
                     case 3:
+                        //插入redis
                         ZSetName =REDIS_COMMENT_PREFIX+receiverId;
+                        stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                         break;
                     case 4:
                         ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
+                        stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                         break;
                 }
                 //先删除redis中缓存信息
                 redisUtil.deleteOneMessage(ZSetName, message.getCreatedAt().getTime());
+                //使缓存中的信息总量-1
+                redisUtil.decreaseMessageCount(stringName);
+                
                 //再删除数据库中的信息
                 messageMapper.deleteMessageByMessageId(messageId);
                 return ResponseResult.OK;
@@ -202,15 +223,16 @@ public class MessageServiceImpl implements MessageService {
      * @param size 每页的数量
      * @return 泛型列表
      */
-    private  List<MessageVO> getMessageFromRedis(String ZSetName, int page, int size,int messageType,HttpServletRequest request){
+    private  List<MessageVO> getMessageFromRedis(String ZSetName, int page, int size,int messageType,int totalCount,HttpServletRequest request){
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
-
+        Long n=zSetOps.zCard(ZSetName);
         // 计算 Redis 中分页的起始和结束位置
         long start = (page - 1) * size;  // 计算开始位置
-        long end = Math.min(start + size - 1, zSetOps.zCard(ZSetName) - 1); // 确保结束位置不超过集合大小
+        long end = Math.min(start + size - 1, n - 1); // 确保结束位置不超过集合大小
         //如果redis中的数据太少的话，从mysql中获取，放到redis中
-        if(zSetOps.zCard(ZSetName)<10){
+        if(page*size<totalCount && page*size>n && n<10){
+            //将原来的存储的信息删除，避免重复
             redisUtil.deleteAllMessageFromRedis(ZSetName);
             Page<MessagePostDTO> pageInfo=new Page<>(1,30);
             List<MessagePostDTO> messagePostDTOS=messageMapper.getMessagePostDTO(pageInfo,userUtil.getUserInfo(request).getId(),messageType);
