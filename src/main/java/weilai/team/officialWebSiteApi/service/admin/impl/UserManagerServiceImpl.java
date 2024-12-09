@@ -255,6 +255,8 @@ public class UserManagerServiceImpl implements UserManagerService {
         userPermissionMapper.deleteByUserIdIn(id);
         //删除用户的课程表
         userCourseMapper.deleteByUseIdIn(id);
+        //删除组长
+        userGroupLeaderMapper.delByGroupLeaderIdIn(id);
 
         //删除redis中的缓存
         //删除第一次请求的缓存

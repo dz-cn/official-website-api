@@ -21,4 +21,13 @@
         from user_group_leader
         where group_postiton = #{groupPostiton,jdbcType=VARCHAR}
     </select>
+
+    <delete id="delByGroupLeaderIdIn">
+        delete from user_group_leader
+        where
+        group_leader_id in
+        <foreach collection="groupLeaderIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </delete>
 </mapper>
