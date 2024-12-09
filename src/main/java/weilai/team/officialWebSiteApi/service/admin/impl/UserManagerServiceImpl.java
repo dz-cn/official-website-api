@@ -331,6 +331,12 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Override
     public ResponseResult<?> addUser(AddUserDTO addUserDTO) {
+        User user1 = userMapper.selectAllByUsernameOrEmail(addUserDTO.getStudyId());
+
+        User user2 = userMapper.selectAllByUsernameOrEmail(addUserDTO.getEmail());
+
+        if(user1 != null || user2!= null) return ResponseResult.GROUP_USER_EXIT;
+
         User user = new User();
         String name = addUserDTO.getName();
         String studyId = addUserDTO.getStudyId();
