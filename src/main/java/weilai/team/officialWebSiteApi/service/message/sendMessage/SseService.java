@@ -9,6 +9,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import weilai.team.officialWebSiteApi.entity.message.DTO.MessageNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.message.VO.MessageVO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.UserUtil;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Date;
 import java.util.Map;
@@ -20,17 +24,19 @@ import java.util.function.Consumer;
 @Service
 public class SseService {
 
+    @Resource
+    UserUtil userUtil;
 
     private static final Map<Long, SseEmitter> sseCache = new ConcurrentHashMap<>();
 
 
     /**
      * 添加连接的客户端
-     * @param userId 用户ID
      * @return
      */
-    public SseEmitter addClient(Long userId) {
+    public SseEmitter addClient(HttpServletRequest request) {
         log.info("--------------------");
+        Long userId=userUtil.getUserInfo(request).getId();
         if(sseCache.containsKey(userId)){
             SseEmitter sseEmitter = sseCache.get(userId);
             sseCache.remove(userId);
