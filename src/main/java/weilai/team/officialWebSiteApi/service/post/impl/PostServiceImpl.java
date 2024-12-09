@@ -147,6 +147,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param ids
      */
     @Override
+    @Transactional
     public ResponseResult<?> deletePostByIds(List<Long> ids, HttpServletRequest request) {
         int row=0;
         User userInfo = userUtil.getUserInfo(request);
@@ -233,6 +234,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param postDto
      */
     @Override
+    @Transactional
     public ResponseResult<?> updatePostById(UpdatePostDto postDto, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
@@ -374,6 +376,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param request
      * @return
      */
+    @Transactional
     @Override
     public ResponseResult<?> deletePostById(Long id, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
