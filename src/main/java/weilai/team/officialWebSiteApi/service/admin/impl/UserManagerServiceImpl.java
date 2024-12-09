@@ -388,10 +388,7 @@ public class UserManagerServiceImpl implements UserManagerService {
                 "teamListByGrade",
                 grade,
                 List.class,
-                ()->{
-                    return userMapper.getUsersByGrade(grade);
-
-                },
+                ()-> userMapper.getUsersByGrade(grade),
                 Values.TEAM_GROUP_OUT_TIME,
                 TimeUnit.HOURS
         );
@@ -409,6 +406,17 @@ public class UserManagerServiceImpl implements UserManagerService {
         redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGrade");
 
         return i <= 0 ? ResponseResult.SERVICE_ERROR : ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> cancelGroupLarder(Long userId, String group) {
+        int i = userGroupLeaderMapper.delByGroupLeaderIdAndGroupPostiton(userId,group);
+        //删除redis中的缓存
+        //删除第一次请求的缓存
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamList");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGroup");
+        redisCacheUtil.deleteRedis(Values.TEAM_GROUP_PREFIX + "teamListByGrade");
+        return ResponseResult.OK;
     }
 
     private User getUser(Long userId){

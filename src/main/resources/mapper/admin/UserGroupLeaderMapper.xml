@@ -30,4 +30,10 @@
             #{item,jdbcType=NUMERIC}
         </foreach>
     </delete>
+    <delete id="delByGroupLeaderIdAndGroupPostiton">
+        delete
+        from user_group_leader
+        where group_leader_id = #{groupLeaderId,jdbcType=NUMERIC}
+          AND group_postiton = #{groupPostiton,jdbcType=VARCHAR}
+    </delete>
 </mapper>

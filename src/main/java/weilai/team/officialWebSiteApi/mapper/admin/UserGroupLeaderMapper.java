@@ -29,6 +29,14 @@ public interface UserGroupLeaderMapper extends BaseMapper<UserGroupLeader> {
      * @return 删除的行数
      */
     int delByGroupLeaderIdIn(@Param("groupLeaderIdList") Collection<Long> groupLeaderIdList);
+
+    /**
+     * 根据组长id和组取消组长
+     * @param groupLeaderId 组长id
+     * @param groupPostiton 组
+     * @return 删除的行数
+     */
+    int delByGroupLeaderIdAndGroupPostiton(@Param("groupLeaderId") Long groupLeaderId, @Param("groupPostiton") String groupPostiton);
 }
 
 
