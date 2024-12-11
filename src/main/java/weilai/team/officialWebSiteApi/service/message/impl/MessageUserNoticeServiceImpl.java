@@ -265,7 +265,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
             //将关于该贴的用户是否已读信息存储起来
             List<Long> userIds=messageUserNoticeMapper.getReadUserIds(noticeId);
             for (Long id : userIds) {
-                setOps.add(setName, id.toString());
+                setOps.add(setName, String.valueOf(id));
             }
         }
         return setOps.isMember(setName,userId);
