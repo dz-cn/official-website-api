@@ -54,13 +54,13 @@ public class RecruitRegisterController {
         return recruitRegisterService.listAllClass();
     }
 
-    @PostMapping("/upload/checkFile/{object}")
-    @ApiOperation("根据文件的md5+文件的后缀名检查文件是不是已经存在(存在返回路径，不存在返回uploadId,准备开始上传分片)")
+    @GetMapping("/upload/checkFile/{object}")
+    @ApiOperation("根据文件的md5+文件的后缀名检查总文件是不是已经存在(存在返回路径，不存在返回uploadId,准备开始上传分片)")
     public ResponseResult<?> checkFile(@PathVariable @ApiParam("object就是文件的MD5 + 后缀名") String object) {
         return fileService.checkFile(object);
     }
 
-    @PostMapping("/upload/checkChunk/{object}/{uploadId}")
+    @GetMapping("/upload/checkChunk/{object}/{uploadId}")
     @ApiOperation("返回数据库中已经存在的分片信息，前端只用上传不存在的")
     public ResponseResult<?> checkChunk(@PathVariable @ApiParam("object就是文件的MD5 + 后缀名") String object,
                                         @PathVariable @ApiParam("文件的uploadId（第一步后端返回的）") String uploadId) {
@@ -70,18 +70,18 @@ public class RecruitRegisterController {
 
     @PostMapping("/upload/uploadChunk")
     @ApiOperation("上传分片")
-    public ResponseResult<?> uploadChunk(@RequestParam("file") MultipartFile file,
-                                    @RequestParam("object") String object,
-                                    @RequestParam("uploadId") String uploadId,
-                                    @RequestParam("chunkIndex") Integer chunkIndex) {
+    public ResponseResult<?> uploadChunk(@RequestPart("file") @ApiParam("分片文件") MultipartFile file,
+                                    @RequestParam("object") @ApiParam("总文件的md5 + 文件后缀名") String object,
+                                    @RequestParam("uploadId") @ApiParam("上传的uploadId") String uploadId,
+                                    @RequestParam("chunkIndex") @ApiParam("分片的索引") Integer chunkIndex) {
         return fileService.uploadChunk(object,chunkIndex,file,uploadId);
     }
 
-    @PostMapping("/upload/mergeChunk")
+    @PostMapping("/upload/mergeChunk/{object}/{uploadId}/{chunkCount}")
     @ApiOperation("合并分片")
-    public ResponseResult<?> mergeChunk(@RequestParam("object") @ApiParam("object就是文件的MD5 + 后缀名") String object,
-                                        @RequestParam("uploadId") @ApiParam("返回的uploadId") String uploadId,
-                                        @ApiParam("总的分片数目") Integer chunkCount) {
+    public ResponseResult<?> mergeChunk(@PathVariable@ApiParam("object就是总文件的MD5 + 后缀名") String object,
+                                        @PathVariable@ApiParam("返回的uploadId") String uploadId,
+                                        @PathVariable@ApiParam("总的分片数目") Integer chunkCount) {
         return fileService.mergeChunk(object,uploadId,chunkCount);
     }
 
