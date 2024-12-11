@@ -93,6 +93,13 @@ public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
      * @return
      */
     int getUnreadNoticeCount(@Param("userId") Long userId);
+
+    /**
+     * 获取一个公告所有已读用户ID列表
+     * @param noticeId 公告ID
+     * @return
+     */
+    List<Long> getReadUserIds(@Param("noticeId") Long noticeId);
 }
 
 

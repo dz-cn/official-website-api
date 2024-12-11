@@ -219,10 +219,9 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
             for (String jsonString : dataSet) {
                 // 将 JSON 字符串反序列化为 MessageDTO 对象
                 PostNoticeDto postNoticeDto = JSON.parseObject(jsonString, PostNoticeDto.class);
-                String name=REDIS_NOTICE_USER_PREFIX+postNoticeDto.getNoticeId();
                 //获取用户信息
                 User user=getUserInfo(postNoticeDto.getUserId());
-                boolean f=redisUtil.isReadNotice(name, userUtil.getUserInfo(request).getId());
+                boolean f=checkIsRead(postNoticeDto.getNoticeId(), userUtil.getUserInfo(request).getId());
                 //将信息和发送信息的用户信息以及status封装到一起
                 if(user==null){
                     if(f){
@@ -253,31 +252,25 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
    }
 
 
-//    /**
-//     * 存储关于某个公告的已读人员
-//     * @param setName
-//     * @param id 用户ID
-//     */
-//    private void setRedisSet(String setName, Long id){
-//        if(redis.hasKey(setName)){
-//            SetOperations<String, String> setOps=redis.opsForSet();
-//            setOps.add(setName, String.valueOf(id));
-//        }
-//
-//    }
-//
-//    private boolean checkIsRead(Long noticeId, Long id){
-//        String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
-//        if(redis.hasKey(setName)){
-//            SetOperations<String, String> setOps=redis.opsForSet();
-//            return setOps.isMember(setName, String.valueOf(id));
-//        }else{
-//            //将关于该贴的用户是否已读信息存储起来
-//
-//            return false;
-//        }
-//
-//    }
+    /**
+     * 查看用户对公告是否已读
+     * @param noticeId
+     * @param userId
+     * @return
+     */
+    private boolean checkIsRead(Long noticeId, Long userId){
+        String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
+        SetOperations<String, String> setOps=redis.opsForSet();
+        if(!redis.hasKey(setName)){
+            //将关于该贴的用户是否已读信息存储起来
+            List<Long> userIds=messageUserNoticeMapper.getReadUserIds(noticeId);
+            for (Long id : userIds) {
+                setOps.add(setName, id.toString());
+            }
+        }
+        return setOps.isMember(setName,userId);
+
+    }
 
 }
 
