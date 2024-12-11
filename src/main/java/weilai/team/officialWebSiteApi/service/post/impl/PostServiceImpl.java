@@ -163,7 +163,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                 continue;
             }
             if (!post.getUserId().equals(userInfo.getId()) ) {
-                Message message = new Message(userInfo.getId(), post.getUserId(), id,4, "管理员删除了您发布的博文");
+                Message message = new Message(userInfo.getId(), post.getUserId(), id,5, "管理员删除了您发布的博文");
                 messageProducer.sendToUser(message,request);
             }
             //2.删除帖子对应的标签

@@ -132,7 +132,7 @@ public class PostCommentServiceImpl implements PostCommentService {
 
         //发送信息提醒贴子用户，有用户@你了评论了
         Message message =
-                new Message(userId,replyCommentDTO.getUserId(),Long.valueOf(postId),3,replyCommentDTO.getCommentTxt());
+                new Message(userId,replyCommentDTO.getUserId(),Long.valueOf(postId),4,replyCommentDTO.getCommentTxt());
         messageProducer.sendToUser(message, request);
 
         //更新二级评论的缓存

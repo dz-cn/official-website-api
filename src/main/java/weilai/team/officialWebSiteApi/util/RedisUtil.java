@@ -225,15 +225,15 @@ public class RedisUtil {
             switch (messageType){
                 case 1:
                 case 3:
-                case 4:
+                case 5:
                     count =messageMapper.getMessageCountByMessageType(receiverId,messageType);
                     break;
                 case 2:
                 case 6:
-                case 8:
+                case 10:
                     count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType/2);
                     break;
-                case 10:
+                case 11:
                     count=messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
@@ -289,15 +289,15 @@ public class RedisUtil {
             switch (messageType) {
                 case 1:
                 case 3:
-                case 4:
+                case 5:
                     count = messageMapper.getMessageCountByMessageType(receiverId, messageType);
                     break;
                 case 2:
                 case 6:
-                case 8:
+                case 10:
                     count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType/2);
                     break;
-                case 10:
+                case 11:
                     count = messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
