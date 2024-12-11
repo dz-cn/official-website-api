@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.controller.admin;
 
 import io.swagger.annotations.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
@@ -13,6 +14,7 @@ import javax.validation.Valid;
 @RestController
 @Api(tags = "登录页面相关操作",description = " ")
 @RequestMapping("/index")
+@Slf4j
 public class LoginController {
 
     @Resource
@@ -30,6 +32,7 @@ public class LoginController {
     })
     @GetMapping("/sendEmailCode/{email}")
     public synchronized ResponseResult<?> sendEmailCode(@PathVariable String email){
+        log.info("获取验证码");
         return loginService.sendEmailCode(email);
     }
 

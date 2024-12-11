@@ -125,4 +125,13 @@
         where user_id = #{userId} and status = 0
     </select>
 
+    <select id="getReadUserIds" resultType="java.lang.Long" parameterType="java.lang.Long">
+        SELECT m.user_id
+        FROM message_user_notice m
+                 JOIN user u ON u.id = m.user_id
+        WHERE m.notice_id = #{noticeId}
+          AND m.status = 1
+          AND u.delete_flag = 0
+    </select>
+
 </mapper>

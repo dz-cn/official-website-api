@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
+
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -29,6 +30,7 @@ import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -38,7 +40,9 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:07
@@ -140,7 +144,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
                 .in(ids != null, RecruitUser::getId, ids)
                 .eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
                 .set(RecruitUser::getStatus, interviewStatus)
-                .set(RecruitUser::getUpdateTime,LocalDateTime.now());
+                .set(RecruitUser::getUpdateTime, LocalDateTime.now());
         //第一个参数可以不写，因为update方法第一个参数是实体类，第二个参数是条件
         recruitMapper.update(null, updateWrapper);
         return ResponseResult.OK;
@@ -278,11 +282,13 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         LambdaQueryWrapper<RecruitInterview> queryWrapper = new QueryWrapper<RecruitInterview>()
                 .lambda()
                 .eq(RecruitInterview::getInterviewStatus, status)
-                .eq(RecruitInterview::getFirstHr, id)
-                .or()
-                .eq(RecruitInterview::getSecondHr, id)
-                .or()
-                .eq(RecruitInterview::getThirdHr, id);
+                .and(wrapper ->
+                        wrapper.eq(RecruitInterview::getFirstHr, id)
+                                .or()
+                                .eq(RecruitInterview::getSecondHr, id)
+                                .or()
+                                .eq(RecruitInterview::getThirdHr, id)
+                );
         IPage<RecruitInterviewVO> pageRes = recruitInterviewMapper.selectMyPage(page, queryWrapper);
         PageVO<RecruitInterviewVO> pageVO = new PageVO<>(pageRes.getCurrent(), pageRes.getSize(), pageRes.getTotal(), pageRes.getRecords());
         return ResponseResult.OK.put(pageVO);

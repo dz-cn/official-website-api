@@ -64,10 +64,9 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
 
     @Override
     public ResponseResult<?> getNotice(int page, int size, HttpServletRequest request) {
-        String ZSetName=REDIS_ALL_NOTICE;
         String stringName=REDIS_NOTICE_COUNT;
-        int totalCount= redisUtil.getMessageCount(stringName,10,null);
-        List<MessageNoticeVO> messageNoticeVOS=getNoticeFromRedis(page,size,request);
+        int totalCount= redisUtil.getMessageCount(stringName,11,null);
+        List<MessageNoticeVO> messageNoticeVOS=getNoticeFromRedis(page,size,totalCount,request);
         int n=messageNoticeVOS.size();
         if(n<size && (page-1)*size+n<totalCount){
             Page<MessageNoticeVO> pageInfo=new Page<>(page,size);
@@ -186,7 +185,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
      * @param request
      * @return
      */
-    private List<MessageNoticeVO> getNoticeFromRedis( int page, int size, HttpServletRequest request) {
+    private List<MessageNoticeVO> getNoticeFromRedis( int page, int size, int totalCount,HttpServletRequest request) {
 
         String ZSetName=REDIS_ALL_NOTICE;
 
@@ -198,9 +197,9 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         int end = start + size - 1;     // 计算结束位置
 
         //查询redis中的总条数
-        long totalCount = zSetOps.zCard(ZSetName);
+        long count = zSetOps.zCard(ZSetName);
         //如果redis中数据存放数据太少，将从mysql获取最新的30条数据并存储到redis中
-        if(totalCount<3){
+        if(count<3 && count<totalCount){
             redisUtil.deleteAllMessageFromRedis(ZSetName);
             Page<PostNoticeDto> pageInfo=new Page<>(1,20);
             List<PostNoticeDto> postNoticeDtos=messageUserNoticeMapper.selectPostNoticeDtoByPageInfo(pageInfo);
@@ -213,16 +212,15 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         // 获取指定 setName 的所有数据，按时间戳排序，获取最新的 条数据
         Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);  // 获取最新的数据
         List<MessageNoticeVO> messageNoticeVOS = new ArrayList<>();
-        if (dataSet != null) {
+        if (dataSet != null && dataSet.size()!=0) {
             MessageNoticeVO messageNoticeVO;
             // 遍历 Redis 中的所有数据
             for (String jsonString : dataSet) {
                 // 将 JSON 字符串反序列化为 MessageDTO 对象
                 PostNoticeDto postNoticeDto = JSON.parseObject(jsonString, PostNoticeDto.class);
-                String name=REDIS_NOTICE_USER_PREFIX+postNoticeDto.getNoticeId();
                 //获取用户信息
                 User user=getUserInfo(postNoticeDto.getUserId());
-                boolean f=redisUtil.isReadNotice(name, userUtil.getUserInfo(request).getId());
+                boolean f=checkIsRead(postNoticeDto.getNoticeId(), userUtil.getUserInfo(request).getId());
                 //将信息和发送信息的用户信息以及status封装到一起
                 if(user==null){
                     if(f){
@@ -253,31 +251,25 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
    }
 
 
-//    /**
-//     * 存储关于某个公告的已读人员
-//     * @param setName
-//     * @param id 用户ID
-//     */
-//    private void setRedisSet(String setName, Long id){
-//        if(redis.hasKey(setName)){
-//            SetOperations<String, String> setOps=redis.opsForSet();
-//            setOps.add(setName, String.valueOf(id));
-//        }
-//
-//    }
-//
-//    private boolean checkIsRead(Long noticeId, Long id){
-//        String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
-//        if(redis.hasKey(setName)){
-//            SetOperations<String, String> setOps=redis.opsForSet();
-//            return setOps.isMember(setName, String.valueOf(id));
-//        }else{
-//            //将关于该贴的用户是否已读信息存储起来
-//
-//            return false;
-//        }
-//
-//    }
+    /**
+     * 查看用户对公告是否已读
+     * @param noticeId
+     * @param userId
+     * @return
+     */
+    private boolean checkIsRead(Long noticeId, Long userId){
+        String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
+        SetOperations<String, String> setOps=redis.opsForSet();
+        if(!redis.hasKey(setName)){
+            //将关于该贴的用户是否已读信息存储起来
+            List<Long> userIds=messageUserNoticeMapper.getReadUserIds(noticeId);
+            for (Long id : userIds) {
+                setOps.add(setName, String.valueOf(id));
+            }
+        }
+        return setOps.isMember(setName,String.valueOf(userId));
+
+    }
 
 }
 
