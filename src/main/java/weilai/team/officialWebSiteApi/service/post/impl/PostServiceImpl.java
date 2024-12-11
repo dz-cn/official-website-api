@@ -174,8 +174,12 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             row = postMapper.updateById(post);
             if(row>0){
                 userCollectMapper.deleteByPost(id);
-                redisUtil.removeAllCollect(Values.IS_COLLECT__KEY + id);
-                redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
+                if (redisUtil.isCollect(id, request)){
+                    redisUtil.removeAllCollect(Values.IS_COLLECT__KEY + id);
+                }
+               if(redisUtil.isLike(id, request)){
+                   redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());
+               }
             }
         }
         return row>0 ? ResponseResult.POST_DELETE_SUCCESS : ResponseResult.POST_DELETE_FAIL;
