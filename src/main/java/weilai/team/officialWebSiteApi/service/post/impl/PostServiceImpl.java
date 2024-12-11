@@ -19,6 +19,7 @@ import weilai.team.officialWebSiteApi.entity.post.DTO.*;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
+import weilai.team.officialWebSiteApi.entity.post.VO.PutPostVo;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
@@ -138,7 +139,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             postNoticeDto.setNoticeId(postId);
             messageProducer.sendToAll(postNoticeDto,request);
         }
-        return row > 0 ? ResponseResult.POST_PUT_SUCCESS.put("postId:"+ postId) : ResponseResult.POST_PUT_FAIL;
+        return row > 0 ? ResponseResult.POST_PUT_SUCCESS.put(new PutPostVo(postId)) : ResponseResult.POST_PUT_FAIL;
     }
 
     /**
