@@ -57,6 +57,7 @@ public class ResponseResult<T>{
     通讯录管理
      */
     public static final ResponseResult<?> GROUP_LADLE_EXIT = new ResponseResult<>(6020,"组长已经存在，不可再次添加","");
+    public static final ResponseResult<?> GROUP_USER_EXIT = new ResponseResult<>(6021,"学号或邮箱已经存在","");
 
     /*
       帖子状态码

@@ -4,6 +4,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import org.apache.ibatis.annotations.Delete;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.*;
@@ -125,5 +126,15 @@ public class UserManagerController {
     @ApiOperation("修改多个用户")
     public ResponseResult<?> modifyManyUser(@Valid @RequestBody ModifyManyUserDTO modifyManyUserDTO){
         return userManagerService.modifyManyUser(modifyManyUserDTO);
+    }
+
+    @DeleteMapping("/teamInfo/cancelGroupLarder/{userId}/{group}")
+    @ApiOperation("取消组长")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "userId", value = "用户id", required = true),
+            @ApiImplicitParam(name = "group", value = "组别(2023$1)",example = "2023$1",required = true)
+    })
+    public ResponseResult<?> cancelGroupLarder(@PathVariable Long userId, @PathVariable String group){
+        return userManagerService.cancelGroupLarder(userId,group);
     }
 }
