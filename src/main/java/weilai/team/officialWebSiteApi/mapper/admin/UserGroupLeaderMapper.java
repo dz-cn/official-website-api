@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.mapper.admin;
+import java.util.Collection;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
@@ -21,6 +22,21 @@ public interface UserGroupLeaderMapper extends BaseMapper<UserGroupLeader> {
      * @return 组长id
      */
     Long selectGroupLeaderIdByGroupPostiton(@Param("groupPostiton") String groupPostiton);
+
+    /**
+     * 根据组长id删除组长
+     * @param groupLeaderIdList 组长id列表
+     * @return 删除的行数
+     */
+    int delByGroupLeaderIdIn(@Param("groupLeaderIdList") Collection<Long> groupLeaderIdList);
+
+    /**
+     * 根据组长id和组取消组长
+     * @param groupLeaderId 组长id
+     * @param groupPostiton 组
+     * @return 删除的行数
+     */
+    int delByGroupLeaderIdAndGroupPostiton(@Param("groupLeaderId") Long groupLeaderId, @Param("groupPostiton") String groupPostiton);
 }
 
 
