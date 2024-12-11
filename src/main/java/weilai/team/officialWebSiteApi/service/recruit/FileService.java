@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
 import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.ChunkDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -67,4 +68,35 @@ public interface FileService {
      */
     ResponseResult<?> uploadExcelFile(MultipartFile file);
 
+    /**
+     * 检查文件是否存在
+     * @param object
+     * @return 返回结果
+     */
+    ResponseResult<?> checkFile(String object);
+
+
+    /**
+     * 检查分片是否存在
+     * @param object
+     * @param
+     * @return
+     */
+    ResponseResult<?> checkChunk(String object,String uploadId);
+
+    /**
+     * 上传分片
+     * @param totalMd5
+     * @param chunkIndex
+     * @param file
+     * @return
+     */
+    ResponseResult<?> uploadChunk(String totalMd5, Integer chunkIndex, MultipartFile file,String uploadId);
+
+    /**
+     * 合并分片
+     * @param object
+     * @return
+     */
+    ResponseResult<?> mergeChunk(String object,String uploadId,Integer chunkCount);
 }
