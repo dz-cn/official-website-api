@@ -57,7 +57,6 @@ public class MessageServiceImpl implements MessageService {
         String ZSetName="";
         switch (messageType){
             case 1:
-            case 2:
                 ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
                 stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
                 break;
@@ -65,7 +64,7 @@ public class MessageServiceImpl implements MessageService {
                 ZSetName =REDIS_COMMENT_PREFIX+receiverId;
                 stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                 break;
-            case 4:
+            case 5:
                 ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
                 stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
@@ -253,7 +252,7 @@ public class MessageServiceImpl implements MessageService {
                 MessagePostDTO messagePostDTO = JSON.parseObject(jsonString, MessagePostDTO.class);
                 User user=getUserInfo(messagePostDTO.getSenderId());
                 if(user!=null){
-                    messageVO=new MessageVO(messagePostDTO,user.getUsername(),user.getHeadPortrait());
+                    messageVO=new MessageVO(messagePostDTO,user.getName(),user.getHeadPortrait());
                 }else {
                     messageVO=new MessageVO(messagePostDTO,null,null);
                 }

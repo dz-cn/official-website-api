@@ -19,6 +19,7 @@ import weilai.team.officialWebSiteApi.entity.post.DTO.*;
 
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
+import weilai.team.officialWebSiteApi.entity.post.VO.PutPostVo;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
@@ -138,7 +139,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             postNoticeDto.setNoticeId(postId);
             messageProducer.sendToAll(postNoticeDto,request);
         }
-        return row > 0 ? ResponseResult.POST_PUT_SUCCESS.put("postId:"+ postId) : ResponseResult.POST_PUT_FAIL;
+        return row > 0 ? ResponseResult.POST_PUT_SUCCESS.put(new PutPostVo(postId)) : ResponseResult.POST_PUT_FAIL;
     }
 
     /**
@@ -147,6 +148,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param ids
      */
     @Override
+    @Transactional
     public ResponseResult<?> deletePostByIds(List<Long> ids, HttpServletRequest request) {
         int row=0;
         User userInfo = userUtil.getUserInfo(request);
@@ -161,7 +163,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                 continue;
             }
             if (!post.getUserId().equals(userInfo.getId()) ) {
-                Message message = new Message(userInfo.getId(), post.getUserId(), id,4, "管理员删除了您发布的博文");
+                Message message = new Message(userInfo.getId(), post.getUserId(), id,5, "管理员删除了您发布的博文");
                 messageProducer.sendToUser(message,request);
             }
             //2.删除帖子对应的标签
@@ -233,6 +235,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param postDto
      */
     @Override
+    @Transactional
     public ResponseResult<?> updatePostById(UpdatePostDto postDto, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
@@ -374,6 +377,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param request
      * @return
      */
+    @Transactional
     @Override
     public ResponseResult<?> deletePostById(Long id, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);

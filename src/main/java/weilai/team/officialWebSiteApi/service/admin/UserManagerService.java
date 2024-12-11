@@ -111,4 +111,13 @@ public interface UserManagerService {
      * @return 响应结果
      */
     ResponseResult<?> modifyManyUser(ModifyManyUserDTO modifyManyUserDTO);
+
+    /**
+     * 取消组长
+     *
+     * @param userId 用户id
+     * @param group  组
+     * @return 响应结果
+     */
+    ResponseResult<?> cancelGroupLarder(Long userId, String group);
 }

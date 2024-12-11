@@ -35,6 +35,13 @@ public class MessageNoticeDTO implements Serializable {
         this.headPortrait=headPortrait;
     }
 
-
-
+    public MessageNoticeDTO(Long noticeId, String title, String content, Date createAt, Long senderId, String username, String headPortrait) {
+        this.noticeId = noticeId;
+        this.title = title;
+        this.content = content;
+        this.createAt = createAt;
+        this.senderId = senderId;
+        this.username = username;
+        this.headPortrait = headPortrait;
+    }
 }

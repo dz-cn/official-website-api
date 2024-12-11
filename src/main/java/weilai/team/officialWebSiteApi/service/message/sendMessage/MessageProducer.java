@@ -76,12 +76,13 @@ public class MessageProducer {
 
                 break;
             case 3:
+            case 4:
                 //插入redis
                 ZSetName =REDIS_COMMENT_PREFIX+receiverId;
                 stringName1=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 stringName2=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                 break;
-            case 4:
+            case 5:
                 ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
                 stringName1=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 stringName2=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
@@ -117,7 +118,7 @@ public class MessageProducer {
         String stringName1 =REDIS_NOTICE_COUNT;
 
         redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getCreateAt().getTime(), postNoticeDto);
-        redisUtil.incrementMessageCount(stringName1,10,null);
+        redisUtil.incrementMessageCount(stringName1,11,null);
 
         //生产信息
         rabbitTemplate.convertAndSend(RabbitMQConfig.ANNO_EXCHANGE_NAME, "", messageNoticeDTO);

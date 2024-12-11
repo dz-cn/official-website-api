@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.service.post.impl;
 
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.transaction.annotation.Transactional;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.message.DO.Message;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
@@ -29,6 +30,7 @@ import java.util.Date;
 * @createDate 2024-11-13 16:30:33
 */
 @Service
+@Transactional
 public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserCollect>
     implements UserCollectService{
     @Resource

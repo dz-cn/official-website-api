@@ -34,7 +34,6 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
         http.authorizeRequests()
                 .antMatchers("/index/logout").authenticated() //登出接口只允许登录访问
                 .antMatchers("/index/**").anonymous() //登录接口只允许匿名访问
-                .antMatchers("/message/sse/addClient/**").permitAll()
                 .anyRequest().authenticated();
 
 

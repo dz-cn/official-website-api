@@ -37,6 +37,7 @@
         where receiver_id=#{receiverId}
           and (
                         #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                OR (#{messageType} = 3 AND message_type IN (3, 4))  -- 当 messageType 为 3，查询 message_type 为 3 或 4 的记录
                 or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
             )
         order by created_at desc
@@ -54,6 +55,7 @@
         where receiver_id=#{receiverId}
           and (
                         #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                OR (#{messageType} = 3 AND message_type IN (3, 4))  -- 当 messageType 为 3，查询 message_type 为 3 或 4 的记录
                 or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
             )
           AND status = 0
@@ -65,6 +67,7 @@
         WHERE receiver_id = #{receiverId}
           and (
                         #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                OR (#{messageType} = 3 AND message_type IN (3, 4))  -- 当 messageType 为 3，查询 message_type 为 3 或 4 的记录
                 or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
             )
           AND status = 0
@@ -75,6 +78,7 @@
         WHERE receiver_id = #{receiverId}
           and (
                         #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                OR (#{messageType} = 3 AND message_type IN (3, 4))  -- 当 messageType 为 3，查询 message_type 为 3 或 4 的记录
                 or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
             )
     </delete>
@@ -104,6 +108,7 @@
         where receiver_id = #{receiverId}
         and (
                 #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                OR (#{messageType} = 3 AND message_type IN (3, 4))  -- 当 messageType 为 3，查询 message_type 为 3 或 4 的记录
                 or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
             )
         and created_at > #{timeStamp}
@@ -123,6 +128,7 @@
         where receiver_id = #{receiverId}
           and (
                 #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                OR (#{messageType} = 3 AND message_type IN (3, 4))  -- 当 messageType 为 3，查询 message_type 为 3 或 4 的记录
                 or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
             )
         order by created_at desc
@@ -134,6 +140,7 @@
         where receiver_id=#{receiverId}
           and (
                         #{messageType} = 1 and message_type in (1, 2)  -- 如果传入的 messageType 是 1，则同时查询 message_type 为 1 或 2 的记录
+                OR (#{messageType} = 3 AND message_type IN (3, 4))  -- 当 messageType 为 3，查询 message_type 为 3 或 4 的记录
                 or message_type = #{messageType}                 -- 否则按照传入的 messageType 查询
             )
     </select>

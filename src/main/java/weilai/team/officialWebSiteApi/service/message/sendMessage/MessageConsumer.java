@@ -28,7 +28,7 @@ public class MessageConsumer {
         try {
             log.info("监听到一条信息");
             sseService.sendToUser(messageDTO.getMessageVO(), messageDTO.getReceiverId());
-            channel.basicAck(tag, false);  // 确认消息
+            channel.basicAck(tag, false);  // 手动应答确认消息
         } catch (Exception e) {
             channel.basicNack(tag, false, true);  // 失败时重新投递消息
             log.error("消息处理失败", e);
