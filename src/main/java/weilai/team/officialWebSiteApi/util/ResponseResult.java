@@ -124,6 +124,12 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> FILE_IS_NULL = new ResponseResult<>(3001,"文件不能为空","");
     public static final ResponseResult<?> PARAM_IS_NOT_VALID = new ResponseResult<>(3002,"请求参数不合法","");
     public static final ResponseResult<?> INSERT_ERROR = new ResponseResult<>(3003,"数据插入失败，请检查数据是否重复插入","");
+    public static final ResponseResult<?> FILE_IS_NOT_EXIST = new ResponseResult<>(3003,"文件不存在，需要上传","");
+    public static final ResponseResult<?> CHECK_FILE_ERROR = new ResponseResult<>(3004,"判断文件是否存在异常","");
+    public static final ResponseResult<?> FILE_IS_EXIST = new ResponseResult<>(3005,"文件存在","");
+    public static final ResponseResult<?> FILE_CHUNK_EXIST = new ResponseResult<>(3006,"文件分片存在","");
+    public static final ResponseResult<?> FILE_CHUNK_NOT_EXIST = new ResponseResult<>(3007,"文件分片不存在","");
+
 
 
     /*
@@ -133,6 +139,10 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> SEX_IS_NOT_VALID = new ResponseResult<>(3101,"性别只能是男或女","");
     public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
     public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配,或文件大小为空","");
+    public static final ResponseResult<?> ERROR_CHUNK_UPLOAD = new ResponseResult<>(3104,"上传分片失败","");
+    public static final ResponseResult<?> MERGE_CHUNK_ERROR = new ResponseResult<>(3105,"分片合并失败","");
+    public static final ResponseResult<?> ERROR_CHUNK_INIT = new ResponseResult<>(3106,"初始化上传分片文件失败","");
+
     /*
     3200以上的状态码:招新名单管理的返回验证
      */

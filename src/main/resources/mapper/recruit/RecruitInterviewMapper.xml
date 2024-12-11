@@ -16,6 +16,7 @@
                ri.user_id,
                ri.name,
                ri.place,
+               ri.round,
                ri.interview_time,
                ri.interview_status,
                ri.first_hr,

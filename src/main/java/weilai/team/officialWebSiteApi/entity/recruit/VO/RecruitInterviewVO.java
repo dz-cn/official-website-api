@@ -27,6 +27,9 @@ public class RecruitInterviewVO implements Serializable {
     @ApiModelProperty("面试的地点")
     private String place;
 
+    @ApiModelProperty("面试轮次")
+    private Integer round;
+
 
     @ApiModelProperty("年级")
     private String grade;
