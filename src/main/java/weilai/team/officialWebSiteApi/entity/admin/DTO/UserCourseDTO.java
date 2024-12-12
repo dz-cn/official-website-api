@@ -5,6 +5,7 @@ import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.util.List;
 
 /**
@@ -29,6 +30,7 @@ public class UserCourseDTO {
      */
     @ApiModelProperty(value = "课程名称",required = true)
     @NotBlank(message = "课程名称不能为空")
+    @Size(max = 10,message = "课程名称不能超过100个字符")
     private String courseName;
 
     /**
@@ -36,6 +38,7 @@ public class UserCourseDTO {
      */
     @ApiModelProperty(value = "课程周数",required = true)
     @NotBlank(message = "课程周数不能为空")
+    @Size(max = 10,message = "课程周数不能超过10个字符")
     private String weeks;
 
     /**
@@ -50,6 +53,7 @@ public class UserCourseDTO {
      */
     @ApiModelProperty(value = "课程地点",required = true)
     @NotBlank(message = "课程地点不能为空")
+    @Size(max = 10,message = "课程地点不能超过10个字符")
     private String coursePlace;
 
     /**
