@@ -20,32 +20,24 @@ public class UpdateInfoDTO {
     private Long id;
 
     @ApiModelProperty("姓名")
-    @NotBlank
     private String name;
 
     @ApiModelProperty("年级")
-    @NotBlank
     private String grade;
 
     @ApiModelProperty("学号")
-    @NotBlank
     private String studentId;
 
     @ApiModelProperty("邮箱")
-    @NotBlank
     private String email;
 
     @ApiModelProperty("性别")
-    @NotBlank
     private String sex;
 
     @ApiModelProperty("班级")
-    @NotBlank
     private String clazz;
 
     @ApiModelProperty("qq")
-    @NotBlank
     private String qq;
-
 
 }
