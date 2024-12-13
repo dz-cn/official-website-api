@@ -101,9 +101,10 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
                 break;
             case 3:
+            case 4:
                 stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 break;
-            case 4:
+            case 5:
                 stringName=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
@@ -122,9 +123,10 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
                 break;
             case 3:
+            case 4:
                 stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 break;
-            case 4:
+            case 5:
                 stringName=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
@@ -150,12 +152,13 @@ public class MessageServiceImpl implements MessageService {
 
                 break;
             case 3:
+            case 4:
                 //插入redis
                 ZSetName =REDIS_COMMENT_PREFIX+receiverId;
                 stringName1=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 stringName2=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                 break;
-            case 4:
+            case 5:
                 ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
                 stringName1=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 stringName2=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
@@ -188,14 +191,14 @@ public class MessageServiceImpl implements MessageService {
                     case 2:
                         ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
                         stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
-
                         break;
                     case 3:
+                    case 4:
                         //插入redis
                         ZSetName =REDIS_COMMENT_PREFIX+receiverId;
                         stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                         break;
-                    case 4:
+                    case 5:
                         ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
                         stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                         break;
