@@ -129,9 +129,9 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         String ZSetName=REDIS_ALL_NOTICE;
         String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
         String stringName=REDIS_NOTICE_COUNT;
-        redisUtil.decreaseMessageCount(stringName);
-        redisUtil.deleteOneMessage(ZSetName,post.getPostTime().getTime());
-        redisUtil.deleteUserNoticeSet(setName);
+        redisUtil.deleteRedis(stringName);
+        redisUtil.deleteRedis(ZSetName);
+        redisUtil.deleteRedis(setName);
         //软删除mysql中记录
         postService.deletePostById(noticeId,request);
         messageUserNoticeMapper.deleteNotice(noticeId);
