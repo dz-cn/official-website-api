@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -22,15 +23,22 @@ import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitInterviewMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
+import weilai.team.officialWebSiteApi.util.DateUtil;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:08
@@ -53,10 +61,11 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     private RecruitMapper recruitMapper;
 
 
+
     @Override
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO) {
         RecruitInterview recruitInterview = new RecruitInterview();
-        if (scheduleInterviewDTO.getRound() != 1 && scheduleInterviewDTO.getRound() != 2){
+        if (scheduleInterviewDTO.getRound() != 1 && scheduleInterviewDTO.getRound() != 2) {
             return ResponseResult.ROUND_NOT_EXIST;
         }
         BeanUtils.copyProperties(scheduleInterviewDTO, recruitInterview);
@@ -103,17 +112,28 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
 
     @Override
     public ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO, HttpServletRequest request) {
-        //面试的状态（-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）
-        Page<RecruitInterview> recruitInterviewPage = new Page<>(interviewDTO.getPageDTO().getPageNo(), interviewDTO.getPageDTO().getPageSize());
-        LambdaQueryWrapper<RecruitInterview> wrapper = new QueryWrapper<RecruitInterview>().lambda();
         Integer interviewStatus = interviewDTO.getStatus();
         if (interviewStatus < ALL_INTERVIEW || interviewStatus > NOT_ADMIT) {
             return ResponseResult.INTERVIEW_PARAM_ILLEGAL;
         }
+
+        LambdaQueryWrapper<RecruitInterview> wrapper = new QueryWrapper<RecruitInterview>().lambda();
         //设置必要的查询参数
         wrapper.like(StringUtils.isNotBlank(interviewDTO.getName()), RecruitInterview::getName, interviewDTO.getName())
                 .eq(StringUtils.isNotBlank(interviewDTO.getGrade()), RecruitInterview::getGrade, interviewDTO.getGrade())
                 .eq(interviewDTO.getRound() != null, RecruitInterview::getRound, interviewDTO.getRound());
+
+        String date = interviewDTO.getDate();
+
+        if (StringUtils.isNotBlank(date)) {
+            try {
+                Long dateLong = DateUtil.getDateLong(date);
+            } catch (Exception e) {
+                LogUtil.Error("日期格式错误", e);
+                return ResponseResult.TIME_FORMAT_ERROR;
+            }
+        }
+        //面试的状态（-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）
         //获取面试的状态
         if (interviewStatus.equals(WAIT_MY_INTERVIEW)) {
             //查询待我面试的数据
@@ -130,10 +150,16 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         } else {
             wrapper.eq(RecruitInterview::getInterviewStatus, interviewStatus);
         }
+
+        if (interviewDTO.getPageDTO() != null) {
+            Page<RecruitInterview> recruitInterviewPage = new Page<>(interviewDTO.getPageDTO().getPageNo(), interviewDTO.getPageDTO().getPageSize());
+            IPage<RecruitInterviewVO> page = recruitInterviewMapper.selectMyPage(recruitInterviewPage, wrapper);
+            PageVO<RecruitInterviewVO> pageVO = new PageVO<>(page.getCurrent(), page.getSize(), page.getTotal(), page.getRecords());
+            return ResponseResult.OK.put(pageVO);
+        }
         //联表查询用户的数据
-        IPage<RecruitInterviewVO> page = recruitInterviewMapper.selectMyPage(recruitInterviewPage, wrapper);
-        PageVO<RecruitInterviewVO> pageVO = new PageVO<>(page.getCurrent(), page.getSize(), page.getTotal(), page.getRecords());
-        return ResponseResult.OK.put(pageVO);
+        List<RecruitInterviewVO> list = recruitInterviewMapper.selectMyList(wrapper);
+        return ResponseResult.OK.put(list);
     }
 
 
@@ -167,7 +193,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
                 .eq(RecruitInterview::getId, id)
                 .select(RecruitInterview::getComment);
         RecruitInterview recruitInterview = recruitInterviewMapper.selectOne(wrapper);
-        if (recruitInterview == null){
+        if (recruitInterview == null) {
             return ResponseResult.INTERVIEW_NOT_FOUND;
         }
         return ResponseResult.OK.put(recruitInterview.getComment());

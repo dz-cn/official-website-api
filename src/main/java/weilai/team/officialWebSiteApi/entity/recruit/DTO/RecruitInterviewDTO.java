@@ -30,8 +30,13 @@ public class RecruitInterviewDTO {
     @NotNull
     private Integer status;
 
-    @ApiModelProperty("分页的参数")
-    @NotNull
+    @ApiModelProperty("面试时间")
+    private String date;
+
+    @ApiModelProperty("面试官的id（可以多个）")
+    private List<Integer> ids;
+
+    @ApiModelProperty("分页的参数，不传查所有")
     private PageDTO pageDTO;
 
 }

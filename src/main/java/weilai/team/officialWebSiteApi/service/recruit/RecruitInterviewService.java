@@ -1,6 +1,7 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
 import org.springframework.http.HttpRequest;
+import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
@@ -15,6 +16,7 @@ import java.io.IOException;
  * @date 2024/11/11 15:07
  * @description 作用：招新的面试相关业务
  */
+@Service
 public interface RecruitInterviewService{
 
     /**

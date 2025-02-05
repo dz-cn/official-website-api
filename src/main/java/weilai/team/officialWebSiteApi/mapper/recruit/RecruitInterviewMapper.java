@@ -32,7 +32,7 @@ public interface RecruitInterviewMapper extends BaseMapper<RecruitInterview> {
      * @param recruitInterviewPage  分页对象
      * @param wrapper 查询的Wrapper
      */
-    IPage<RecruitInterviewVO> selectMyPage(Page<RecruitInterview> recruitInterviewPage, @Param("ew") LambdaQueryWrapper<RecruitInterview> wrapper);
+    IPage<RecruitInterviewVO> selectMyPage(@Param("recruitInterviewPage") Page<RecruitInterview> recruitInterviewPage, @Param("ew") LambdaQueryWrapper<RecruitInterview> wrapper);
 
 
 
@@ -43,6 +43,14 @@ public interface RecruitInterviewMapper extends BaseMapper<RecruitInterview> {
      */
     @Select("select id,name,head_portrait from user where id = #{id}")
     HrVO getHrById(@Param("id") Integer id);
+
+
+    /**
+     * 根据wrapper查询面试人员
+     * @param wrapper 查询条件
+     * @return
+     */
+    List<RecruitInterviewVO> selectMyList(@Param("ew") LambdaQueryWrapper<RecruitInterview> wrapper);
 
 
 }
