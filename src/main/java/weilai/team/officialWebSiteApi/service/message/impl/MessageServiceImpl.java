@@ -97,7 +97,6 @@ public class MessageServiceImpl implements MessageService {
         String stringName="";
         switch (messageType){
             case 1:
-            case 2:
                 stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
                 break;
             case 3:
@@ -203,10 +202,8 @@ public class MessageServiceImpl implements MessageService {
                         stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                         break;
                 }
-                //先删除redis中缓存信息
-                redisUtil.deleteOneMessage(ZSetName, message.getCreatedAt().getTime());
-                //使缓存中的信息总量-1
-                redisUtil.decreaseMessageCount(stringName);
+                redisUtil.deleteRedis(ZSetName);
+                redisUtil.deleteRedis(stringName);
                 
                 //再删除数据库中的信息
                 messageMapper.deleteMessageByMessageId(messageId);
@@ -229,11 +226,9 @@ public class MessageServiceImpl implements MessageService {
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
         Long n=zSetOps.zCard(ZSetName);
-        // 计算 Redis 中分页的起始和结束位置
-        long start = (page - 1) * size;  // 计算开始位置
-        long end = Math.min(start + size - 1, n - 1); // 确保结束位置不超过集合大小
+
         //如果redis中的数据太少的话，从mysql中获取，放到redis中
-        if(page*size<totalCount && page*size>n && n<10){
+        if(totalCount>n && n<10){
             //将原来的存储的信息删除，避免重复
             redisUtil.deleteAllMessageFromRedis(ZSetName);
             Page<MessagePostDTO> pageInfo=new Page<>(1,30);
@@ -242,6 +237,10 @@ public class MessageServiceImpl implements MessageService {
                 redisUtil.setRedisZSetWithOutTime(ZSetName,messagePostDTO.getCreatedAt().getTime(),messagePostDTO);
             }
         }
+        n=zSetOps.zCard(ZSetName);
+        // 计算 Redis 中分页的起始和结束位置
+        long start = (page - 1) * size;  // 计算开始位置
+        long end = Math.min(start + size - 1, n - 1); // 确保结束位置不超过集合大小
 
         // 获取指定 setName 的数据，按时间戳排序（假设是降序），获取指定范围的数据
         Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);
