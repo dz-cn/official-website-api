@@ -5,7 +5,7 @@ create table community_tag
     tag_name varchar(20)   not null comment '标签内容',
     tag_uses int default 0 null comment '标签使用量'
 )
-    row_format = DYNAMIC;
+    comment '标签表' row_format = DYNAMIC;
 
 create table community_tag_post_relations
 (
@@ -16,6 +16,18 @@ create table community_tag_post_relations
     type        tinyint null comment '文章类型',
     constraint tag_id
         unique (tag_id, post_id)
+)
+    comment '帖子标签关联表';
+
+create table file_chunk
+(
+    total_md5   varchar(255) null comment '总的md5',
+    chunk_index int          null comment '分片的索引',
+    upload_id   varchar(255) null,
+    id          int          not null comment '分片文件的id'
+        primary key,
+    bucket      varchar(255) null,
+    object      varchar(255) null
 );
 
 create table message
@@ -26,7 +38,7 @@ create table message
     receiver_id  bigint            not null comment '接收者用户ID',
     post_id      bigint            not null comment '文章ID',
     message_type int               not null comment '消息类型ID',
-    content      varchar(100)      null comment '消息内容',
+    content      text              null comment '消息内容',
     status       tinyint default 0 null comment '消息状态（已读1、未读0）',
     created_at   datetime          not null comment '消息发送时间'
 )
@@ -36,7 +48,7 @@ create table message_type
 (
     type_id    bigint auto_increment comment '消息类型ID'
         primary key,
-    type_name  varchar(255)                       not null comment '消息类型名称（点赞、评论,收藏等）',
+    type_name  varchar(255)                       not null comment '消息类型名称（点赞1、收藏2，评论文章3、评论评论4、系统通知5等）',
     created_at datetime default CURRENT_TIMESTAMP not null comment '创建时间'
 )
     comment '消息类型表';
@@ -74,7 +86,7 @@ create table post_comment_all
     comment_id   bigint            null comment '一级评论id',
     comment_user bigint            null comment '评论者(用户)id',
     point_user   bigint            null comment '该评论指向的用户id',
-    comment_txt  varchar(300)      null comment '评论内容(文本 <= 300)',
+    comment_txt  text              null comment '评论内容',
     comment_time datetime          null comment '评论时间,格式为YYYY-MM-DD HH:MM:SS',
     like_count   bigint  default 0 null comment '点赞数量',
     delete_flag  tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
@@ -87,7 +99,7 @@ create table post_comment_one
         primary key,
     post_id      bigint            null comment '被评论的贴子id',
     comment_user bigint            null comment '评论者(用户)id',
-    comment_txt  varchar(300)      null comment '评论内容(文本 <= 300)',
+    comment_txt  text              null comment '评论内容',
     comment_time datetime          null comment '评论时间,格式为YYYY-MM-DD HH:MM:SS',
     like_count   bigint  default 0 null comment '点赞的数量',
     delete_flag  tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
@@ -175,6 +187,7 @@ create table user
     user_destination       varchar(50) default '暂无个性签名' null comment '个性签名',
     life_photo             varchar(5000)                      null comment '生活照(文本为json格式的集合)',
     last_login_time        datetime                           null comment '最后登录时间,格式为YYYY-MM-DD HH:MM:SS',
+    current_login_time     datetime                           null comment '当前登录时间',
     is_interview           tinyint     default 0              null comment '是否为面试官 1 为 是 | 0 为不是',
     delete_flag            tinyint     default 0              null comment '是否删除,0:未删除,1:已删除',
     constraint ding_user_id
