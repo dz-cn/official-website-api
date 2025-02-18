@@ -124,11 +124,6 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> FILE_IS_NULL = new ResponseResult<>(3001,"文件不能为空","");
     public static final ResponseResult<?> PARAM_IS_NOT_VALID = new ResponseResult<>(3002,"请求参数不合法","");
     public static final ResponseResult<?> INSERT_ERROR = new ResponseResult<>(3003,"数据插入失败，请检查数据是否重复插入","");
-    public static final ResponseResult<?> FILE_IS_NOT_EXIST = new ResponseResult<>(3003,"文件不存在，需要上传","");
-    public static final ResponseResult<?> CHECK_FILE_ERROR = new ResponseResult<>(3004,"判断文件是否存在异常","");
-    public static final ResponseResult<?> FILE_IS_EXIST = new ResponseResult<>(3005,"文件存在","");
-    public static final ResponseResult<?> FILE_CHUNK_EXIST = new ResponseResult<>(3006,"文件分片存在","");
-    public static final ResponseResult<?> FILE_CHUNK_NOT_EXIST = new ResponseResult<>(3007,"文件分片不存在","");
 
 
 
@@ -139,15 +134,12 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> SEX_IS_NOT_VALID = new ResponseResult<>(3101,"性别只能是男或女","");
     public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
     public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配,或文件大小为空","");
-    public static final ResponseResult<?> ERROR_CHUNK_UPLOAD = new ResponseResult<>(3104,"上传分片失败","");
-    public static final ResponseResult<?> MERGE_CHUNK_ERROR = new ResponseResult<>(3105,"分片合并失败","");
-    public static final ResponseResult<?> ERROR_CHUNK_INIT = new ResponseResult<>(3106,"初始化上传分片文件失败","");
 
     /*
     3200以上的状态码:招新名单管理的返回验证
      */
-    public static final ResponseResult<?> TIME_FORMAT_ERROR = new ResponseResult<>(3200,"筛选的时间格式不对","哈哈😄，不对的,滚回去按要求输入！");
-    public static final ResponseResult<?> INTERVIEW_STATUS_ERROR = new ResponseResult<>(3201,"报名状态修改不合法","哈哈😄，不对的,滚回去按要求输入！");
+    public static final ResponseResult<?> TIME_FORMAT_ERROR = new ResponseResult<>(3200,"筛选的时间格式不对","");
+    public static final ResponseResult<?> INTERVIEW_STATUS_ERROR = new ResponseResult<>(3201,"报名状态修改不合法","");
     public static final ResponseResult<?> INTERVIEW_ID_NOT_BE_NULL = new ResponseResult<>(3202,"修改人的id不能为空","");
     public static final ResponseResult<?> NOT_FOUND_RESOURCE = new ResponseResult<>(3203,"未找到该用户的简历","");
     public static final ResponseResult<?> PARAM_ILLEGAL = new ResponseResult<>(3204,"查询参数不对","");
@@ -163,6 +155,18 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> ROUND_NOT_EXIST = new ResponseResult<>(3304,"只能是一面或二面","");
     public static final ResponseResult<?> INTERVIEW_NOT_FOUND = new ResponseResult<>(3305,"面试记录不存在或面评为空","");
 
+    /*
+    3400以上的状态码:文件上传的  0成功，1失败
+     */
+    public static final ResponseResult<?> FILE_FOUND = new ResponseResult<>(3400,"文件存在，无需上传","");
+    public static final ResponseResult<?> FILE_UPLOADING = new ResponseResult<>(3401,"文件正在上传","");
+    public static final ResponseResult<?> FILE_MERGER_SUCCESS = new ResponseResult<>(3402,"文件合并成功","");
+    public static final ResponseResult<?> FILE_INIT_SUCCESS = new ResponseResult<>(3403,"分片上传初始化成功","");
+
+
+    public static final ResponseResult<?> FILE_NOT_FOUND = new ResponseResult<>(3410,"文件不存在，请上传","");
+    public static final ResponseResult<?> FILE_MERGER_ERROR = new ResponseResult<>(3411,"文件合并失败","");
+    public static final ResponseResult<?> FILE_INIT_FAIL = new ResponseResult<>(3412,"分片上传初始化失败","");
 
 
 
