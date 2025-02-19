@@ -27,6 +27,21 @@
             ${ew.customSqlSegment}
     </select>
 
+    <select id="selectMyList" resultMap="selectRecruitInterviewMap">
+        SELECT ri.id,
+               ri.grade,
+               ri.user_id,
+               ri.name,
+               ri.place,
+               ri.round,
+               ri.interview_time,
+               ri.interview_status,
+               ri.first_hr,
+               ri.second_hr,
+               ri.third_hr
+        from recruit_interview ri ${ew.customSqlSegment}
+    </select>
+
 
     <resultMap id="selectRecruitInterviewMap" type="weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO">
         <collection property="firstHr" column="first_hr" select="weilai.team.officialWebSiteApi.mapper.recruit.RecruitInterviewMapper.getHrById"></collection>

@@ -1,13 +1,12 @@
 package weilai.team.officialWebSiteApi.service.recruit;
-
 import org.springframework.web.multipart.MultipartFile;
-import weilai.team.officialWebSiteApi.entity.recruit.DTO.ChunkDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.MergerFileDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
-
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author lzw
@@ -15,6 +14,21 @@ import java.util.List;
  * @description 作用：文件上传的业务
  */
 public interface FileService {
+
+    /**
+     * 完成分片上传
+     *
+     * @param
+     */
+    ResponseResult<?> mergeMultipartUpload(MergerFileDTO mergerFileDTO);
+
+
+    /**
+     *  通过 md5 获取已上传的数据
+     * @param fileMd5 String
+     * @return Mono<Map<String, Object>>
+     */
+    ResponseResult<?> getFileByMD5(String fileMd5);
 
 
     /**
@@ -68,35 +82,14 @@ public interface FileService {
      */
     ResponseResult<?> uploadExcelFile(MultipartFile file);
 
-    /**
-     * 检查文件是否存在
-     * @param object
-     * @return 返回结果
-     */
-    ResponseResult<?> checkFile(String object);
 
 
     /**
-     * 检查分片是否存在
-     * @param object
-     * @param
-     * @return
+     * 分片上传初始化
+     *
+     * @param fileUploadInfo
+     * @return Map<String, Object>
      */
-    ResponseResult<?> checkChunk(String object,String uploadId);
+    ResponseResult<?> initMultiPartUpload(FileUploadInfo fileUploadInfo);
 
-    /**
-     * 上传分片
-     * @param totalMd5
-     * @param chunkIndex
-     * @param file
-     * @return
-     */
-    ResponseResult<?> uploadChunk(String totalMd5, Integer chunkIndex, MultipartFile file,String uploadId);
-
-    /**
-     * 合并分片
-     * @param object
-     * @return
-     */
-    ResponseResult<?> mergeChunk(String object,String uploadId,Integer chunkCount);
 }
