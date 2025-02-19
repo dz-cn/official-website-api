@@ -3,6 +3,8 @@ package weilai.team.officialWebSiteApi.service.message.sendMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.SetOperations;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.config.message.RabbitMQConfig;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
@@ -46,6 +48,9 @@ public class MessageProducer {
     @Resource
     MessageUserNoticeMapper messageUserNoticeMapper;
 
+    @Resource  // 注入 StringRedisTemplate 类
+    private StringRedisTemplate redis;
+
     @Autowired
     public MessageProducer(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
@@ -73,11 +78,9 @@ public class MessageProducer {
                 ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
                 stringName1=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
                 stringName2=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
-
                 break;
             case 3:
             case 4:
-                //插入redis
                 ZSetName =REDIS_COMMENT_PREFIX+receiverId;
                 stringName1=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 stringName2=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
@@ -90,7 +93,9 @@ public class MessageProducer {
         }
         MessagePostDTO messagePostDTO=new MessagePostDTO(message,postTitle);
         boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getCreatedAt().getTime(), messagePostDTO);
+        //添加未读信息数量
         redisUtil.incrementMessageCount(stringName1,messageType,receiverId);
+        //添加总信息数量
         redisUtil.incrementMessageCount(stringName2,messageType,receiverId);
         MessageDTO messageDTO=new MessageDTO(messageVO,receiverId);
         if(n==1&&a){

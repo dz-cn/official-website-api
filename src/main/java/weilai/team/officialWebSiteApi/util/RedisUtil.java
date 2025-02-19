@@ -301,6 +301,7 @@ public class RedisUtil {
                     count = messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
+            //60分钟后过期
             str.set(stringName,count+"", 60L, TimeUnit.MINUTES);
             return count;
         }else {
