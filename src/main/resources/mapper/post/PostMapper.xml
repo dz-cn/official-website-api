@@ -19,7 +19,7 @@
     </resultMap>
 
     <update id="updateViewCountById">
-        update post set view_count=#{viewCount} where id=#{id} and view_count=#{viewCount}-1
+        update post set view_count=#{viewCount} where id=#{id}
     </update>
 
 
