@@ -16,12 +16,10 @@ import javax.validation.constraints.NotNull;
 @ApiModel("招新分页参数")
 public class PageDTO {
 
-    @ApiModelProperty(value = "页码（默认是1）",required = true)
-    @NotNull
+    @ApiModelProperty(value = "页码（默认是1）")
     private Long pageNo;
 
-    @ApiModelProperty(value = "每页数量（默认是10）",required = true)
-    @NotNull
+    @ApiModelProperty(value = "每页数量（默认是10）")
     private Long pageSize;
 
     public void setPageNo(Long pageNo) {

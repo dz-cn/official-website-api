@@ -3,37 +3,37 @@ package weilai.team.officialWebSiteApi.service.recruit.impl;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.read.listener.PageReadListener;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.google.common.collect.HashMultimap;
 import io.minio.*;
 import io.minio.messages.DeleteError;
 import io.minio.messages.DeleteObject;
-import io.minio.messages.Part;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.CustomMinioClient;
-import weilai.team.officialWebSiteApi.entity.recruit.DO.FileChunk;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.Files;
+import weilai.team.officialWebSiteApi.entity.recruit.DTO.MergerFileDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UserInfoExcel;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
-import weilai.team.officialWebSiteApi.mapper.recruit.FileChunkMapper;
+import weilai.team.officialWebSiteApi.mapper.recruit.FilesMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
-import weilai.team.officialWebSiteApi.util.FileUtil;
-import weilai.team.officialWebSiteApi.util.LogUtil;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
-import weilai.team.officialWebSiteApi.util.Values;
+import weilai.team.officialWebSiteApi.util.*;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+
 /**
  * @author lzw
  * @date 2024/11/11 16:18
@@ -41,6 +41,7 @@ import java.util.*;
  */
 @Service
 public class FileServiceImpl implements FileService {
+    private static final Logger log = LoggerFactory.getLogger(FileServiceImpl.class);
 
     /*
      * minio配置类
@@ -51,16 +52,137 @@ public class FileServiceImpl implements FileService {
     @Resource
     private UserMapper userMapper;
 
-    @Resource
-    private FileChunkMapper fileChunkMapper;
 
+    @Resource
+    private RedisUtil redisUtil;
+
+    @Resource
+    private MinioUtil minioUtil;
+
+    @Resource
+    private FilesMapper filesMapper;
+
+    private Integer expireTime = 1;
 
     static CustomMinioClient minioClient = new CustomMinioClient(MinioClient.builder()
             .endpoint("http://49.232.183.67:19000")
             .credentials("Z26YzL1k17sfxb9Axrx8", "aZ2CsUHpHa2Lge84g2ev8AFYbC8mHVmo8kkNQJYx")
             .build());
 
+    //根据md5获取信息
+    @Override
+    public ResponseResult<?> getFileByMD5(String fileMd5) {
+        // 从redis获取文件数据
+        FileUploadInfo fileUploadInfo = (FileUploadInfo) redisUtil.get(fileMd5);
+        //redis中不为空
+        if (fileUploadInfo != null) {
+            LogUtil.info("first{断点续传}-----------------------> 查询redis，文件正在上传，返回分片信息");
+            // 查询返回已经上传的分片索引
+            List<Integer> chunkList = minioUtil.getChunkByFileMD5(fileUploadInfo.getFileName(), fileUploadInfo.getUploadId(), minioConfigProperties.getBucketName());
+            // to do chunkList 可能是null
+            if (chunkList != null){
+                fileUploadInfo.setChunkUploadedList(chunkList);
+            }
+            return ResponseResult.FILE_UPLOADING.put(fileUploadInfo);
+        }
+        // 查询数据库是否上传成功
+        Files one = filesMapper.selectOne(new LambdaQueryWrapper<Files>().eq(Files::getFileMd5, fileMd5));
+        if (one != null) {
+            LogUtil.info("first  -----------------------> 查询mysql,文件已经上传过");
+            FileUploadInfo mysqlsFileUploadInfo = new FileUploadInfo();
+            BeanUtils.copyProperties(one, mysqlsFileUploadInfo);
+            return ResponseResult.FILE_FOUND.put(mysqlsFileUploadInfo);
+        }
+        return ResponseResult.FILE_NOT_FOUND;
+    }
 
+
+    /**
+     * 初始化文件分片上传
+     * @param fileUploadInfo
+     * @return Mono<Map < String, Object>>
+     */
+    @Override
+    public ResponseResult<?> initMultiPartUpload(FileUploadInfo fileUploadInfo) {
+        FileUploadInfo redisFileUploadInfo = (FileUploadInfo) redisUtil.get(fileUploadInfo.getFileMd5());
+        if (redisFileUploadInfo != null) {
+            LogUtil.info("second --------------------->  从redis中获取到分片上传信息：" + redisFileUploadInfo);
+            fileUploadInfo = redisFileUploadInfo;
+        }
+        LogUtil.info("second --------------------->  开始初始化分片上传任务" + fileUploadInfo);
+        // 分片上传
+        LogUtil.info("分片数量 : -----------》" + fileUploadInfo.getChunkNum());
+        Map<String, Object> map = minioUtil.initMultiPartUpload(fileUploadInfo);
+        if (map == null){
+            return ResponseResult.FILE_INIT_FAIL;
+        }
+        String uploadId = (String) map.get("uploadId");
+        fileUploadInfo.setUploadId(uploadId);
+        // 将文件信息存入redis中, 设置一天过期
+        log.info("设置redis中分片上传信息：" + fileUploadInfo);
+        redisUtil.set(fileUploadInfo.getFileMd5(), fileUploadInfo, expireTime * 60 * 60 * 24);
+        return ResponseResult.FILE_INIT_SUCCESS.put(map);
+    }
+
+    /**
+     * 文件合并
+     *
+     * @param
+     * @return String
+     */
+    @Override
+    public ResponseResult<?> mergeMultipartUpload(MergerFileDTO mergerFileDTO) {
+        LogUtil.info("tip message: 通过 <{}> 开始合并<分片上传>任务" + mergerFileDTO);
+        //redis中获取文件的fileName
+        FileUploadInfo redisFileUploadInfo = (FileUploadInfo) redisUtil.get(mergerFileDTO.getFileMd5());
+        if (redisFileUploadInfo == null) {
+            LogUtil.info("message--------------redis中获取不到文件信息，返回失败");
+            return ResponseResult.FILE_MERGER_ERROR;
+        }
+        //根据文件的fileName和uploadId和bucketName上传
+        boolean result = minioUtil.mergeMultipartUpload(mergerFileDTO.getFileName(), mergerFileDTO.getUploadId(), minioConfigProperties.getBucketName());
+
+        //合并成功
+        if (result) {
+            //存入数据库
+            Files files = saveFileToDB(redisFileUploadInfo);
+            redisUtil.del(redisFileUploadInfo.getFileMd5());
+            return ResponseResult.FILE_MERGER_SUCCESS.put(files);
+        }
+        return ResponseResult.FILE_MERGER_ERROR;
+    }
+
+
+    // 保存文件到数据库,为文件设置url和文件名
+    private Files saveFileToDB(FileUploadInfo fileUploadInfo) {
+        String url = this.getFilePath(minioConfigProperties.getBucketName(), fileUploadInfo.getFileName());
+        //存入数据库
+        Files files = new Files();
+        BeanUtils.copyProperties(fileUploadInfo, files);
+        files.setBucketName(minioConfigProperties.getBucketName());
+        files.setUrl(url);
+        filesMapper.insert(files);
+        return files;
+    }
+
+    //根据文件的bucket和fileName获取完整的文件路径
+    public String getFilePath(String bucketName, String fileName) {
+        return minioUtil.getFilePath(bucketName, fileName);
+    }
+
+
+    //        // 单文件上传
+//        if (fileUploadInfo.getChunkNum() == 1) {
+//            // to do·
+//            HashMap<String, Object> map = new HashMap<>();
+//            LogUtil.info("就一个分片------------------------》单文件上传");
+//            //to do 将文件的信息存入数据库  ，并且返回文件的路径
+//            Files files = saveFileToDB(fileUploadInfo);
+//            map.put("url", files.getUrl());
+//            return map;
+//        }
+
+    //--------------------------------------------------------------------------------------------------------------------------------------
 
     /**
      * 文件下载
@@ -225,78 +347,6 @@ public class FileServiceImpl implements FileService {
             LogUtil.Error("文件读取失败|数据插入失败", e);
             //返回服务器内部异常
             return ResponseResult.SERVICE_ERROR;
-        }
-        return ResponseResult.OK;
-    }
-
-
-    @Override
-    public ResponseResult<?> checkFile(String object) {
-        //如果文件不存在，直接返回uploadId
-        String contentType = "application/octet-stream";
-        HashMultimap<String, String> headers = HashMultimap.create();
-        headers.put("Content-Type", contentType);
-        try {
-            minioClient.statObject(StatObjectArgs.builder().bucket(minioConfigProperties.getBucketName()).object(object).build());
-            return ResponseResult.FILE_IS_EXIST;
-        } catch (Exception e) {
-            String uploadId = null;
-            try {
-                uploadId = minioClient.initMultiPartUpload(minioConfigProperties.getBucketName(), null, object, headers, null);
-                return ResponseResult.FILE_IS_NOT_EXIST.put(uploadId);
-            } catch (Exception ex) {
-                LogUtil.Error("初始化分片上传失败！", ex);
-                return ResponseResult.ERROR_CHUNK_INIT;
-            }
-        }
-    }
-
-    @Override
-    public ResponseResult<?> checkChunk(String object, String uploadId) {
-        LambdaQueryWrapper<FileChunk> queryWrapper = new QueryWrapper<FileChunk>()
-                .lambda()
-                .eq(FileChunk::getTotalMd5, object)
-                .eq(FileChunk::getUploadId, uploadId);
-        List<FileChunk> fileChunks = fileChunkMapper.selectList(queryWrapper);
-        if (fileChunks.isEmpty()){
-            return ResponseResult.FILE_CHUNK_NOT_EXIST;
-        }
-        //返回对应的分片信息
-        return ResponseResult.FILE_CHUNK_EXIST.put(fileChunks);
-    }
-
-
-    @Override
-    public ResponseResult<?> uploadChunk(String totalMd5, Integer chunkIndex, MultipartFile file,String uploadId) {
-        try {
-            minioClient.uploadMultiPart(minioConfigProperties.getBucketName(), null, file.getName(),file.getBytes(), (int)file.getSize(),uploadId,1,null,null);
-        } catch (Exception e) {
-            LogUtil.Error("分片上传失败！", e);
-            return ResponseResult.ERROR_CHUNK_UPLOAD;
-        }
-        //分片信息入库
-        FileChunk fileChunk = new FileChunk(totalMd5, chunkIndex, minioConfigProperties.getBucketName(), file.getName());
-        fileChunkMapper.insert(fileChunk);
-        return ResponseResult.OK;
-    }
-
-    @Override
-    public ResponseResult<?> mergeChunk(String object,String uploadId,Integer chunkCount) {
-        Part[] parts = new Part[chunkCount];
-        // 查询上传后的分片数据。S3最大允许10000，且从1开始
-        ListPartsResponse partResult = null;
-        try {
-            partResult = minioClient.listMultipart(minioConfigProperties.getBucketName(), null,object, 10000, 0, uploadId, null, null);
-            int partNumber = 1;
-            for (Part part : partResult.result().partList()) {
-                parts[partNumber - 1] = new Part(partNumber, part.etag());
-                partNumber++;
-            }
-            ObjectWriteResponse objectWriteResponse = minioClient.mergeMultipartUpload(minioConfigProperties.getBucketName(), null, object, uploadId, parts, null, null);
-            StatObjectResponse statObjectResponse = minioClient.statObject(StatObjectArgs.builder().bucket(minioConfigProperties.getBucketName()).object(object).build());
-        } catch (Exception e) {
-            LogUtil.Error("合并分片文件失败！", e);
-            return ResponseResult.MERGE_CHUNK_ERROR;
         }
         return ResponseResult.OK;
     }

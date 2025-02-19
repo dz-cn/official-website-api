@@ -212,7 +212,7 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         // 获取指定 setName 的所有数据，按时间戳排序，获取最新的 条数据
         Set<String> dataSet = zSetOps.reverseRange(ZSetName, start, end);  // 获取最新的数据
         List<MessageNoticeVO> messageNoticeVOS = new ArrayList<>();
-        if (dataSet != null && dataSet.size()!=0) {
+        if (dataSet != null && dataSet.size() != 0) {
             MessageNoticeVO messageNoticeVO;
             // 遍历 Redis 中的所有数据
             for (String jsonString : dataSet) {
@@ -260,10 +260,12 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     private boolean checkIsRead(Long noticeId, Long userId){
         String setName=REDIS_NOTICE_USER_PREFIX+noticeId;
         SetOperations<String, String> setOps=redis.opsForSet();
+
         if(!redis.hasKey(setName)){
             //将关于该贴的用户是否已读信息存储起来
             List<Long> userIds=messageUserNoticeMapper.getReadUserIds(noticeId);
             for (Long id : userIds) {
+                //将已读该公告所有用户存储起来
                 setOps.add(setName, String.valueOf(id));
             }
         }
