@@ -85,7 +85,7 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         userCollect.setCollectPost(id);
         //放入当前时间
         userCollect.setCollectTime(new Date());
-        //放入点赞的用户的id
+        //放入收藏的用户的id
         userCollect.setUserId(userInfo.getId());
         row = userCollectMapper.insert(userCollect);
         Message message = new Message(userInfo.getId(), post.getUserId(), id,2, null);

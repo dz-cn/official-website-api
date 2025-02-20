@@ -304,6 +304,7 @@ public class RedisUtil {
                     count = messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
+            //60分钟后过期
             str.set(stringName,count+"", 60L, TimeUnit.MINUTES);
             return count;
         }else {
@@ -420,7 +421,11 @@ public class RedisUtil {
      */
     public void removeAllCollect(String key) {
         SetOperations<String, String> set = redis.opsForSet();
-        set.remove(key);
+        // 获取集合中的所有成员
+        Set<String> members = set.members(key);
+        if (members != null && !members.isEmpty()) {
+            // 将所有成员移除
+        set.remove(key);}
     }
 
 
@@ -429,6 +434,54 @@ public class RedisUtil {
      */
     public void reSetOutTime(String key,long time,TimeUnit timeUnit){
         redis.expire(key,time,timeUnit);
+    }
+
+    /**
+     * 利用Redis的性质加锁
+     * @param key
+     * @param time
+     * @param timeUnit
+     * @return
+     */
+    public boolean tryLock(String key, int time, TimeUnit timeUnit){
+        //setIfAbsent() ：String的一个方法，如果key不存在，则设置value，返回true；
+        //               如果key已经存在，则不做任何操作，返回false。
+        Boolean b = redis.opsForValue().setIfAbsent(key, "post_lock", time, timeUnit);
+        return b != null && b;
+    }
+
+    /**
+     * 删除 key
+     * @param key 锁的id
+     */
+    public void unlock(String key) {
+        redis.delete(key);
+
+    }
+
+    /**
+     * 原子性的增加浏览量
+     * @param key
+     * @return
+     */
+
+    public void incrementViewCount(Long key) {
+        redis.opsForValue().increment(key + Values.POST_VIEW_COUNT_KEY);
+    }
+    public void incrementViewCount(Long key,Integer count) {
+        redis.opsForValue().increment(key + "view_count:",count);
+    }
+    /**
+     * 获取浏览量
+     * @param key
+     * @return
+     */
+    public Integer getViewCount(Long key){
+        String viewCountStr = redis.opsForValue().get(key + Values.POST_VIEW_COUNT_KEY);
+        if (viewCountStr == null || viewCountStr.isEmpty()) {
+            return 0;
+        }
+        return Integer.parseInt(viewCountStr);
     }
 
 

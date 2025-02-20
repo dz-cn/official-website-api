@@ -91,11 +91,13 @@ public final class Values {
     public static final String KEY_POST_VO="postVo:";
     public static final String COLLECT_COUNT_KEY="post:collectCount:";
     public static final String KEY_LIKED="post:isLike:";
-
+    public static final String POST_CREATE_LOCK="post_lock";
     public static final String PAGE_KEY="page:";
     public static final String POST_TAGS_KEY="postTags:";
     public static final String IS_COLLECT__KEY="post:isCollect:";
     public static final String COMMENT_COUNT_KEY="commentCount:";
+    public static final String POST_VIEW_COUNT_KEY="view_count:";
+    public static final String POST_PAGE_LOCK="page_lock:";
 
     //用户
     public static final String USER_INFO_PREFIX="userInfo: ";  //用户的个人信息前缀

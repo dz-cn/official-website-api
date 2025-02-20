@@ -84,7 +84,8 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> IMAGE_OUT_LIMIT=new ResponseResult<>(2019,"图片数量超出限制","");
     public static final ResponseResult<?> NO_PERMISSION_POST=new ResponseResult<>(2020,"您没有发布公告的权限","");
     public static final ResponseResult<?> TYPE_NOT_EXIST = new ResponseResult<>(2021,"类型错误","");
-
+    public static final ResponseResult<?> OPERATE_TOO_FREQUENT = new ResponseResult<>(2022,"操作过于频繁","");
+    public static final ResponseResult<?> SYSTEM_BUSY = new ResponseResult<>(2050,"系统繁忙，请重试","");
 
 
 

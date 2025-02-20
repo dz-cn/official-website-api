@@ -69,7 +69,8 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
-        int totalCount= redisUtil.getMessageCount(stringName,messageType,receiverId);
+        int totalCount=redisUtil.getMessageCount(stringName,messageType,receiverId);
+//        int totalCount= messageMapper.getMessageCountByMessageType(receiverId,messageType);
         List<MessageVO> messageVOS =getMessageFromRedis(ZSetName,page,size,messageType,totalCount,request);
         //redis存储数据不够时
         int n=messageVOS.size();
@@ -100,6 +101,7 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
                 break;
             case 3:
+            case 4:
                 stringName=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
                 break;
             case 5:
@@ -128,7 +130,9 @@ public class MessageServiceImpl implements MessageService {
                 stringName=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                 break;
         }
+        //redis
         redisUtil.markMessageAsRead(stringName);
+        //mysql
         messageMapper.markUnreadMessagesAsReadByMessageType(receiverId,messageType);
         return ResponseResult.OK;
     }
@@ -164,9 +168,8 @@ public class MessageServiceImpl implements MessageService {
         }
         //删除redis缓存中的数据
         redisUtil.deleteAllMessageFromRedis(ZSetName);
-        //将数量置为0
-        redisUtil.markMessageAsRead(stringName1);
-        redisUtil.markMessageAsRead(stringName2);
+        redisUtil.deleteRedis(stringName1);
+        redisUtil.deleteRedis(stringName2);
         messageMapper.deleteAllMessagesByMessageType(receiverId,messageType);
         return ResponseResult.OK;
     }
@@ -179,31 +182,36 @@ public class MessageServiceImpl implements MessageService {
 
         if(message !=null){
             //判断是否有权删除
-            if(receiverId== message.getReceiverId())
+            if(receiverId == message.getReceiverId())
             {
                 String ZSetName="";
-                String stringName = "";
+                String stringName1 = "";
+                String stringName2="";
                 int messageType=message.getMessageType();
                 switch (messageType){
                     case 1:
                     case 2:
                         ZSetName =REDIS_LIKE_OR_COLLECT_PREFIX+receiverId;
-                        stringName=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                        stringName1=REDIS_NOT_READ_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
+                        stringName2=REDIS_ALL_LIKE_OR_COLLECT_COUNT_PREFIX+receiverId;
 
                         break;
                     case 3:
                     case 4:
                         //插入redis
                         ZSetName =REDIS_COMMENT_PREFIX+receiverId;
-                        stringName=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
+                        stringName1=REDIS_NOT_READ_COMMENT_COUNT_PREFIX+receiverId;
+                        stringName2=REDIS_ALL_COMMENT_COUNT_PREFIX+receiverId;
                         break;
                     case 5:
                         ZSetName=REDIS_SYSTEM_NOTIFICATION_PREFIX+receiverId;
-                        stringName=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                        stringName1=REDIS_NOT_READ_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
+                        stringName2=REDIS_ALL_SYSTEM_NOTIFICATION_COUNT_PREFIX+receiverId;
                         break;
                 }
                 redisUtil.deleteRedis(ZSetName);
-                redisUtil.deleteRedis(stringName);
+                redisUtil.deleteRedis(stringName1);
+                redisUtil.deleteRedis(stringName2);
                 
                 //再删除数据库中的信息
                 messageMapper.deleteMessageByMessageId(messageId);
