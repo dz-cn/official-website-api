@@ -1,11 +1,14 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
 import io.swagger.annotations.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
+import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -22,10 +25,12 @@ public class RecruitInterviewController {
 
     @Resource
     private RecruitInterviewService recruitInterviewService;
+    @Autowired
+    private RedisCacheUtil redisCacheUtil;
 
 
     @GetMapping("/listAllInterview")
-    @ApiOperation("获取所有面试的人员")
+    @ApiOperation("获取面试的人员，或按照条件筛选")
     public ResponseResult<?> listAllInterview(@Valid RecruitInterviewDTO interviewDTO, HttpServletRequest request) {
         return recruitInterviewService.listAllInterview(interviewDTO,request);
     }

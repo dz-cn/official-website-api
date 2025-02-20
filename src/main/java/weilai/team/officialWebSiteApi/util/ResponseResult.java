@@ -84,7 +84,8 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> IMAGE_OUT_LIMIT=new ResponseResult<>(2019,"图片数量超出限制","");
     public static final ResponseResult<?> NO_PERMISSION_POST=new ResponseResult<>(2020,"您没有发布公告的权限","");
     public static final ResponseResult<?> TYPE_NOT_EXIST = new ResponseResult<>(2021,"类型错误","");
-
+    public static final ResponseResult<?> OPERATE_TOO_FREQUENT = new ResponseResult<>(2022,"操作过于频繁","");
+    public static final ResponseResult<?> SYSTEM_BUSY = new ResponseResult<>(2050,"系统繁忙，请重试","");
 
 
 
@@ -150,7 +151,7 @@ public class ResponseResult<T>{
      */
     public static final ResponseResult<?> INTERVIEW_STATUS_NOT_EXIST = new ResponseResult<>(3300,"设置面评只能是一面或二面","");
     public static final ResponseResult<?> PARAM_IS_NULL_OR_EMPTY = new ResponseResult<>(3301,"参数为空或参数的值是空字符串","");
-    public static final ResponseResult<?> INTERVIEW_PARAM_ILLEGAL = new ResponseResult<>(3302,"查询参数不合法","");
+    public static final ResponseResult<?> INTERVIEW_PARAM_ILLEGAL = new ResponseResult<>(3302,"查询的参数不合法","");
     public static final ResponseResult<?> STATUS_NOT_FOUND = new ResponseResult<>(3303,"修改的状态不存在","");
     public static final ResponseResult<?> ROUND_NOT_EXIST = new ResponseResult<>(3304,"只能是一面或二面","");
     public static final ResponseResult<?> INTERVIEW_NOT_FOUND = new ResponseResult<>(3305,"面试记录不存在或面评为空","");

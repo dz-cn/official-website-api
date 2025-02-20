@@ -216,12 +216,29 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Override
     public ResponseResult<?> listAllGrade(PageDTO pageDTO) {
-        Page<RecruitGrade> recruitGradePage = new Page<>(pageDTO.getPageNo(), pageDTO.getPageSize());
-        LambdaQueryWrapper<RecruitGrade> queryWrapper = new QueryWrapper<RecruitGrade>()
-                .lambda()
-                .orderByAsc(RecruitGrade::getCreateTime);
+        // 设置默认分页参数
+        long pageNo = pageDTO.getPageNo() == null ? 1L : pageDTO.getPageNo();
+        long pageSize = pageDTO.getPageSize() == null ? 10L : pageDTO.getPageSize();
+
+        // 创建分页对象
+        Page<RecruitGrade> recruitGradePage = new Page<>(pageNo, pageSize);
+
+        // 创建查询条件并排序
+        LambdaQueryWrapper<RecruitGrade> queryWrapper = new LambdaQueryWrapper<RecruitGrade>()
+                .orderByDesc(RecruitGrade::getCreateTime);
+
+        // 执行分页查询
         Page<RecruitGrade> recruitGradeList = recruitGradeMapper.selectPage(recruitGradePage, queryWrapper);
-        PageVO<RecruitGrade> recruitGradePageVO = new PageVO<>(recruitGradePage.getCurrent(), recruitGradeList.getPages(), recruitGradePage.getTotal(), recruitGradeList.getRecords());
+
+        // 构建分页响应对象
+        PageVO<RecruitGrade> recruitGradePageVO = new PageVO<>(
+                recruitGradeList.getCurrent(),
+                recruitGradeList.getPages(),
+                recruitGradeList.getTotal(),
+                recruitGradeList.getRecords()
+        );
+
+        // 返回成功响应
         return ResponseResult.OK.put(recruitGradePageVO);
     }
 
