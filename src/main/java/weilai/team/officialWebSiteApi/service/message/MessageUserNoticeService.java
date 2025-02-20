@@ -5,6 +5,7 @@ import weilai.team.officialWebSiteApi.entity.message.DTO.UpdateNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
 * @author someo
@@ -60,4 +61,20 @@ public interface MessageUserNoticeService {
      * @return
      */
     ResponseResult<?> getNotReadNoticeCount(HttpServletRequest request);
+
+    /**
+     * 根据公告ID获取公告
+     * @param noticeId 公告ID
+     * @param request
+     * @return
+     */
+    ResponseResult<?> getNoticeById(Long noticeId,HttpServletRequest request);
+
+    /**
+     * 批量删除公告
+     * @param noticeIds 公告ID
+     * @param request
+     * @return
+     */
+    ResponseResult<?> batchDeleteNotices(List<Long> noticeIds, HttpServletRequest request);
 }

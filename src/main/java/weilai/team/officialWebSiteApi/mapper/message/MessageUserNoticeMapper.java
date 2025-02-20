@@ -32,6 +32,9 @@ public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
      */
     List<MessageNoticeVO> selectNoticeFromTimeStamp(@Param("limit")int limit, @Param("timeStamp")Date timeStamp);
 
+
+
+    MessageNoticeVO selectNoticeByNoticeId(@Param("noticeId")Long noticed);
     /**
      * 根据分页信息查询公告
      * @param pageInfo 分页信息

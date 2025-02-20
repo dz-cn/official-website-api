@@ -92,7 +92,7 @@ public class MessageProducer {
                 break;
         }
         MessagePostDTO messagePostDTO=new MessagePostDTO(message,postTitle);
-        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getCreatedAt().getTime(), messagePostDTO);
+        boolean a= redisUtil.setRedisZSetWithOutTime(ZSetName,message.getMessageId(), messagePostDTO);
         //添加未读信息数量
         redisUtil.incrementMessageCount(stringName1,messageType,receiverId);
         //添加总信息数量
@@ -122,7 +122,7 @@ public class MessageProducer {
         String ZSetName=REDIS_ALL_NOTICE;
         String stringName1 =REDIS_NOTICE_COUNT;
 
-        redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getCreateAt().getTime(), postNoticeDto);
+        redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getNoticeId(), postNoticeDto);
         redisUtil.incrementMessageCount(stringName1,11,null);
 
         //生产信息

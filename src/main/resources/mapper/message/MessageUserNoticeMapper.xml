@@ -46,6 +46,25 @@
             #{limit}
     </select>
 
+    <select id="selectNoticeByNoticeId" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO">
+        SELECT
+            p.id AS noticeId,
+            p.title AS title,
+            p.post_txt AS content,
+            p.post_time AS createAt,
+            p.user_id AS senderId,
+            u.head_portrait AS headPortrait,
+            u.name AS username,
+            m.status AS status
+        FROM
+            post p
+                JOIN user u ON u.id = p.user_id
+                LEFT JOIN message_user_notice m ON m.notice_id = p.id AND m.user_id = p.user_id
+        WHERE
+            p.id=#{noticeId}
+          AND p.delete_flag = 0
+    </select>
+
     <select id="selectNoticeByPageInfo" resultType="weilai.team.officialWebSiteApi.entity.message.VO.MessageNoticeVO">
         SELECT
             p.id AS noticeId,

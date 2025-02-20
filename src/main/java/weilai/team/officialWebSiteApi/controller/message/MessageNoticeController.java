@@ -12,6 +12,7 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 @RestController
 @Api(tags = "公告相关操作")
@@ -57,10 +58,23 @@ public class MessageNoticeController {
         return messageUserNoticeService.deleteNotice(noticeId,request);
     }
 
+    @ApiOperation("批量删除公告")
+    @DeleteMapping ("/batchDeleteNotices")
+    public ResponseResult<?> batchDeleteNotices(@PathVariable List<Long> noticeIds, HttpServletRequest request){
+        return messageUserNoticeService.batchDeleteNotices(noticeIds,request);
+    }
+
     @ApiOperation("获取公告数量")
     @GetMapping("/getNotReadCount")
     public ResponseResult<?> getNotReadCount(HttpServletRequest request){
         return messageUserNoticeService.getNotReadNoticeCount(request);
+    }
+
+    @ApiOperation("根据公告ID获取公告")
+    @ApiImplicitParam(name = "noticeId" ,value = "公告ID",required = true,dataType = "String")
+    @GetMapping ("/getNoticeById/{noticeId}")
+    public ResponseResult<?> getNoticeById(@PathVariable Long noticeId, HttpServletRequest request){
+        return messageUserNoticeService.getNoticeById(noticeId,request);
     }
 
 
