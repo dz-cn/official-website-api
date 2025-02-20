@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * @author lzw
@@ -30,12 +31,16 @@ public class RecruitInterviewVO implements Serializable {
     @ApiModelProperty("面试轮次")
     private Integer round;
 
-
     @ApiModelProperty("年级")
     private String grade;
 
-    @ApiModelProperty("面试的时间")
-    private String interviewTime;
+    @ApiModelProperty("开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm", timezone = "GMT+8")
+    private LocalDateTime startTime;
+
+    @ApiModelProperty("结束时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm", timezone = "GMT+8")
+    private LocalDateTime endTime;
 
     @ApiModelProperty("面试的状态")
     private Integer interviewStatus;

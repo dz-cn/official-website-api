@@ -2,6 +2,8 @@ package weilai.team.officialWebSiteApi.entity.recruit.DO;
 import javax.validation.constraints.Size;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import java.time.LocalDateTime;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -44,10 +46,17 @@ public class RecruitInterview implements Serializable {
     @ApiModelProperty("面试官3，和面试官的id关联")
     private Long thirdHr;
     /**
-    * 面试的时间
+    * 面试的开始时间
     */
-    @ApiModelProperty("面试的时间")
-    private String interviewTime;
+    @ApiModelProperty("面试的开始时间")
+    private LocalDateTime startTime;
+
+    /*
+    面试的结束时间
+     */
+    @ApiModelProperty("面试的结束时间")
+    private LocalDateTime endTime;
+
     /**
     * 面试的地点
     */
