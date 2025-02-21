@@ -36,7 +36,7 @@ public class RecruitInterviewDTO {
     private Date startTime;
 
     @ApiModelProperty("查询结束的时间yyyy-MM-dd")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private Date endTime;
 
 }
