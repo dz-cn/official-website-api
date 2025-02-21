@@ -52,15 +52,6 @@ public class LoginServiceImpl implements LoginService {
             return ResponseResult.LOGIN_FAIL_USER_NOT_EXIST;
         }
 
-        //防护，判断是否存在有效token，如果不存在，就继续发送token，
-        //如果存在，说明已经登录过了，该账号已经储存在redis里面了，因此，删除有效的token，重新登录
-        User t = redisUtil.getRedisObject(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername(), User.class);
-        if(t != null){
-            boolean a = redisUtil.deleteRedis(Values.REDIS_TOKEN_ID + tempUser.getUsername());
-            boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername());
-            return a || b ? ResponseResult.LOGIN_FAIL_NOT_ONE : ResponseResult.SERVICE_ERROR;
-        }
-
         //创建认证对象
         UsernamePasswordAuthenticationToken authenticationToken =
                 new UsernamePasswordAuthenticationToken(accountPasswordDTO.getAccount(),accountPasswordDTO.getPassword());
@@ -69,6 +60,15 @@ public class LoginServiceImpl implements LoginService {
 
         if(Objects.isNull(authenticate)){
             return ResponseResult.LOGIN_FILE;
+        }
+
+        //防护，判断是否存在有效token，如果不存在，就继续发送token，
+        //如果存在，说明已经登录过了，该账号已经储存在redis里面了，因此，删除有效的token，重新登录
+        User t = redisUtil.getRedisObject(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername(), User.class);
+        if(t != null){
+            boolean a = redisUtil.deleteRedis(Values.REDIS_TOKEN_ID + tempUser.getUsername());
+            boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + tempUser.getUsername());
+            return a || b ? ResponseResult.LOGIN_FAIL_NOT_ONE : ResponseResult.SERVICE_ERROR;
         }
 
         //认证通过，获取用户信息
