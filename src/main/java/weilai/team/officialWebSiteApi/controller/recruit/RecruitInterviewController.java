@@ -25,8 +25,6 @@ public class RecruitInterviewController {
 
     @Resource
     private RecruitInterviewService recruitInterviewService;
-    @Autowired
-    private RedisCacheUtil redisCacheUtil;
 
 
     @GetMapping("/listAllInterview")
