@@ -31,6 +31,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
@@ -77,27 +78,36 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     @Override
     public ResponseResult<?> insertComment(RecruitCommentDTO recordDTO) {
         Long id = recordDTO.getId();
+        Long userId = recordDTO.getUserId();
         Integer status = recordDTO.getStatus();
-        Integer round = recordDTO.getRound();
         String comment = recordDTO.getComment();
-        if (id == null || status == null || StringUtils.isBlank(comment)) {
-            return ResponseResult.PARAM_IS_NULL_OR_EMPTY;
-        }
-        if (status < WAIT_FEEDBACK || status > NOT_ADMIT) {
+        Integer isSecond = recordDTO.getIsSecond();
+        //先判断状态参数是否正确
+        if (!Objects.equals(status, NOT_ADMIT) && !Objects.equals(status, ADMIT)) {
             return ResponseResult.STATUS_NOT_FOUND;
         }
-        if (round != null && !round.equals(0) && !round.equals(1)) {
-            return ResponseResult.ROUND_NOT_EXIST;
-        }
+        //构建RecruitInterview表中的修改条件，先修改面评和状态
         LambdaUpdateWrapper<RecruitInterview> updateWrapper = new UpdateWrapper<RecruitInterview>()
                 .lambda()
                 .eq(RecruitInterview::getId, id)
-                .set(RecruitInterview::getComment, comment)
-                .set(RecruitInterview::getInterviewStatus, status)
-                .set(round != null, RecruitInterview::getRound, round);
-        //更新recruitUser表中的时间
-        recruitMapper.update(null, new UpdateWrapper<RecruitUser>().lambda().eq(RecruitUser::getId, recordDTO.getUserId()).set(RecruitUser::getUpdateTime, LocalDateTime.now()));
+                .set(RecruitInterview::getComment, comment);
+
+        //构建recruit_user 表中的修改条件
+        LambdaUpdateWrapper<RecruitUser> recruitWrapper = new UpdateWrapper<RecruitUser>().lambda();
+        recruitWrapper.eq(RecruitUser::getId,userId).set(RecruitUser::getUpdateTime, LocalDateTime.now());
+        //待二面，相当于是一面未录取，将面试记录状态设置成未录取，recruit_user表中用户的状态还是待面试,只需要更新时间
+        if (isSecond.equals(1)){
+            updateWrapper.set(RecruitInterview::getInterviewStatus, NOT_ADMIT);
+        }else if (isSecond.equals(0)){
+            //未录取和录取，直接修改面试状态，recruit_user表中用户的状态也要修改为已录取或淘汰
+            updateWrapper.set(RecruitInterview::getInterviewStatus, status);
+            //更新recruitUser表中的时间,同时更新用户的面试状态
+            recruitWrapper.set(RecruitUser::getStatus, status);
+        }else{
+            return ResponseResult.PARAM_ILLEGAL_INTERVIEW;
+        }
         recruitInterviewMapper.update(null, updateWrapper);
+        recruitMapper.update(null, recruitWrapper);
         return ResponseResult.OK;
     }
 

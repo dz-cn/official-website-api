@@ -30,10 +30,10 @@ public class RecruitCommentDTO {
     @ApiModelProperty("面试官的评价")
     private  String comment;
     @NotNull
-    @ApiModelProperty("1待反馈；2已录取；3未录取）")
+    @ApiModelProperty("2已录取；3未录取）")
     private  Integer status;
-    @NotNull
-    @ApiModelProperty("1是一面，2是二面")
-    private  Integer round;
 
+    @ApiModelProperty("是不是待二面，0不是，1是")
+    @NotNull
+    private  Integer isSecond;
 }
