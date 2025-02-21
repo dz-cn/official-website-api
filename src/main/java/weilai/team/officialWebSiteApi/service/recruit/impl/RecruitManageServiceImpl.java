@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitClass;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitGrade;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
@@ -23,6 +24,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.VO.PageVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitResultExcelVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitUserVO;
+import weilai.team.officialWebSiteApi.mapper.recruit.RecruitClassMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitGradeMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitInterviewMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
@@ -56,6 +58,9 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Resource
     private RecruitGradeMapper recruitGradeMapper;
+
+    @Resource
+    private RecruitClassMapper recruitClassMapper;
 
     @Resource
     private RecruitInterviewMapper recruitInterviewMapper;
@@ -141,39 +146,38 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Override
     public ResponseResult<?> resultExport(HttpServletResponse response, ExportDTO exportDTO) {
-//        response.setCharacterEncoding("utf-8");
-//        // 这里URLEncoder.encode可以防止中文乱码 当然和easyexcel没有关系
-//        String fileName = "录取结果.xlsx";
-//        try {
-//            // 设置响应头，使浏览器弹出下载框
-//            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
-//            //查询数据
-//            LambdaQueryWrapper<RecruitUser> lambdaQueryWrapper = new QueryWrapper<RecruitUser>()
-//                    .lambda()
-//                    .select(RecruitUser::getName, RecruitUser::getClazz, RecruitUser::getSex, RecruitUser::getGrade, RecruitUser::getClazz, RecruitUser::getUpdateTime, RecruitUser::getStatus)
-//                    //to do 设置导出时间
-////                    .between(StringUtils.isNotBlank(dateString), RecruitUser::getCreateTime, startTime, endTime)
-//                    .eq(StringUtils.isNotBlank(exportDTO.getGrade()), RecruitUser::getGrade, exportDTO.getGrade())
-//                    .eq(StringUtils.isNotBlank(exportDTO.getSex()), RecruitUser::getSex, exportDTO.getSex())
-//                    .eq(StringUtils.isNotBlank(exportDTO.getClazz()), RecruitUser::getClazz, exportDTO.getClazz())
-//                    .eq(exportDTO.getStatus() != null, RecruitUser::getStatus, exportDTO.getStatus())
-//                    .orderByDesc(RecruitUser::getUpdateTime);
-//            List<RecruitUser> resultList = recruitMapper.selectList(lambdaQueryWrapper);
-//            //将数据转换为vo对象
-//            List<RecruitResultExcelVO> collect = resultList.stream().map(recruitUser -> {
-//                RecruitResultExcelVO recruitResultExcelVO =
-//                        new RecruitResultExcelVO(recruitUser.getName(), recruitUser.getGrade(), recruitUser.getClazz(), recruitUser.getSex(), recruitUser.getUpdateTime().format(dateTimeFormatter), recruitUser.getStatus());
-//                System.out.println(recruitResultExcelVO);
-//                return recruitResultExcelVO;
-//            }).collect(Collectors.toList());
-//            // 使用EasyExcel写入到输出流
-//            EasyExcel.write(response.getOutputStream(), RecruitResultExcelVO.class).sheet("模板").doWrite(collect);
-//            return ResponseResult.OK;
-//        } catch (Exception e) {
-//            LogUtil.Error("导出失败！", e);
-//            return ResponseResult.ERROR_RESULT_EXPORT;
-//        }
-        return null;
+        response.setCharacterEncoding("utf-8");
+        // 这里URLEncoder.encode可以防止中文乱码 和EasyExcel没有关系
+        String fileName = "录取结果.xlsx";
+        try {
+            //查询数据
+            LambdaQueryWrapper<RecruitUser> lambdaQueryWrapper = new QueryWrapper<RecruitUser>()
+                    .lambda()
+                    .select(RecruitUser::getName, RecruitUser::getClazz, RecruitUser::getSex, RecruitUser::getGrade, RecruitUser::getClazz, RecruitUser::getUpdateTime, RecruitUser::getStatus)
+                    .between(exportDTO.getStartTime() != null && exportDTO.getEndTime() != null
+                            , RecruitUser::getUpdateTime, exportDTO.getStartTime(), exportDTO.getEndTime())
+                    .eq(StringUtils.isNotBlank(exportDTO.getGrade()), RecruitUser::getGrade, exportDTO.getGrade())
+                    .eq(StringUtils.isNotBlank(exportDTO.getSex()), RecruitUser::getSex, exportDTO.getSex())
+                    .eq(StringUtils.isNotBlank(exportDTO.getClazz()), RecruitUser::getClazz, exportDTO.getClazz())
+                    .eq(exportDTO.getStatus() != null, RecruitUser::getStatus, exportDTO.getStatus())
+                    .orderByDesc(RecruitUser::getUpdateTime);
+            List<RecruitUser> resultList = recruitMapper.selectList(lambdaQueryWrapper);
+            if (resultList.isEmpty()){
+                return ResponseResult.RESULT_IS_NULL;
+            }
+            // 设置响应头，使浏览器弹出下载框
+            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
+            //将数据转换为vo对象
+            List<RecruitResultExcelVO> collect = resultList.stream().map(recruitUser -> {
+                return new RecruitResultExcelVO(recruitUser.getName(), recruitUser.getGrade(), recruitUser.getClazz(), recruitUser.getSex(), recruitUser.getUpdateTime(), recruitUser.getStatus());
+            }).collect(Collectors.toList());
+            // 使用EasyExcel写入到输出流
+            EasyExcel.write(response.getOutputStream(), RecruitResultExcelVO.class).sheet("模板").doWrite(collect);
+            return ResponseResult.OK;
+        } catch (Exception e) {
+            LogUtil.Error("导出失败！", e);
+            return ResponseResult.ERROR_RESULT_EXPORT;
+        }
     }
 
     @Override
@@ -285,6 +289,21 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         IPage<RecruitInterviewVO> pageRes = recruitInterviewMapper.selectMyPage(page, queryWrapper);
         PageVO<RecruitInterviewVO> pageVO = new PageVO<>(pageRes.getCurrent(), pageRes.getSize(), pageRes.getTotal(), pageRes.getRecords());
         return ResponseResult.OK.put(pageVO);
+    }
+
+    @Override
+    public ResponseResult<?> getClazz(String grade) {
+        if (grade == null) {
+            return ResponseResult.PARAM_ILLEGAL;
+        }
+
+        LambdaQueryWrapper<RecruitClass> queryWrapper = new LambdaQueryWrapper<RecruitClass>()
+                .eq(RecruitClass::getGrade, grade)
+                .eq(RecruitClass::getIsDeleted, IS_NOT_DELETED);
+
+        List<RecruitClass> recruitClasses = recruitClassMapper.selectList(queryWrapper);
+
+        return ResponseResult.OK.put(recruitClasses);
     }
 
 }

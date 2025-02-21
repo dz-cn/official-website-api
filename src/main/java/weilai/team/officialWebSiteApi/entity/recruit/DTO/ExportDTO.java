@@ -2,6 +2,9 @@ package weilai.team.officialWebSiteApi.entity.recruit.DTO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.util.Date;
 
 /**
  * @author lzw
@@ -36,9 +39,12 @@ public class ExportDTO {
     @ApiModelProperty("班级")
     private String clazz;
 
-    /*
-     * 报名时间
-     */
-    @ApiModelProperty("报名时间(格式2023-02-21 - 2023-02-24)")
-    private String dateString;
+
+    @ApiModelProperty("筛选的开始时间(格式2023-02-21")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private Date startTime;
+
+    @ApiModelProperty("筛选的结束时间(格式2023-02-21")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private Date endTime;
 }

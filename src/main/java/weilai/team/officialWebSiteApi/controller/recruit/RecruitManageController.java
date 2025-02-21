@@ -45,7 +45,7 @@ public class RecruitManageController {
     }
 
 
-    @GetMapping("/resultExport")
+    @PostMapping("/resultExport")
     @ApiOperation("导出全部的录取结果")
     public ResponseResult<?> resultExport(HttpServletResponse response,@RequestBody ExportDTO exportDTO) {
         return recruitManageService.resultExport(response,exportDTO);
@@ -93,6 +93,13 @@ public class RecruitManageController {
             @Valid PageDTO pageDTO) {
         return recruitManageService.getAboutMe(status,request,pageDTO);
     }
+
+    @GetMapping("/getClazz/{grade}")
+    @ApiOperation("获取某年级下的班级(2024级)")
+    public ResponseResult<?> getClazz(@PathVariable String grade) {
+        return recruitManageService.getClazz(grade);
+    }
+
 
 
 }

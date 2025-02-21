@@ -1,20 +1,14 @@
 package weilai.team.officialWebSiteApi.entity.recruit.VO;
-
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.alibaba.excel.annotation.format.DateTimeFormat;
-import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.alibaba.excel.annotation.write.style.ContentRowHeight;
-import com.alibaba.excel.annotation.write.style.HeadRowHeight;
 import com.alibaba.excel.annotation.write.style.HeadStyle;
 import com.alibaba.excel.enums.poi.FillPatternTypeEnum;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
-
+import java.time.format.DateTimeFormatter;
 
 /**
  * @author lzw
@@ -40,18 +34,22 @@ public class RecruitResultExcelVO {
     private String sex;
 
     @ExcelProperty(value = {"面试结果","日期"})
-    @DateTimeFormat("yyyy年MM月dd日HH时mm分ss秒")
-    private String updateTime;
+    private String time;
 
     @ExcelProperty({"面试结果","录取状态 "})
     String status;
 
-    public RecruitResultExcelVO(String name, String grade, String clazz, String sex, String updateTime, Integer status) {
+    public void setTime(LocalDate date) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        this.time = date.format(formatter);
+    }
+
+    public RecruitResultExcelVO(String name, String grade, String clazz, String sex, LocalDateTime updateTime, Integer status) {
+        this.setTime(updateTime.toLocalDate());
         this.name = name;
         this.grade = grade;
         this.clazz = clazz;
         this.sex = sex;
-        this.updateTime = updateTime;
 //        0代表待安排；1代表待面试；2代表已录取；3代表未录取
         if (status.equals(0)){
             this.status = "待安排";
