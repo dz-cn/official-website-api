@@ -163,11 +163,13 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> FILE_UPLOADING = new ResponseResult<>(3401,"文件正在上传","");
     public static final ResponseResult<?> FILE_MERGER_SUCCESS = new ResponseResult<>(3402,"文件合并成功","");
     public static final ResponseResult<?> FILE_INIT_SUCCESS = new ResponseResult<>(3403,"分片上传初始化成功","");
+    public static final ResponseResult<?> FILE_IS_SINGLE = new ResponseResult<>(3404,"单文件上传","");
 
 
     public static final ResponseResult<?> FILE_NOT_FOUND = new ResponseResult<>(3410,"文件不存在，请上传","");
     public static final ResponseResult<?> FILE_MERGER_ERROR = new ResponseResult<>(3411,"文件合并失败","");
     public static final ResponseResult<?> FILE_INIT_FAIL = new ResponseResult<>(3412,"分片上传初始化失败","");
+    public static final ResponseResult<?> FILE_NOT_INIT = new ResponseResult<>(3413,"文件还未初始化","");
 
 
 
