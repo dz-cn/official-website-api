@@ -65,7 +65,8 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
     @Override
     public ResponseResult<?> getNotice(int page, int size, HttpServletRequest request) {
         String stringName=REDIS_NOTICE_COUNT;
-        int totalCount= redisUtil.getMessageCount(stringName,11,null);
+//        int totalCount= redisUtil.getMessageCount(stringName,11,null);
+        int totalCount= messageUserNoticeMapper.getAllNoticeCount();
         List<MessageNoticeVO> messageNoticeVOS=getNoticeFromRedis(page,size,totalCount,request);
         int n=messageNoticeVOS.size();
         if(n<size && (page-1)*size+n<totalCount){
