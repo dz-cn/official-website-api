@@ -34,9 +34,7 @@ import weilai.team.officialWebSiteApi.service.post.PostService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 
@@ -84,6 +82,11 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //如果用户为空则返回未登录
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
+        }
+        //判断权限
+        Set<String>auths=new HashSet<>(userInfo.getAuth());
+        if(postDto.getType()==2&&!auths.contains("notice_admin")){
+            return ResponseResult.FORBIDDEN;
         }
         String lockKey = Values.POST_CREATE_LOCK + userInfo.getId();
         try {

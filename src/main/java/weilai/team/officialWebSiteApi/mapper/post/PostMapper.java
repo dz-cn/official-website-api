@@ -116,6 +116,12 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     List<AdminPagePostVo> selectAdminPosts(Page<AdminPagePostVo> page, Integer type, String condition, Date startTime, Date endTime);
+
+    /**
+     * 清理被软删除的帖子
+     * @return
+     */
+    int clearPost();
 }
 
 
