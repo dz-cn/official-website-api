@@ -486,7 +486,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             String tagName = communityTagMapper.findById(tagId);
             tagNames.add(tagName);
         }
-        redisUtil.setRedisObjectWithOutTime(cacheKey, tagNames, Values.OUT_TIME); // 缓存1小时
+        redisUtil.setRedisObjectWithOutTime(cacheKey, tagNames, 3600000L); // 缓存1小时
         return tagNames;
     }
 
@@ -512,7 +512,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (OneCount == null) {
             OneCount = 0;
         }
-        redisUtil.setRedisObjectWithOutTime(cacheKey, commentCount + OneCount, Values.OUT_TIME); // 缓存1小时
+        redisUtil.setRedisObjectWithOutTime(cacheKey, commentCount + OneCount, 3600000L); // 缓存1小时
         return commentCount;
     }
 

@@ -11,7 +11,7 @@ public final class Values {
 //    public static final String KEY = "dx5frb8yn67klop2dzqpmdiencsurv5*";
     public static final String KEY = "dxf867lodqdisr5*";
     public static final String JWT_KEY = "81e78eac24ab4a2d8eb28fd8038eaf42";
-    public static final Long OUT_TIME = 3600000L; //token的过期时间60分钟(redis 和 jwt 的过期时间一致)
+    public static final Long OUT_TIME = 7200000L; //token的过期时间120分钟(redis 和 jwt 的过期时间一致)
     public static final String TOKEN_PARAM_NAME = "Authorization"; //获取token的参数名
     public static final String TOKEN_PREFIX = "Bearer"; //获取token的参数名
     public static final String REDIS_TOKEN_PREFIX = "token: "; // 存储在redis中的token的前缀
