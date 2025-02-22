@@ -79,7 +79,6 @@ public class FileServiceImpl implements FileService {
             LogUtil.info("first{断点续传}-----------------------> 查询redis，文件正在上传，返回分片信息");
             // 查询返回已经上传的分片索引
             List<Integer> chunkList = minioUtil.getChunkByFileMD5(fileUploadInfo.getFileName(), fileUploadInfo.getUploadId(), minioConfigProperties.getBucketName());
-            // to do chunkList 可能是null
             if (chunkList != null){
                 fileUploadInfo.setChunkUploadedList(chunkList);
             }
@@ -111,7 +110,15 @@ public class FileServiceImpl implements FileService {
         }
         LogUtil.info("second --------------------->  开始初始化分片上传任务" + fileUploadInfo);
         // 分片上传
-        LogUtil.info("分片数量 : -----------》" + fileUploadInfo.getChunkNum());
+        Integer chunkNum = fileUploadInfo.getChunkNum();
+        LogUtil.info("分片数量 : -----------》" + chunkNum);
+        //就一个分片，直接上传整个文件
+        if (chunkNum.equals(1)){
+            Files files = saveFileToDB(fileUploadInfo);
+            String objectName = files.getUrl().substring(files.getUrl().lastIndexOf("/") + 1);
+            Map<String, Object> uploadObjectUrl = minioUtil.getUploadObjectUrl(objectName, minioConfigProperties.getBucketName());
+            return ResponseResult.FILE_IS_SINGLE.put(uploadObjectUrl);
+        }
         Map<String, Object> map = minioUtil.initMultiPartUpload(fileUploadInfo);
         if (map == null){
             return ResponseResult.FILE_INIT_FAIL;
@@ -140,7 +147,8 @@ public class FileServiceImpl implements FileService {
             return ResponseResult.FILE_MERGER_ERROR;
         }
         //根据文件的fileName和uploadId和bucketName上传
-        boolean result = minioUtil.mergeMultipartUpload(mergerFileDTO.getFileName(), mergerFileDTO.getUploadId(), minioConfigProperties.getBucketName());
+        String objectName = minioUtil.getObjectName(mergerFileDTO.getFileMd5(), mergerFileDTO.getFileName());
+        boolean result = minioUtil.mergeMultipartUpload(objectName, mergerFileDTO.getUploadId(), minioConfigProperties.getBucketName());
 
         //合并成功
         if (result) {
@@ -155,7 +163,8 @@ public class FileServiceImpl implements FileService {
 
     // 保存文件到数据库,为文件设置url和文件名
     private Files saveFileToDB(FileUploadInfo fileUploadInfo) {
-        String url = this.getFilePath(minioConfigProperties.getBucketName(), fileUploadInfo.getFileName());
+        String suffix = fileUploadInfo.getFileName().substring(fileUploadInfo.getFileName().lastIndexOf("."));
+        String url = this.getFilePath(minioConfigProperties.getBucketName(), fileUploadInfo.getFileMd5() + suffix);
         //存入数据库
         Files files = new Files();
         BeanUtils.copyProperties(fileUploadInfo, files);
@@ -169,18 +178,6 @@ public class FileServiceImpl implements FileService {
     public String getFilePath(String bucketName, String fileName) {
         return minioUtil.getFilePath(bucketName, fileName);
     }
-
-
-    //        // 单文件上传
-//        if (fileUploadInfo.getChunkNum() == 1) {
-//            // to do·
-//            HashMap<String, Object> map = new HashMap<>();
-//            LogUtil.info("就一个分片------------------------》单文件上传");
-//            //to do 将文件的信息存入数据库  ，并且返回文件的路径
-//            Files files = saveFileToDB(fileUploadInfo);
-//            map.put("url", files.getUrl());
-//            return map;
-//        }
 
     //--------------------------------------------------------------------------------------------------------------------------------------
 

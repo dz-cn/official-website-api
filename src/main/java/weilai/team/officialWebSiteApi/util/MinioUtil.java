@@ -143,7 +143,7 @@ public class MinioUtil {
      */
     public Map<String, Object> initMultiPartUpload(FileUploadInfo fileUploadInfo) {
         log.info("minioUtil  初始化上传: 通过 <{}> 开始初始化<分片上传>数据",fileUploadInfo);
-        String objectName = fileUploadInfo.getFileName();
+        String objectName = this.getObjectName(fileUploadInfo.getFileMd5(), fileUploadInfo.getFileName());
         Integer chunkNum = fileUploadInfo.getChunkNum();
         String contentType = fileUploadInfo.getContentType();
         String bucketName = minioConfigProperties.getBucketName();
@@ -193,6 +193,13 @@ public class MinioUtil {
             return null;
         }
     }
+
+    //根据文件的md5和filename获取文件的真实文件名
+    public String getObjectName(String fileMd5, String fileName) {
+        String suffix = fileName.substring(fileName.lastIndexOf("."));
+        return fileMd5 + suffix;
+    }
+
 
 
     /**
