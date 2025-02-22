@@ -8,8 +8,12 @@ import lombok.Data;
  */
 @Data
 public class RecruitUserVO {
-    @ApiModelProperty("报名用户id，主键自增")
+    @ApiModelProperty("记录的id，主键自增")
     private Long id;
+
+
+    @ApiModelProperty("用户的userId")
+    private Long userId;
     /**
      * 姓名
      */
