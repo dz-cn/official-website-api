@@ -66,4 +66,8 @@ public class Message implements Serializable {
         this.messageType = messageType;
         this.content = content;
     }
+
+    public Message(){
+
+    }
 }

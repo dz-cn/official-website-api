@@ -1,7 +1,9 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
@@ -14,12 +16,14 @@ import javax.validation.constraints.NotNull;
  */
 @Data
 @ApiModel("招新分页参数")
+@AllArgsConstructor
+@NoArgsConstructor
 public class PageDTO {
 
-    @ApiModelProperty(value = "页码（默认是1）")
+    @ApiModelProperty(value = "页码（默认是1）",required = true)
     private Long pageNo;
 
-    @ApiModelProperty(value = "每页数量（默认是10）")
+    @ApiModelProperty(value = "每页数量（默认是10）",required = true)
     private Long pageSize;
 
     public void setPageNo(Long pageNo) {

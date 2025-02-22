@@ -10,7 +10,6 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.validation.Valid;
-
 /**
  * @author lzw
  * @date 2025/2/18 8:03

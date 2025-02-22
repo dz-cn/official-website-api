@@ -26,7 +26,11 @@ public class UserListVO {
         private List<String> authority;
 
         public void setAuthority(String authority){
-                if(authority != null) this.authority = Arrays.asList(authority.split(","));
+                if(authority != null) {
+                        List<String> list = Arrays.asList(authority.split(","));
+                        list.sort(String::compareTo);
+                        this.authority = list;
+                }
                 else this.authority = new ArrayList<>();
         }
 }

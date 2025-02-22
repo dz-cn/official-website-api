@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitClass;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitGrade;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
@@ -23,6 +24,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.VO.PageVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitResultExcelVO;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitUserVO;
+import weilai.team.officialWebSiteApi.mapper.recruit.RecruitClassMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitGradeMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitInterviewMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
@@ -58,39 +60,31 @@ public class RecruitManageServiceImpl implements RecruitManageService {
     private RecruitGradeMapper recruitGradeMapper;
 
     @Resource
+    private RecruitClassMapper recruitClassMapper;
+
+    @Resource
     private RecruitInterviewMapper recruitInterviewMapper;
 
     @Resource
     private UserUtil userUtil;
 
-    // 定义一个 DateTimeFormatter，用于解析从前端发送的时间字符串
-    private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
     public ResponseResult<?> listAllRecruitUser(RecruitQueryDTO recruitQueryDTO) {
-        LocalDate startTime = null, endTime = null;
-        //获取到前端传来的时间字符串 （2023-02-21 - 2023-02-24）
-        String dateString = recruitQueryDTO.getDateString();
-        if (StringUtils.isNotBlank(dateString)) {
-            //将时间字符串分割成开始时间和结束时间
-            //因为前端的时间格式可能会有错误，所以需要捕获异常
-            try {
-                String[] split = dateString.split(" - ");
-                startTime = LocalDate.parse(split[0], dateTimeFormatter);
-                endTime = LocalDate.parse(split[1], dateTimeFormatter);
-            } catch (Exception e) {
-                LogUtil.Error("时间格式错误！", e);
-                return ResponseResult.TIME_FORMAT_ERROR;
-            }
-        }
-        LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>().lambda()
-                .eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
-                //该语句放在最前面
-                .between(StringUtils.isNotBlank(dateString), RecruitUser::getCreateTime, startTime, endTime)
+        LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>().lambda();
+        //未被删除的
+        queryWrapper.eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
+                //状态筛选
                 .eq(recruitQueryDTO.getStatus() != null, RecruitUser::getStatus, recruitQueryDTO.getStatus())
+                //年级筛选
                 .eq(StringUtils.isNotBlank(recruitQueryDTO.getGrade()), RecruitUser::getGrade, recruitQueryDTO.getGrade())
+                //性别筛选
                 .eq(StringUtils.isNotBlank(recruitQueryDTO.getSex()), RecruitUser::getSex, recruitQueryDTO.getSex())
+                //班级筛选
                 .eq(StringUtils.isNotBlank(recruitQueryDTO.getClazz()), RecruitUser::getClazz, recruitQueryDTO.getClazz());
+        //按时间查询
+        queryWrapper.between(recruitQueryDTO.getStartTime() != null && recruitQueryDTO.getEndTime() != null
+                        ,RecruitUser::getCreateTime, recruitQueryDTO.getStartTime(), recruitQueryDTO.getEndTime());
 
         if (StringUtils.isNotBlank(recruitQueryDTO.getCondition())) {
             queryWrapper.and(wrapper ->
@@ -103,8 +97,8 @@ public class RecruitManageServiceImpl implements RecruitManageService {
                             .like(RecruitUser::getStudentId, recruitQueryDTO.getCondition())
             );
         }
-
         queryWrapper.select();
+
 
         //创建分页的page对象，设置分页的参数,在set方法中指定，当参数为null时，默认是第一页和10条数据
         Page<RecruitUser> page = new Page<>(recruitQueryDTO.getPageDTO().getPageNo(), recruitQueryDTO.getPageDTO().getPageSize());
@@ -152,44 +146,30 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Override
     public ResponseResult<?> resultExport(HttpServletResponse response, ExportDTO exportDTO) {
-        LocalDate startTime = null, endTime = null;
-        //获取到前端传来的时间字符串 （2023-02-21 - 2023-02-24）
-        String dateString = exportDTO.getDateString();
-        if (StringUtils.isNotBlank(dateString)) {
-            //将时间字符串分割成开始时间和结束时间
-            //因为前端的时间格式可能会有错误，所以需要捕获异常
-            try {
-                String[] split = dateString.split(" - ");
-                startTime = LocalDate.parse(split[0], dateTimeFormatter);
-                endTime = LocalDate.parse(split[1], dateTimeFormatter);
-            } catch (Exception e) {
-                LogUtil.Error("时间格式错误！", e);
-                return ResponseResult.TIME_FORMAT_ERROR;
-            }
-        }
         response.setCharacterEncoding("utf-8");
-        // 这里URLEncoder.encode可以防止中文乱码 当然和easyexcel没有关系
+        // 这里URLEncoder.encode可以防止中文乱码 和EasyExcel没有关系
         String fileName = "录取结果.xlsx";
         try {
-            // 设置响应头，使浏览器弹出下载框
-            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
             //查询数据
             LambdaQueryWrapper<RecruitUser> lambdaQueryWrapper = new QueryWrapper<RecruitUser>()
                     .lambda()
                     .select(RecruitUser::getName, RecruitUser::getClazz, RecruitUser::getSex, RecruitUser::getGrade, RecruitUser::getClazz, RecruitUser::getUpdateTime, RecruitUser::getStatus)
-                    .between(StringUtils.isNotBlank(dateString), RecruitUser::getCreateTime, startTime, endTime)
+                    .between(exportDTO.getStartTime() != null && exportDTO.getEndTime() != null
+                            , RecruitUser::getUpdateTime, exportDTO.getStartTime(), exportDTO.getEndTime())
                     .eq(StringUtils.isNotBlank(exportDTO.getGrade()), RecruitUser::getGrade, exportDTO.getGrade())
                     .eq(StringUtils.isNotBlank(exportDTO.getSex()), RecruitUser::getSex, exportDTO.getSex())
                     .eq(StringUtils.isNotBlank(exportDTO.getClazz()), RecruitUser::getClazz, exportDTO.getClazz())
                     .eq(exportDTO.getStatus() != null, RecruitUser::getStatus, exportDTO.getStatus())
                     .orderByDesc(RecruitUser::getUpdateTime);
             List<RecruitUser> resultList = recruitMapper.selectList(lambdaQueryWrapper);
+            if (resultList.isEmpty()){
+                return ResponseResult.RESULT_IS_NULL;
+            }
+            // 设置响应头，使浏览器弹出下载框
+            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
             //将数据转换为vo对象
             List<RecruitResultExcelVO> collect = resultList.stream().map(recruitUser -> {
-                RecruitResultExcelVO recruitResultExcelVO =
-                        new RecruitResultExcelVO(recruitUser.getName(), recruitUser.getGrade(), recruitUser.getClazz(), recruitUser.getSex(), recruitUser.getUpdateTime().format(dateTimeFormatter), recruitUser.getStatus());
-                System.out.println(recruitResultExcelVO);
-                return recruitResultExcelVO;
+                return new RecruitResultExcelVO(recruitUser.getName(), recruitUser.getGrade(), recruitUser.getClazz(), recruitUser.getSex(), recruitUser.getUpdateTime(), recruitUser.getStatus());
             }).collect(Collectors.toList());
             // 使用EasyExcel写入到输出流
             EasyExcel.write(response.getOutputStream(), RecruitResultExcelVO.class).sheet("模板").doWrite(collect);
@@ -216,12 +196,29 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Override
     public ResponseResult<?> listAllGrade(PageDTO pageDTO) {
-        Page<RecruitGrade> recruitGradePage = new Page<>(pageDTO.getPageNo(), pageDTO.getPageSize());
-        LambdaQueryWrapper<RecruitGrade> queryWrapper = new QueryWrapper<RecruitGrade>()
-                .lambda()
-                .orderByAsc(RecruitGrade::getCreateTime);
+        // 设置默认分页参数
+        long pageNo = pageDTO.getPageNo() == null ? 1L : pageDTO.getPageNo();
+        long pageSize = pageDTO.getPageSize() == null ? 10L : pageDTO.getPageSize();
+
+        // 创建分页对象
+        Page<RecruitGrade> recruitGradePage = new Page<>(pageNo, pageSize);
+
+        // 创建查询条件并排序
+        LambdaQueryWrapper<RecruitGrade> queryWrapper = new LambdaQueryWrapper<RecruitGrade>()
+                .orderByDesc(RecruitGrade::getCreateTime);
+
+        // 执行分页查询
         Page<RecruitGrade> recruitGradeList = recruitGradeMapper.selectPage(recruitGradePage, queryWrapper);
-        PageVO<RecruitGrade> recruitGradePageVO = new PageVO<>(recruitGradePage.getCurrent(), recruitGradeList.getPages(), recruitGradePage.getTotal(), recruitGradeList.getRecords());
+
+        // 构建分页响应对象
+        PageVO<RecruitGrade> recruitGradePageVO = new PageVO<>(
+                recruitGradeList.getCurrent(),
+                recruitGradeList.getPages(),
+                recruitGradeList.getTotal(),
+                recruitGradeList.getRecords()
+        );
+
+        // 返回成功响应
         return ResponseResult.OK.put(recruitGradePageVO);
     }
 
@@ -292,6 +289,21 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         IPage<RecruitInterviewVO> pageRes = recruitInterviewMapper.selectMyPage(page, queryWrapper);
         PageVO<RecruitInterviewVO> pageVO = new PageVO<>(pageRes.getCurrent(), pageRes.getSize(), pageRes.getTotal(), pageRes.getRecords());
         return ResponseResult.OK.put(pageVO);
+    }
+
+    @Override
+    public ResponseResult<?> getClazz(String grade) {
+        if (grade == null) {
+            return ResponseResult.PARAM_ILLEGAL;
+        }
+
+        LambdaQueryWrapper<RecruitClass> queryWrapper = new LambdaQueryWrapper<RecruitClass>()
+                .eq(RecruitClass::getGrade, grade)
+                .eq(RecruitClass::getIsDeleted, IS_NOT_DELETED);
+
+        List<RecruitClass> recruitClasses = recruitClassMapper.selectList(queryWrapper);
+
+        return ResponseResult.OK.put(recruitClasses);
     }
 
 }

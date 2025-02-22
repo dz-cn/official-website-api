@@ -6,10 +6,10 @@ spring:
     password: zjx123456
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
-    host: 49.232.183.67
+    host: 123.57.144.143
     port: 6379
-    password: love_wlgzs
-    database: 3
+    password: W-dz.cn-W
+    database: 1
     timeout: 10000
     jedis:
       pool:

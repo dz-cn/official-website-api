@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.service.recruit;
 
 import org.springframework.http.HttpRequest;
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;

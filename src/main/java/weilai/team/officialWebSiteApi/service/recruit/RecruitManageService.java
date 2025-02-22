@@ -80,4 +80,11 @@ public interface RecruitManageService {
      * @return 返回结果
      */
     ResponseResult<?> getAboutMe(Integer status, HttpServletRequest request,PageDTO pageDTO);
+
+    /**
+     * 获取某年级下的班级
+     * @param grade 年级id
+     * @return
+     */
+    ResponseResult<?> getClazz(String grade);
 }

@@ -31,4 +31,12 @@ public class PostNoticeDto {
         this.userId = userId;
         this.createAt = createAt;
     }
+
+    public PostNoticeDto(Long noticeId, String title, String content, Long userId) {
+        this.noticeId = noticeId;
+        this.title = title;
+        this.content = content;
+        this.userId = userId;
+    }
+
 }

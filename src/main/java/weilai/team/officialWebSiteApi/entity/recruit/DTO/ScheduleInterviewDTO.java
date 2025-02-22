@@ -1,14 +1,12 @@
 package weilai.team.officialWebSiteApi.entity.recruit.DTO;
-
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
-import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 /**
  * @author lzw
@@ -18,20 +16,24 @@ import java.util.Date;
 @ApiModel("安排面试官的参数")
 @Data
 public class ScheduleInterviewDTO {
-
-    @ApiModelProperty("面试记录的id")
-    @NotNull
-    private Long id;
+    @ApiModelProperty("面试人的id")
+    private Long userId;
     @ApiModelProperty("面试官1的id")
     private Long firstHr;
     @ApiModelProperty("面试官2的id")
     private Long secondHr;
     @ApiModelProperty("面试官3的id")
     private Long thirdHr;
-    @ApiModelProperty("面试的时间(字符串)")
-    private String interviewTime;
+    @ApiModelProperty("面试的开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
+    private LocalDateTime startTime;
+    @ApiModelProperty("面试的结束时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
+    private LocalDateTime endTime;
     @ApiModelProperty("面试的地点")
     private String place;
-    @ApiModelProperty("面试轮次，1:一面;2:二面")
-    private Integer round;
+    @ApiModelProperty("年级")
+    private String grade;
+    @ApiModelProperty("姓名")
+    private String name;
 }

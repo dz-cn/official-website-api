@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -30,11 +29,9 @@ import weilai.team.officialWebSiteApi.util.UserUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
@@ -61,105 +58,131 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     private RecruitMapper recruitMapper;
 
 
-
     @Override
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO) {
+        //dto对象拷贝
         RecruitInterview recruitInterview = new RecruitInterview();
-        if (scheduleInterviewDTO.getRound() != 1 && scheduleInterviewDTO.getRound() != 2) {
-            return ResponseResult.ROUND_NOT_EXIST;
-        }
         BeanUtils.copyProperties(scheduleInterviewDTO, recruitInterview);
-        //修改面试的状态
-        LambdaUpdateWrapper<RecruitInterview> updateWrapper = new UpdateWrapper<RecruitInterview>()
-                .lambda()
-                .eq(RecruitInterview::getId, recruitInterview.getId())
-                .set(StringUtils.isNotBlank(scheduleInterviewDTO.getInterviewTime()), RecruitInterview::getInterviewTime, scheduleInterviewDTO.getInterviewTime())
-                .set(StringUtils.isNotBlank(scheduleInterviewDTO.getPlace()), RecruitInterview::getPlace, scheduleInterviewDTO.getPlace())
-                .set(scheduleInterviewDTO.getFirstHr() != null, RecruitInterview::getFirstHr, scheduleInterviewDTO.getFirstHr())
-                .set(scheduleInterviewDTO.getSecondHr() != null, RecruitInterview::getSecondHr, scheduleInterviewDTO.getSecondHr())
-                .set(scheduleInterviewDTO.getThirdHr() != null, RecruitInterview::getThirdHr, scheduleInterviewDTO.getThirdHr())
-                .set(scheduleInterviewDTO.getRound() != null, RecruitInterview::getRound, scheduleInterviewDTO.getRound());
-        recruitInterviewMapper.update(null, updateWrapper);
+        //1.修改候选人状态为待面试,同时更新上次修改的时间
+        UpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<>();
+        updateWrapper.lambda()
+                .eq(RecruitUser::getId, recruitInterview.getUserId())
+                .set(RecruitUser::getStatus, STATUS_WAIT_INTERVIEW)
+                .set(RecruitUser::getUpdateTime, LocalDateTime.now());
+        recruitMapper.update(null, updateWrapper);
+        //2.增加记录
+        recruitInterviewMapper.insert(recruitInterview);
         return ResponseResult.OK;
     }
 
     @Override
     public ResponseResult<?> insertComment(RecruitCommentDTO recordDTO) {
         Long id = recordDTO.getId();
+        Long userId = recordDTO.getUserId();
         Integer status = recordDTO.getStatus();
-        Integer round = recordDTO.getRound();
         String comment = recordDTO.getComment();
-        if (id == null || status == null || StringUtils.isBlank(comment)) {
-            return ResponseResult.PARAM_IS_NULL_OR_EMPTY;
-        }
-        if (status < WAIT_FEEDBACK || status > NOT_ADMIT) {
+        Integer isSecond = recordDTO.getIsSecond();
+        //先判断状态参数是否正确
+        if (!Objects.equals(status, NOT_ADMIT) && !Objects.equals(status, ADMIT)) {
             return ResponseResult.STATUS_NOT_FOUND;
         }
-        if (round != null && !round.equals(0) && !round.equals(1)) {
-            return ResponseResult.ROUND_NOT_EXIST;
-        }
+        //构建RecruitInterview表中的修改条件，先修改面评和状态
         LambdaUpdateWrapper<RecruitInterview> updateWrapper = new UpdateWrapper<RecruitInterview>()
                 .lambda()
                 .eq(RecruitInterview::getId, id)
-                .set(RecruitInterview::getComment, comment)
-                .set(RecruitInterview::getInterviewStatus, status)
-                .set(round != null, RecruitInterview::getRound, round);
-        //更新recruitUser表中的时间
-        recruitMapper.update(null, new UpdateWrapper<RecruitUser>().lambda().eq(RecruitUser::getId, recordDTO.getUserId()).set(RecruitUser::getUpdateTime, LocalDateTime.now()));
+                .set(RecruitInterview::getComment, comment);
+
+        //构建recruit_user 表中的修改条件
+        LambdaUpdateWrapper<RecruitUser> recruitWrapper = new UpdateWrapper<RecruitUser>().lambda();
+        recruitWrapper.eq(RecruitUser::getId,userId).set(RecruitUser::getUpdateTime, LocalDateTime.now());
+        //待二面，相当于是一面未录取，将面试记录状态设置成未录取，recruit_user表中用户的状态还是待面试,只需要更新时间
+        if (isSecond.equals(1)){
+            updateWrapper.set(RecruitInterview::getInterviewStatus, NOT_ADMIT);
+        }else if (isSecond.equals(0)){
+            //未录取和录取，直接修改面试状态，recruit_user表中用户的状态也要修改为已录取或淘汰
+            updateWrapper.set(RecruitInterview::getInterviewStatus, status);
+            //更新recruitUser表中的时间,同时更新用户的面试状态
+            recruitWrapper.set(RecruitUser::getStatus, status);
+        }else{
+            return ResponseResult.PARAM_ILLEGAL_INTERVIEW;
+        }
         recruitInterviewMapper.update(null, updateWrapper);
+        recruitMapper.update(null, recruitWrapper);
         return ResponseResult.OK;
     }
 
     @Override
     public ResponseResult<?> listAllInterview(RecruitInterviewDTO interviewDTO, HttpServletRequest request) {
+        // 校验面试状态
         Integer interviewStatus = interviewDTO.getStatus();
         if (interviewStatus < ALL_INTERVIEW || interviewStatus > NOT_ADMIT) {
             return ResponseResult.INTERVIEW_PARAM_ILLEGAL;
         }
 
-        LambdaQueryWrapper<RecruitInterview> wrapper = new QueryWrapper<RecruitInterview>().lambda();
-        //设置必要的查询参数
-        wrapper.like(StringUtils.isNotBlank(interviewDTO.getName()), RecruitInterview::getName, interviewDTO.getName())
-                .eq(StringUtils.isNotBlank(interviewDTO.getGrade()), RecruitInterview::getGrade, interviewDTO.getGrade())
-                .eq(interviewDTO.getRound() != null, RecruitInterview::getRound, interviewDTO.getRound());
+        // 构建查询条件
+        LambdaQueryWrapper<RecruitInterview> wrapper = buildQueryWrapper(interviewDTO, request);
 
-        String date = interviewDTO.getDate();
+        // 联表查询
+        List<RecruitInterviewVO> list = recruitInterviewMapper.selectMyList(wrapper);
+        return ResponseResult.OK.put(list);
+    }
 
-        if (StringUtils.isNotBlank(date)) {
-            try {
-                Long dateLong = DateUtil.getDateLong(date);
-            } catch (Exception e) {
-                LogUtil.Error("日期格式错误", e);
-                return ResponseResult.TIME_FORMAT_ERROR;
-            }
-        }
-        //面试的状态（-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）
-        //获取面试的状态
-        if (interviewStatus.equals(WAIT_MY_INTERVIEW)) {
-            //查询待我面试的数据
+    /**
+     * 构建查询条件
+     */
+    private LambdaQueryWrapper<RecruitInterview> buildQueryWrapper(RecruitInterviewDTO interviewDTO, HttpServletRequest request) {
+        LambdaQueryWrapper<RecruitInterview> wrapper = new LambdaQueryWrapper<>();
+
+        // 根据面试状态设置查询条件
+        Integer interviewStatus = interviewDTO.getStatus();
+        if (WAIT_MY_INTERVIEW.equals(interviewStatus)) {
+            // 查询待我面试的数据
             User userInfo = userUtil.getUserInfo(request);
-            LogUtil.info("当前登录用户的信息是" + userInfo);
-            Long id = userInfo.getId();
-            wrapper.eq(RecruitInterview::getFirstHr, id)
+            Long userId = userInfo.getId();
+            wrapper.and(w -> w
+                    .eq(RecruitInterview::getFirstHr, userId)
                     .or()
-                    .eq(RecruitInterview::getSecondHr, id)
+                    .eq(RecruitInterview::getSecondHr, userId)
                     .or()
-                    .eq(RecruitInterview::getThirdHr, id);
-        } else if (interviewStatus.equals(ALL_INTERVIEW)) {
-            //查询全部的数据，不用设置条件，就是查询的全部
-        } else {
+                    .eq(RecruitInterview::getThirdHr, userId)
+            );
+        } else if (!ALL_INTERVIEW.equals(interviewStatus)) {
+            // 查询待反馈、已录取、未录取的数据
             wrapper.eq(RecruitInterview::getInterviewStatus, interviewStatus);
         }
 
-        if (interviewDTO.getPageDTO() != null) {
-            Page<RecruitInterview> recruitInterviewPage = new Page<>(interviewDTO.getPageDTO().getPageNo(), interviewDTO.getPageDTO().getPageSize());
-            IPage<RecruitInterviewVO> page = recruitInterviewMapper.selectMyPage(recruitInterviewPage, wrapper);
-            PageVO<RecruitInterviewVO> pageVO = new PageVO<>(page.getCurrent(), page.getSize(), page.getTotal(), page.getRecords());
-            return ResponseResult.OK.put(pageVO);
+        // 设置姓名查询
+        wrapper.like(StringUtils.isNotBlank(interviewDTO.getName()), RecruitInterview::getName, interviewDTO.getName());
+
+        // 设置面试轮次
+        wrapper.eq(interviewDTO.getRound() != null, RecruitInterview::getRound, interviewDTO.getRound());
+
+        // 设置时间范围
+        wrapper.between(interviewDTO.getStartTime() != null && interviewDTO.getEndTime() != null,
+                RecruitInterview::getStartTime, interviewDTO.getStartTime(), interviewDTO.getEndTime());
+
+        // 设置年级
+        wrapper.eq(StringUtils.isNotBlank(interviewDTO.getGrade()), RecruitInterview::getGrade, interviewDTO.getGrade());
+
+        // 设置面试官 ID
+        if (interviewDTO.getIds() != null && !interviewDTO.getIds().isEmpty()) {
+            wrapper.and(w -> buildInterviewerCondition(w, interviewDTO.getIds()));
         }
-        //联表查询用户的数据
-        List<RecruitInterviewVO> list = recruitInterviewMapper.selectMyList(wrapper);
-        return ResponseResult.OK.put(list);
+
+        return wrapper;
+    }
+
+    /**
+     * 构建面试官 ID 查询条件
+     */
+    private void buildInterviewerCondition(LambdaQueryWrapper<RecruitInterview> wrapper, List<Long> ids) {
+        wrapper.and(w -> w
+                .in(RecruitInterview::getFirstHr, ids)
+                .or()
+                .in(RecruitInterview::getSecondHr, ids)
+                .or()
+                .in(RecruitInterview::getThirdHr, ids)
+        );
     }
 
 

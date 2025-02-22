@@ -19,28 +19,38 @@ create table community_tag_post_relations
 )
     comment '帖子标签关联表';
 
-create table file_chunk
+create table files
 (
-    total_md5   varchar(255) null comment '总的md5',
-    chunk_index int          null comment '分片的索引',
-    upload_id   varchar(255) null,
-    id          int          not null comment '分片文件的id'
+    id          int auto_increment comment 'id'
         primary key,
-    bucket      varchar(255) null,
-    object      varchar(255) null
-);
+    upload_id   varchar(255)         null comment '分片上传uploadId',
+    file_md5    varchar(255)         null comment '文件md5',
+    url         varchar(500)         null comment '下载链接',
+    file_name   varchar(255)         null comment '文件名称',
+    bucket_name varchar(255)         null comment '桶名',
+    file_type   varchar(255)         null comment '文件类型',
+    file_size   bigint               null comment '文件大小(byte)',
+    chunk_size  bigint               null comment '每个分片的大小（byte）',
+    chunk_num   int                  null comment '分片数量',
+    is_delete   tinyint(1) default 0 null comment '是否删除',
+    enable      tinyint(1) default 1 null comment '是否禁用链接',
+    create_time datetime             null comment '创建时间',
+    update_time datetime             null comment '更新时间'
+)
+    collate = utf8mb4_unicode_ci
+    row_format = DYNAMIC;
 
 create table message
 (
     message_id   bigint auto_increment comment '消息ID'
         primary key,
-    sender_id    bigint            not null comment '发送者用户ID',
-    receiver_id  bigint            not null comment '接收者用户ID',
-    post_id      bigint            not null comment '文章ID',
-    message_type int               not null comment '消息类型ID',
-    content      text              null comment '消息内容',
-    status       tinyint default 0 null comment '消息状态（已读1、未读0）',
-    created_at   datetime          not null comment '消息发送时间'
+    sender_id    bigint                             not null comment '发送者用户ID',
+    receiver_id  bigint                             not null comment '接收者用户ID',
+    post_id      bigint                             not null comment '文章ID',
+    message_type int                                not null comment '消息类型ID',
+    content      text                               null comment '消息内容',
+    status       tinyint  default 0                 null comment '消息状态（已读1、未读0）',
+    created_at   datetime default CURRENT_TIMESTAMP not null comment '消息发送时间'
 )
     comment '消息表';
 
@@ -134,13 +144,14 @@ create table recruit_interview
     first_hr         bigint            null comment '面试官1,和面试官的id关联',
     second_hr        bigint            null comment '面试官2，和面试官的id关联',
     third_hr         bigint            null comment '面试官3，和面试官的id关联',
-    interview_time   varchar(50)       null comment '面试的时间',
     place            varchar(30)       null comment '面试的地点',
     comment          varchar(500)      null comment '500字以内的面评(一面)',
-    interview_status tinyint           null comment '面试的结果：1待反馈；2已录取；3未录取',
+    interview_status tinyint default 1 null comment '面试的结果：0待二面（再增加一条记录），1待反馈；2已录取；3未录取',
     round            tinyint default 1 null comment '面试的轮次：1代表一面；2代表二面（默认值是1）',
     name             varchar(255)      null comment '面试人的姓名',
-    grade            varchar(255)      null comment '年纪'
+    grade            varchar(255)      null comment '年级（根据年级筛选的时候比较的是字符串）',
+    start_time       datetime          null comment '面试开始时间',
+    end_time         datetime          null comment '面试结束时间'
 )
     comment '面试评价表' collate = utf8mb4_unicode_ci;
 

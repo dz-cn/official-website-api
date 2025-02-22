@@ -207,7 +207,7 @@ public class RedisUtil {
     /**
      * 从redis中删除一条信息
      * @param ZSetName 名字
-     * @param score 分数时间戳
+     * @param score ID充当分数
      */
     public void deleteOneMessage(String ZSetName,Long score){
         // 获取 Redis 的 Sorted Set 操作接口

@@ -242,7 +242,7 @@ public class MessageServiceImpl implements MessageService {
             Page<MessagePostDTO> pageInfo=new Page<>(1,30);
             List<MessagePostDTO> messagePostDTOS=messageMapper.getMessagePostDTO(pageInfo,userUtil.getUserInfo(request).getId(),messageType);
             for (MessagePostDTO messagePostDTO : messagePostDTOS) {
-                redisUtil.setRedisZSetWithOutTime(ZSetName,messagePostDTO.getCreatedAt().getTime(),messagePostDTO);
+                redisUtil.setRedisZSetWithOutTime(ZSetName,messagePostDTO.getMessageId(),messagePostDTO);
             }
         }
         n=zSetOps.zCard(ZSetName);

@@ -36,16 +36,14 @@ public class RecruitManageController {
 
     @PutMapping("/updateRecruitUserStatus")
     @ApiOperation("修改招新报名人员的状态")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "ids", value = "招新报名人员id,可以多个", dataType = "Integer", required = true, allowMultiple = true),
-            @ApiImplicitParam(name = "interviewStatus", value = "0代表待安排；1代表待面试；2代表已录取；3代表未录取", dataType = "Integer", required = true)
-    })
-    public ResponseResult<?> updateRecruitUserStatus(@RequestParam Integer[] ids, @RequestParam Integer interviewStatus) {
+    public ResponseResult<?> updateRecruitUserStatus(
+            @ApiParam(name = "ids",value = "候选人的id", allowMultiple = true) @RequestParam Integer[] ids,
+            @ApiParam(name = "interviewStatus", value = "0代表待安排；1代表待面试；2代表已录取；3代表未录取", required = true)@RequestParam Integer interviewStatus) {
         return recruitManageService.updateRecruitUserStatus(ids, interviewStatus);
     }
 
 
-    @GetMapping("/resultExport")
+    @PostMapping("/resultExport")
     @ApiOperation("导出全部的录取结果")
     public ResponseResult<?> resultExport(HttpServletResponse response,@RequestBody ExportDTO exportDTO) {
         return recruitManageService.resultExport(response,exportDTO);
@@ -93,6 +91,13 @@ public class RecruitManageController {
             @Valid PageDTO pageDTO) {
         return recruitManageService.getAboutMe(status,request,pageDTO);
     }
+
+    @GetMapping("/getClazz/{grade}")
+    @ApiOperation("获取某年级下的班级(2024级)")
+    public ResponseResult<?> getClazz(@PathVariable String grade) {
+        return recruitManageService.getClazz(grade);
+    }
+
 
 
 }
