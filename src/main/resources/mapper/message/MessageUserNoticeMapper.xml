@@ -91,6 +91,14 @@
         where user_id = #{userId} and status = 0
     </select>
 
+    <select id="getAllNoticeIds" resultType="java.lang.Long" parameterType="java.lang.Long">
+        select p.id
+        from post p
+        where
+            p.type = 2
+          AND p.delete_flag = 0
+    </select>
+
     <update id="markUnReadAsRead" >
         update message_user_notice
         set status=1
@@ -140,15 +148,16 @@
 
     <select id="getUnreadNoticeCount" resultType="int" parameterType="java.lang.Long">
         select count(*)
-        from message_user_notice
-        where user_id = #{userId} and status = 0
+        from message_user_notice m
+                 left join post p ON m.notice_id = p.id
+        where m.user_id = #{userId} and m.status = 0 and p.delete_flag = 0 AND p.type = 2
     </select>
 
-    <select id="getReadUserIds" resultType="java.lang.Long" parameterType="java.lang.Long">
-        SELECT m.user_id
+    <select id="getReadNoticeIdsByUserId" resultType="java.lang.Long" parameterType="java.lang.Long">
+        SELECT m.notice_id
         FROM message_user_notice m
-                 JOIN user u ON u.id = m.user_id
-        WHERE m.notice_id = #{noticeId}
+             left JOIN user u ON u.id = m.user_id
+        WHERE m.user_id = #{userId}
           AND m.status = 1
           AND u.delete_flag = 0
     </select>

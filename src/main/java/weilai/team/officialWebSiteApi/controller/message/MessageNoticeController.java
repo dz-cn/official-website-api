@@ -64,7 +64,7 @@ public class MessageNoticeController {
         return messageUserNoticeService.batchDeleteNotices(noticeIds,request);
     }
 
-    @ApiOperation("获取公告数量")
+    @ApiOperation("获取未读公告数量")
     @GetMapping("/getNotReadCount")
     public ResponseResult<?> getNotReadCount(HttpServletRequest request){
         return messageUserNoticeService.getNotReadNoticeCount(request);
@@ -75,6 +75,12 @@ public class MessageNoticeController {
     @GetMapping ("/getNoticeById/{noticeId}")
     public ResponseResult<?> getNoticeById(@PathVariable Long noticeId, HttpServletRequest request){
         return messageUserNoticeService.getNoticeById(noticeId,request);
+    }
+
+    @ApiOperation("获取总公告数量")
+    @GetMapping("/getAllNoticeCount")
+    public ResponseResult<?> getAllNoticeCount(HttpServletRequest request){
+        return messageUserNoticeService.getAllNoticeCount(request);
     }
 
 

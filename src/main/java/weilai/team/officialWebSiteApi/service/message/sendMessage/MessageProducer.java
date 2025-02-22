@@ -121,7 +121,6 @@ public class MessageProducer {
         //将数据存入redis中
         String ZSetName=REDIS_ALL_NOTICE;
         String stringName1 =REDIS_NOTICE_COUNT;
-
         redisUtil.setRedisZSetWithOutTime(ZSetName, postNoticeDto.getNoticeId(), postNoticeDto);
         redisUtil.incrementMessageCount(stringName1,11,null);
 

@@ -43,6 +43,12 @@ public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
     List<MessageNoticeVO> selectNoticeByPageInfo(Page<MessageNoticeVO> pageInfo);
 
     /**
+     * 获取所有公告的ID
+     * @return
+     */
+    List<Long> getAllNoticeIds();
+
+    /**
      * 将一条公告标记为已读
      * @param userId 接收者用户ID
      * @param noticeId
@@ -99,10 +105,10 @@ public interface MessageUserNoticeMapper extends BaseMapper<MessageUserNotice> {
 
     /**
      * 获取一个公告所有已读用户ID列表
-     * @param noticeId 公告ID
+     * @param userId 公告ID
      * @return
      */
-    List<Long> getReadUserIds(@Param("noticeId") Long noticeId);
+    List<Long> getReadNoticeIdsByUserId(@Param("userId") Long userId);
 }
 
 
