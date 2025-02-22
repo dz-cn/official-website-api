@@ -6,6 +6,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -55,7 +56,7 @@ public class PagePostVo implements Serializable {
     private Boolean isCollect;
 
      @ApiModelProperty("发布时间,格式为YYYY-MM-DD HH:MM:SS")
-    private LocalDateTime postTime;
+    private Date postTime;
 
      @ApiModelProperty("类型(1博客|2公告|3交流 |4头脑风暴)")
     private String type;

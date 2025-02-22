@@ -105,12 +105,44 @@
                 or user.name like concat('%', #{condition}, '%')
                 )
             </if>
-            and post.type!=2
         </where>
+        and post.type!=2
         order by post.post_time desc
     </select>
     <select id="selectTypeByPostId" resultType="java.lang.Integer">
         select type from post where id=#{postId}
+    </select>
+    <select id="selectAdminPosts" resultType="weilai.team.officialWebSiteApi.entity.post.VO.AdminPagePostVo">
+        select  user.name,  post.title,  post.post_time, post.type
+        from post
+        join user on post.user_id = user.id
+        <where>
+            and post.delete_flag = 0
+            <if test="type!=null and type!=''">
+                and post.type = #{type}
+            </if>
+            <choose>
+                <when test="startTime != null and endTime != null">
+                    and post.post_time between #{startTime} and #{endTime}
+                </when>
+                <when test="startTime != null">
+                    and post.post_time &gt;= #{startTime}
+                </when>
+                <when test="endTime != null">
+                    and post.post_time &lt;= #{endTime}
+                </when>
+            </choose>
+            <if test="condition!=null and condition!=''">
+                and (
+                post.title like concat('%', #{condition}, '%')
+                or post.post_txt like concat('%', #{condition}, '%')
+                or post.post_abstract like concat('%', #{condition}, '%')
+                or user.name like concat('%', #{condition}, '%')
+                )
+            </if>
+            and post.type!=2
+        </where>
+        order by post.post_time desc
     </select>
 
     <delete id="deleteByUserIdIn">

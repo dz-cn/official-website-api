@@ -31,7 +31,7 @@ public interface PostService extends IService<Post> {
     ResponseResult<?> put(PostDto postDto, HttpServletRequest request);
 
     /**
-     * 软删除帖子
+     * 删除多个帖子
      * @param id
      */
     ResponseResult<?> deletePostByIds(List<Long> id,HttpServletRequest request);
@@ -74,4 +74,12 @@ public interface PostService extends IService<Post> {
    * @param request
    */
   Page<PagePostVo> selectPostByIds(PageDto pageDto, HttpServletRequest request);
+
+    /**
+     * 后台查询所有的帖子
+     * @param pageQueryDto
+     * @param request
+     * @return
+     */
+    ResponseResult<?> AdminPageQuery(PageQueryDto pageQueryDto, HttpServletRequest request);
 }

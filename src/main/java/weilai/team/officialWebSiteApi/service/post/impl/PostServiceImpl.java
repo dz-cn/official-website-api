@@ -17,6 +17,7 @@ import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
 import weilai.team.officialWebSiteApi.entity.post.DTO.*;
 
+import weilai.team.officialWebSiteApi.entity.post.VO.AdminPagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PutPostVo;
@@ -90,7 +91,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             if (!redisUtil.tryLock(lockKey, 1, TimeUnit.SECONDS)) {
                 return ResponseResult.OPERATE_TOO_FREQUENT;
             }
-
             if (postDto.getType() != 1 && postDto.getType() != 2 && postDto.getType() != 3 && postDto.getType() != 4) {
                 return ResponseResult.TYPE_NOT_EXIST;
             }
@@ -340,7 +340,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                     postVo.setPostTags(tags);
                 }
                 page.setRecords(postVos);
-                //缓存分页查询的结果并设置过期时间为一秒钟
+                //缓存分页查询的结果并设置过期时间为0.1秒钟
                 redisUtil.setRedisObjectWithOutTime(cacheKey, page, Values.PAGE_TTL);
                 return ResponseResult.GET_POST_SUCCESS.put(page);
             } finally {
@@ -467,6 +467,23 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         page.setRecords(postVos);
         return page;
+    }
+
+    @Override
+    public ResponseResult<?> AdminPageQuery(PageQueryDto pageQueryDto, HttpServletRequest request) {
+        // 如果类型为空则默认为综合
+        if (pageQueryDto.getType() == null) {
+            pageQueryDto.setType(0);
+        }
+                Page<AdminPagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
+                //如果类型为0则不传类型为综合
+                if (pageQueryDto.getType() == 0) {
+                    pageQueryDto.setType(null);
+                }
+                // 查询到的该页数据
+           List<AdminPagePostVo> postVos = postMapper.selectAdminPosts(page, pageQueryDto.getType(), pageQueryDto.getCondition(), pageQueryDto.getStartTime(), pageQueryDto.getEndTime());
+                page.setRecords(postVos);
+                return ResponseResult.GET_POST_SUCCESS.put(page);
     }
 
     /**

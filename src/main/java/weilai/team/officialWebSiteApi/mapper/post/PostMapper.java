@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import weilai.team.officialWebSiteApi.entity.post.DO.Post;
 
+import weilai.team.officialWebSiteApi.entity.post.VO.AdminPagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PagePostVo;
 import weilai.team.officialWebSiteApi.entity.post.VO.PostVo;
 
@@ -90,8 +91,6 @@ public interface PostMapper extends BaseMapper<Post> {
    @Select("select view_count from post where id=#{id}")
     int selectViewCountById(Long id);
 
-   @Update("update post set view_count=view_count+1 where id=#{id}")
-    void incrementViewCountById(Long id);
 
     /**
      * 根据帖子的id查类型
@@ -106,6 +105,17 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return 删除的数量
      */
     int deleteByUserIdIn(@Param("userIdList") Collection<Long> userIdList);
+
+    /**
+     * 管理员查询帖子
+     * @param page
+     * @param type
+     * @param condition
+     * @param startTime
+     * @param endTime
+     * @return
+     */
+    List<AdminPagePostVo> selectAdminPosts(Page<AdminPagePostVo> page, Integer type, String condition, Date startTime, Date endTime);
 }
 
 

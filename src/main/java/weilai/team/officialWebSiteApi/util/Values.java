@@ -87,7 +87,7 @@ public final class Values {
 
     //帖子
     public static final Long POST_OUT_TIME=60*60*1000L; //1小时后过期
-    public static final Long PAGE_TTL=1000L;//分页缓存时间为1秒
+    public static final Long PAGE_TTL=100L;//分页缓存时间为0.1秒
     public static final String KEY_POST_VO="postVo:";
     public static final String COLLECT_COUNT_KEY="post:collectCount:";
     public static final String KEY_LIKED="post:isLike:";
