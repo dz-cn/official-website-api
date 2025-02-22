@@ -107,7 +107,11 @@ public class UserManagerServiceImpl implements UserManagerService {
                 List<String> auth = currentUser.getAuth();
                 auth.remove("admin_plus");
                 currentUser.setAuth(auth);
+                currentUser.setPassword(null);
+                // 修改将数据库中的我的这个权限删除掉
                 userPermissionMapper.deleteByUserIdAndAuthority(currentUser.getId(),"admin_plus");
+                //更新Redis中的权限
+                redisUtil.updateUserAuth(currentUser);
             }
             //添加用户的权限
             UserPermission userPermission = new UserPermission();
