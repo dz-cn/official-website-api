@@ -81,7 +81,7 @@ public class UserManagerServiceImpl implements UserManagerService {
         String[] authority = modifyUserAuthDTO.getAuthority();
 
         //判断权限是否存在，是否符合预期
-        if(authority == null || authority.length == 0 || authority.length > 5)
+        if(authority == null || authority.length > 5)
             return ResponseResult.PARAM_ERROR;
 
         for(String s : authority){
