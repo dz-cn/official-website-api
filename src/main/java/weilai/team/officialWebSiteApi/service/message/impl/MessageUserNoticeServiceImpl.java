@@ -175,9 +175,15 @@ public class MessageUserNoticeServiceImpl implements MessageUserNoticeService {
         return ResponseResult.OK.put(count);
     }
 
+//    @Override
+//    public ResponseResult<?> getAllNoticeCount(HttpServletRequest request) {
+//        int counts=redisUtil.getMessageCount(REDIS_NOTICE_COUNT,11,null);
+//        return ResponseResult.OK.put(counts);
+//    }
+
     @Override
     public ResponseResult<?> getAllNoticeCount(HttpServletRequest request) {
-        int counts=redisUtil.getMessageCount(REDIS_NOTICE_COUNT,11,null);
+        int counts= messageUserNoticeMapper.getAllNoticeCount();
         return ResponseResult.OK.put(counts);
     }
 
