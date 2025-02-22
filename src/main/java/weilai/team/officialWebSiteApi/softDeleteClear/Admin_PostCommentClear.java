@@ -1,4 +1,4 @@
-package weilai.team.officialWebSiteApi;
+package weilai.team.officialWebSiteApi.softDeleteClear;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -19,7 +19,7 @@ import javax.annotation.Resource;
  */
 @Component
 @Slf4j
-public class SoftDeleteClear {
+public class Admin_PostCommentClear {
 
     @Resource
     private UserCourseMapper userCourseMapper;
