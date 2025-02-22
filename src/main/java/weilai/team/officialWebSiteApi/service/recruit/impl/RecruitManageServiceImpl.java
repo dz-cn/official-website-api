@@ -146,6 +146,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Override
     public ResponseResult<?> resultExport(HttpServletResponse response, ExportDTO exportDTO) {
+        LogUtil.info("------------------导出录取结果--------------");
         response.setCharacterEncoding("utf-8");
         // 这里URLEncoder.encode可以防止中文乱码 和EasyExcel没有关系
         String fileName = "录取结果.xlsx";
