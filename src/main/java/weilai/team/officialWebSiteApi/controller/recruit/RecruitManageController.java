@@ -36,11 +36,9 @@ public class RecruitManageController {
 
     @PutMapping("/updateRecruitUserStatus")
     @ApiOperation("修改招新报名人员的状态")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "ids", value = "招新报名人员id,可以多个", required = true, allowMultiple = true),
-            @ApiImplicitParam(name = "interviewStatus", value = "0代表待安排；1代表待面试；2代表已录取；3代表未录取", required = true)
-    })
-    public ResponseResult<?> updateRecruitUserStatus(Integer[] ids,Integer interviewStatus) {
+    public ResponseResult<?> updateRecruitUserStatus(
+            @ApiParam(name = "ids",value = "候选人的id", allowMultiple = true) @RequestParam Integer[] ids,
+            @ApiParam(name = "interviewStatus", value = "0代表待安排；1代表待面试；2代表已录取；3代表未录取", required = true)@RequestParam Integer interviewStatus) {
         return recruitManageService.updateRecruitUserStatus(ids, interviewStatus);
     }
 
