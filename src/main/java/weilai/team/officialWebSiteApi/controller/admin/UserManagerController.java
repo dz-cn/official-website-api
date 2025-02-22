@@ -10,7 +10,10 @@ import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.*;
 import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.UserUtil;
+
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.Arrays;
 
@@ -34,8 +37,8 @@ public class UserManagerController {
      */
     @PutMapping("/permission/resetUserAuthorities")
     @ApiOperation("修改用户的权限")
-    public synchronized ResponseResult<?> modifyUserAuthorities(@Valid @RequestBody ModifyUserAuthDTO modifyUserAuthDTO) {
-        return userManagerService.modifyUserAuthorities(modifyUserAuthDTO);
+    public synchronized ResponseResult<?> modifyUserAuthorities(@Valid @RequestBody ModifyUserAuthDTO modifyUserAuthDTO, HttpServletRequest request) {
+        return userManagerService.modifyUserAuthorities(modifyUserAuthDTO,request);
     }
 
     @GetMapping("/permission/searchUser")

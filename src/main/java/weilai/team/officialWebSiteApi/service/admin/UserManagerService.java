@@ -4,6 +4,7 @@ import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.*;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 
 /**
@@ -47,10 +48,12 @@ public interface UserManagerService {
 
     /**
      * 修改用户的权限
+     *
      * @param modifyUserAuthDTO 修改的信息
+     * @param request 登录用户的信息
      * @return 响应结果
      */
-    ResponseResult<?> modifyUserAuthorities(ModifyUserAuthDTO modifyUserAuthDTO);
+    ResponseResult<?> modifyUserAuthorities(ModifyUserAuthDTO modifyUserAuthDTO, HttpServletRequest request);
 
     /**
      * 模糊查询用户，根据权限和搜索框内容（根据姓名查询）

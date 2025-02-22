@@ -19,9 +19,11 @@ import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
+import weilai.team.officialWebSiteApi.util.UserUtil;
 import weilai.team.officialWebSiteApi.util.Values;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -59,6 +61,9 @@ public class UserManagerServiceImpl implements UserManagerService {
     @Resource
     private FileService fileService;
 
+    @Resource
+    private UserUtil userUtil;
+
     /*
         查看社区，个人资料，消息 -- 不需要权限，登录即可
         通讯录、概况权限
@@ -70,9 +75,12 @@ public class UserManagerServiceImpl implements UserManagerService {
 
     @Override
     @Transactional
-    public ResponseResult<?> modifyUserAuthorities(ModifyUserAuthDTO modifyUserAuthDTO) {
+    public ResponseResult<?> modifyUserAuthorities(ModifyUserAuthDTO modifyUserAuthDTO, HttpServletRequest request) {
         //获取用户的id
         Long userId = modifyUserAuthDTO.getUserId();
+
+        //获取当前用户的信息
+        User currentUser = userUtil.getUserInfo(request);
 
         //删除用户以前的权限
         userPermissionMapper.deleteByUserIdIn(Collections.singletonList(userId));
@@ -84,11 +92,23 @@ public class UserManagerServiceImpl implements UserManagerService {
         if(authority == null || authority.length > 5)
             return ResponseResult.PARAM_ERROR;
 
+        Set<String> set = new HashSet<>(Arrays.asList(authority));
+        // 如果我要修改自己的权限，那末新增的权限里面必须要有 admin_plus 权限
+        if(userId.equals(currentUser.getId()) && !set.contains("admin_plus")) {
+            return ResponseResult.PARAM_ERROR;
+        }
+
         for(String s : authority){
             boolean contains = authoritySet.contains(s);
             if(!contains)
-                //有不存在的权限
                 return ResponseResult.PARAM_ERROR;
+            if("admin_plus".equals(s)) {
+                // 超级管理员权限转移
+                List<String> auth = currentUser.getAuth();
+                auth.remove("admin_plus");
+                currentUser.setAuth(auth);
+                userPermissionMapper.deleteByUserIdAndAuthority(currentUser.getId(),"admin_plus");
+            }
             //添加用户的权限
             UserPermission userPermission = new UserPermission();
             userPermission.setUserId(userId);
