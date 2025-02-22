@@ -122,8 +122,8 @@
             p.id AS noticeId,
             p.title AS title,
             p.post_txt AS content,
-            p.post_time AS createAt,
-            p.user_id AS userId
+            p.user_id AS userId,
+            p.post_time AS createAt
         FROM
             post p
         WHERE
