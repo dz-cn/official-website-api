@@ -78,6 +78,12 @@ public interface UserCollectMapper extends BaseMapper<UserCollect> {
      */
 
     int deleteByPost(Long id);
+
+    /**
+     * 删除用户所有被软删除的收藏
+     * @return
+     */
+    int clearUserCollectPost();
 }
 
 

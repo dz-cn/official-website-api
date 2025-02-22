@@ -20,6 +20,9 @@
     <delete id="deleteByPost" parameterType="java.lang.Long">
         DELETE FROM user_collect WHERE collect_post=#{id}
     </delete>
+    <delete id="clearUserCollectPost">
+        delete from user_collect where delete_flag=1
+    </delete>
     <select id="selectAllIds" resultType="java.lang.Long">
         SELECT collect_post FROM user_collect WHERE delete_flag=0
     </select>

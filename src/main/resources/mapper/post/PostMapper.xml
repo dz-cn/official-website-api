@@ -153,6 +153,9 @@
             #{item,jdbcType=NUMERIC}
         </foreach>
     </delete>
+    <delete id="clearPost">
+        delete from post where delete_flag=1
+    </delete>
 
 
 </mapper>
