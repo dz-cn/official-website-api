@@ -6,6 +6,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
+import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -46,6 +47,7 @@ public class RecruitManageController {
     @PostMapping("/resultExport")
     @ApiOperation("导出全部的录取结果")
     public ResponseResult<?> resultExport(HttpServletResponse response,@RequestBody ExportDTO exportDTO) {
+        LogUtil.info("导出结果-----》 获取前端信息" + exportDTO);
         return recruitManageService.resultExport(response,exportDTO);
     }
 

@@ -91,37 +91,37 @@
                   and delete_flag = 0)                 as collectCount
         from post
         where post.user_id = #{userId}
-          and post.delete_flag = 0
+          and post.delete_flag = 0 and type = 1
         order by post_time desc
     </select>
 
     <select id="getUserPostAllInfo" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO">
-        select (select sum(like_count) as allLikeCount from post where user_id = #{userId}) as allLikeCount,
+        select (select sum(like_count) as allLikeCount from post where user_id = #{userId} and type = 1) as allLikeCount,
 
                (select count(*)
                 from post
                 where user_id = #{userId}
-                  and delete_flag = 0)                                                      as allPostCount,
+                  and delete_flag = 0 and type = 1)                                                      as allPostCount,
 
                (select count(*)
                 from post
                          right join user_collect on post.id = user_collect.collect_post and user_collect.delete_flag = 0
                 where post.user_id = #{userId}
-                  and post.delete_flag = 0)                                                 as allCollectCount,
+                  and post.delete_flag = 0 and type = 1)                                                 as allCollectCount,
 
                (select count(*)
                 from post
                          right join post_comment_one
                                     on post.id = post_comment_one.post_id and post_comment_one.delete_flag = 0
                 where post.user_id = #{userId}
-                  and post.delete_flag = 0)
+                  and post.delete_flag = 0 and type = 1)
                    +
                (select count(*)
                 from post_comment_all
                 where comment_id in (select post_comment_one.id
                                      from post
                                               right join post_comment_one on post.id = post_comment_one.post_id
-                                     where user_id = #{userId})
+                                     where user_id = #{userId} and type = 1)
                   and delete_flag = 0)                                                      as allCommentCount
     </select>
 

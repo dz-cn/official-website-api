@@ -168,52 +168,52 @@ public class SseService {
     }
 
 
-    @Scheduled(fixedRate = 15000) // 每15秒执行一次
-    public void sendScheduledMessage() {
-        // 直接调用异步方法
-        sendMessageAsync();
-    }
-
-    @Async
-    public CompletableFuture<Void> sendMessageAsync() {
-        MessageVO messageVO = new MessageVO(1L, 3L, "肖晴", null, 2L, "考试", "不想和考试", new Date(), 1);
-        SseEmitter emitter = sseCache.get(5L);
-        if (emitter != null) {
-            try {
-                log.info("发送了一条信息");
-                emitter.send(SseEmitter.event()
-                        .name("message")
-                        .data(messageVO));
-            } catch (IOException e) {
-                sseCache.remove(5L); // 如果发送失败，从缓存中移除emitter
-                emitter.completeWithError(e); // 向客户端发送错误并完成连接
-            }
-        }
-        return CompletableFuture.completedFuture(null);
-    }
-
-    @Scheduled(fixedRate = 15000) // 每15秒执行一次
-    public void sendScheduledNotice() {
-        // 直接调用异步方法
-        sendNoticeAsync();
-    }
-
-    @Async
-    public CompletableFuture<Void> sendNoticeAsync() {
-        MessageNoticeDTO messageNoticeDTO=new MessageNoticeDTO(1L,"公告","公告公告公告！！！",new Date(),3L,"肖晴",null);
-        SseEmitter emitter = sseCache.get(5L);
-        if (emitter != null) {
-            try {
-                log.info("发送了一条信息");
-                emitter.send(SseEmitter.event()
-                        .name("notice")
-                        .data(messageNoticeDTO));
-            } catch (IOException e) {
-                sseCache.remove(5L); // 如果发送失败，从缓存中移除emitter
-                emitter.completeWithError(e); // 向客户端发送错误并完成连接
-            }
-        }
-        return CompletableFuture.completedFuture(null);
-    }
+//    @Scheduled(fixedRate = 15000) // 每15秒执行一次
+//    public void sendScheduledMessage() {
+//        // 直接调用异步方法
+//        sendMessageAsync();
+//    }
+//
+//    @Async
+//    public CompletableFuture<Void> sendMessageAsync() {
+//        MessageVO messageVO = new MessageVO(1L, 3L, "肖晴", null, 2L, "考试", "不想和考试", new Date(), 1);
+//        SseEmitter emitter = sseCache.get(5L);
+//        if (emitter != null) {
+//            try {
+//                log.info("发送了一条信息");
+//                emitter.send(SseEmitter.event()
+//                        .name("message")
+//                        .data(messageVO));
+//            } catch (IOException e) {
+//                sseCache.remove(5L); // 如果发送失败，从缓存中移除emitter
+//                emitter.completeWithError(e); // 向客户端发送错误并完成连接
+//            }
+//        }
+//        return CompletableFuture.completedFuture(null);
+//    }
+//
+//    @Scheduled(fixedRate = 15000) // 每15秒执行一次
+//    public void sendScheduledNotice() {
+//        // 直接调用异步方法
+//        sendNoticeAsync();
+//    }
+//
+//    @Async
+//    public CompletableFuture<Void> sendNoticeAsync() {
+//        MessageNoticeDTO messageNoticeDTO=new MessageNoticeDTO(1L,"公告","公告公告公告！！！",new Date(),3L,"肖晴",null);
+//        SseEmitter emitter = sseCache.get(5L);
+//        if (emitter != null) {
+//            try {
+//                log.info("发送了一条信息");
+//                emitter.send(SseEmitter.event()
+//                        .name("notice")
+//                        .data(messageNoticeDTO));
+//            } catch (IOException e) {
+//                sseCache.remove(5L); // 如果发送失败，从缓存中移除emitter
+//                emitter.completeWithError(e); // 向客户端发送错误并完成连接
+//            }
+//        }
+//        return CompletableFuture.completedFuture(null);
+//    }
 
 }

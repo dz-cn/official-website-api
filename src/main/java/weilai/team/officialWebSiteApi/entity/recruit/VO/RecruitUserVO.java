@@ -1,11 +1,6 @@
 package weilai.team.officialWebSiteApi.entity.recruit.VO;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.time.LocalDateTime;
 /**
  * @author lzw
  * @date 2024/11/21 16:36
@@ -13,8 +8,12 @@ import java.time.LocalDateTime;
  */
 @Data
 public class RecruitUserVO {
-    @ApiModelProperty("报名用户id，主键自增")
+    @ApiModelProperty("记录的id，主键自增")
     private Long id;
+
+
+    @ApiModelProperty("用户的userId")
+    private Long userId;
     /**
      * 姓名
      */

@@ -251,10 +251,14 @@ public class RedisUtil {
      * 信息数量减少
      * @param stringName 名字
      */
-    public void decreaseMessageCount(String stringName) {
+    public void decreaseMessageCount(String stringName,int counts) {
         //如果键不存在就不做操作了
         if (redis.hasKey(stringName)) {
-            redis.opsForValue().decrement(stringName);
+            Long currentValue = Long.valueOf(redis.opsForValue().get(stringName));
+            long newValue = Math.max(0, currentValue - counts);
+            if (currentValue != newValue) {
+                redis.opsForValue().set(stringName, String.valueOf(newValue));
+            }
         }
     }
 

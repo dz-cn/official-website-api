@@ -55,6 +55,9 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
 //                             "/notice/deleteNotice/**",
 //                             "/notice/batchDeleteNotices").hasAuthority("notice_admin")
 //
+//                //社区管理
+//                .antMatchers("/admin_post/**").hasAuthority("community_admin")
+//
 //                //信息
 //                .antMatchers("/message/**").authenticated()
 //

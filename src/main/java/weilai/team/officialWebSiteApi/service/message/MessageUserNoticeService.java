@@ -63,6 +63,13 @@ public interface MessageUserNoticeService {
     ResponseResult<?> getNotReadNoticeCount(HttpServletRequest request);
 
     /**
+     * 获取所有公告数量
+     * @param request
+     * @return
+     */
+    public ResponseResult<?> getAllNoticeCount(HttpServletRequest request);
+
+    /**
      * 根据公告ID获取公告
      * @param noticeId 公告ID
      * @param request

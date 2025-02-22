@@ -28,6 +28,8 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
         //获取token
         String token = request.getHeader(Values.TOKEN_PARAM_NAME);
 
+        LogUtil.info("----------------------------前端传来token:" + token);
+
 
         //判断是否携带token
         if(MyString.isNull(token)){
