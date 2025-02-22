@@ -63,6 +63,9 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
 //
 //                //评论
 //                .antMatchers("/comment/**").authenticated()
+//
+//                //招新
+//                .antMatchers("/recruit/**").hasAuthority("recruit_admin")
 
                 //兜底
                 .anyRequest().authenticated();

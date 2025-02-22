@@ -552,6 +552,11 @@ public class RedisUtil {
         }
     }
 
-
-
+    public void updateUserAuth(User user){
+        String s = Values.REDIS_TOKEN_PREFIX + user.getUsername();
+        Long expire = redisTemplate.getExpire(s);
+        if(expire != null && expire != -2) {
+            setRedisObjectWithOutTime(s,user,expire * 1000);
+        }
+    }
 }
