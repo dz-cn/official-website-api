@@ -60,8 +60,15 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
 
     @Override
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO) {
+        Long userId = scheduleInterviewDTO.getUserId();
+        RecruitUser recruitUser = recruitMapper.selectOne(new QueryWrapper<RecruitUser>().lambda().eq(RecruitUser::getId, userId));
+        if (recruitUser == null){
+            return ResponseResult.ID_IS_NOT_EXIST;
+        }
         //dto对象拷贝
         RecruitInterview recruitInterview = new RecruitInterview();
+        recruitInterview.setName(recruitUser.getName());
+        recruitInterview.setGrade(recruitUser.getGrade());
         BeanUtils.copyProperties(scheduleInterviewDTO, recruitInterview);
         //1.修改候选人状态为待面试,同时更新上次修改的时间
         UpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<>();
@@ -86,6 +93,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         if (!Objects.equals(status, NOT_ADMIT) && !Objects.equals(status, ADMIT)) {
             return ResponseResult.STATUS_NOT_FOUND;
         }
+
         //构建RecruitInterview表中的修改条件，先修改面评和状态
         LambdaUpdateWrapper<RecruitInterview> updateWrapper = new UpdateWrapper<RecruitInterview>()
                 .lambda()
