@@ -169,7 +169,8 @@ public class LoginServiceImpl implements LoginService {
         if(userInfo != null){
             boolean a = redisUtil.deleteRedis(Values.REDIS_TOKEN_ID + userInfo.getUsername());
             boolean b = redisUtil.deleteRedis(Values.REDIS_TOKEN_PREFIX + userInfo.getUsername());
-            if(!b || !a){
+            boolean c = redisUtil.deleteRedis(Values.USER_INFO_PREFIX + userInfo.getId());
+            if(!b || !a || !c){
                 return ResponseResult.SERVICE_ERROR;
             }
         }
