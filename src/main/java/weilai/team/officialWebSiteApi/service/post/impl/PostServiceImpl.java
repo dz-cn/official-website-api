@@ -31,6 +31,7 @@ import weilai.team.officialWebSiteApi.mapper.postComment.PostCommentOneMapper;
 import weilai.team.officialWebSiteApi.service.community.impl.CommunityTagPostRelationsServiceImpl;
 import weilai.team.officialWebSiteApi.service.message.sendMessage.MessageProducer;
 import weilai.team.officialWebSiteApi.service.post.PostService;
+import weilai.team.officialWebSiteApi.service.postComment.PostCommentService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -69,6 +70,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
 
     @Resource
     private UserMapper userMapper;
+    @Resource
+    private PostCommentService postCommentService;
 
     /**
      * 发布帖子
@@ -173,6 +176,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //保存到数据库
             row = postMapper.updateById(post);
             if (row > 0) {
+                //删除帖子的评论
+                postCommentService.deleteCommentByPostId(ids, request);
                 userCollectMapper.deleteByPost(id);
                 if (redisUtil.isCollect(id, request)) {
                     redisUtil.removeAllCollect(Values.IS_COLLECT__KEY + id);
@@ -430,6 +435,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //保存到数据库
         int row = postMapper.updateById(post);
         if (row >= 0) {
+            //删除帖子的评论
+            postCommentService.deleteCommentByPostId(Collections.singletonList(id), request);
             userCollectMapper.deleteByPost(id);
             redisUtil.removeAllCollect(Values.IS_COLLECT__KEY + id);
             redisUtil.deleteRedis(Values.USER_POST_PREFIX + post.getUserId());

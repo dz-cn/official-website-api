@@ -8,6 +8,9 @@ import java.util.Date;
 
 @Data
 public class AdminPagePostVo implements Serializable {
+    @ApiModelProperty("帖子id")
+    private Long id;
+
     @ApiModelProperty("贴子标题(字符 <= 30)")
    private String title;
 
