@@ -93,7 +93,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request) {
-        System.out.println("-----------"+headPortrait+"-----------");
         User user = userUtil.getUserInfo(request);
         //更新头像
         if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
