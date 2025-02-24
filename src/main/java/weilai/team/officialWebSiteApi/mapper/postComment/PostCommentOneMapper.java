@@ -53,4 +53,10 @@ public interface PostCommentOneMapper extends BaseMapper<PostCommentOne> {
      * @return 影响的行数
      */
     int softDeleteClear();
+
+
+    /**
+     * 根据贴子id查询一级评论的id
+     */
+    List<Integer> selectIdByPostId(@Param("postId") Long postId);
 }

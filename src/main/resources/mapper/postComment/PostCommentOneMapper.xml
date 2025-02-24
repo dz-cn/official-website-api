@@ -57,4 +57,10 @@
         delete from post_comment_one where delete_flag = 1;
     </delete>
 
+    <select id="selectIdByPostId" resultType="Integer">
+        select id
+        from post_comment_one
+        where post_id = #{postId,jdbcType=NUMERIC}
+    </select>
+
 </mapper>

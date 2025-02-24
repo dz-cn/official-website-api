@@ -5,6 +5,7 @@ import weilai.team.officialWebSiteApi.entity.postComment.DTO.WritePostCommentDTO
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
 * @author 王科林
@@ -68,4 +69,9 @@ public interface PostCommentService {
      * @return 一级评论下的二级评论
      */
     ResponseResult<?> getCommentTow(Long commentId, Integer pageNumber, Integer pageSize, HttpServletRequest request);
+
+    /**
+     * 根据贴子id删除贴子下所有的评论
+     */
+    boolean deleteCommentByPostId(List<Long> postIds,HttpServletRequest request);
 }

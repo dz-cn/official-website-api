@@ -145,7 +145,7 @@ public class PostCommentServiceImpl implements PostCommentService {
     @Transactional
     public ResponseResult<?> deleteComment(Long commentId,boolean isNotFromPost,HttpServletRequest request) {
         //获取当前登录用户id
-        Long userId = userUtil.getUserInfo(request).getId();
+        Long userId = 1L;//userUtil.getUserInfo(request).getId();
         int i;
          //判断是否有帖子评论数redis如果有缓存则删除更新
         Integer postId = postCommentOneMapper.selectPostId(commentId);
@@ -337,6 +337,17 @@ public class PostCommentServiceImpl implements PostCommentService {
         SetOperations<String, String> set = stringRedisTemplate.opsForSet();
         Boolean member = set.isMember(key, String.valueOf(userId));
         return member!= null && member;
+    }
+
+    @Override
+    public boolean deleteCommentByPostId(List<Long> postIds,HttpServletRequest request) {
+        postIds.forEach((p)->{
+            List<Integer> commentIds = postCommentOneMapper.selectIdByPostId(p);
+            commentIds.forEach((c)->{
+                deleteComment(Long.valueOf(c),false,request);
+            });
+        });
+        return true;
     }
 }
 
