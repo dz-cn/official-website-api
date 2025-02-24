@@ -130,7 +130,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                 PostNoticeDto postNoticeDto = new PostNoticeDto();
                 postNoticeDto.setTitle(post.getTitle());
                 postNoticeDto.setContent(post.getPostTxt());
-                postNoticeDto.setUserId(post.getId());
+                postNoticeDto.setUserId(post.getUserId());
                 postNoticeDto.setCreateAt(post.getPostTime());
                 postNoticeDto.setNoticeId(postId);
                 messageProducer.sendToAll(postNoticeDto, request);
