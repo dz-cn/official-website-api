@@ -146,6 +146,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> PARAM_ILLEGAL = new ResponseResult<>(3204,"查询参数不对","");
     public static final ResponseResult<?> ERROR_RESULT_EXPORT = new ResponseResult<>(3205,"结果导出失败","");
     public static final ResponseResult<?> RESULT_IS_NULL = new ResponseResult<>(3206,"暂无符合该状态的结果","");
+    public static final ResponseResult<?> ID_IS_NOT_EXIST = new ResponseResult<>(3207,"用户的id不存在","");
 
     /*
     3300以上的状态码:招新面试的返回验证

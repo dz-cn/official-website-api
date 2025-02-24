@@ -17,10 +17,7 @@ import weilai.team.officialWebSiteApi.mapper.post.PostMapper;
 import weilai.team.officialWebSiteApi.mapper.post.UserCollectMapper;
 import weilai.team.officialWebSiteApi.service.admin.UserManagerService;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
-import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
-import weilai.team.officialWebSiteApi.util.ResponseResult;
-import weilai.team.officialWebSiteApi.util.UserUtil;
-import weilai.team.officialWebSiteApi.util.Values;
+import weilai.team.officialWebSiteApi.util.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -64,6 +61,9 @@ public class UserManagerServiceImpl implements UserManagerService {
     @Resource
     private UserUtil userUtil;
 
+    @Resource
+    private RedisUtil redisUtil;
+
     /*
         查看社区，个人资料，消息 -- 不需要权限，登录即可
         通讯录、概况权限
@@ -102,12 +102,16 @@ public class UserManagerServiceImpl implements UserManagerService {
             boolean contains = authoritySet.contains(s);
             if(!contains)
                 return ResponseResult.PARAM_ERROR;
-            if("admin_plus".equals(s)) {
+            if("admin_plus".equals(s) && !userId.equals(currentUser.getId())) {
                 // 超级管理员权限转移
                 List<String> auth = currentUser.getAuth();
                 auth.remove("admin_plus");
                 currentUser.setAuth(auth);
+                currentUser.setPassword(null);
+                // 修改将数据库中的我的这个权限删除掉
                 userPermissionMapper.deleteByUserIdAndAuthority(currentUser.getId(),"admin_plus");
+                //更新Redis中的权限
+                redisUtil.updateUserAuth(currentUser);
             }
             //添加用户的权限
             UserPermission userPermission = new UserPermission();
@@ -119,6 +123,12 @@ public class UserManagerServiceImpl implements UserManagerService {
 
         //删除redis中的缓存
         redisCacheUtil.deleteRedis(Values.USER_AUTHORITY_PREFIX);
+
+        //更新用户的权限
+        User user = userMapper.selectById(userId);
+        user.setPassword(null);
+        user.setAuth(Arrays.asList(authority));
+        redisUtil.updateUserAuth(user);
 
         return ResponseResult.OK;
     }

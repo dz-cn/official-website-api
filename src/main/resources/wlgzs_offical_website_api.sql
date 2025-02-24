@@ -48,7 +48,7 @@ create table message
     receiver_id  bigint                             not null comment '接收者用户ID',
     post_id      bigint                             not null comment '文章ID',
     message_type int                                not null comment '消息类型ID',
-    content      text                               null comment '消息内容',
+    content      mediumtext                         null comment '消息内容',
     status       tinyint  default 0                 null comment '消息状态（已读1、未读0）',
     created_at   datetime default CURRENT_TIMESTAMP not null comment '消息发送时间'
 )
@@ -96,7 +96,7 @@ create table post_comment_all
     comment_id   bigint            null comment '一级评论id',
     comment_user bigint            null comment '评论者(用户)id',
     point_user   bigint            null comment '该评论指向的用户id',
-    comment_txt  text              null comment '评论内容',
+    comment_txt  mediumtext        null comment '评论内容',
     comment_time datetime          null comment '评论时间,格式为YYYY-MM-DD HH:MM:SS',
     like_count   bigint  default 0 null comment '点赞数量',
     delete_flag  tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
@@ -109,7 +109,7 @@ create table post_comment_one
         primary key,
     post_id      bigint            null comment '被评论的贴子id',
     comment_user bigint            null comment '评论者(用户)id',
-    comment_txt  text              null comment '评论内容',
+    comment_txt  mediumtext        null comment '评论内容',
     comment_time datetime          null comment '评论时间,格式为YYYY-MM-DD HH:MM:SS',
     like_count   bigint  default 0 null comment '点赞的数量',
     delete_flag  tinyint default 0 null comment '是否删除,0:未删除,1:已删除'
