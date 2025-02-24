@@ -142,10 +142,9 @@ public class PostCommentServiceImpl implements PostCommentService {
     }
 
     @Override
-    @Transactional
     public ResponseResult<?> deleteComment(Long commentId,boolean isNotFromPost,HttpServletRequest request) {
         //获取当前登录用户id
-        Long userId = 1L;//userUtil.getUserInfo(request).getId();
+        Long userId = userUtil.getUserInfo(request).getId();
         int i;
          //判断是否有帖子评论数redis如果有缓存则删除更新
         Integer postId = postCommentOneMapper.selectPostId(commentId);
