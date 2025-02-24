@@ -143,7 +143,7 @@ public class PostCommentServiceImpl implements PostCommentService {
 
     @Override
     @Transactional
-    public ResponseResult<?> deleteComment(Long commentId, HttpServletRequest request) {
+    public ResponseResult<?> deleteComment(Long commentId,boolean isNotFromPost,HttpServletRequest request) {
         //获取当前登录用户id
         Long userId = userUtil.getUserInfo(request).getId();
         int i;
@@ -157,7 +157,9 @@ public class PostCommentServiceImpl implements PostCommentService {
             //如果当前登录用户id和评论用户id不一致，说明不是自己的评论
             PostCommentOne postCommentOne = postCommentOneMapper.selectById(commentId);
             Long commentUser = postCommentOne.getCommentUser();
-            if(!userId.equals(commentUser)) return ResponseResult.FORBIDDEN;
+            if(!userId.equals(commentUser) && isNotFromPost) {
+                return ResponseResult.FORBIDDEN;
+            }
             postCommentOne.setDeleteFlag(1);
             i = postCommentOneMapper.updateById(postCommentOne);
 

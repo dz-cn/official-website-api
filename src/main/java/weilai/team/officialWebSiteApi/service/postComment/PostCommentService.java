@@ -36,7 +36,7 @@ public interface PostCommentService {
      * @param request 当前登录用户信息
      * @return 删除结果
      */
-    ResponseResult<?> deleteComment(Long commentId, HttpServletRequest request);
+    ResponseResult<?> deleteComment(Long commentId,boolean isNotFromPost, HttpServletRequest request);
 
     /**
      * 评论点赞

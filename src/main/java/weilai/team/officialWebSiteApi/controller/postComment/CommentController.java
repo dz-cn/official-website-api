@@ -44,7 +44,7 @@ public class CommentController {
     @ApiOperation("删除评论")
     @ApiImplicitParam(name = "commentId",value = "评论id[一级评论 > 0、多级评论 < 0]",required = true,dataType = "string")
     public ResponseResult<?> deleteComment(@PathVariable String commentId, HttpServletRequest request){
-        return postCommentService.deleteComment(Long.valueOf(commentId),request);
+        return postCommentService.deleteComment(Long.valueOf(commentId),true,request);
     }
 
     @PutMapping("/likeOption/{commentId}")
