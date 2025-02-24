@@ -93,6 +93,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request) {
+        System.out.println("-----------"+headPortrait+"-----------");
         User user = userUtil.getUserInfo(request);
         //更新头像
         if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
@@ -101,21 +102,23 @@ public class UserServiceImpl implements UserService {
                 return ResponseResult.SERVICE_ERROR;
             }
             user.setHeadPortrait(headPortraitPath);
-        }
+            //更新数据库
+            int i = userMapper.updateById(user);
+            if (i <= 0) {
+                return ResponseResult.Bad_Request;
+            }
 
-        //更新数据库
-        int i = userMapper.updateById(user);
-        if (i <= 0) {
+            //更新redis
+            redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+
+            //删除Redis缓存
+            redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+
+            return ResponseResult.OK;
+        } else {
             return ResponseResult.Bad_Request;
         }
 
-        //更新redis
-        redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
-
-        //删除Redis缓存
-        redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
-
-        return ResponseResult.OK;
     }
 
     @Override
