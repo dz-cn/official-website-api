@@ -113,7 +113,7 @@
         select type from post where id=#{postId}
     </select>
     <select id="selectAdminPosts" resultType="weilai.team.officialWebSiteApi.entity.post.VO.AdminPagePostVo">
-        select  user.name,  post.title,  post.post_time, post.type
+        select post.id, user.name,  post.title,  post.post_time, post.type
         from post
         join user on post.user_id = user.id
         <where>
