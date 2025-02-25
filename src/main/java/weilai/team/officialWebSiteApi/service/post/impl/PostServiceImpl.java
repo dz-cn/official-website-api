@@ -200,11 +200,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     public ResponseResult<?> getOnePost(Long id, HttpServletRequest request) {
         PostVo postVo = null;
         boolean isExist = redisUtil.isExist(Values.KEY_POST_VO + id);
-        //如果浏览量不存在可能是redis数据丢失，则查询数据库重新设置浏览量
-        if(redisUtil.getViewCount(id)==0){
-            int viewCountById = postMapper.selectViewCountById(id);
-            redisUtil.incrementViewCount(id,viewCountById);
-        }
         //如果不存在就查询数据库
         if (!isExist) {
             //获取一条帖子的详细信息
@@ -216,6 +211,11 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //设置有效期为3天
             redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, postVo, Values.POST_OUT_TIME);
         } else {
+            //如果浏览量不存在可能是redis数据丢失，则查询数据库重新设置浏览量
+            if(redisUtil.getViewCount(id)==0){
+                int viewCountById = postMapper.selectViewCountById(id);
+                redisUtil.incrementViewCount(id,viewCountById);
+            }
             //如果存在就直接从redis中获取数据
             postVo = (PostVo) redisUtil.getRedisObject(Values.KEY_POST_VO + id, PostVo.class);
              redisUtil.incrementViewCount(id);// 在Redis中原子递增
