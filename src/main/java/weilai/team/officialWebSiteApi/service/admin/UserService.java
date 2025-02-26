@@ -85,12 +85,20 @@ public interface UserService {
     ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request);
 
     /**
-     * 修改当前用户生活照片
+     * 增加当前用户生活照片
      * @param lifePhoto 生活照片文件
      * @param request 当前登录用户
      * @return 更新结果
      */
-    ResponseResult<?> updateUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request);
+    ResponseResult<?> addUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request);
+
+    /**
+     * 删除当前用户生活照片
+     * @param url 照片url
+     * @param request 当前登录用户
+     * @return 更新结果
+     */
+    ResponseResult<?> deleteUserLifePhoto(String url, HttpServletRequest request);
 
     /**
      * 根据课程id修改课程

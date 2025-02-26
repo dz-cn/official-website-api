@@ -121,11 +121,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseResult<?> updateUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request) {
+    public ResponseResult<?> addUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);
+        List<String> ls = JSON.parseArray(user.getLifePhoto(), String.class);
         //更新生活照片
         if (lifePhoto != null && !lifePhoto.isEmpty()) {
-            List<String> ls = new ArrayList<>();
             for (MultipartFile l : lifePhoto) {
                 String s = fileService.uploadFile(l, FileDirEnum.USER);
                 if (s == null) return ResponseResult.SERVICE_ERROR;
@@ -134,6 +134,28 @@ public class UserServiceImpl implements UserService {
             user.setLifePhoto(JSON.toJSONString(ls));
         }
 
+        //更新数据库
+        int i = userMapper.updateById(user);
+        if (i <= 0) {
+            return ResponseResult.Bad_Request;
+        }
+
+        //更新redis
+        redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
+
+        //删除Redis缓存
+        redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+
+        return ResponseResult.OK;
+    }
+
+    @Override
+    public ResponseResult<?> deleteUserLifePhoto(String url, HttpServletRequest request) {
+        User user = userUtil.getUserInfo(request);
+        List<String> ls = JSON.parseArray(user.getLifePhoto(), String.class);
+        ls.remove(url);
+
+        user.setLifePhoto(JSON.toJSONString(ls));
         //更新数据库
         int i = userMapper.updateById(user);
         if (i <= 0) {

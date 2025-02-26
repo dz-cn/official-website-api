@@ -50,11 +50,18 @@ public class UserController {
         return userService.updateUserHeadPortrait(headPortrait,request);
     }
 
-    @PutMapping("/updateUserLifePhoto")
-    @ApiOperation("更新当前用户生活照片")
+    @PutMapping("/addUserLifePhoto")
+    @ApiOperation("增加当前用户生活照片")
     @ApiImplicitParam(name = "lifePhoto",value = "生活照片文件",required = true)
-    public ResponseResult<?> updateUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request){
-        return userService.updateUserLifePhoto(lifePhoto,request);
+    public ResponseResult<?> addUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request){
+        return userService.addUserLifePhoto(lifePhoto,request);
+    }
+
+    @DeleteMapping("/deleteUserLifePhoto")
+    @ApiOperation("删除当前用户生活照片")
+    @ApiImplicitParam(name = "url",value = "生活照片文件的url",required = true)
+    public ResponseResult<?> deleteUserLifePhoto(String url,HttpServletRequest request){
+        return userService.deleteUserLifePhoto(url,request);
     }
 
     @GetMapping("/getUserCourse/{userId}")
