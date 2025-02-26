@@ -36,34 +36,34 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/index/logout").authenticated() //登出接口只允许登录访问
                 .antMatchers("/index/**").anonymous() //登录接口只允许匿名访问
 
-//                //用户的个人信息
-//                .antMatchers("/user/**").authenticated() //用户信息接口只允许登录访问
-//
-//                //概括 + 通讯录
-//                .antMatchers("/userManager/teamInfo/**").hasAuthority("team_admin")
-//
-//                //权限管理
-//                .antMatchers("/userManager/permission/**").hasAuthority("admin_plus")
-//
-//                //社区
-//                .antMatchers("/post/**","/community_tag/**","/notice/**").authenticated()
-//
-//                //公告
-//                .antMatchers("/notice/updateNotice",
-//                             "/notice/deleteNotice/**",
-//                             "/notice/batchDeleteNotices").hasAuthority("notice_admin")
-//
-//                //社区管理
-//                .antMatchers("/admin_post/**").hasAuthority("community_admin")
-//
-//                //信息
-//                .antMatchers("/message/**").authenticated()
-//
-//                //评论
-//                .antMatchers("/comment/**").authenticated()
-//
-//                //招新
-//                .antMatchers("/recruit/**").hasAuthority("recruit_admin")
+                //用户的个人信息
+                .antMatchers("/user/**").authenticated() //用户信息接口只允许登录访问
+
+                //概括 + 通讯录
+                .antMatchers("/userManager/teamInfo/**").hasAuthority("team_admin")
+
+                //权限管理
+                .antMatchers("/userManager/permission/**").hasAuthority("admin_plus")
+
+                //社区
+                .antMatchers("/post/**","/community_tag/**","/notice/**").authenticated()
+
+                //公告
+                .antMatchers("/notice/updateNotice",
+                             "/notice/deleteNotice/**",
+                             "/notice/batchDeleteNotices").hasAuthority("notice_admin")
+
+                //社区管理
+                .antMatchers("/admin_post/**").hasAuthority("community_admin")
+
+                //信息
+                .antMatchers("/message/**").authenticated()
+
+                //评论
+                .antMatchers("/comment/**").authenticated()
+
+                //招新
+                .antMatchers("/recruit/**").hasAuthority("recruit_admin")
 
                 //兜底
                 .anyRequest().authenticated();
