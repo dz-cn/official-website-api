@@ -223,6 +223,60 @@ public class RedisCacheUtil {
     }
 
     /**
+     * 利用redis缓存，解决缓存穿透问题，存储类型为Hash类型
+     *  如果数据库中也不存在的数据，认为是缓存穿透，将空字符串传入redis中
+     *  过期时间为 CACHE_NULL_TTL ,时间单位为 CACHE_NULL_TTL_TIME_UNIT
+     * @param keyPrefix key前缀
+     * @param majorId   主id --> 整个 Hash 的键
+     * @param minorId   次id --> Hash 中的键
+     * @param type 返回值类型的 Class 对象
+     * @param dbFallback 数据库中根据 majorId 的查询逻辑
+     * @param time 当缓存中不存在时，将存入 redis ，设置过期时间
+     * @param unit 时间的单位
+     * @return 泛型的返回值类型
+     * @param <R> 返回值类型
+     * @param <MID> 根据数据库查询的 id 的类型 【主id】
+     * @param <SID> 根据Redis中的 id 的类型 【次id】
+     */
+    public <R,MID,SID> List<R> queryWithPassThroughByHashToList(String keyPrefix, MID majorId, SID minorId, Class<R> type, ListSupplier<R> dbFallback, Long time, TimeUnit unit){
+        String key = keyPrefix + majorId;
+        //1、从 redis 中查询数据缓存
+        String json = (String) stringRedisTemplate.opsForHash().get(key,minorId);
+
+        //2、判断是否存在
+        if(json != null && !json.isEmpty()){
+            //3、存在，直接返回
+            return JSON.parseArray(json,type);
+        }
+
+        //3、判断命中的是空值（可能是 null 或 ""[空字符串]，null不需要处理，空字符串返回null）
+        //【防止缓存 <穿透> 】
+        if(json != null){
+            return null;
+        }
+
+        //4、如果redis中不存在，根据majorId和minorId的查找代码片段
+        List<R> r = dbFallback.get();
+
+
+        //5、数据库中还不存在，向 redis 中存入空值【防止缓存 <穿透> 】
+        if(r == null || r.isEmpty()){
+            //为这个key设置一个空值
+            stringRedisTemplate.opsForHash().put(key,minorId,"");
+            //设置过期时间，并为整个hash重新设置一个较短的过期时间
+            stringRedisTemplate.expire(key,CACHE_NULL_TTL,CACHE_NULL_TTL_TIME_UNIT);
+            return null;
+        }
+
+        //6、如果存在，向 redis 中储存
+        stringRedisTemplate.opsForHash().put(key,minorId,JSON.toJSONString(r));
+
+        //7、设置过期时间
+        stringRedisTemplate.expire(key,time,unit);
+        return r;
+    }
+
+    /**
      * 利用 redis 进行缓存，并且解决 Redis缓存击穿 问题，主要解决热点 key 的数据，造成数据库的压力剧增
      * 注意:
      *    使用时，必须要事先逻辑存入热点key setWithLogicalExpire() 方法，且过期时间要与其逻辑过期时间一致
