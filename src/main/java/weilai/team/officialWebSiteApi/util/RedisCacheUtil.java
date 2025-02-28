@@ -7,6 +7,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -77,8 +78,10 @@ public class RedisCacheUtil {
      * 如果数据库中也不存在的数据，认为是缓存穿透，将空字符串传入redis中
      * 过期时间为 CACHE_NULL_TTL ,时间单位为 CACHE_NULL_TTL_TIME_UNIT
      *
-     * 若要使该缓存做到实时更新，则需要在更新该缓存缓存的数据时，调用 unlock 方法，删除该缓存，即可做到实时更新
+     * 若要使该缓存做到实时更新，则需要在更新该缓存缓存的数据时，删除该缓存，即可做到实时更新
      * 删除缓存时，注意事务的添加，保证原子性，并且，要更新数据库，再删除缓存
+     *
+     * 本方法：用于缓存的类型是String类型，返回的结果是目标实体类
      *
      * @param keyPrefix 前缀
      * @param id 查询id
@@ -122,11 +125,53 @@ public class RedisCacheUtil {
         return r;
     }
 
+    /**
+     * 本方法：用于缓存的类型是String类型，返回的结果是目标实体类的 List 集合
+     * @param keyPrefix 前缀
+     * @param id 查询id
+     * @param type 返回值类型的 Class 对象
+     * @param dbFallback 数据库中根据 id 的查询逻辑
+     * @param time 当缓存中不存在时，将存入 redis ，设置过期时间
+     * @param unit 时间的单位
+     * @return 泛型的返回值类型
+     * @param <R> 返回值类型
+     * @param <ID> 根据数据库查询的 id 的类型
+     */
+    public <R,ID> List<R> queryWithPassThroughToList(String keyPrefix, ID id, Class<R> type, ListSupplier<R> dbFallback, Long time, TimeUnit unit){
+        String key = keyPrefix + id;
+        //1、从 redis 中查询数据缓存
+        String json = stringRedisTemplate.opsForValue().get(key);
+
+        //2、判断是否存在
+        if(json != null && !json.isEmpty()){
+            //3、存在，直接返回
+            return JSON.parseArray(json,type);
+        }
+
+        //3、判断命中的是空值（可能是 null 或 ""[空字符串]，null不需要处理，空字符串返回null）
+        //【防止缓存 <穿透> 】
+        if(json != null){
+            return null;
+        }
+
+        //4、如果redis中不存在，根据id从数据库中查询
+        List<R> r = dbFallback.get();
+
+        //5、数据库中还不存在，向 redis 中存入空值【防止缓存 <穿透> 】
+        if(r == null){
+            stringRedisTemplate.opsForValue().set(key,"",CACHE_NULL_TTL,CACHE_NULL_TTL_TIME_UNIT);
+            return null;
+        }
+
+        //6、如果存在，向 redis 中储存
+        this.set(key,r,time,unit);
+
+        return r;
+    }
+
 
     /**
-     * 利用redis缓存，解决缓存穿透问题，存储类型为Hash类型
-     *  如果数据库中也不存在的数据，认为是缓存穿透，将空字符串传入redis中
-     *  过期时间为 CACHE_NULL_TTL ,时间单位为 CACHE_NULL_TTL_TIME_UNIT
+     * 本方法：用于缓存的类型是Hash类型，返回的结果是目标实体类
      * @param keyPrefix key前缀
      * @param majorId   主id --> 整个 Hash 的键
      * @param minorId   次id --> Hash 中的键
@@ -270,5 +315,10 @@ public class RedisCacheUtil {
     private static final class RedisData{
         private LocalDateTime expireTime;
         private Object data;
+    }
+
+    @FunctionalInterface
+    public interface ListSupplier<R> {
+        List<R> get();
     }
 }
