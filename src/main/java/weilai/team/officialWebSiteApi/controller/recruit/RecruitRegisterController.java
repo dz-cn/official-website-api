@@ -6,7 +6,6 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
-
 /**
  * @author lzw
  * @date 2024/11/11 15:02

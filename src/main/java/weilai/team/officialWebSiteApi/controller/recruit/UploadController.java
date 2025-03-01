@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.MergerFileDTO;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
@@ -33,6 +34,9 @@ public class UploadController {
 
     @Resource
     private FileService fileService;
+
+    @Resource
+    private MinioUtil minioUtil;
 
 
     /**

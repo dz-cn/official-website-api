@@ -1,5 +1,4 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
-
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.read.listener.PageReadListener;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -26,14 +25,12 @@ import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.FilesMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-
 /**
  * @author lzw
  * @date 2024/11/11 16:18
@@ -181,43 +178,7 @@ public class FileServiceImpl implements FileService {
 
     //--------------------------------------------------------------------------------------------------------------------------------------
 
-    /**
-     * 文件下载
-     * 比如http://49.232.183.67:19000/wlgzs-official-website/recruit/2024-11-11/
-     * f094cdd2-2360-40b1-b6b3-33b22860d307eff668cd10369b30551f4029bc311cff.jpeg
-     * 此时的文件名是：/recruit/2024-11-11/f094cdd2-2360-40b1-b6b3-33b22860d307eff668cd10369b30551f4029bc311cff.jpeg
-     *
-     * @param filePath 文件的url
-     * @param response 响应
-     * @return 返回下载的结果   暂时不使用
-     */
-    @Override
-    public ResponseResult<?> downloadFile(String filePath, HttpServletResponse response) {
-        //判断文件是不是为空
-        if (StringUtils.isEmpty(filePath)) {
-            return ResponseResult.NOT_FOUND.put(null);
-        }
-        try {
-            response.setContentType("application/octet-stream");
-            response.setCharacterEncoding("UTF-8");
-            response.setHeader("Content-Disposition", "attachment; filename=" + URLEncoder.encode(UUID.randomUUID() + "." + FileUtil.getFileSuffix(filePath), "UTF-8"));
-            GetObjectResponse inputStream = minioClient.getObject(GetObjectArgs.builder()
-                    .bucket(minioConfigProperties.getBucketName())
-                    .object(filePath)
-                    .build());
-            //下载bucket桶中指定的文件
-            // 将输入流的内容复制到响应的输出流中
-            IOUtils.copy(inputStream, response.getOutputStream());
-            // 确保所有内容都被发送
-            response.flushBuffer();
-        } catch (Exception e) {
-            LogUtil.Error("文件下载失败", e);
-            throw new RuntimeException(e);
-        }
-        //return ResponseResult.OK.put(null);
-        //这里不能在调用response返回结果了，会报错，因为minio的流是异步的，所以不能在返回结果之前就关闭流了
-        return null;
-    }
+
 
 
     /**
@@ -257,70 +218,6 @@ public class FileServiceImpl implements FileService {
         }
     }
 
-    /**
-     * 上传多个文件，有一个文件不符合类型就返回null
-     * 调用要判断是不是需要的类型，不是的话返回FILE_TYPE_ERROR
-     *
-     * @param files 上传的文件
-     * @return 返回结果
-     */
-    @Override
-    public List<String> uploadMoreFile(MultipartFile[] files, FileDirEnum fileDirEnum) {
-        if (files == null) {
-            return Collections.emptyList();
-        }
-        ArrayList<String> urlList = new ArrayList<>();
-        for (MultipartFile file : files) {
-            String url = uploadFile(file, fileDirEnum);
-            //地址不是null，才加入集合中去
-            if (url != null) {
-                urlList.add(url);
-            }
-        }
-        return urlList;
-    }
-
-    /**
-     * 删除一个文件
-     *
-     * @param filePath 文件的路径
-     */
-    @Override
-    public void deleteFile(String filePath) {
-        try {
-            minioClient.removeObject(RemoveObjectArgs
-                    .builder()
-                    .bucket(minioConfigProperties.getBucketName())
-                    .object(FileUtil.subStringObject(filePath))
-                    .build());
-        } catch (Exception e) {
-            LogUtil.Error("删除文件失败", e);
-        }
-    }
-
-    /**
-     * 删除多个文件，文件路径的集合
-     *
-     * @param filePaths 文件的路径
-     */
-    @Override
-    public void deleteFiles(List<String> filePaths) {
-        List<DeleteObject> objects = new LinkedList<>();
-        filePaths.forEach(file -> objects.add(new DeleteObject(FileUtil.subStringObject(file))));
-        Iterable<Result<DeleteError>> results = minioClient.removeObjects(RemoveObjectsArgs
-                .builder()
-                .bucket(minioConfigProperties.getBucketName())
-                .objects(objects)
-                .build());
-        results.forEach(result -> {
-            try {
-                DeleteError error = result.get();
-                LogUtil.info("删除失败的文件：" + error.objectName());
-            } catch (Exception e) {
-                LogUtil.Error("删除文件失败", e);
-            }
-        });
-    }
 
     @Override
     public ResponseResult<?> uploadExcelFile(MultipartFile file) {

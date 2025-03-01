@@ -109,7 +109,7 @@ public class FileUtil {
      * 获取文件后缀
      *
      * @param fileName 文件名
-     * @return 返回后缀名称
+     * @return 返回后缀名称 jpg
      */
     public static String getFileSuffix(String fileName) {
         if (StringUtils.isEmpty(fileName)) {
@@ -183,21 +183,4 @@ public class FileUtil {
             }
         }
     }
-
-
-    /**
-     * 截取对象,从文件的url路径中截取bucket的名字
-     * @return 返回object的路径
-     */
-    public static String subStringObject(String filePath){
-        String result = "";
-        String[] parts = filePath.split("/");
-        if (parts.length > 4) {
-            result = String.join("/", Arrays.copyOfRange(parts, 4, parts.length));
-        }
-        return result;
-
-
-    }
-
 }

@@ -1,36 +1,26 @@
 package weilai.team.officialWebSiteApi.util;
-
 import com.google.common.collect.HashMultimap;
-import io.minio.GetPresignedObjectUrlArgs;
-import io.minio.ListPartsResponse;
-import io.minio.PutObjectArgs;
+import io.minio.*;
 import io.minio.http.Method;
 import io.minio.messages.Part;
-import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.util.StringUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.cache.CacheProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
-import weilai.team.officialWebSiteApi.config.MinioConfig;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.CustomMinioClient;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
-
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import javax.servlet.http.HttpServletResponse;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-
 /**
  * @author lzw
  * @date 2025/2/17 8:27
- * @description 作用：文件分片上传工具类
+ * @description 作用：文件分上传工具类
  */
 @Slf4j
 @Component
@@ -39,13 +29,10 @@ public class MinioUtil {
     @Resource
     private CustomMinioClient customMinioClient;
 
-    private Integer expiry = 1;
+    private static final Integer expiry = 1;
 
     @Resource
     private MinioConfigProperties minioConfigProperties;
-
-    @Resource
-    private RedisUtil redisUtil;
 
     /**
      * 单文件签名上传
@@ -78,44 +65,137 @@ public class MinioUtil {
         }
     }
 
+    public void setBucketPolicyToPublic(String bucketName) throws Exception {
+        // 设置存储桶策略为公开
+        String policyJson = "{"
+                + "\"Version\":\"2012-10-17\","
+                + "\"Statement\":["
+                + "    {"
+                + "        \"Effect\":\"Allow\","
+                + "        \"Principal\":\"*\","
+                + "        \"Action\":\"s3:GetObject\","
+                + "        \"Resource\":\"arn:aws:s3:::" + bucketName + "/*\""
+                + "    }"
+                + "]"
+                + "}";
+
+        customMinioClient.setBucketPolicy(
+                SetBucketPolicyArgs.builder()
+                        .bucket(bucketName)
+                        .config(policyJson)
+                        .build()
+        );
+    }
+
 
     /**
      * 文件上传
-     * @param file 文件
-     * @return 文件地址,null为失败
+     *
+     * @param file 文件,用户指定存储桶
+     * @return 文件地址, null为失败
      */
-    public String upload(MultipartFile file, String bucketName) {
-        log.info("tip message: 开始上传文件<{}>到<minio>", file.getOriginalFilename());
+    public String uploadFile(MultipartFile file, String bucketName) {
+        //先判断bucket是否存在，不存在就创建一个
+        boolean bucketExists = false;
+        try {
+            bucketExists = customMinioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
+            if (!bucketExists) {
+                customMinioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
+                //设置bucket为公开，默认是private
+                setBucketPolicyToPublic(bucketName);
+            }
+        } catch (Exception e) {
+            log.error("error message: 创建bucket失败、原因:", e);
+            return null;
+        }
         String originalFilename = file.getOriginalFilename();
         if (StringUtils.isBlank(originalFilename)) {
             log.error("error message: 文件名称为空、请检查");
             return null;
         }
-        String objectName = file.getName();
+        String suffix = FileUtil.getFileSuffix(originalFilename);
+        //生成文件名，随机生成一个15位字符串
+        String objectName = RandomStringUtils.randomAlphanumeric(15) + "." + suffix;
+
         try {
             PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(bucketName).object(objectName)
                     .stream(file.getInputStream(), file.getSize(), -1).contentType(file.getContentType()).build();
-            //文件名称相同会覆盖
             customMinioClient.putObject(objectArgs);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("error message: 文件上传失败、原因:", e);
             return null;
         }
-        // 查看文件地址
-        GetPresignedObjectUrlArgs build = new GetPresignedObjectUrlArgs().builder().bucket(bucketName).object(objectName).method(Method.GET).build();
-        String url = null;
-        try {
-            url = customMinioClient.getPresignedObjectUrl(build);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return url;
+        //返回文件路径
+        return getFilePath(bucketName,objectName);
     }
 
+
+    //上传多个文件
+    List<String> uploadMoreFile(MultipartFile[] files, String bucketName) {
+        if (files == null) {
+            return Collections.emptyList();
+        }
+        ArrayList<String> urlList = new ArrayList<>();
+        for (MultipartFile file : files) {
+            String url = uploadFile(file, minioConfigProperties.getBucketName());
+            //地址不是null，才加入集合中去
+            if (url != null) {
+                urlList.add(url);
+            }
+        }
+        return urlList;
+    }
+
+
+    //文件下载
+    public boolean downloadFile(String bucketName, String objectName, HttpServletResponse response) {
+        try {
+            response.setContentType("application/octet-stream");
+            response.setCharacterEncoding("UTF-8");
+            response.setHeader("Content-Disposition", "attachment; filename=" + objectName);
+            GetObjectResponse inputStream = customMinioClient.getObject(GetObjectArgs.builder()
+                    .bucket(minioConfigProperties.getBucketName())
+                    .object(objectName)
+                    .build());
+            //下载bucket桶中指定的文件
+            // 将输入流的内容复制到响应的输出流中
+            IOUtils.copy(inputStream, response.getOutputStream());
+            // 确保所有内容都被发送
+            response.flushBuffer();
+            return true;
+        } catch (Exception e) {
+            LogUtil.Error("文件下载失败", e);
+            return false;
+        }
+    }
+
+    //根据bucket和objectName删除文件
+    public Boolean deleteFile(String bucketName, String objectName) {
+        try {
+            customMinioClient.removeObject(RemoveObjectArgs.builder().bucket(bucketName).object(objectName).build());
+            return true;
+        } catch (Exception e) {
+            log.error("error message: 文件删除失败、原因:", e);
+            return false;
+        }
+    }
+
+    //根据url删除文件
+    public Boolean deleteFile(String url) {
+        String objectName = getObjectName(url);
+        return deleteFile(minioConfigProperties.getBucketName(), objectName);
+    }
+
+    //从url中获取文件的objectName
+    public String getObjectName(String url) {
+        int lastIndex = url.lastIndexOf("/");
+        return url.substring(lastIndex + 1);
+    }
 
 
     /**
      * 通过 sha256 获取上传中的分片信息
+     *
      * @param objectName 文件全路径名称
      * @param uploadId   返回的uploadId
      * @param bucketName 桶名称
@@ -138,11 +218,12 @@ public class MinioUtil {
 
     /**
      * 初始化分片上传
+     *
      * @param fileUploadInfo
      * @return Mono<Map < String, Object>>
      */
     public Map<String, Object> initMultiPartUpload(FileUploadInfo fileUploadInfo) {
-        log.info("minioUtil  初始化上传: 通过 <{}> 开始初始化<分片上传>数据",fileUploadInfo);
+        log.info("minioUtil  初始化上传: 通过 <{}> 开始初始化<分片上传>数据", fileUploadInfo);
         String objectName = this.getObjectName(fileUploadInfo.getFileMd5(), fileUploadInfo.getFileName());
         Integer chunkNum = fileUploadInfo.getChunkNum();
         String contentType = fileUploadInfo.getContentType();
@@ -158,9 +239,9 @@ public class MinioUtil {
 
             //获取uploadId
             String uploadId = null;
-            if(StringUtils.isBlank(fileUploadInfo.getUploadId())){
+            if (StringUtils.isBlank(fileUploadInfo.getUploadId())) {
                 uploadId = customMinioClient.initMultiPartUpload(bucketName, null, objectName, headers, null);
-            }else{
+            } else {
                 uploadId = fileUploadInfo.getUploadId();
             }
 
@@ -196,10 +277,9 @@ public class MinioUtil {
 
     //根据文件的md5和filename获取文件的真实文件名
     public String getObjectName(String fileMd5, String fileName) {
-        String suffix = fileName.substring(fileName.lastIndexOf("."));
-        return fileMd5 + suffix;
+        String suffix = FileUtil.getFileSuffix(fileName);
+        return fileMd5 + "." +  suffix;
     }
-
 
 
     /**
@@ -223,7 +303,7 @@ public class MinioUtil {
                 partNumber++;
             }
             // 合并分片
-            customMinioClient.mergeMultipartUpload(bucketName, null,objectName, uploadId, parts, null, null);
+            customMinioClient.mergeMultipartUpload(bucketName, null, objectName, uploadId, parts, null, null);
 
         } catch (Exception e) {
             log.error("error message: 合并失败、原因:", e);
@@ -234,11 +314,12 @@ public class MinioUtil {
 
     /**
      * 获取文件完整的地址
+     *
      * @param bucketName 桶名称
-     * @param fileName   文件名
+     * @param objectName   文件名
      * @return
      */
-    public String getFilePath(String bucketName, String fileName) {
-        return minioConfigProperties.getEndpoint() + "/" + bucketName + "/"  + fileName;//文件访问路径
+    public String getFilePath(String bucketName, String objectName) {
+        return minioConfigProperties.getEndpoint() + "/" + bucketName + "/" + objectName;//文件访问路径
     }
 }
