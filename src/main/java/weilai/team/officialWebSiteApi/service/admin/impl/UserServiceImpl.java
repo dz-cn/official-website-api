@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
@@ -52,6 +53,12 @@ public class UserServiceImpl implements UserService {
     @Resource
     private RedisCacheUtil redisCacheUtil;
 
+    @Resource
+    private MinioUtil minioUtil;
+
+    @Resource
+    private MinioConfigProperties minioConfigProperties;
+
     @Override
     public ResponseResult<?> getUserInfoByUserId(Long userId) {
         //利用Redis进行缓存
@@ -96,7 +103,7 @@ public class UserServiceImpl implements UserService {
         User user = userUtil.getUserInfo(request);
         //更新头像
         if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
-            String headPortraitPath = fileService.uploadFile(headPortrait, FileDirEnum.USER);
+            String headPortraitPath = minioUtil.uploadFile(headPortrait, minioConfigProperties.getBucketName());
             if (headPortraitPath == null) {
                 return ResponseResult.SERVICE_ERROR;
             }
@@ -127,7 +134,7 @@ public class UserServiceImpl implements UserService {
         //更新生活照片
         if (lifePhoto != null && !lifePhoto.isEmpty()) {
             for (MultipartFile l : lifePhoto) {
-                String s = fileService.uploadFile(l, FileDirEnum.USER);
+                String s = minioUtil.uploadFile(l, minioConfigProperties.getBucketName());
                 if (s == null) return ResponseResult.SERVICE_ERROR;
                 ls.add(s);
             }
