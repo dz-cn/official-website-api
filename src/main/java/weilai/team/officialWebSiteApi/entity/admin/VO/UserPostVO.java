@@ -2,7 +2,9 @@ package weilai.team.officialWebSiteApi.entity.admin.VO;
 
 import lombok.Data;
 
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 
 /**
  * ClassName:UserPostDTO
@@ -53,4 +55,9 @@ public class UserPostVO {
      * 收藏数
      */
     private Integer collectCount;
+
+    /**
+     * 标签
+     */
+    private List<String> tags;
 }

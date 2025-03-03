@@ -16,6 +16,8 @@ import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
+import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
+import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
@@ -48,9 +50,6 @@ public class UserServiceImpl implements UserService {
     private UserCourseMapper userCourseMapper;
 
     @Resource
-    private FileService fileService;
-
-    @Resource
     private RedisCacheUtil redisCacheUtil;
 
     @Resource
@@ -58,6 +57,12 @@ public class UserServiceImpl implements UserService {
 
     @Resource
     private MinioConfigProperties minioConfigProperties;
+
+    @Resource
+    private CommunityTagMapper communityTagMapper;
+
+    @Resource
+    private CommunityTagPostRelationsMapper communityTagPostRelationsMapper;
 
     @Override
     public ResponseResult<?> getUserInfoByUserId(Long userId) {
@@ -209,9 +214,23 @@ public class UserServiceImpl implements UserService {
                 Map.class,
                 () -> {
                         Page<UserPostVO> pageInfo = new Page<>(pageNum, pageSize);
-
                         //查询用户的贴子
                         List<UserPostVO> userPost = userMapper.getPostByUserId(pageInfo, userId);
+                        userPost.forEach((p)->{
+                            String cacheKey = Values.POST_TAGS_KEY + p.getId();
+                            if (redisUtil.isExist(cacheKey)) {
+                                p.setTags((List<String>)redisUtil.getRedisObject(cacheKey, List.class));
+                            } else {
+                                List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(p.getId());
+                                List<String> tagNames = new ArrayList<>();
+                                for (Long tagId : tagIds) {
+                                    String tagName = communityTagMapper.findById(tagId);
+                                    tagNames.add(tagName);
+                                }
+                                redisUtil.setRedisObjectWithOutTime(cacheKey, tagNames, 3600000L); // 缓存1小时
+                                p.setTags(tagNames);
+                            }
+                        });
 
                         //查询所有贴子的点赞量，所有贴子的数量，我的贴子被收藏的数量，所有的贴子的评论数量
                         UserPostInfoVO userPostAllInfo = userMapper.getUserPostAllInfo(userId);
@@ -249,6 +268,21 @@ public class UserServiceImpl implements UserService {
                 ()->{
                     Page<UserPostVO> pageInfo = new Page<>(pageNumber, pageSize);
                     List<UserPostVO> userCollect = userMapper.geUserCollect(pageInfo, userId);
+                    userCollect.forEach((p)->{
+                        String cacheKey = Values.POST_TAGS_KEY + p.getId();
+                        if (redisUtil.isExist(cacheKey)) {
+                            p.setTags((List<String>)redisUtil.getRedisObject(cacheKey, List.class));
+                        } else {
+                            List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(p.getId());
+                            List<String> tagNames = new ArrayList<>();
+                            for (Long tagId : tagIds) {
+                                String tagName = communityTagMapper.findById(tagId);
+                                tagNames.add(tagName);
+                            }
+                            redisUtil.setRedisObjectWithOutTime(cacheKey, tagNames, 3600000L); // 缓存1小时
+                            p.setTags(tagNames);
+                        }
+                    });
                     if(userCollect.isEmpty()) return null;
                     Map<String,Object> map = new HashMap<>();
                     map.put("pageInfo",pageInfo);
