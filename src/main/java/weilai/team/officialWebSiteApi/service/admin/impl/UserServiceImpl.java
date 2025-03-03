@@ -217,11 +217,11 @@ public class UserServiceImpl implements UserService {
                         //查询用户的贴子
                         List<UserPostVO> userPost = userMapper.getPostByUserId(pageInfo, userId);
                         userPost.forEach((p)->{
-                            String cacheKey = Values.POST_TAGS_KEY + p.getId();
+                            String cacheKey = Values.POST_TAGS_KEY + p.getPostId();
                             if (redisUtil.isExist(cacheKey)) {
                                 p.setTags((List<String>)redisUtil.getRedisObject(cacheKey, List.class));
                             } else {
-                                List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(p.getId());
+                                List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(p.getPostId());
                                 List<String> tagNames = new ArrayList<>();
                                 for (Long tagId : tagIds) {
                                     String tagName = communityTagMapper.findById(tagId);
@@ -269,11 +269,11 @@ public class UserServiceImpl implements UserService {
                     Page<UserPostVO> pageInfo = new Page<>(pageNumber, pageSize);
                     List<UserPostVO> userCollect = userMapper.geUserCollect(pageInfo, userId);
                     userCollect.forEach((p)->{
-                        String cacheKey = Values.POST_TAGS_KEY + p.getId();
+                        String cacheKey = Values.POST_TAGS_KEY + p.getPostId();
                         if (redisUtil.isExist(cacheKey)) {
                             p.setTags((List<String>)redisUtil.getRedisObject(cacheKey, List.class));
                         } else {
-                            List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(p.getId());
+                            List<Long> tagIds = communityTagPostRelationsMapper.findTagIds(p.getPostId());
                             List<String> tagNames = new ArrayList<>();
                             for (Long tagId : tagIds) {
                                 String tagName = communityTagMapper.findById(tagId);

@@ -63,7 +63,7 @@
     </update>
 
     <select id="getPostByUserId" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO">
-        select post.id                                 as id,
+        select post.id                                 as postId,
                view_count                              as viewCount,
                post_time                               as putTime,
                title,
@@ -126,7 +126,8 @@
     </select>
 
     <select id="geUserCollect" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO">
-        select user_collect.id                                                                      as id,
+        select post.id                                                                              as postId,
+               user_collect.id                                                                      as collectId,
                post.view_count                                                                      as viewCount,
                post.post_time                                                                       as putTime,
                post.title                                                                           as title,

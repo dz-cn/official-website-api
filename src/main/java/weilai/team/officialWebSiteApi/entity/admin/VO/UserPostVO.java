@@ -17,9 +17,14 @@ import java.util.List;
 public class UserPostVO {
 
     /**
-     * 贴子id，或，收藏id
+     * 贴子id
      */
-    private Long id;
+    private Long postId;
+
+    /**
+     * 收藏id
+     */
+    private Long collectId;
 
     /**
      * 浏览量
