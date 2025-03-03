@@ -9,7 +9,7 @@ import javax.annotation.Resource;
 /**
  * @author lzw
  * @date 2024/11/11 15:02
- * @description 作用：招新报名的控制器
+ * @description 招新报名的控制器
  */
 @RestController
 @ResponseBody

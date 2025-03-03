@@ -60,6 +60,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
 
     @Override
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO) {
+        LogUtil.info("前端传来数据：" + scheduleInterviewDTO);
         Long userId = scheduleInterviewDTO.getUserId();
         RecruitUser recruitUser = recruitMapper.selectOne(new QueryWrapper<RecruitUser>().lambda().eq(RecruitUser::getId, userId));
         if (recruitUser == null){

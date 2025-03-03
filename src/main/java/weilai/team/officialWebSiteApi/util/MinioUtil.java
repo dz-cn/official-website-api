@@ -206,8 +206,9 @@ public class MinioUtil {
         try {
             // 查询上传后的分片数据
             ListPartsResponse partResult = customMinioClient.listMultipart(bucketName, null, objectName, 1000, 0, uploadId, null, null);
+            log.info("查询上传后的分片数据:{}" + partResult);
             List<Integer> collect = partResult.result().partList().stream().map(Part::partNumber).collect(Collectors.toList());
-            LogUtil.info("查询上传后的分片数据:{}" + collect);
+            LogUtil.info("查询上传后的分片索引:{}" + collect);
             return collect;
         } catch (Exception e) {
             log.error("error message: 查询上传后的分片信息失败、原因:", e);

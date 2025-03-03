@@ -75,7 +75,7 @@ public class FileServiceImpl implements FileService {
         if (fileUploadInfo != null) {
             LogUtil.info("first{断点续传}-----------------------> 查询redis，文件正在上传，返回分片信息");
             // 查询返回已经上传的分片索引
-            List<Integer> chunkList = minioUtil.getChunkByFileMD5(fileUploadInfo.getFileName(), fileUploadInfo.getUploadId(), minioConfigProperties.getBucketName());
+            List<Integer> chunkList = minioUtil.getChunkByFileMD5(minioUtil.getObjectName(fileMd5,fileUploadInfo.getFileName()), fileUploadInfo.getUploadId(), minioConfigProperties.getBucketName());
             if (chunkList != null){
                 fileUploadInfo.setChunkUploadedList(chunkList);
             }
