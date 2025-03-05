@@ -26,6 +26,13 @@ public interface UserMapper extends BaseMapper<User> {
     User selectAllByUsernameOrEmail(@Param("account") String account);
 
     /**
+     * 根据用户id获取用户的生活照片
+     * @param id 用户id
+     * @return 生活照片列表
+     */
+    UserLifePhoto selectLifePhotoById(@Param("id") Long id);
+
+    /**
      * 根据邮箱修改密码
      * @param password 密码
      * @param email 邮箱

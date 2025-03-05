@@ -21,7 +21,7 @@ public class UserCourseDTO {
     /**
      * 星期
      */
-    @ApiModelProperty(value = "星期[1,2,3,4,5,6,7]",required = true)
+    @ApiModelProperty(value = "星期[0,1,2,3,4,5,6]",required = true)
     @NotNull(message = "星期不能为空")
     private Integer weekTime;
 
@@ -30,7 +30,7 @@ public class UserCourseDTO {
      */
     @ApiModelProperty(value = "课程名称",required = true)
     @NotBlank(message = "课程名称不能为空")
-    @Size(max = 10,message = "课程名称不能超过100个字符")
+    @Size(max = 10,min = 2,message = "课程名称不能超过100个字符")
     private String courseName;
 
     /**
@@ -38,7 +38,7 @@ public class UserCourseDTO {
      */
     @ApiModelProperty(value = "课程周数",required = true)
     @NotBlank(message = "课程周数不能为空")
-    @Size(max = 10,message = "课程周数不能超过10个字符")
+    @Size(max = 10,min = 2,message = "课程周数不能超过10个字符")
     private String weeks;
 
     /**

@@ -122,8 +122,8 @@ public final class Values {
     public static final String TEAM_SEARCH_PREFIX="teamSearch"; //模糊查询团队用户
     public static final long TEAM_SEARCH_OUT_TIME = 1L; // 1小时后过期(单位为小时)
 
-    public static final String TEAM_GET_USER_PREFIX="teamGetUser";
-    public static final long TEAM_GET_USER_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+    public static final String USER_LEFT_PHOTO = "user_life_photo: ";
+    public static final long USER_LEFT_PHOTO_OUT_TIME = 1L; // 1小时后过期(单位为小时)
 
     public static final String DEFAULT_PASSWORD = "$2a$10$diEHiLoxOssiYcYdvbb0XOwc2fmy0y.WRx2IH/rlcTxnutI1kqMLe"; //默认密码
 

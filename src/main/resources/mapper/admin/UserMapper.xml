@@ -255,4 +255,10 @@
     <delete id="softDeleteClear">
         delete from user where delete_flag = 1;
     </delete>
+
+    <select id="selectLifePhotoById" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserLifePhoto">
+        select life_photo
+        from user
+        where id = #{id,jdbcType=NUMERIC}
+    </select>
 </mapper>

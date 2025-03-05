@@ -26,6 +26,13 @@ public interface UserService {
     ResponseResult<?> getUserInfoByUserId(Long userId);
 
     /**
+     * 获取用户的生活照片
+     * @param userId 用户id
+     * @return 用户生活照片
+     */
+    ResponseResult<?> getUserLifePhotoByUserId(Long userId);
+
+    /**
      * 跟新当前用户的信息
      *
      * @param updateUserInfoDTO 更新后的数据

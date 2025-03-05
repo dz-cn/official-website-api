@@ -52,6 +52,15 @@ public class UserCourseVO{
             allCourse.add(setUserCoursePosition(userCourse.getFriday()));
             allCourse.add(setUserCoursePosition(userCourse.getSaturday()));
             allCourse.add(setUserCoursePosition(userCourse.getSunday()));
+        } else {
+            allCourse = new ArrayList<>();
+            allCourse.add(new ArrayList<>());
+            allCourse.add(new ArrayList<>());
+            allCourse.add(new ArrayList<>());
+            allCourse.add(new ArrayList<>());
+            allCourse.add(new ArrayList<>());
+            allCourse.add(new ArrayList<>());
+            allCourse.add(new ArrayList<>());
         }
     }
 
@@ -68,8 +77,9 @@ public class UserCourseVO{
             }
 
         if(userCourseBOS != null)
-            for(UserCourseBO u : userCourseBOS)
-                userCourseBOSTemp.set(courseTime.get(u.getCourseTime()),u);
+            for(UserCourseBO u : userCourseBOS) {
+                userCourseBOSTemp.set(courseTime.get(u.getCourseTime()), u);
+            }
 
         return userCourseBOSTemp;
     }

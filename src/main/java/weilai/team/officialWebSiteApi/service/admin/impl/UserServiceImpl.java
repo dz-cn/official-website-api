@@ -103,6 +103,27 @@ public class UserServiceImpl implements UserService {
         return ResponseResult.OK;
     }
 
+    /**
+     * 获取用户的生活照片
+     * @param userId 用户id
+     * @return 用户生活照片
+     */
+    @Override
+    public ResponseResult<?> getUserLifePhotoByUserId(Long userId) {
+        List<String> leftPhoto = redisCacheUtil.queryWithPassThroughToList(
+                Values.USER_LEFT_PHOTO,
+                userId,
+                String.class,
+                () -> {
+                    UserLifePhoto r = userMapper.selectLifePhotoById(userId);
+                    return r == null ? null : r.getLifePhoto();
+                },
+                Values.USER_LEFT_PHOTO_OUT_TIME,
+                TimeUnit.HOURS
+        );
+        return ResponseResult.OK.put(leftPhoto);
+    }
+
     @Override
     public ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);

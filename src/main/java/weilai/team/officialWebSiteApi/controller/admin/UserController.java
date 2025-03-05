@@ -37,6 +37,15 @@ public class UserController {
         return userService.getUserInfoByUserId(userId);
     }
 
+    @GetMapping("/getUserLifePhotoByUserId/{userId}")
+    @ApiOperation("获取指定用户的生活照片")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "userId",value = "用户id",paramType = "path",required = true)
+    })
+    public ResponseResult<?> getUserLifePhotoByUserId(@PathVariable Long userId){
+        return userService.getUserLifePhotoByUserId(userId);
+    }
+
     @PutMapping("/updateUserInfo")
     @ApiOperation("更新当前用户信息")
     public ResponseResult<?> updateUserInfo(@RequestBody UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
