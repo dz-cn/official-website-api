@@ -63,131 +63,27 @@
     </update>
 
     <select id="getPostByUserId" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO">
-        select post.id                                 as postId,
-               view_count                              as viewCount,
-               post_time                               as putTime,
-               title,
-               post_abstract                           as postAbstract,
-               like_count                              as postLikeCount,
-               ifnull((select oneCount + towCount
-                       from (select post_id,
-                                    count(*)                             as oneCount,
-                                    (select sum(t1.towCount) as tow
-                                     from (select (select count(*)
-                                                   from post_comment_all
-                                                   where comment_id = post_comment_one.id
-                                                     and delete_flag = 0) as towCount
-                                           from post_comment_one
-                                           where post_id = post.id
-                                             and delete_flag = 0) as t1) as towCount
-                             from post_comment_one
-                             where post_id = post.id
-                               and delete_flag = 0)
-                                as t2
-                       where t2.post_id = post.id), 0) as commentCount,
-               (select count(*)
-                from user_collect
-                where collect_post = post.id
-                  and delete_flag = 0)                 as collectCount
-        from post
-        where post.user_id = #{userId}
-          and post.delete_flag = 0 and type = 1
-        order by post_time desc
+        select postId, viewCount, putTime, title, postAbstract, postLikeCount, commentCount, collectCount from v_user_post where userId = #{userId} order by putTime desc
     </select>
 
     <select id="getUserPostAllInfo" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostInfoVO">
-        select (select sum(like_count) as allLikeCount from post where user_id = #{userId} and type = 1) as allLikeCount,
-
-               (select count(*)
-                from post
-                where user_id = #{userId}
-                  and delete_flag = 0 and type = 1)                                                      as allPostCount,
-
-               (select count(*)
-                from post
-                         right join user_collect on post.id = user_collect.collect_post and user_collect.delete_flag = 0
-                where post.user_id = #{userId}
-                  and post.delete_flag = 0 and type = 1)                                                 as allCollectCount,
-
-               (select count(*)
-                from post
-                         right join post_comment_one
-                                    on post.id = post_comment_one.post_id and post_comment_one.delete_flag = 0
-                where post.user_id = #{userId}
-                  and post.delete_flag = 0 and type = 1)
-                   +
-               (select count(*)
-                from post_comment_all
-                where comment_id in (select post_comment_one.id
-                                     from post
-                                              right join post_comment_one on post.id = post_comment_one.post_id
-                                     where user_id = #{userId} and type = 1)
-                  and delete_flag = 0)                                                      as allCommentCount
+        select allLikeCount, allPostCount, allCollectCount, allCommentCount from v_user_post_all_info where userId = #{userId}
     </select>
 
     <select id="geUserCollect" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserPostVO">
-        select post.id                                                                              as postId,
-               user_collect.id                                                                      as collectId,
-               post.view_count                                                                      as viewCount,
-               post.post_time                                                                       as putTime,
-               post.title                                                                           as title,
-               post.post_abstract                                                                   as postAbstract,
-               post.like_count                                                                      as postLikeCount,
-               ifnull((select oneCount + towCount
-                       from (select post_id,
-                                    count(*)                             as oneCount,
-                                    (select sum(t1.towCount) as tow
-                                     from (select (select count(*)
-                                                   from post_comment_all
-                                                   where comment_id = post_comment_one.id
-                                                     and delete_flag = 0) as towCount
-                                           from post_comment_one
-                                           where post_id = post.id
-                                             and delete_flag = 0) as t1) as towCount
-                             from post_comment_one
-                             where post_id = post.id
-                               and delete_flag = 0)
-                                as t2
-                       where t2.post_id = post.id), 0)                                              as commentCount,
-
-
-               (select count(*) from user_collect where collect_post = post.id and delete_flag = 0) as collectCount
-        from user_collect
-                 left join post on user_collect.collect_post = post.id
-        where user_collect.user_id = #{userId}
-          and user_collect.delete_flag = 0
-        order by post_time desc
+        select postId, collectId, viewCount, putTime, title, postAbstract, postLikeCount, commentCount, collectCount from v_user_post_collect where userId = #{userId} order by putTime desc
     </select>
 
     <select id="searchUserLike" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.SearchUserVO">
-        select id                                                                                        as userId,
-               name,
-               head_portrait                                                                             as headPortrait,
-               user_destination                                                                          as userDestination,
-               (select count(*) from post where user_id = user.id and post.delete_flag = 0)              as postCount,
-               ifnull((select sum(view_count) from post where user_id = user.id and delete_flag = 0), 0) as viewCount
-        from user
-        where (name like #{content} or user_destination like #{content})
-          and user.delete_flag = 0
+        select userId, name, headPortrait, userDestination, postCount, viewCount from v_user_search_like where name like #{content} or userDestination like #{content};
     </select>
 
     <select id="getUserList" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserListVO">
-        select user.id, username, name, sex, group_concat(authority separator ',') as authority
-        from user
-                 left join user_permission on user.id = user_permission.user_id
-        where delete_flag = 0
-        group by user.id
+        select id, username, name, sex, authority from v_user_permission
     </select>
 
     <select id="getTeamAble" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO">
-        select grade, group_concat(`group` separator ',') as `group`
-        from (select distinct grade,
-                              concat(`group`, '$', count(*) over (partition by grade, `group`)) as `group`
-              from user
-              where delete_flag = 0
-              order by grade desc, `group`) as temp
-        group by grade
-        order by grade desc
+        select grade, `group` from v_user_team_able order by grade desc;
     </select>
 
     <select id="getUserCount" resultType="long">
