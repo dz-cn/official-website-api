@@ -298,7 +298,9 @@ public class UserServiceImpl implements UserService {
                             List<String> tagNames = new ArrayList<>();
                             for (Long tagId : tagIds) {
                                 String tagName = communityTagMapper.findById(tagId);
-                                tagNames.add(tagName);
+                                if(tagName != null) {
+                                    tagNames.add(tagName);
+                                }
                             }
                             redisUtil.setRedisObjectWithOutTime(cacheKey, tagNames, 3600000L); // 缓存1小时
                             p.setTags(tagNames);

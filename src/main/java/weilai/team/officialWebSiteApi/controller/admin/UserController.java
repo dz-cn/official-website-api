@@ -59,7 +59,7 @@ public class UserController {
         return userService.updateUserHeadPortrait(headPortrait,request);
     }
 
-    @PutMapping("/addUserLifePhoto")
+    @PostMapping("/addUserLifePhoto")
     @ApiOperation("增加当前用户生活照片")
     @ApiImplicitParam(name = "lifePhoto",value = "生活照片文件",required = true)
     public ResponseResult<?> addUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request){
