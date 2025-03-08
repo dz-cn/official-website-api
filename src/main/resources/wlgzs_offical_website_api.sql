@@ -200,6 +200,10 @@ create table user
     last_login_time        datetime                           null comment '最后登录时间,格式为YYYY-MM-DD HH:MM:SS',
     current_login_time     datetime                           null comment '当前登录时间',
     is_interview           tinyint     default 0              null comment '是否为面试官 1 为 是 | 0 为不是',
+    lan_qiao_count         tinyint     default 0              null comment '蓝桥杯获奖数',
+    copyright_count        tinyint     default 0              null comment '软件著作数',
+    salary_year            int         default 0              null comment '年薪',
+    area                   varchar(6)                         null comment '地区',
     delete_flag            tinyint     default 0              null comment '是否删除,0:未删除,1:已删除',
     constraint ding_user_id
         unique (ding_user_id),
@@ -253,6 +257,70 @@ create table user_permission
     authority varchar(15) null comment 'community:社区 |admin:概况+通讯录 |community_admin:社区管理 |recruit:招新管理 |admin_plus:权限管理'
 )
     comment '角色表';
+
+create definer = root@`%` view v_summarize as
+select (select max(`wlgzs_official_website_api`.`user`.`id`)
+        from `wlgzs_official_website_api`.`user`)                        AS `allTeamUserCount`,
+       (select avg(`wlgzs_official_website_api`.`user`.`salary_year`)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `salaryYearAll`,
+       (select sum(`wlgzs_official_website_api`.`user`.`copyright_count`)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `copyrightCount`,
+       (select sum(`wlgzs_official_website_api`.`user`.`lan_qiao_count`)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `lanQiaoCount`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '后端') and
+               (`wlgzs_official_website_api`.`user`.`grade` <= (year(now()) - 1)) and
+               (`wlgzs_official_website_api`.`user`.`grade` >= (year(now()) - 3)) and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `javaCurrent`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '前端') and
+               (`wlgzs_official_website_api`.`user`.`grade` <= (year(now()) - 1)) and
+               (`wlgzs_official_website_api`.`user`.`grade` >= (year(now()) - 3)) and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `htmlCurrent`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '考研') and
+               (`wlgzs_official_website_api`.`user`.`grade` <= (year(now()) - 1)) and
+               (`wlgzs_official_website_api`.`user`.`grade` >= (year(now()) - 3)) and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `examCurrent`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '实习') and
+               (`wlgzs_official_website_api`.`user`.`grade` <= (year(now()) - 1)) and
+               (`wlgzs_official_website_api`.`user`.`grade` >= (year(now()) - 3)) and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `workCurrent`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `userCount`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`type` = 1) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))) AS `postB`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`type` = 2) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))) AS `postG`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`type` = 3) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))) AS `postJ`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`type` = 4) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))) AS `postT`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '后端') and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `javaAll`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '前端') and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `htmlAll`;
 
 create definer = root@`%` view v_user_permission as
 select `wlgzs_official_website_api`.`user`.`id`                                               AS `id`,
