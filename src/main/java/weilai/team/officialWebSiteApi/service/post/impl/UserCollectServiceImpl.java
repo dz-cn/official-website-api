@@ -93,8 +93,6 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
         redisUtil.addCollect(Values.IS_COLLECT__KEY+id, userInfo.getId().toString());
         }
 
-        // 清除收藏的缓存
-        redisUtil.deleteRedis(Values.USER_COLLECT_PREFIX + userInfo.getId());
         return row>0?ResponseResult.COLLECTION_SUCCESS:ResponseResult.COLLECTION_FAIL;
     }
 }

@@ -124,7 +124,7 @@ public class RedisUtil {
      *         false 不存在
      */
     public boolean isExist(String key){
-        return getRedisString(key) != null;
+        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
     }
 
     /**
