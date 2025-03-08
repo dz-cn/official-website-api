@@ -87,6 +87,10 @@ public class UserServiceImpl implements UserService {
         if (!MyString.isNull(updateUserInfoDTO.getQq()) && updateUserInfoDTO.getQq().length() <= 15) user.setQq(updateUserInfoDTO.getQq());
         if (!MyString.isNull(updateUserInfoDTO.getGraduationDestination()) && updateUserInfoDTO.getGraduationDestination().length() <= 20) user.setGraduationDestination(updateUserInfoDTO.getGraduationDestination());
         if (!MyString.isNull(updateUserInfoDTO.getUserDestination()) && updateUserInfoDTO.getUserDestination().length() <= 50) user.setUserDestination(updateUserInfoDTO.getUserDestination());
+        if(updateUserInfoDTO.getLanQiaoCount() != null) user.setLanQiaoCount(updateUserInfoDTO.getLanQiaoCount());
+        if(updateUserInfoDTO.getCopyrightCount() != null) user.setCopyrightCount(updateUserInfoDTO.getCopyrightCount());
+        if(updateUserInfoDTO.getSalaryYear() != null) user.setSalaryYear(updateUserInfoDTO.getSalaryYear());
+        if(!MyString.isNull(updateUserInfoDTO.getArea())) user.setArea(updateUserInfoDTO.getArea());
 
         //更新数据库
         int i = userMapper.updateById(user);

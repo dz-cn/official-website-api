@@ -144,6 +144,26 @@ public class User implements Serializable, UserDetails {
     private Integer deleteFlag;
 
     /**
+     * 蓝桥杯获奖数量
+     */
+    private Integer lanQiaoCount;
+
+    /**
+     * 软件著作数量
+     */
+    private Integer copyrightCount;
+
+    /**
+     * 年薪
+     */
+    private Integer salaryYear;
+
+    /**
+     * 地区，邮政编码
+     */
+    private String area;
+
+    /**
      * 权限（连表查询）
      */
     @TableField(exist = false)

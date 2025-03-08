@@ -35,85 +35,29 @@ public class UserInfoVO {
         userDestination = user.getUserDestination();
         lifePhoto = JSON.parseArray(user.getLifePhoto(), String.class);
         lastLoginTime = user.getLastLoginTime();
+        lanQiaoCount = user.getLanQiaoCount();
+        copyrightCount = user.getCopyrightCount();
+        salaryYear = user.getSalaryYear();
+        area = user.getArea();
     }
-
-    /**
-     * 用户id
-     */
     private Long userId;
-
-    /**
-     * 邮箱
-     */
     private String email;
-
-    /**
-     * 姓名 <= 5
-     */
     private String name;
-
-    /**
-     * 性别
-     */
     private String sex;
-
-    /**
-     * 班级<= 10
-     */
     private String clazz;
-
-    /**
-     * 年级 <= 5
-     */
     private String grade;
-
-    /**
-     * 组别<= 5
-     */
     private String group;
-
-    /**
-     * 方向<= 10
-     */
     private String direction;
-
-    /**
-     * 学号<= 15
-     */
     private String studyId;
-
-    /**
-     * 头像
-     */
     private String headPortrait;
-
-    /**
-     * 手机号
-     */
     private String phone;
-
-    /**
-     * qq号
-     */
     private String qq;
-
-    /**
-     * 毕业去向
-     */
     private String graduationDestination;
-
-    /**
-     * 个性签名
-     */
     private String userDestination;
-
-    /**
-     * 生活照(文本为json格式的集合)
-     */
     private List<String> lifePhoto;
-
-    /**
-     * 最后登录时间,格式为YYYY-MM-DD HH:MM:SS
-     */
     private Date lastLoginTime;
+    private Integer lanQiaoCount;
+    private Integer copyrightCount;
+    private Integer salaryYear;
+    private String area;
 }

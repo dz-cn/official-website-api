@@ -31,4 +31,18 @@ public class UpdateUserInfoDTO {
     @ApiModelProperty(value = "个性签名")
     @Size(max = 50,message = "个性签名不能超过100个字符")
     private String userDestination;
+
+    @ApiModelProperty(value = "蓝桥杯获奖数量")
+    @Size(max = Byte.MAX_VALUE,message = "最大值为127")
+        private Integer lanQiaoCount;
+
+    @ApiModelProperty(value = "软件著作的数量")
+    @Size(max = Byte.MAX_VALUE,message = "最大值为127")
+    private Integer copyrightCount;
+
+    @ApiModelProperty(value = "年薪")
+    private Integer salaryYear;
+
+    @ApiModelProperty(value = "地区的邮政编码")
+    private String area;
 }
