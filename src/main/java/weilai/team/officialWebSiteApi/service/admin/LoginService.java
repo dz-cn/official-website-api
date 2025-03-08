@@ -41,4 +41,11 @@ public interface LoginService {
      * @return 退出结果
      */
     ResponseResult<?> logout(HttpServletRequest request);
+
+    /**
+     * 获取概况信息
+     * @return 概况信息
+     */
+    ResponseResult<?> getSummarize();
+
 }

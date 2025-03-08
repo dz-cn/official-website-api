@@ -161,7 +161,26 @@ public interface UserMapper extends BaseMapper<User> {
      * @param clazz  班级
      * @return 影响的行数
      */
-    int modifyManyUser(List<Long> ids, String group, String grade, String clazz);
+    int modifyManyUser(@Param("ids") List<Long> ids, @Param("group")String group,@Param("grade") String grade, @Param("clazz")String clazz);
+
+    /**
+     * 获取概况的信息
+     * @return 概况的信息
+     */
+    SummarizeVO selectSummarize();
+
+    /**
+     * 获取前后端每届的信息
+     * @param type 前后端
+     * @return 前后端每届的信息
+     */
+    List<SummarizeVO.Per> selectSummarizePer(@Param("type") String type);
+
+    /**
+     * 获取每个地区的人数
+     * @return 每个地区的人数
+     */
+    List<SummarizeVO.Area> selectSummarizeArea();
 }
 
 

@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
+import weilai.team.officialWebSiteApi.entity.admin.VO.SummarizeVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.TokenVO;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.service.admin.LoginService;
@@ -16,7 +17,9 @@ import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 /**
 * @author 王科林
@@ -43,6 +46,9 @@ public class LoginServiceImpl implements LoginService {
 
     @Resource
     private PasswordEncoder passwordEncoder;
+
+    @Resource
+    private RedisCacheUtil redisCacheUtil;
 
     @Override
     public ResponseResult<?> login(AccountPasswordDTO accountPasswordDTO) {
@@ -175,7 +181,29 @@ public class LoginServiceImpl implements LoginService {
             }
         }
         return ResponseResult.OK;
+    }
 
+    @Override
+    public ResponseResult<?> getSummarize() {
+        String keyPrefix = "Summarize";
+        SummarizeVO summarizeVO = redisCacheUtil.queryWithPassThroughByString(
+                keyPrefix,
+                "",
+                SummarizeVO.class,
+                () -> {
+                    SummarizeVO temp = userMapper.selectSummarize();
+                    List<SummarizeVO.Per> java = userMapper.selectSummarizePer("后端");
+                    List<SummarizeVO.Per> html = userMapper.selectSummarizePer("前端");
+                    List<SummarizeVO.Area> areas = userMapper.selectSummarizeArea();
+                    temp.setJavaPer(java);
+                    temp.setHtmlPer(html);
+                    temp.setAreas(areas);
+                    return temp;
+                },
+                2L,
+                TimeUnit.MINUTES
+        );
+        return ResponseResult.OK.put(summarizeVO);
     }
 }
 

@@ -47,4 +47,11 @@ public class LoginController {
     public ResponseResult<?> logout(HttpServletRequest request){
         return loginService.logout(request);
     }
+    @ApiOperation("获取概况信息")
+    @GetMapping("/getSummarize")
+    public ResponseResult<?> getSummarize(){
+        return loginService.getSummarize();
+    }
+
+
 }
