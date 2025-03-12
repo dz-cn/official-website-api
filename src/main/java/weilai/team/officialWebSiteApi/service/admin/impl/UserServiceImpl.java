@@ -191,6 +191,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseResult<?> deleteUserLifePhoto(String url, HttpServletRequest request) {
+        if(url == null || url.isEmpty()) {
+            return ResponseResult.Bad_Request.put("接收到的url：" + url);
+        }
         User user = userUtil.getUserInfo(request);
         List<String> ls = JSON.parseArray(user.getLifePhoto(), String.class);
         ls.remove(url);
