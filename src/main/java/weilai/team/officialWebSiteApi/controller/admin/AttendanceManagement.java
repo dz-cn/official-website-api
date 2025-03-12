@@ -1,6 +1,8 @@
 package weilai.team.officialWebSiteApi.controller.admin;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
@@ -30,7 +32,15 @@ public class AttendanceManagement {
     private AttendanceManagementService AMService;
 
     @GetMapping("/getCheckInfoByTimeSpan")
-    public ResponseResult<?> getCheckInfoByTimeSpan(@ApiParam("from") Date from, @ApiParam("to")Date to, List<String> group, Long pageNumber, Long pageSize){
+    @ApiParam("获取考勤信息")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "from",value = "开始时间",required = true),
+            @ApiImplicitParam(name = "to",value = "结束时间",required = true),
+            @ApiImplicitParam(name = "pageNumber",value = "页码",required = true),
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true),
+            @ApiImplicitParam(name = "group",value = "组别",required = true)
+    })
+    public ResponseResult<?> getCheckInfoByTimeSpan(Date from,Date to, List<String> group, Long pageNumber, Long pageSize){
         return AMService.getCheckInfoByTimeSpan(from,to,group,pageNumber,pageSize);
     }
 }

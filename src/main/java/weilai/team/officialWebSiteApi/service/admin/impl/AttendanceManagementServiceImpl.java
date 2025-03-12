@@ -93,7 +93,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
             req.setWorkDateFrom(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(from));
             req.setWorkDateTo(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(to));
             req.setUserIdList(userIdList);
-            req.setOffset(pageNumber);
+            req.setOffset((pageNumber-1)*pageSize);
             req.setLimit(pageSize);
             OapiAttendanceListResponse rsp = client.execute(req, accessToken);
             return rsp.getRecordresult();
