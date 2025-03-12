@@ -108,7 +108,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
      * @return true 过期 false 未过期
      */
     public boolean checkIsOutTime(){
-        return !redisUtil.isExist(Values.ACCESS_TOKEN);
+        return (accessToken = redisUtil.getRedisString(Values.ACCESS_TOKEN)) == null;
     }
 
     /**
