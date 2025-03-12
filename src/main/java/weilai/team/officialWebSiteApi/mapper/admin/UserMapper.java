@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 
 /**
@@ -181,6 +182,12 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 每个地区的人数
      */
     List<SummarizeVO.Area> selectSummarizeArea();
+
+    /**
+     * 获取每组的用户id、姓名、钉钉id
+     * @return 每组的用户id、姓名、钉钉id
+     */
+    List<DingIDDTO> getDingIDByGroup(@Param("group") List<String> group);
 }
 
 

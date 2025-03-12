@@ -172,6 +172,10 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> FILE_INIT_FAIL = new ResponseResult<>(3412,"分片上传初始化失败","");
     public static final ResponseResult<?> FILE_NOT_INIT = new ResponseResult<>(3413,"文件还未初始化","");
 
+    /*钉钉状态码*/
+    public static final ResponseResult<?> DING_ERROR_DING_LONG = new ResponseResult<>(7000,"钉钉accessToken获取失败","");
+
+
 
 
 

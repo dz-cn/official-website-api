@@ -46,9 +46,9 @@ public class RedisUtil {
      * @param value String 类型的值
      * @return true 储存成功
      */
-    public boolean setRedisString(String key,String value){
+    public boolean setRedisString(String key,String value,Long outTime,TimeUnit timeUnit){
         ValueOperations<String, String> str = redis.opsForValue();
-        str.set(key,value);
+        str.set(key,value,outTime,timeUnit);
         return true;
     }
 

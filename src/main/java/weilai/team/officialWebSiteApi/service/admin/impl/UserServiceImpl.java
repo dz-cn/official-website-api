@@ -169,6 +169,8 @@ public class UserServiceImpl implements UserService {
                 ls.add(s);
             }
             user.setLifePhoto(JSON.toJSONString(ls));
+        } else {
+            return ResponseResult.Bad_Request.put(lifePhoto);
         }
 
         //更新数据库
@@ -182,6 +184,7 @@ public class UserServiceImpl implements UserService {
 
         //删除Redis缓存
         redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+        redisCacheUtil.deleteRedis(Values.USER_LEFT_PHOTO + user.getId());
 
         return ResponseResult.OK;
     }
@@ -204,6 +207,7 @@ public class UserServiceImpl implements UserService {
 
         //删除Redis缓存
         redisCacheUtil.deleteRedis(Values.USER_INFO_PREFIX + user.getId());
+        redisCacheUtil.deleteRedis(Values.USER_LEFT_PHOTO + user.getId());
 
         return ResponseResult.OK;
     }

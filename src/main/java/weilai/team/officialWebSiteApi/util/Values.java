@@ -133,4 +133,7 @@ public final class Values {
 
     public static final String COMMENT_ALL_PREFIX="commentAll: ";
     public static final long COMMENT_ALL_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+
+    public static final String ACCESS_TOKEN="accessToken";
+    public static final long ACCESS_TOKEN_OUT_TIME = 2L; // 1小时后过期(单位为小时)
 }

@@ -397,7 +397,6 @@ public class UserManagerServiceImpl implements UserManagerService {
         user.setQq(qq);
         user.setEmail(email);
         user.setPhone(phone);
-        user.setDingUserId(String.valueOf(System.currentTimeMillis()));
         int insert = userMapper.insert(user);
 
         //删除redis中的缓存
