@@ -181,6 +181,24 @@
                 #{item,jdbcType=BIGINT}
               </foreach>
           and ding_user_id is not null
+          and grade between year(now())-3 and year(now())-1
+          and delete_flag = 0
+    </select>
+
+    <select id="getDingIDAll" resultType="weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO">
+        select ding_user_id as dingID,name,`group` from user
+        where ding_user_id is not null
+        and grade between year(now())-3 and year(now())-1
+        and delete_flag = 0
+    </select>
+
+    <select id="getUserCountByGroup" resultType="long">
+        select count(*) from user
+        where ding_user_id is not null
+          <if test="group != null">
+            and `group` = #{group}
+          </if>
+          and grade between year(now())-3 and year(now())-1
           and delete_flag = 0
     </select>
 </mapper>

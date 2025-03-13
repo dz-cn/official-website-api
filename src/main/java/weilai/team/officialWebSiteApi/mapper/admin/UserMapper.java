@@ -188,6 +188,19 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 每组的用户id、姓名、钉钉id
      */
     List<DingIDDTO> getDingIDByGroup(@Param("group") List<String> group);
+
+    /**
+     * 获取每组的用户id、姓名、钉钉id
+     * @return 每组的用户id、姓名、钉钉id
+     */
+    List<DingIDDTO> getDingIDAll();
+
+    /**
+     *  根据组别查询用户数量
+     * @param group 组别
+     * @return 用户数量
+     */
+    Long getUserCountByGroup(@Param("group") String group);
 }
 
 

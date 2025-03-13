@@ -32,15 +32,25 @@ public class AttendanceManagement {
     private AttendanceManagementService AMService;
 
     @GetMapping("/getCheckInfoByTimeSpan")
-    @ApiParam("获取考勤信息")
+    @ApiParam("获取考勤信息 -- 一段时间")
     @ApiImplicitParams({
-            @ApiImplicitParam(name = "from",value = "开始时间",required = true),
+            @ApiImplicitParam(name = "from",value = "开始时间(最大间隔7天)",required = true),
             @ApiImplicitParam(name = "to",value = "结束时间",required = true),
             @ApiImplicitParam(name = "pageNumber",value = "页码",required = true),
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true),
-            @ApiImplicitParam(name = "group",value = "组别",required = true)
+            @ApiImplicitParam(name = "group",value = "组别（传入”全部“，即查询全部）",required = true)
     })
     public ResponseResult<?> getCheckInfoByTimeSpan(Date from,Date to, List<String> group, Long pageNumber, Long pageSize){
-        return AMService.getCheckInfoByTimeSpan(from,to,group,pageNumber,pageSize);
+        return AMService.getAttendanceInfoByTimeSpan(from,to,group,pageNumber,pageSize);
+    }
+
+    @ApiParam("获取考勤信息 -- 单个时间")
+    @GetMapping("/getAttendanceInfoBySingleTime")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "time",value = "时间",required = true),
+            @ApiImplicitParam(name = "group",value = "组别（传入”全部“，即查询全部）",required = true)
+    })
+    public ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group){
+        return AMService.getAttendanceInfoBySingleTime(time,group);
     }
 }
