@@ -392,7 +392,8 @@ select `wlgzs_official_website_api`.`user`.`id`                                 
        (select ifnull(sum(`wlgzs_official_website_api`.`post`.`like_count`), 0) AS `allLikeCount`
         from `wlgzs_official_website_api`.`post`
         where ((`wlgzs_official_website_api`.`post`.`user_id` = `userId`) and
-               (`wlgzs_official_website_api`.`post`.`type` = 1)))                                                                                   AS `allLikeCount`,
+               (`wlgzs_official_website_api`.`post`.`type` = 1) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0)))                                                                            AS `allLikeCount`,
        (select count(0)
         from `wlgzs_official_website_api`.`post`
         where ((`wlgzs_official_website_api`.`post`.`user_id` = `userId`) and

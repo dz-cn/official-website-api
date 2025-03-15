@@ -424,12 +424,7 @@ public class RedisUtil {
      * @param key
      */
     public void removeAllCollect(String key) {
-        SetOperations<String, String> set = redis.opsForSet();
-        // 获取集合中的所有成员
-        Set<String> members = set.members(key);
-        if (members != null && !members.isEmpty()) {
-            // 将所有成员移除
-        set.remove(key);}
+        redisTemplate.delete(key);
     }
 
 
