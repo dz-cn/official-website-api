@@ -144,6 +144,9 @@ public class UserServiceImpl implements UserService {
                 return ResponseResult.Bad_Request;
             }
 
+            // 删除原文件
+            minioUtil.deleteFile(headPortraitPath);
+
             //更新redis
             redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
 
@@ -204,6 +207,9 @@ public class UserServiceImpl implements UserService {
         if (i <= 0) {
             return ResponseResult.Bad_Request;
         }
+
+        //删除文件
+        minioUtil.deleteFile(url);
 
         //更新redis
         redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
