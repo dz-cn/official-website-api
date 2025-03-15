@@ -17,6 +17,7 @@ import weilai.team.officialWebSiteApi.entity.admin.VO.CheckInfoSingleVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.CheckInfoVO;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.service.admin.AttendanceManagementService;
+import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
 import weilai.team.officialWebSiteApi.util.RedisUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.Values;
@@ -45,6 +46,9 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
     @Resource
     private RedisUtil redisUtil;
 
+    @Resource
+    private RedisCacheUtil redisCacheUtil;
+
     private static String accessToken;
 
     @Override
@@ -53,120 +57,137 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
             return ResponseResult.Bad_Request.put("group 参数错误的接收的值为：" + group);
         }
 
-        if(checkIsOutTime()) {
-            // 已经过期
-            String andSaveAccessToken = getAndSaveAccessToken();
-            if(andSaveAccessToken == null) {
-                return ResponseResult.DING_ERROR_DING_LONG;
-            }
-        }
-
-
-        long userCountShould; // 应到人数
-        int userCountCurrent; // 实到人数
-        int leavesUserCount; // 请假人数
-        int lateUserCount = 0; // 迟到人数
-        Map<String,Integer[]> mapBiao = new HashMap<>();
-        Map<Date,Integer[]> mapDaw = new HashMap<>();
-
-
-        List<DingIDDTO> dingIDByGroup; // 存放的是钉钉的id列表
-        Map<String,String> tempMap = new HashMap<>(); // 存放的是钉钉的id和对应的组别之间的映射关系
-        if("全部".equals(group)){
-            dingIDByGroup = userMapper.getDingIDAll();
-            userCountShould = userMapper.getUserCountByGroup(null);
-        } else {
-            dingIDByGroup = userMapper.getDingIDByGroup(Collections.singletonList(group));
-            userCountShould = userMapper.getUserCountByGroup(group);
-        }
-
-        List<String> dingUserIdList = new ArrayList<>();
-        for (DingIDDTO dingIDDTO : dingIDByGroup) {
-            dingUserIdList.add(dingIDDTO.getDingID());
-            mapBiao.computeIfAbsent(dingIDDTO.getGroup(), k -> new Integer[]{0, 0});
-            mapBiao.get(dingIDDTO.getGroup())[0] ++;
-            tempMap.put(dingIDDTO.getDingID(),dingIDDTO.getGroup());
-        }
-
-        StringBuilder sb = new StringBuilder();
-        for (String u : dingUserIdList) {
-            sb.append(u).append(",");
-        }
-        sb.deleteCharAt(sb.length() - 1);
-
-        Date[] dateAt00And24 = getDateAt00And24(time);
-        Date dateAt00 = dateAt00And24[0];
-        Date dateAt24 = dateAt00And24[1];
-
-        Set<String> set = new HashSet<>();
-        long i = 1;
-        while(true) { // 死循环，一直获取到没有数据为止
-            List<OapiAttendanceListResponse.Recordresult> checkInfo = getCheckInfo(dateAt00, dateAt24, dingUserIdList, i, 50L);
-            if(checkInfo != null) {
-                if(checkInfo.isEmpty()) {
-                    break;
-                }
-                // 用于计算已经签到的人数
-                for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                    lateUserCount += "Late".equals(r.getTimeResult()) ? 1 : 0;
-                    String groupTemp = tempMap.get(r.getUserId());
-                    if(!set.contains(r.getUserId())) {
-                        mapBiao.get(groupTemp)[1] ++;
+        CheckInfoSingleVO checkInfoSingleVO = redisCacheUtil.queryWithPassThroughByHash(
+                Values.ATTENDANCE_INFO_SINGLE,
+                "",
+                time.toString() + group,
+                CheckInfoSingleVO.class,
+                ()->{
+                    if(checkIsOutTime()) {
+                        // 已经过期
+                        String andSaveAccessToken = getAndSaveAccessToken();
+                        if(andSaveAccessToken == null) {
+                            return null;
+                        }
                     }
-                    set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
-                }
-                i++;
-            } else {
-                return ResponseResult.Bad_Request;
-            }
-        }
 
-        userCountCurrent = set.size();
-        // 获取当天请假的人数
-        leavesUserCount = getUserLeavesCount(sb.toString(), dateAt00, dateAt24);
 
-        // 创建Calendar实例并设置时间为给定日期
-        Calendar calendarTemp = Calendar.getInstance();
-        for(int j = -6;j < 0;j++) {
-            calendarTemp.setTime(time);
-            int lateUserCountTemp = 0;
-            int leavesUserCountTemp = 0;
-            int userCountCurrentTemp = 0;
-            int userCountShouldTemp = 0;
-            // 向前推七天
-            calendarTemp.add(Calendar.DAY_OF_MONTH, j);
-            // 获取向前推七天后的日期
-            Date dateTemp = calendarTemp.getTime();
-            Date[] dateAt00And24Temp = getDateAt00And24(dateTemp);
-            Date dateAt00Temp = dateAt00And24Temp[0];
-            Date dateAt24Temp = dateAt00And24Temp[1];
-            System.out.println(dateAt00Temp.toInstant().atZone(ZoneId.of("Asia/Shanghai")).format(DateTimeFormatter.ofPattern("yyyy年 MM月 dd日 HH点 mm分 ss秒")));
-            set.clear();
-            i = 1;
-            while(true) {
-                List<OapiAttendanceListResponse.Recordresult> checkInfo = getCheckInfo(dateAt00Temp,dateAt24Temp, dingUserIdList, i, 50L);
-                if(checkInfo != null) {
-                    if(checkInfo.isEmpty()) {
-                        break;
+                    long userCountShould; // 应到人数
+                    int userCountCurrent; // 实到人数
+                    int leavesUserCount; // 请假人数
+                    int lateUserCount = 0; // 迟到人数
+                    Map<String,Integer[]> mapBiao = new HashMap<>();
+                    Map<Date,Integer[]> mapDaw = new HashMap<>();
+
+
+                    List<DingIDDTO> dingIDByGroup; // 存放的是钉钉的id列表
+                    Map<String,String> tempMap = new HashMap<>(); // 存放的是钉钉的id和对应的组别之间的映射关系
+                    if("全部".equals(group)){
+                        dingIDByGroup = userMapper.getDingIDAll();
+                        userCountShould = userMapper.getUserCountByGroup(null);
+                    } else {
+                        dingIDByGroup = userMapper.getDingIDByGroup(Collections.singletonList(group));
+                        userCountShould = userMapper.getUserCountByGroup(group);
                     }
-                    // 用于计算已经签到的人数
-                    for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                        set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
-                        lateUserCountTemp += "Late".equals(r.getTimeResult()) ? 1 : 0;
-                    }
-                    i++;
-                } else {
-                    return ResponseResult.Bad_Request;
-                }
-            }
-            userCountCurrentTemp = set.size();
-            leavesUserCountTemp = getUserLeavesCount(sb.toString(), dateAt00, dateAt24);
-            userCountShouldTemp = userCountCurrentTemp + lateUserCountTemp + leavesUserCountTemp;
-            Integer[] tempAll = {userCountShouldTemp,userCountCurrentTemp};
-            mapDaw.put(dateAt00Temp,tempAll);
-        }
 
-        CheckInfoSingleVO checkInfoSingleVO = new CheckInfoSingleVO(userCountShould, userCountCurrent, leavesUserCount, lateUserCount, mapBiao, mapDaw);
+                    List<String> dingUserIdList = new ArrayList<>();
+                    for (DingIDDTO dingIDDTO : dingIDByGroup) {
+                        dingUserIdList.add(dingIDDTO.getDingID());
+                        mapBiao.computeIfAbsent(dingIDDTO.getGroup(), k -> new Integer[]{0, 0});
+                        mapBiao.get(dingIDDTO.getGroup())[0] ++;
+                        tempMap.put(dingIDDTO.getDingID(),dingIDDTO.getGroup());
+                    }
+
+                    StringBuilder sb = new StringBuilder();
+                    for (String u : dingUserIdList) {
+                        sb.append(u).append(",");
+                    }
+                    sb.deleteCharAt(sb.length() - 1);
+
+                    Date[] dateAt00And24 = getDateAt00And24(time);
+                    Date dateAt00 = dateAt00And24[0];
+                    Date dateAt24 = dateAt00And24[1];
+
+                    Set<String> set = new HashSet<>();
+                    long i = 1;
+                    while(true) { // 死循环，一直获取到没有数据为止
+                        List<OapiAttendanceListResponse.Recordresult> checkInfo = getCheckInfo(dateAt00, dateAt24, dingUserIdList, i, 50L);
+                        if(checkInfo != null) {
+                            if(checkInfo.isEmpty()) {
+                                break;
+                            }
+                            // 用于计算已经签到的人数
+                            for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
+                                lateUserCount += "Late".equals(r.getTimeResult()) ? 1 : 0;
+                                String groupTemp = tempMap.get(r.getUserId());
+                                if(!set.contains(r.getUserId())) {
+                                    mapBiao.get(groupTemp)[1] ++;
+                                }
+                                set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
+                            }
+                            i++;
+                        } else {
+                            return null;
+                        }
+                    }
+
+                    userCountCurrent = set.size();
+                    // 获取当天请假的人数
+                    leavesUserCount = getUserLeavesCount(sb.toString(), dateAt00, dateAt24);
+
+                    // 创建Calendar实例并设置时间为给定日期
+                    Calendar calendarTemp = Calendar.getInstance();
+                    for(int j = -6;j < 0;j++) {
+                        calendarTemp.setTime(time);
+                        int lateUserCountTemp = 0;
+                        int leavesUserCountTemp = 0;
+                        int userCountCurrentTemp = 0;
+                        int userCountShouldTemp = 0;
+                        // 向前推七天
+                        calendarTemp.add(Calendar.DAY_OF_MONTH, j);
+                        // 获取向前推七天后的日期
+                        Date dateTemp = calendarTemp.getTime();
+                        Date[] dateAt00And24Temp = getDateAt00And24(dateTemp);
+                        Date dateAt00Temp = dateAt00And24Temp[0];
+                        Date dateAt24Temp = dateAt00And24Temp[1];
+                        set.clear();
+                        i = 1;
+                        while(true) {
+                            List<OapiAttendanceListResponse.Recordresult> checkInfo = getCheckInfo(dateAt00Temp,dateAt24Temp, dingUserIdList, i, 50L);
+                            if(checkInfo != null) {
+                                if(checkInfo.isEmpty()) {
+                                    break;
+                                }
+                                // 用于计算已经签到的人数
+                                for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
+                                    set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
+                                    lateUserCountTemp += "Late".equals(r.getTimeResult()) ? 1 : 0;
+                                }
+                                i++;
+                            } else {
+                                return null;
+                            }
+                        }
+                        userCountCurrentTemp = set.size();
+                        leavesUserCountTemp = getUserLeavesCount(sb.toString(), dateAt00, dateAt24);
+                        userCountShouldTemp = userCountCurrentTemp + lateUserCountTemp + leavesUserCountTemp;
+                        Integer[] tempAll = {userCountShouldTemp,userCountCurrentTemp};
+                        mapDaw.put(dateAt00Temp,tempAll);
+                    }
+
+                    return new CheckInfoSingleVO(userCountShould, userCountCurrent,
+                            leavesUserCount, lateUserCount, mapBiao, mapDaw);
+                },
+                Values.ATTENDANCE_INFO_SINGLE_OUT_TIME,
+                TimeUnit.DAYS
+        );
+
+        if(accessToken == null)
+            return ResponseResult.DING_ERROR_DING_LONG;
+
+        if(checkInfoSingleVO == null)
+            return ResponseResult.Bad_Request;
+
         return ResponseResult.OK.put(checkInfoSingleVO);
 
     }
@@ -177,44 +198,63 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
             return ResponseResult.Bad_Request.put("group 参数错误的接收的值为：" + group);
         }
 
-        if(checkIsOutTime()) {
-            // 已经过期
-            String andSaveAccessToken = getAndSaveAccessToken();
-            if(andSaveAccessToken == null) {
-                return ResponseResult.DING_ERROR_DING_LONG;
-            }
-        }
+        group.sort((o1,o2)->o2.hashCode()-o1.hashCode());
 
-        List<DingIDDTO> dingIDByGroup;
-        if("全部".equals(group.get(0))){
-            dingIDByGroup = userMapper.getDingIDAll();
-        } else {
-            dingIDByGroup = userMapper.getDingIDByGroup(group);
-        }
+        List<CheckInfoVO> rs = redisCacheUtil.queryWithPassThroughByHashToList(
+                Values.ATTENDANCE_INFO_SPAN,
+                "",
+                from.toString() + to.toString() + group.toString() + pageNumber.toString() + pageSize.toString(),
+                CheckInfoVO.class,
+                () -> {
+                    if (checkIsOutTime()) {
+                        // 已经过期
+                        String andSaveAccessToken = getAndSaveAccessToken();
+                        if (andSaveAccessToken == null) {
+                            return null;
+                        }
+                    }
+
+                    List<DingIDDTO> dingIDByGroup;
+                    if ("全部".equals(group.get(0))) {
+                        dingIDByGroup = userMapper.getDingIDAll();
+                    } else {
+                        dingIDByGroup = userMapper.getDingIDByGroup(group);
+                    }
 
 
-        List<String> dingUserIdList = new ArrayList<>();
-        Map<String,String> map = new HashMap<>();
-        for (DingIDDTO dingIDDTO : dingIDByGroup) {
-            dingUserIdList.add(dingIDDTO.getDingID());
-            map.put(dingIDDTO.getDingID(),dingIDDTO.getName() + "." + dingIDDTO.getGroup());
-        }
+                    List<String> dingUserIdList = new ArrayList<>();
+                    Map<String, String> map = new HashMap<>();
+                    for (DingIDDTO dingIDDTO : dingIDByGroup) {
+                        dingUserIdList.add(dingIDDTO.getDingID());
+                        map.put(dingIDDTO.getDingID(), dingIDDTO.getName() + "." + dingIDDTO.getGroup());
+                    }
 
-        List<OapiAttendanceListResponse.Recordresult> checkInfo = getCheckInfo(from, to, dingUserIdList, pageNumber, pageSize);
-        if(checkInfo != null) {
-            List<CheckInfoVO> checkInfoVOList = new ArrayList<>();
-            for (OapiAttendanceListResponse.Recordresult recordresult : checkInfo) {
-                String userId = recordresult.getUserId();
-                String s = map.get(userId);
-                String[] split = s.split("\\.");
-                String tempName = split[0];
-                String tempGroup = split[1];
-                CheckInfoVO checkInfoVO = new CheckInfoVO(recordresult, tempName, tempGroup);
-                checkInfoVOList.add(checkInfoVO);
-            }
-            return ResponseResult.OK.put(checkInfoVOList);
-        }
-        return ResponseResult.Bad_Request;
+                    List<OapiAttendanceListResponse.Recordresult> checkInfo = getCheckInfo(from, to, dingUserIdList, pageNumber, pageSize);
+                    if (checkInfo != null) {
+                        List<CheckInfoVO> checkInfoVOList = new ArrayList<>();
+                        for (OapiAttendanceListResponse.Recordresult recordresult : checkInfo) {
+                            String userId = recordresult.getUserId();
+                            String s = map.get(userId);
+                            String[] split = s.split("\\.");
+                            String tempName = split[0];
+                            String tempGroup = split[1];
+                            CheckInfoVO checkInfoVO = new CheckInfoVO(recordresult, tempName, tempGroup);
+                            checkInfoVOList.add(checkInfoVO);
+                        }
+                        return checkInfoVOList;
+                    }
+                    return null;
+                },
+                Values.ATTENDANCE_INFO_SPAN_OUT_TIME,
+                TimeUnit.DAYS
+        );
+        if(accessToken == null)
+            return ResponseResult.DING_ERROR_DING_LONG;
+
+        if(rs == null)
+            return ResponseResult.Bad_Request;
+
+        return ResponseResult.OK.put(rs);
     }
 
     /*以下是类私有方法，只允许在类内使用*/
@@ -336,8 +376,6 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
             DingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/attendance/getleavestatus");
             OapiAttendanceGetleavestatusRequest req = new OapiAttendanceGetleavestatusRequest();
             req.setUseridList(sb);
-            System.out.println(from.getTime());
-            System.out.println(to.getTime());
             req.setStartTime(from.getTime());
             req.setEndTime(to.getTime());
             req.setOffset(0L);
