@@ -164,6 +164,7 @@ public class UserServiceImpl implements UserService {
     public ResponseResult<?> addUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);
         List<String> ls = JSON.parseArray(user.getLifePhoto(), String.class);
+        if(ls == null) ls = new ArrayList<>();
         //更新生活照片
         if (lifePhoto != null && !lifePhoto.isEmpty()) {
             for (MultipartFile l : lifePhoto) {
@@ -199,7 +200,8 @@ public class UserServiceImpl implements UserService {
         }
         User user = userUtil.getUserInfo(request);
         List<String> ls = JSON.parseArray(user.getLifePhoto(), String.class);
-        ls.remove(url);
+        if(ls != null)
+            ls.remove(url);
 
         user.setLifePhoto(JSON.toJSONString(ls));
         //更新数据库

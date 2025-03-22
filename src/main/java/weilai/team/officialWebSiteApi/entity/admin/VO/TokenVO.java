@@ -2,6 +2,8 @@ package weilai.team.officialWebSiteApi.entity.admin.VO;
 
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * ClassName:TokenVO
  * Description:
@@ -16,8 +18,11 @@ public class TokenVO {
 
     private Long userId;
 
-    public TokenVO(String token,Long userId) {
+    private List<String> permissions;
+
+    public TokenVO(String token,Long userId,List<String> permissions) {
         this.userId = userId;
         this.token = token;
+        this.permissions = permissions;
     }
 }
