@@ -135,7 +135,7 @@ public class UserServiceImpl implements UserService {
         if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
             String headPortraitPath = minioUtil.uploadFile(headPortrait, minioConfigProperties.getBucketName());
             if (headPortraitPath == null) {
-                return ResponseResult.SERVICE_ERROR;
+                return ResponseResult.Bad_Request;
             }
             user.setHeadPortrait(headPortraitPath);
             //更新数据库
