@@ -109,6 +109,7 @@ public class MinioUtil {
             return null;
         }
         String originalFilename = file.getOriginalFilename();
+        log.info("原始文件名为：" + originalFilename);
         if (StringUtils.isBlank(originalFilename)) {
             log.error("error message: 文件名称为空、请检查");
             return null;
@@ -116,7 +117,6 @@ public class MinioUtil {
         String suffix = FileUtil.getFileSuffix(originalFilename);
         //生成文件名，随机生成一个15位字符串
         String objectName = RandomStringUtils.randomAlphanumeric(15) + "." + suffix;
-
         try {
             PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(bucketName).object(objectName)
                     .stream(file.getInputStream(), file.getSize(), -1).contentType(file.getContentType()).build();
@@ -126,7 +126,9 @@ public class MinioUtil {
             return null;
         }
         //返回文件路径
-        return getFilePath(bucketName,objectName);
+        String filePath = getFilePath(bucketName, objectName);
+        log.info("文件名为：" + filePath);
+        return filePath;
     }
 
 
