@@ -133,7 +133,7 @@ public class UserServiceImpl implements UserService {
         User user = userUtil.getUserInfo(request);
         //更新头像
         if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
-            String headPortraitPath = minioUtil.uploadFile(headPortrait, minioConfigProperties.getBucketName());
+            String headPortraitPath = minioUtil.uploadImage(headPortrait, minioConfigProperties.getBucketName());
             if (headPortraitPath == null) {
                 return ResponseResult.SERVICE_ERROR;
             }
@@ -168,7 +168,7 @@ public class UserServiceImpl implements UserService {
         //更新生活照片
         if (lifePhoto != null && !lifePhoto.isEmpty()) {
             for (MultipartFile l : lifePhoto) {
-                String s = minioUtil.uploadFile(l, minioConfigProperties.getBucketName());
+                String s = minioUtil.uploadImage(l, minioConfigProperties.getBucketName());
                 if (s == null) return ResponseResult.SERVICE_ERROR;
                 ls.add(s);
             }
