@@ -134,6 +134,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);
+        String originalFilename = user.getHeadPortrait();
         //更新头像
         if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
             String headPortraitPath = minioUtil.uploadImage(headPortrait, minioConfigProperties.getBucketName());
@@ -148,7 +149,7 @@ public class UserServiceImpl implements UserService {
             }
 
             // 删除原文件
-            minioUtil.deleteFile(headPortraitPath);
+            minioUtil.deleteFile(originalFilename);
 
             //更新redis
             redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);

@@ -63,7 +63,7 @@ public class SummarizeVO {
     @Data
     public static class Area {
         // 地区的邮政编码
-        private String area;
+        private Integer zipcode;
 
         // 人的数量
         private Integer peopleCount;
