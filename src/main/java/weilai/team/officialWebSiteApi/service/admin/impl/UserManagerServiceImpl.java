@@ -71,7 +71,7 @@ public class UserManagerServiceImpl implements UserManagerService {
         招新管理权限
         权限管理的权限
      */
-    private static final Set<String> authoritySet = new HashSet<>(Arrays.asList("notice_admin","team_admin","community_admin","recruit_admin","admin_plus"));
+    private static final Set<String> authoritySet = new HashSet<>(Arrays.asList("notice_admin","team_admin","community_admin","recruit_admin","admin_plus","attendance_admin"));
 
     @Override
     @Transactional

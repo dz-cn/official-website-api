@@ -3,8 +3,10 @@ package weilai.team.officialWebSiteApi.service.admin.impl;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.commons.CommonsMultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
@@ -23,6 +25,7 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -135,7 +138,7 @@ public class UserServiceImpl implements UserService {
         if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
             String headPortraitPath = minioUtil.uploadImage(headPortrait, minioConfigProperties.getBucketName());
             if (headPortraitPath == null) {
-                return ResponseResult.SERVICE_ERROR;
+                return ResponseResult.Bad_Request;
             }
             user.setHeadPortrait(headPortraitPath);
             //更新数据库

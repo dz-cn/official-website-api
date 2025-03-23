@@ -1,3 +1,9 @@
+create table china_zipcode
+(
+    merger_name varchar(255) null comment '聚合全称',
+    zipcode     int          null comment '邮政编码'
+);
+
 create table community_tag
 (
     tid      bigint auto_increment comment '标签ID'
@@ -203,7 +209,7 @@ create table user
     lan_qiao_count         tinyint     default 0              null comment '蓝桥杯获奖数',
     copyright_count        tinyint     default 0              null comment '软件著作数',
     salary_year            int         default 0              null comment '年薪',
-    area                   varchar(6)                         null comment '地区',
+    area                   varchar(50)                        null comment '地区',
     delete_flag            tinyint     default 0              null comment '是否删除,0:未删除,1:已删除',
     constraint ding_user_id
         unique (ding_user_id),
