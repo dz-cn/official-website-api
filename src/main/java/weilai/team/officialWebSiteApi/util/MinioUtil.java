@@ -114,7 +114,11 @@ public class MinioUtil {
             log.error("error message: 文件名称为空、请检查");
             return null;
         }
-        String suffix = ".png";
+        String suffix = FileUtil.getFileSuffix(originalFilename);
+        if (StringUtils.isBlank(suffix)){
+            log.error("error message: 文件后缀名为空、请检查");
+            return null;
+        }
         //生成文件名，随机生成一个15位字符串
         String objectName = RandomStringUtils.randomAlphanumeric(15) + "." + suffix;
         try {
