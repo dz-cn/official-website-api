@@ -82,14 +82,11 @@ public class UserManagerServiceImpl implements UserManagerService {
         //获取当前用户的信息
         User currentUser = userUtil.getUserInfo(request);
 
-        //删除用户以前的权限
-        userPermissionMapper.deleteByUserIdIn(Collections.singletonList(userId));
-
         //添加用户的权限
         String[] authority = modifyUserAuthDTO.getAuthority();
 
         //判断权限是否存在，是否符合预期
-        if(authority == null || authority.length > 5)
+        if(authority == null || authority.length > authoritySet.size())
             return ResponseResult.PARAM_ERROR;
 
         Set<String> set = new HashSet<>(Arrays.asList(authority));
@@ -98,10 +95,13 @@ public class UserManagerServiceImpl implements UserManagerService {
             return ResponseResult.PARAM_ERROR;
         }
 
+        //删除用户以前的权限
+        userPermissionMapper.deleteByUserIdIn(Collections.singletonList(userId));
+
         for(String s : authority){
             boolean contains = authoritySet.contains(s);
             if(!contains)
-                return ResponseResult.PARAM_ERROR;
+                continue;
             if("admin_plus".equals(s) && !userId.equals(currentUser.getId())) {
                 // 超级管理员权限转移
                 List<String> auth = currentUser.getAuth();
@@ -117,6 +117,7 @@ public class UserManagerServiceImpl implements UserManagerService {
             UserPermission userPermission = new UserPermission();
             userPermission.setUserId(userId);
             userPermission.setAuthority(s);
+
             //添加用户的权限
             userPermissionMapper.insert(userPermission);
         }
