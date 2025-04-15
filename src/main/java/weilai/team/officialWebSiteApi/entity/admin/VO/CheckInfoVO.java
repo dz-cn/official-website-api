@@ -17,12 +17,14 @@ import java.util.Date;
 public class CheckInfoVO {
 
     public CheckInfoVO(OapiAttendanceListResponse.Recordresult recordresult,String name,String group){
-        this.baseCheckTime = recordresult.getBaseCheckTime();
-        this.checkType = recordresult.getCheckType();
-        this.timeResult = recordresult.getTimeResult();
-        this.userCheckTime = recordresult.getUserCheckTime();
-        this.userId = recordresult.getUserId();
-        this.workDate = recordresult.getWorkDate();
+        if(recordresult != null) {
+            this.baseCheckTime = recordresult.getBaseCheckTime();
+            this.checkType = recordresult.getCheckType();
+            this.timeResult = recordresult.getTimeResult();
+            this.userCheckTime = recordresult.getUserCheckTime();
+            this.userId = recordresult.getUserId();
+            this.workDate = recordresult.getWorkDate();
+        }
         this.name = name;
         this.group = group;
     }

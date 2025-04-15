@@ -60,7 +60,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         CheckInfoSingleVO checkInfoSingleVO = redisCacheUtil.queryWithPassThroughByHash(
                 Values.ATTENDANCE_INFO_SINGLE,
                 "",
-                time.toString() + group,
+                time.getYear() + "-" + time.getMonth() + "-" + time.getDay() + "::" + group,
                 CheckInfoSingleVO.class,
                 ()->{
                     if(checkIsOutTime()) {
@@ -203,7 +203,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         List<CheckInfoVO> rs = redisCacheUtil.queryWithPassThroughByHashToList(
                 Values.ATTENDANCE_INFO_SPAN,
                 "",
-                from.toString() + to.toString() + group.toString() + pageNumber.toString() + pageSize.toString(),
+                from.getYear() + "-" + from.getMonth() + "-" + from.getDay()+ "::" + to.getYear() + "-" + to.getMonth() + "-" + to.getDay() + "::" + group + "::" + pageNumber.toString() + "::" + pageSize.toString(),
                 CheckInfoVO.class,
                 () -> {
                     if (checkIsOutTime()) {

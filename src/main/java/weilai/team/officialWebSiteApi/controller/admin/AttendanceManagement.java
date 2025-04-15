@@ -12,6 +12,7 @@ import weilai.team.officialWebSiteApi.service.admin.AttendanceManagementService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -39,8 +40,8 @@ public class AttendanceManagement {
             @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true),
             @ApiImplicitParam(name = "group",value = "组别（传入”全部“，即查询全部）",required = true)
     })
-    public ResponseResult<?> getCheckInfoByTimeSpan(Date from,Date to, List<String> group, Long pageNumber, Long pageSize){
-        return AMService.getAttendanceInfoByTimeSpan(from,to,group,pageNumber,pageSize);
+    public ResponseResult<?> getCheckInfoByTimeSpan(Date from,Date to, String[] group, Long pageNumber, Long pageSize){
+        return AMService.getAttendanceInfoByTimeSpan(from,to,Arrays.asList(group),pageNumber,pageSize);
     }
 
     @ApiOperation("获取考勤信息 -- 单个时间")
