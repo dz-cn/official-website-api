@@ -37,10 +37,9 @@ public class AttendanceManagement {
             @ApiImplicitParam(name = "from",value = "开始时间(最大间隔7天)",required = true),
             @ApiImplicitParam(name = "to",value = "结束时间",required = true),
             @ApiImplicitParam(name = "pageNumber",value = "页码",required = true),
-            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true),
-            @ApiImplicitParam(name = "group",value = "组别（传入”全部“，即查询全部）",required = true)
+            @ApiImplicitParam(name = "pageSize",value = "每页条数",required = true)
     })
-    public ResponseResult<?> getCheckInfoByTimeSpan(Date from,Date to, String[] group, Long pageNumber, Long pageSize){
+    public ResponseResult<?> getCheckInfoByTimeSpan(Date from,Date to, String group, Long pageNumber, Long pageSize){
         return AMService.getAttendanceInfoByTimeSpan(from,to,Arrays.asList(group),pageNumber,pageSize);
     }
 

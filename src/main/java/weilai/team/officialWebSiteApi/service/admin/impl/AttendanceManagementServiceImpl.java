@@ -182,7 +182,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                 TimeUnit.DAYS
         );
 
-        if(accessToken == null)
+        if(checkIsOutTime())
             return ResponseResult.DING_ERROR_DING_LONG;
 
         if(checkInfoSingleVO == null)
@@ -248,7 +248,8 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                 Values.ATTENDANCE_INFO_SPAN_OUT_TIME,
                 TimeUnit.DAYS
         );
-        if(accessToken == null)
+
+        if(checkIsOutTime())
             return ResponseResult.DING_ERROR_DING_LONG;
 
         if(rs == null)
