@@ -589,12 +589,12 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             while (retryCount > 0) {
                 try {
                     if (isLike) {
-                        post.setLikeCount(post.getLikeCount() + 1);
+                        postMapper.incrementLikeCount(post.getId());
+                        break;
                     } else {
-                        post.setLikeCount(post.getLikeCount() - 1);
+                        postMapper.descrementLikeCount(post.getId());
+                        break;
                     }
-                    postMapper.updateById(post);
-                   break;
                 } catch (Exception e) {
                     retryCount--;
                     if (retryCount == 0) {

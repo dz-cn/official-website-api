@@ -122,6 +122,18 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     int clearPost();
+
+    /**
+     * 点赞
+     * @param id
+     */
+    void incrementLikeCount(Long id);
+
+    /**
+     * 取消点赞
+     * @param id
+     */
+    void descrementLikeCount(Long id);
 }
 
 
