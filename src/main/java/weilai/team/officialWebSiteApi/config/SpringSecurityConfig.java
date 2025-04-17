@@ -65,6 +65,9 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
                 //招新
                 .antMatchers("/recruit/**").hasAuthority("recruit_admin")
 
+                // 考勤
+                .antMatchers("/Attendance/**").hasAuthority("attendance_admin")
+
                 //兜底
                 .anyRequest().authenticated();
 

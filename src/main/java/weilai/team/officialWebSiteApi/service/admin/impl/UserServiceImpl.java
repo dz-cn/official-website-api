@@ -3,8 +3,10 @@ package weilai.team.officialWebSiteApi.service.admin.impl;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.commons.CommonsMultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
@@ -23,6 +25,7 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -131,11 +134,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseResult<?> updateUserHeadPortrait(MultipartFile headPortrait, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);
+        String originalFilename = user.getHeadPortrait();
         //更新头像
         if (headPortrait != null && FileUtil.isExpectedFileType(headPortrait, FileTypeEnum.IMAGE)) {
-            String headPortraitPath = minioUtil.uploadFile(headPortrait, minioConfigProperties.getBucketName());
+            String headPortraitPath = minioUtil.uploadImage(headPortrait, minioConfigProperties.getBucketName());
             if (headPortraitPath == null) {
-                return ResponseResult.SERVICE_ERROR;
+                return ResponseResult.Bad_Request;
             }
             user.setHeadPortrait(headPortraitPath);
             //更新数据库
@@ -145,7 +149,7 @@ public class UserServiceImpl implements UserService {
             }
 
             // 删除原文件
-            minioUtil.deleteFile(headPortraitPath);
+            minioUtil.deleteFile(originalFilename);
 
             //更新redis
             redisUtil.setRedisObjectWithOutTime(Values.REDIS_TOKEN_PREFIX + user.getUsername(), user, Values.OUT_TIME);
@@ -164,10 +168,11 @@ public class UserServiceImpl implements UserService {
     public ResponseResult<?> addUserLifePhoto(List<MultipartFile> lifePhoto, HttpServletRequest request) {
         User user = userUtil.getUserInfo(request);
         List<String> ls = JSON.parseArray(user.getLifePhoto(), String.class);
+        if(ls == null) ls = new ArrayList<>();
         //更新生活照片
         if (lifePhoto != null && !lifePhoto.isEmpty()) {
             for (MultipartFile l : lifePhoto) {
-                String s = minioUtil.uploadFile(l, minioConfigProperties.getBucketName());
+                String s = minioUtil.uploadImage(l, minioConfigProperties.getBucketName());
                 if (s == null) return ResponseResult.SERVICE_ERROR;
                 ls.add(s);
             }
@@ -199,7 +204,8 @@ public class UserServiceImpl implements UserService {
         }
         User user = userUtil.getUserInfo(request);
         List<String> ls = JSON.parseArray(user.getLifePhoto(), String.class);
-        ls.remove(url);
+        if(ls != null)
+            ls.remove(url);
 
         user.setLifePhoto(JSON.toJSONString(ls));
         //更新数据库

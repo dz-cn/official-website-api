@@ -43,6 +43,6 @@ public class UpdateUserInfoDTO {
     @ApiModelProperty(value = "年薪")
     private Integer salaryYear;
 
-    @ApiModelProperty(value = "地区的邮政编码")
+    @ApiModelProperty(value = "地区的聚合全称（中国,北京,北京市,东城区）")
     private String area;
 }

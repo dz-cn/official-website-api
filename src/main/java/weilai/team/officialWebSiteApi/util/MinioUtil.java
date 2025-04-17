@@ -87,6 +87,22 @@ public class MinioUtil {
         );
     }
 
+    //根据文件获取文件的objectName
+    private String getObjectName(MultipartFile file) {
+        String suffix = FileUtil.getFileSuffix(file.getOriginalFilename());
+        if (StringUtils.isBlank(suffix)){
+            return null;
+        }
+        //生成文件名，随机生成一个15位字符串
+        return RandomStringUtils.randomAlphanumeric(15) + "." + suffix;
+    }
+
+    public String uploadImage(MultipartFile file, String bucketName) {
+        //生成文件名，随机生成一个15位字符串
+        String objectName = RandomStringUtils.randomAlphanumeric(15) + ".png";
+        return uploadFile(file, bucketName,objectName);
+    }
+
 
     /**
      * 文件上传
@@ -94,7 +110,10 @@ public class MinioUtil {
      * @param file 文件,用户指定存储桶
      * @return 文件地址, null为失败
      */
-    public String uploadFile(MultipartFile file, String bucketName) {
+    public String uploadFile(MultipartFile file, String bucketName,String objectName) {
+        if (file == null || StringUtils.isBlank(objectName)) {
+            return null;
+        }
         //先判断bucket是否存在，不存在就创建一个
         boolean bucketExists = false;
         try {
@@ -108,15 +127,6 @@ public class MinioUtil {
             log.error("error message: 创建bucket失败、原因:", e);
             return null;
         }
-        String originalFilename = file.getOriginalFilename();
-        if (StringUtils.isBlank(originalFilename)) {
-            log.error("error message: 文件名称为空、请检查");
-            return null;
-        }
-        String suffix = FileUtil.getFileSuffix(originalFilename);
-        //生成文件名，随机生成一个15位字符串
-        String objectName = RandomStringUtils.randomAlphanumeric(15) + "." + suffix;
-
         try {
             PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(bucketName).object(objectName)
                     .stream(file.getInputStream(), file.getSize(), -1).contentType(file.getContentType()).build();
@@ -126,7 +136,9 @@ public class MinioUtil {
             return null;
         }
         //返回文件路径
-        return getFilePath(bucketName,objectName);
+        String filePath = getFilePath(bucketName, objectName);
+        log.info("文件名为：" + filePath);
+        return filePath;
     }
 
 
@@ -137,7 +149,7 @@ public class MinioUtil {
         }
         ArrayList<String> urlList = new ArrayList<>();
         for (MultipartFile file : files) {
-            String url = uploadFile(file, minioConfigProperties.getBucketName());
+            String url = uploadFile(file, minioConfigProperties.getBucketName(),getObjectName(file));
             //地址不是null，才加入集合中去
             if (url != null) {
                 urlList.add(url);
