@@ -182,11 +182,11 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                 TimeUnit.DAYS
         );
 
-        if(checkIsOutTime())
-            return ResponseResult.DING_ERROR_DING_LONG;
-
-        if(checkInfoSingleVO == null)
+        if(checkInfoSingleVO == null) {
+            if(checkIsOutTime())
+                return ResponseResult.DING_ERROR_DING_LONG;
             return ResponseResult.Bad_Request;
+        }
 
         return ResponseResult.OK.put(checkInfoSingleVO);
 
@@ -221,7 +221,6 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                         dingIDByGroup = userMapper.getDingIDByGroup(group);
                     }
 
-
                     List<String> dingUserIdList = new ArrayList<>();
                     Map<String, String> map = new HashMap<>();
                     for (DingIDDTO dingIDDTO : dingIDByGroup) {
@@ -249,11 +248,13 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                 TimeUnit.DAYS
         );
 
-        if(checkIsOutTime())
-            return ResponseResult.DING_ERROR_DING_LONG;
 
-        if(rs == null)
+
+        if(rs == null) {
+            if(checkIsOutTime())
+                return ResponseResult.DING_ERROR_DING_LONG;
             return ResponseResult.Bad_Request;
+        }
 
         return ResponseResult.OK.put(rs);
     }

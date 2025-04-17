@@ -201,6 +201,14 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 用户数量
      */
     Long getUserCountByGroup(@Param("group") String group);
+
+    /**
+     * 根据用户姓名修改钉钉id
+     * @param name 用户姓名
+     * @param DingId 钉钉id
+     * @return 影响的行数
+     */
+    int updateUserByDingIdByUserName(@Param("name") String name,@Param("DingId") String DingId);
 }
 
 
