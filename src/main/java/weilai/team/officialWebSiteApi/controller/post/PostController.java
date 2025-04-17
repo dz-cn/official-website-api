@@ -32,12 +32,6 @@ public class PostController {
         return postService.put(postDto, request);
     }
 
-//    @ApiOperation("批量删除帖子")
-//    @PutMapping("/deletes/{ids}")
-//    public ResponseResult<?> deleteById(@PathVariable List<Long> ids, HttpServletRequest request) {
-//        log.info("要删除帖子的id为：{}", ids);
-//        return postService.deletePostByIds(ids, request);
-//    }
 
      @ApiOperation("删除帖子")
     @PutMapping("/delete/{id}")

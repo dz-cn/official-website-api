@@ -5,7 +5,9 @@ import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson2.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.*;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
@@ -16,6 +18,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -468,12 +471,17 @@ public class RedisUtil {
      * @param key
      * @return
      */
-
     public void incrementViewCount(Long key) {
         redis.opsForValue().increment(key + Values.POST_VIEW_COUNT_KEY);
     }
     public void incrementViewCount(Long key,Integer count) {
         redis.opsForValue().increment(key + "view_count:",count);
+    }
+    public void decreaseLikeCount(Long key) {
+        redis.opsForValue().decrement(key+ Values.LIKE_COUNT);
+    }
+    public void incrementLikeCount(Long key, int counts) {
+        redis.opsForValue().increment(key+ Values.LIKE_COUNT,counts);
     }
     /**
      * 获取浏览量
@@ -557,6 +565,32 @@ public class RedisUtil {
         Long expire = redisTemplate.getExpire(s);
         if(expire != null && expire != -2) {
             setRedisObjectWithOutTime(s,user,expire * 1000);
+        }
+    }
+
+    /**
+     * 执行 Lua 脚本
+     *
+     * @param luaScript Lua 脚本内容
+     * @param keys      Redis 键列表
+     * @param args      参数列表
+     * @return Lua 脚本的返回值
+     */
+    public Object executeLua(String luaScript, List<String> keys, List<String> args) {
+        if (keys == null || args == null) {
+            throw new IllegalArgumentException("Lua 脚本的 keys 和 args 参数不能为空");
+        }
+
+        try {
+            // 使用 DefaultRedisScript 封装 Lua 脚本
+            DefaultRedisScript<Long> redisScript = new DefaultRedisScript<>();
+            redisScript.setScriptText(luaScript);
+            redisScript.setResultType(Long.class); // 设置返回值类型
+            // 执行脚本
+            return redis.execute(redisScript, keys, args.toArray());
+        } catch (Exception e) {
+            log.error("执行 Lua 脚本失败", e);
+            throw new RuntimeException("Redis Lua 脚本执行失败", e);
         }
     }
 }

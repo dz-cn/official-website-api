@@ -198,36 +198,34 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      */
     @Override
     public ResponseResult<?> getOnePost(Long id, HttpServletRequest request) {
-        PostVo postVo = null;
-        boolean isExist = redisUtil.isExist(Values.KEY_POST_VO + id);
+        // 从 Redis 获取帖子详情
+        PostVo postVo = redisUtil.getRedisObject(Values.KEY_POST_VO + id, PostVo.class);
         //如果不存在就查询数据库
-        if (!isExist) {
+        if (postVo==null) {
             //获取一条帖子的详细信息
             postVo = postMapper.getById(id);
             if (postVo == null) {
+                // 缓存空结果，防止缓存穿透
+                redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, null, Values.NULL_CACHE_EXPIRE_TIME);
                 return ResponseResult.POST_ID_ISNULL;
             }
-            redisUtil.incrementViewCount(id); // 在Redis中原子递增
             //设置有效期为3天
             redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, postVo, Values.POST_OUT_TIME);
-        } else {
-            //如果浏览量不存在可能是redis数据丢失，则查询数据库重新设置浏览量
-            if(redisUtil.getViewCount(id)==0){
-                int viewCountById = postMapper.selectViewCountById(id);
-                redisUtil.incrementViewCount(id,viewCountById);
-            }
-            //如果存在就直接从redis中获取数据
-            postVo = (PostVo) redisUtil.getRedisObject(Values.KEY_POST_VO + id, PostVo.class);
-             redisUtil.incrementViewCount(id);// 在Redis中原子递增
         }
-        //设置浏览量
+        //如果浏览量不存在可能是redis数据丢失，则查询数据库重新设置浏览量
+        if(redisUtil.getViewCount(id)==0){
+            int viewCountById = postMapper.selectViewCountById(id);
+            redisUtil.incrementViewCount(id,viewCountById);
+        }
+        // 更新浏览量（Redis 原子递增）
+        redisUtil.incrementViewCount(id);
         Integer viewCount = redisUtil.getViewCount(id);
         postVo.setViewCount(viewCount);
-        updateViewCount(viewCount,id);
         //添加用户头像和昵称
-        User user = userMapper.selectById(postVo.getUserId());
+       User user = userMapper.selectById(postVo.getUserId());
         postVo.setHeadPortrait(user.getHeadPortrait());
         postVo.setName(user.getName());
+        updateViewCount(viewCount,id);
         //显示标签
         List<String> tagNames = this.getPostTagsFromCache(id);
         postVo.setPostTags(tagNames);
@@ -365,14 +363,11 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param id
      */
     @Override
-    public ResponseResult<?> like(Long id, HttpServletRequest request) {
+    public synchronized ResponseResult<?> like(Long id, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         //如果用户为空则返回未登录
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
-        }
-        if (redisUtil.isExist(Values.KEY_POST_VO + id)) {
-            redisUtil.deleteRedis(Values.KEY_POST_VO + id);
         }
         //判断是否有该帖子
         Post post = postMapper.selectPostById(id);
@@ -383,6 +378,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //如果未点赞则点赞
         if (!redisUtil.isLike(id, request)) {
             //点赞数+1
+            redisUtil.incrementLikeCount(id, post.getLikeCount());
             int row = asyncUpdateLikeCount(post, true);
             //如果点赞成功则将用户id放入redis的set集合
             if (row > 0) {
@@ -394,16 +390,12 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             return ResponseResult.POST_LIKE_FAIL;
         } else {
             //点赞数-1
-            int row = asyncUpdateLikeCount(post, false);
-            //如果取消点赞成功则将用户id从redis的set集合中删除
-            if (row > 0) {
-                redisUtil.removeLike(Values.KEY_LIKED + id, userInfo.getId().toString());
-                return ResponseResult.UN_LIKE_SUCCESS;
-            }
-            return ResponseResult.UN_LIKE_FAIL;
+            redisUtil.decreaseLikeCount(id);
+            asyncUpdateLikeCount(post, false);
+            redisUtil.removeLike(Values.KEY_LIKED + id, userInfo.getId().toString());
+            return ResponseResult.UN_LIKE_SUCCESS;
         }
     }
-
     /**
      * 删除单个帖子
      *
@@ -570,7 +562,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     public int asyncUpdateLikeCount(Post post, boolean isLike){
         if (isLike) {
             post.setLikeCount(post.getLikeCount() + 1);
-
         } else {
            post.setLikeCount(post.getLikeCount() - 1);
         }
