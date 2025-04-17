@@ -1,14 +1,11 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
 import io.swagger.annotations.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
-import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -26,6 +23,12 @@ public class RecruitInterviewController {
     @Resource
     private RecruitInterviewService recruitInterviewService;
 
+    @PostMapping("/scheduleInterviewer")
+    @ApiOperation("安排面试官")
+    public ResponseResult<?> scheduleInterviewer(@RequestBody @Valid ScheduleInterviewDTO scheduleInterviewDTO){
+        return recruitInterviewService.scheduleInterviewer(scheduleInterviewDTO);
+    }
+
 
     @GetMapping("/listAllInterview")
     @ApiOperation("获取面试的人员，或按照条件筛选")
@@ -33,12 +36,6 @@ public class RecruitInterviewController {
         return recruitInterviewService.listAllInterview(interviewDTO,request);
     }
 
-
-    @PostMapping("/scheduleInterviewer")
-    @ApiOperation("安排面试官")
-    public ResponseResult<?> scheduleInterviewer(@RequestBody @Valid ScheduleInterviewDTO scheduleInterviewDTO){
-        return recruitInterviewService.scheduleInterviewer(scheduleInterviewDTO);
-    }
 
     @PostMapping("/comment")
     @ApiOperation("面试官评价")

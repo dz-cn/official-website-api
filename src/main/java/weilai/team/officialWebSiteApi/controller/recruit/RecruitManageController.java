@@ -12,6 +12,8 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.util.function.IntToLongFunction;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:04
@@ -47,7 +49,6 @@ public class RecruitManageController {
     @PostMapping("/resultExport")
     @ApiOperation("导出全部的录取结果")
     public ResponseResult<?> resultExport(HttpServletResponse response,@RequestBody ExportDTO exportDTO) {
-        LogUtil.info("导出结果-----》 获取前端信息" + exportDTO);
         return recruitManageService.resultExport(response,exportDTO);
     }
 
@@ -73,7 +74,7 @@ public class RecruitManageController {
 
     @DeleteMapping("/deleteRecruitUser")
     @ApiOperation("删除候选人(软删除)")
-    public ResponseResult<?> deleteRecruitUser(@RequestParam @ApiParam("候选人人的id") Integer id) {
+    public ResponseResult<?> deleteRecruitUser(@RequestParam @ApiParam("候选人的id")Integer id) {
         return recruitManageService.deleteRecruitUser(id);
     }
 

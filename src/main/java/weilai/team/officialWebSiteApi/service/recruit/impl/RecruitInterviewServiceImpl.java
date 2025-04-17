@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitInterview;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
@@ -60,7 +61,6 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
 
     @Override
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO) {
-        LogUtil.info("前端传来数据：" + scheduleInterviewDTO);
         Long userId = scheduleInterviewDTO.getUserId();
         RecruitUser recruitUser = recruitMapper.selectOne(new QueryWrapper<RecruitUser>().lambda().eq(RecruitUser::getId, userId));
         if (recruitUser == null){
@@ -71,7 +71,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         recruitInterview.setName(recruitUser.getName());
         recruitInterview.setGrade(recruitUser.getGrade());
         BeanUtils.copyProperties(scheduleInterviewDTO, recruitInterview);
-        //1.修改候选人状态为待面试,同时更新上次修改的时间
+        //1.修改候选人状态为待面试
         UpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<>();
         updateWrapper.lambda()
                 .eq(RecruitUser::getId, recruitInterview.getUserId())
@@ -83,6 +83,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         return ResponseResult.OK;
     }
 
+    @Transactional
     @Override
     public ResponseResult<?> insertComment(RecruitCommentDTO recordDTO) {
         Long id = recordDTO.getId();
