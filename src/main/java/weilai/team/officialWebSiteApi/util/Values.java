@@ -127,13 +127,6 @@ public final class Values {
 
     public static final String DEFAULT_PASSWORD = "$2a$10$diEHiLoxOssiYcYdvbb0XOwc2fmy0y.WRx2IH/rlcTxnutI1kqMLe"; //默认密码
 
-    //评论的Redis缓存
-    public static final String COMMENT_ONE_PREFIX="commentOne: ";
-    public static final long COMMENT_ONE_OUT_TIME = 1L; // 1小时后过期(单位为小时)
-
-    public static final String COMMENT_ALL_PREFIX="commentAll: ";
-    public static final long COMMENT_ALL_OUT_TIME = 1L; // 1小时后过期(单位为小时)
-
     public static final String ACCESS_TOKEN="accessToken";
     public static final long ACCESS_TOKEN_OUT_TIME = 2L; // 1小时后过期(单位为小时)
 
