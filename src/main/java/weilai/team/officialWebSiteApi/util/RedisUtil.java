@@ -472,12 +472,6 @@ public class RedisUtil {
     public void incrementViewCount(Long key,Integer count) {
         redis.opsForValue().increment(key + "view_count:",count);
     }
-    public void decreaseLikeCount(Long key) {
-        redis.opsForValue().decrement(key+ Values.LIKE_COUNT);
-    }
-    public void incrementLikeCount(Long key, int counts) {
-        redis.opsForValue().increment(key+ Values.LIKE_COUNT,counts);
-    }
     /**
      * 获取浏览量
      * @param key
@@ -575,7 +569,6 @@ public class RedisUtil {
         if (keys == null || args == null) {
             throw new IllegalArgumentException("Lua 脚本的 keys 和 args 参数不能为空");
         }
-
         try {
             // 使用 DefaultRedisScript 封装 Lua 脚本
             DefaultRedisScript<Long> redisScript = new DefaultRedisScript<>();

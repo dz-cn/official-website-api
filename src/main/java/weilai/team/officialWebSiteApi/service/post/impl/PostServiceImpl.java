@@ -3,6 +3,7 @@ package weilai.team.officialWebSiteApi.service.post.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jdk.internal.org.objectweb.asm.tree.analysis.Value;
 import org.springframework.beans.BeanUtils;
 
 
@@ -36,6 +37,7 @@ import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 
@@ -202,15 +204,22 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         PostVo postVo = redisUtil.getRedisObject(Values.KEY_POST_VO + id, PostVo.class);
         //如果不存在就查询数据库
         if (postVo==null) {
-            //获取一条帖子的详细信息
-            postVo = postMapper.getById(id);
-            if (postVo == null) {
-                // 缓存空结果，防止缓存穿透
-                redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, null, Values.NULL_CACHE_EXPIRE_TIME);
-                return ResponseResult.POST_ID_ISNULL;
+            boolean tryLock = redisUtil.tryLock(Values.POST_LIKE_LOCK + id, 5, TimeUnit.SECONDS);
+            try {
+                if(tryLock){
+                    //获取一条帖子的详细信息
+                    postVo = postMapper.getById(id);
+                    if (postVo == null) {
+                        // 缓存空结果，防止缓存穿透
+                        redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, null, Values.NULL_CACHE_EXPIRE_TIME);
+                        return ResponseResult.POST_ID_ISNULL;
+                    }
+                    //设置有效期为3天
+                    redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, postVo, Values.POST_OUT_TIME);
+                }
+            } finally{
+            redisUtil.unlock(Values.POST_LIKE_LOCK + id);
             }
-            //设置有效期为3天
-            redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, postVo, Values.POST_OUT_TIME);
         }
         //如果浏览量不存在可能是redis数据丢失，则查询数据库重新设置浏览量
         if(redisUtil.getViewCount(id)==0){
@@ -363,37 +372,53 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param id
      */
     @Override
-    public synchronized ResponseResult<?> like(Long id, HttpServletRequest request) {
+    public ResponseResult<?> like(Long id, HttpServletRequest request) {
+        // 获取用户信息
         User userInfo = userUtil.getUserInfo(request);
-        //如果用户为空则返回未登录
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
-        //判断是否有该帖子
+        // 判断帖子是否存在
         Post post = postMapper.selectPostById(id);
-        //如果帖子为空则返回帖子为空
         if (post == null) {
             return ResponseResult.POST_ID_ISNULL;
         }
-        //如果未点赞则点赞
-        if (!redisUtil.isLike(id, request)) {
-            //点赞数+1
-            redisUtil.incrementLikeCount(id, post.getLikeCount());
-            int row = asyncUpdateLikeCount(post, true);
-            //如果点赞成功则将用户id放入redis的set集合
-            if (row > 0) {
-                Message message = new Message(userInfo.getId(), post.getUserId(), id, 1, null);
-                messageProducer.sendToUser(message, request);
-                redisUtil.addLike(Values.KEY_LIKED + id, userInfo.getId().toString());
-                return ResponseResult.POST_LIKE_SUCCESS;
+        // 获取 Redis 中的点赞集合 Key
+        String likedKey = Values.KEY_LIKED + id;
+        // 使用 Lua 脚本实现原子性操作
+        String luaScript = "local isLiked = redis.call('SISMEMBER', KEYS[1], ARGV[1])\n" +
+                "if isLiked == 0 then\n" +
+                "    redis.call('SADD', KEYS[1], ARGV[1])\n" +
+                "    redis.call('INCR', KEYS[2])\n" +
+                "    return 1\n" +
+                "else\n" +
+                "    redis.call('SREM', KEYS[1], ARGV[1])\n" +
+                "    redis.call('DECR', KEYS[2])\n" +
+                "    return 0\n" +
+                "end";
+        Long userId = userInfo.getId();
+        List<String> keys = Arrays.asList(likedKey, Values.LIKE_COUNT + id);
+        // 执行 Lua 脚本
+        Object result = redisUtil.executeLua(luaScript, keys, Collections.singletonList(userId.toString()));
+        try {
+            if(redisUtil.isExist(Values.KEY_POST_VO+id)){
+                redisUtil.deleteRedis(Values.KEY_POST_VO+id);
             }
-            return ResponseResult.POST_LIKE_FAIL;
-        } else {
-            //点赞数-1
-            redisUtil.decreaseLikeCount(id);
-            asyncUpdateLikeCount(post, false);
-            redisUtil.removeLike(Values.KEY_LIKED + id, userInfo.getId().toString());
-            return ResponseResult.UN_LIKE_SUCCESS;
+            if ((Long) result == 1) {
+                // 点赞成功
+                asyncUpdateLikeCount(post, true); // 异步更新数据库
+                // 发送点赞通知
+                Message message = new Message(userId, post.getUserId(), id, 1, null);
+                messageProducer.sendToUser(message, request); // 异步发送消息
+                return ResponseResult.POST_LIKE_SUCCESS;
+            } else {
+                // 取消点赞成功
+                asyncUpdateLikeCount(post, false); // 异步更新数据库
+                return ResponseResult.UN_LIKE_SUCCESS;
+            }
+        } catch (Exception e) {
+            log.error("点赞操作失败", e);
+            return ResponseResult.SERVICE_ERROR;
         }
     }
     /**
@@ -558,14 +583,25 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param isLike
      * @return
      */
-    @Async
-    public int asyncUpdateLikeCount(Post post, boolean isLike){
-        if (isLike) {
-            post.setLikeCount(post.getLikeCount() + 1);
-        } else {
-           post.setLikeCount(post.getLikeCount() - 1);
-        }
-       return postMapper.updateById(post);
+    private void asyncUpdateLikeCount(Post post, boolean isLike) {
+        CompletableFuture.runAsync(() -> {
+            int retryCount = 3; // 最大重试次数
+            while (retryCount > 0) {
+                try {
+                    if (isLike) {
+                        post.setLikeCount(post.getLikeCount() + 1);
+                    } else {
+                        post.setLikeCount(post.getLikeCount() - 1);
+                    }
+                    postMapper.updateById(post);
+                   break;
+                } catch (Exception e) {
+                    retryCount--;
+                    if (retryCount == 0) {
+                        log.error("更新数据库失败，已达到最大重试次数", e);
+                    }
+                }
+            }
+        });
     }
-
 }

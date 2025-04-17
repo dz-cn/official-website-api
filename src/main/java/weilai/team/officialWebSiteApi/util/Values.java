@@ -100,6 +100,7 @@ public final class Values {
     public static final String POST_PAGE_LOCK="page_lock:";
     public static final Long NULL_CACHE_EXPIRE_TIME=1000*5L;
     public static final String LIKE_COUNT="like:count:";
+    public static final String POST_LIKE_LOCK="like_lock: ";
     //用户
     public static final String USER_INFO_PREFIX="userInfo: ";  //用户的个人信息前缀
     public static final long USER_INFO_OUT_TIME = 1L; // 1小时后过期(单位为小时)
