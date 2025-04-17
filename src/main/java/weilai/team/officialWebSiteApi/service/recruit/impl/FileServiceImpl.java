@@ -230,8 +230,6 @@ public class FileServiceImpl implements FileService {
                     LogUtil.info("读取到一条数据" + userInfo);
                     User user = new User();
                     BeanUtils.copyProperties(userInfo, user);
-                    //设置时间戳
-                    user.setDingUserId(String.valueOf(System.currentTimeMillis()));
                     user.setUsername(userInfo.getStudyId());
                     user.setPassword(Values.DEFAULT_PASSWORD);
                     userMapper.insert(user);

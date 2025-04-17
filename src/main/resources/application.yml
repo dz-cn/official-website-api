@@ -51,7 +51,8 @@ spring:
 # SQL日志
 mybatis-plus:
   configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 是否开启SQL日志
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     call-setters-on-nulls: true
 
 # tomcat配置

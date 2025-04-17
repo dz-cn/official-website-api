@@ -205,4 +205,8 @@
           and grade between year(now())-3 and year(now())-1
           and delete_flag = 0
     </select>
+
+    <update id="updateUserByDingIdByUserName">
+        update user set ding_user_id = #{DingId} where name = #{name}
+    </update>
 </mapper>
