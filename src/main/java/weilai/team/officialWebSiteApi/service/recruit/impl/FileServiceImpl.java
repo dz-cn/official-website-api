@@ -1,7 +1,9 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
+
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.read.listener.PageReadListener;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.sun.xml.internal.ws.policy.privateutil.PolicyUtils;
 import io.minio.*;
 import io.minio.messages.DeleteError;
 import io.minio.messages.DeleteObject;
@@ -10,7 +12,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
@@ -21,16 +26,23 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.MergerFileDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UserInfoExcel;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
+import weilai.team.officialWebSiteApi.listener.ExcelDataListener;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.FilesMapper;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import javax.validation.ConstraintViolationException;
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+
 /**
  * @author lzw
  * @date 2024/11/11 16:18
@@ -59,6 +71,7 @@ public class FileServiceImpl implements FileService {
     @Resource
     private FilesMapper filesMapper;
 
+
     private Integer expireTime = 1;
 
     static CustomMinioClient minioClient = new CustomMinioClient(MinioClient.builder()
@@ -75,8 +88,8 @@ public class FileServiceImpl implements FileService {
         if (fileUploadInfo != null) {
             LogUtil.info("first{断点续传}-----------------------> 查询redis，文件正在上传，返回分片信息");
             // 查询返回已经上传的分片索引
-            List<Integer> chunkList = minioUtil.getChunkByFileMD5(minioUtil.getObjectName(fileMd5,fileUploadInfo.getFileName()), fileUploadInfo.getUploadId(), minioConfigProperties.getBucketName());
-            if (chunkList != null){
+            List<Integer> chunkList = minioUtil.getChunkByFileMD5(minioUtil.getObjectName(fileMd5, fileUploadInfo.getFileName()), fileUploadInfo.getUploadId(), minioConfigProperties.getBucketName());
+            if (chunkList != null) {
                 fileUploadInfo.setChunkUploadedList(chunkList);
             }
             return ResponseResult.FILE_UPLOADING.put(fileUploadInfo);
@@ -95,6 +108,7 @@ public class FileServiceImpl implements FileService {
 
     /**
      * 初始化文件分片上传
+     *
      * @param fileUploadInfo
      * @return Mono<Map < String, Object>>
      */
@@ -110,14 +124,14 @@ public class FileServiceImpl implements FileService {
         Integer chunkNum = fileUploadInfo.getChunkNum();
         LogUtil.info("分片数量 : -----------》" + chunkNum);
         //就一个分片，直接上传整个文件
-        if (chunkNum.equals(1)){
+        if (chunkNum.equals(1)) {
             Files files = saveFileToDB(fileUploadInfo);
             String objectName = files.getUrl().substring(files.getUrl().lastIndexOf("/") + 1);
             Map<String, Object> uploadObjectUrl = minioUtil.getUploadObjectUrl(objectName, minioConfigProperties.getBucketName());
             return ResponseResult.FILE_IS_SINGLE.put(uploadObjectUrl);
         }
         Map<String, Object> map = minioUtil.initMultiPartUpload(fileUploadInfo);
-        if (map == null){
+        if (map == null) {
             return ResponseResult.FILE_INIT_FAIL;
         }
         String uploadId = (String) map.get("uploadId");
@@ -179,8 +193,6 @@ public class FileServiceImpl implements FileService {
     //--------------------------------------------------------------------------------------------------------------------------------------
 
 
-
-
     /**
      * 上传文件的私有方法
      * 调用要判断是不是需要的类型，不是的话返回FILE_TYPE_ERROR
@@ -218,15 +230,47 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+//    @Transactional
+//    @Override
+//    public ResponseResult<?> uploadExcelFile(MultipartFile file) {
+//        if (file == null || !FileUtil.isExpectedFileType(file, FileTypeEnum.EXCEL)) {
+//            return ResponseResult.FILE_TYPE_ERROR;
+//        }
+//        try {
+//            EasyExcel.read(file.getInputStream(), UserInfoExcel.class, new PageReadListener<UserInfoExcel>(dataList -> {
+//                for (UserInfoExcel userInfo : dataList) {
+//                    LogUtil.info("读取到一条数据" + userInfo);
+//                    User user = new User();
+//                    BeanUtils.copyProperties(userInfo, user);
+//                    user.setUsername(userInfo.getStudyId());
+//                    user.setPassword(Values.DEFAULT_PASSWORD);
+//                    userMapper.insert(user);
+//                }
+//            })).sheet().doRead();
+//        } catch (Exception e) {
+//            LogUtil.Error("文件读取失败|数据插入失败", e);
+//            //返回服务器内部异常
+//            return ResponseResult.SERVICE_ERROR;
+//        }
+//        return ResponseResult.OK;
+//    }
 
+    @Transactional
     @Override
     public ResponseResult<?> uploadExcelFile(MultipartFile file) {
         if (file == null || !FileUtil.isExpectedFileType(file, FileTypeEnum.EXCEL)) {
             return ResponseResult.FILE_TYPE_ERROR;
         }
+        //创建监听器
+        ExcelDataListener listener = new ExcelDataListener();
         try {
-            EasyExcel.read(file.getInputStream(), UserInfoExcel.class, new PageReadListener<UserInfoExcel>(dataList -> {
-                for (UserInfoExcel userInfo : dataList) {
+            EasyExcel.read(file.getInputStream(), UserInfoExcel.class, listener).sheet().headRowNumber(1).doRead();
+            boolean flag = listener.flag;
+            final List<UserInfoExcel> data = listener.getData();
+            if (!flag || data.isEmpty()){
+                return ResponseResult.FILE_DATA_ERROR;
+            }
+            for (UserInfoExcel userInfo : data) {
                     LogUtil.info("读取到一条数据" + userInfo);
                     User user = new User();
                     BeanUtils.copyProperties(userInfo, user);
@@ -234,10 +278,19 @@ public class FileServiceImpl implements FileService {
                     user.setPassword(Values.DEFAULT_PASSWORD);
                     userMapper.insert(user);
                 }
-            })).sheet().doRead();
-        } catch (Exception e) {
-            LogUtil.Error("文件读取失败|数据插入失败", e);
+        }catch (IOException e) {
+            LogUtil.Error("文件读取失败", e);
+            //设置立即回滚
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             //返回服务器内部异常
+            return ResponseResult.FILE_LOAD_ERROR;
+        }catch (DuplicateKeyException e){
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            LogUtil.Error("数据重复", e);
+            return ResponseResult.ERROR_INSERT;
+        } catch (Exception e){
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            LogUtil.Error("服务器内部异常", e);
             return ResponseResult.SERVICE_ERROR;
         }
         return ResponseResult.OK;

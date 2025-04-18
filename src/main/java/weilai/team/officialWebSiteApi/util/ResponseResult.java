@@ -171,6 +171,9 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> FILE_MERGER_ERROR = new ResponseResult<>(3411,"文件合并失败","");
     public static final ResponseResult<?> FILE_INIT_FAIL = new ResponseResult<>(3412,"分片上传初始化失败","");
     public static final ResponseResult<?> FILE_NOT_INIT = new ResponseResult<>(3413,"文件还未初始化","");
+    public static final ResponseResult<?> FILE_DATA_ERROR = new ResponseResult<>(3414,"excel文件表头不合法或内容包含空字段","");
+    public static final ResponseResult<?> ERROR_INSERT = new ResponseResult<>(3415,"数据插入失败，请确保索引的唯一性","");
+    public static final ResponseResult<?> FILE_LOAD_ERROR = new ResponseResult<>(3416,"文件读取失败","");
 
     /*钉钉状态码*/
     public static final ResponseResult<?> DING_ERROR_DING_LONG = new ResponseResult<>(7000,"钉钉accessToken获取失败","");

@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModel;
 import lombok.*;
 import weilai.team.officialWebSiteApi.util.Values;
 
+import javax.validation.constraints.NotBlank;
+
 /**
  * @author lzw
  * @date 2024/12/1 8:44
@@ -19,10 +21,10 @@ public class UserInfoExcel {
     private String name;
 
     /**
-     * 学号[账号]
+     * 学号<= 15
      */
-    @ExcelProperty("用户名")
-    private String username;
+    @ExcelProperty("学号")
+    private String studyId;
 
     /**
      * 邮箱
@@ -56,11 +58,6 @@ public class UserInfoExcel {
     private String group;
 
 
-    /**
-     * 学号<= 15
-     */
-    @ExcelProperty("学号")
-    private String studyId;
 
 
     /**
@@ -81,6 +78,14 @@ public class UserInfoExcel {
     private String dingUserId;
 
 
+    /**
+     * 密码
+     */
     private String password;
+
+    /**
+     * 学号[账号]
+     */
+    private String username;
 
 }
