@@ -176,9 +176,7 @@ create table recruit_user
     create_time datetime         default CURRENT_TIMESTAMP null comment '投递简历的时间',
     update_time datetime         default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '上次状态修改的时间',
     is_deleted  tinyint unsigned default '0'               null comment '是否删除，0表示未删除，1表示已删除',
-    status      tinyint                                    null comment '报名用户的状态，0代表待安排；1代表待面试；2代表已录取；3代表未录取',
-    constraint student_id
-        unique (student_id)
+    status      tinyint                                    null comment '报名用户的状态，0代表待安排；1代表待面试；2代表已录取；3代表未录取'
 )
     comment '报名的用户' collate = utf8mb4_unicode_ci;
 
@@ -263,5 +261,262 @@ create table user_permission
     authority varchar(16) null comment 'community:社区 |admin:概况+通讯录 |community_admin:社区管理 |recruit:招新管理 |admin_plus:权限管理'
 )
     comment '角色表';
+
+create definer = root@`%` view v_summarize as
+select (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `allTeamUserCount`,
+       (select avg(`wlgzs_official_website_api`.`user`.`salary_year`)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `salaryYearAll`,
+       (select sum(`wlgzs_official_website_api`.`user`.`copyright_count`)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `copyrightCount`,
+       (select sum(`wlgzs_official_website_api`.`user`.`lan_qiao_count`)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `lanQiaoCount`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '后端') and
+               (`wlgzs_official_website_api`.`user`.`grade` <= (year(now()) - 1)) and
+               (`wlgzs_official_website_api`.`user`.`grade` >= (year(now()) - 3)) and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `javaCurrent`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '前端') and
+               (`wlgzs_official_website_api`.`user`.`grade` <= (year(now()) - 1)) and
+               (`wlgzs_official_website_api`.`user`.`grade` >= (year(now()) - 3)) and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `htmlCurrent`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '考研') and
+               (`wlgzs_official_website_api`.`user`.`grade` <= (year(now()) - 1)) and
+               (`wlgzs_official_website_api`.`user`.`grade` >= (year(now()) - 3)) and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `examCurrent`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '实习') and
+               (`wlgzs_official_website_api`.`user`.`grade` <= (year(now()) - 1)) and
+               (`wlgzs_official_website_api`.`user`.`grade` >= (year(now()) - 3)) and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `workCurrent`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))   AS `userCount`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`type` = 1) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))) AS `postB`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`type` = 2) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))) AS `postG`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`type` = 3) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))) AS `postJ`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`type` = 4) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))) AS `postT`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '后端') and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `javaAll`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user`
+        where ((`wlgzs_official_website_api`.`user`.`direction` = '前端') and
+               (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `htmlAll`;
+
+create definer = root@`%` view v_user_permission as
+select `wlgzs_official_website_api`.`user`.`id`                                               AS `id`,
+       `wlgzs_official_website_api`.`user`.`username`                                         AS `username`,
+       `wlgzs_official_website_api`.`user`.`name`                                             AS `name`,
+       `wlgzs_official_website_api`.`user`.`sex`                                              AS `sex`,
+       group_concat(`wlgzs_official_website_api`.`user_permission`.`authority` separator ',') AS `authority`
+from (`wlgzs_official_website_api`.`user` left join `wlgzs_official_website_api`.`user_permission`
+      on ((`wlgzs_official_website_api`.`user`.`id` = `wlgzs_official_website_api`.`user_permission`.`user_id`)))
+where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0)
+group by `wlgzs_official_website_api`.`user`.`id`;
+
+-- comment on column v_user_permission.id not supported: 主键自增
+
+-- comment on column v_user_permission.username not supported: 学号[账号]
+
+-- comment on column v_user_permission.name not supported: 姓名 <= 5
+
+-- comment on column v_user_permission.sex not supported: 性别
+
+create definer = root@`%` view v_user_post as
+select `wlgzs_official_website_api`.`post`.`user_id`                                  AS `userId`,
+       `wlgzs_official_website_api`.`post`.`id`                                       AS `postId`,
+       `wlgzs_official_website_api`.`post`.`view_count`                               AS `viewCount`,
+       `wlgzs_official_website_api`.`post`.`post_time`                                AS `putTime`,
+       `wlgzs_official_website_api`.`post`.`title`                                    AS `title`,
+       `wlgzs_official_website_api`.`post`.`post_abstract`                            AS `postAbstract`,
+       `wlgzs_official_website_api`.`post`.`like_count`                               AS `postLikeCount`,
+       ifnull((select (`t2`.`oneCount` + `t2`.`towCount`)
+               from (select `wlgzs_official_website_api`.`post_comment_one`.`post_id`                                 AS `post_id`,
+                            count(0)                                                                                  AS `oneCount`,
+                            (select sum(`t1`.`towCount`) AS `tow`
+                             from (select (select count(0)
+                                           from `wlgzs_official_website_api`.`post_comment_all`
+                                           where ((`wlgzs_official_website_api`.`post_comment_all`.`comment_id` =
+                                                   `wlgzs_official_website_api`.`post_comment_one`.`id`) and
+                                                  (`wlgzs_official_website_api`.`post_comment_all`.`delete_flag` = 0))) AS `towCount`
+                                   from `wlgzs_official_website_api`.`post_comment_one`
+                                   where ((`wlgzs_official_website_api`.`post_comment_one`.`post_id` =
+                                           `wlgzs_official_website_api`.`post`.`id`) and
+                                          (`wlgzs_official_website_api`.`post_comment_one`.`delete_flag` = 0))) `t1`) AS `towCount`
+                     from `wlgzs_official_website_api`.`post_comment_one`
+                     where ((`wlgzs_official_website_api`.`post_comment_one`.`post_id` =
+                             `wlgzs_official_website_api`.`post`.`id`) and
+                            (`wlgzs_official_website_api`.`post_comment_one`.`delete_flag` = 0))) `t2`
+               where (`t2`.`post_id` = `wlgzs_official_website_api`.`post`.`id`)), 0) AS `commentCount`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user_collect`
+        where ((`wlgzs_official_website_api`.`user_collect`.`collect_post` =
+                `wlgzs_official_website_api`.`post`.`id`) and
+               (`wlgzs_official_website_api`.`user_collect`.`delete_flag` = 0)))      AS `collectCount`
+from `wlgzs_official_website_api`.`post`
+where ((`wlgzs_official_website_api`.`post`.`delete_flag` = 0) and (`wlgzs_official_website_api`.`post`.`type` = 1));
+
+-- comment on column v_user_post.userId not supported: 发帖用户id
+
+-- comment on column v_user_post.postId not supported: 主键自增
+
+-- comment on column v_user_post.viewCount not supported: 访问量
+
+-- comment on column v_user_post.putTime not supported: 发布时间,格式为YYYY-MM-DD HH:MM:SS
+
+-- comment on column v_user_post.title not supported: 贴子标题(字符 <= 30)
+
+-- comment on column v_user_post.postAbstract not supported: 贴子摘要(字符 <= 100)
+
+create definer = root@`%` view v_user_post_all_info as
+select `wlgzs_official_website_api`.`user`.`id`                                                                                                     AS `userId`,
+       (select ifnull(sum(`wlgzs_official_website_api`.`post`.`like_count`), 0) AS `allLikeCount`
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`user_id` = `userId`) and
+               (`wlgzs_official_website_api`.`post`.`type` = 1) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0)))                                                                            AS `allLikeCount`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`user_id` = `userId`) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0) and
+               (`wlgzs_official_website_api`.`post`.`type` = 1)))                                                                                   AS `allPostCount`,
+       (select count(0)
+        from (`wlgzs_official_website_api`.`user_collect` left join `wlgzs_official_website_api`.`post`
+              on (((`wlgzs_official_website_api`.`post`.`id` =
+                    `wlgzs_official_website_api`.`user_collect`.`collect_post`) and
+                   (`wlgzs_official_website_api`.`user_collect`.`delete_flag` = 0))))
+        where ((`wlgzs_official_website_api`.`post`.`user_id` = `userId`) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0) and
+               (`wlgzs_official_website_api`.`post`.`type` = 1)))                                                                                   AS `allCollectCount`,
+       ((select count(0)
+         from (`wlgzs_official_website_api`.`post_comment_one` left join `wlgzs_official_website_api`.`post`
+               on (((`wlgzs_official_website_api`.`post`.`id` =
+                     `wlgzs_official_website_api`.`post_comment_one`.`post_id`) and
+                    (`wlgzs_official_website_api`.`post_comment_one`.`delete_flag` = 0))))
+         where ((`wlgzs_official_website_api`.`post`.`user_id` = `userId`) and
+                (`wlgzs_official_website_api`.`post`.`delete_flag` = 0) and
+                (`wlgzs_official_website_api`.`post`.`type` = 1))) + (select count(0)
+                                                                      from `wlgzs_official_website_api`.`post_comment_all`
+                                                                      where (`wlgzs_official_website_api`.`post_comment_all`.`comment_id` in
+                                                                             (select `wlgzs_official_website_api`.`post_comment_one`.`id`
+                                                                              from (`wlgzs_official_website_api`.`post_comment_one` left join `wlgzs_official_website_api`.`post`
+                                                                                    on ((`wlgzs_official_website_api`.`post`.`id` =
+                                                                                         `wlgzs_official_website_api`.`post_comment_one`.`post_id`)))
+                                                                              where ((`wlgzs_official_website_api`.`post`.`user_id` = `userId`) and
+                                                                                     (`wlgzs_official_website_api`.`post`.`type` = 1))) and
+                                                                             (`wlgzs_official_website_api`.`post_comment_all`.`delete_flag` = 0)))) AS `allCommentCount`
+from `wlgzs_official_website_api`.`user`;
+
+-- comment on column v_user_post_all_info.userId not supported: 主键自增
+
+create definer = root@`%` view v_user_post_collect as
+select `wlgzs_official_website_api`.`user_collect`.`user_id`                          AS `userId`,
+       `wlgzs_official_website_api`.`post`.`id`                                       AS `postId`,
+       `wlgzs_official_website_api`.`user_collect`.`id`                               AS `collectId`,
+       `wlgzs_official_website_api`.`post`.`view_count`                               AS `viewCount`,
+       `wlgzs_official_website_api`.`post`.`post_time`                                AS `putTime`,
+       `wlgzs_official_website_api`.`post`.`title`                                    AS `title`,
+       `wlgzs_official_website_api`.`post`.`post_abstract`                            AS `postAbstract`,
+       `wlgzs_official_website_api`.`post`.`like_count`                               AS `postLikeCount`,
+       ifnull((select (`t2`.`oneCount` + `t2`.`towCount`)
+               from (select `wlgzs_official_website_api`.`post_comment_one`.`post_id`                                 AS `post_id`,
+                            count(0)                                                                                  AS `oneCount`,
+                            (select sum(`t1`.`towCount`) AS `tow`
+                             from (select (select count(0)
+                                           from `wlgzs_official_website_api`.`post_comment_all`
+                                           where ((`wlgzs_official_website_api`.`post_comment_all`.`comment_id` =
+                                                   `wlgzs_official_website_api`.`post_comment_one`.`id`) and
+                                                  (`wlgzs_official_website_api`.`post_comment_all`.`delete_flag` = 0))) AS `towCount`
+                                   from `wlgzs_official_website_api`.`post_comment_one`
+                                   where ((`wlgzs_official_website_api`.`post_comment_one`.`post_id` =
+                                           `wlgzs_official_website_api`.`post`.`id`) and
+                                          (`wlgzs_official_website_api`.`post_comment_one`.`delete_flag` = 0))) `t1`) AS `towCount`
+                     from `wlgzs_official_website_api`.`post_comment_one`
+                     where ((`wlgzs_official_website_api`.`post_comment_one`.`post_id` =
+                             `wlgzs_official_website_api`.`post`.`id`) and
+                            (`wlgzs_official_website_api`.`post_comment_one`.`delete_flag` = 0))) `t2`
+               where (`t2`.`post_id` = `wlgzs_official_website_api`.`post`.`id`)), 0) AS `commentCount`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`user_collect`
+        where ((`wlgzs_official_website_api`.`user_collect`.`collect_post` =
+                `wlgzs_official_website_api`.`post`.`id`) and
+               (`wlgzs_official_website_api`.`user_collect`.`delete_flag` = 0)))      AS `collectCount`
+from (`wlgzs_official_website_api`.`user_collect` left join `wlgzs_official_website_api`.`post`
+      on ((`wlgzs_official_website_api`.`user_collect`.`collect_post` = `wlgzs_official_website_api`.`post`.`id`)))
+where (`wlgzs_official_website_api`.`user_collect`.`delete_flag` = 0);
+
+-- comment on column v_user_post_collect.userId not supported: 用户id
+
+-- comment on column v_user_post_collect.postId not supported: 主键自增
+
+-- comment on column v_user_post_collect.collectId not supported: 主键自增
+
+-- comment on column v_user_post_collect.viewCount not supported: 访问量
+
+-- comment on column v_user_post_collect.putTime not supported: 发布时间,格式为YYYY-MM-DD HH:MM:SS
+
+-- comment on column v_user_post_collect.title not supported: 贴子标题(字符 <= 30)
+
+-- comment on column v_user_post_collect.postAbstract not supported: 贴子摘要(字符 <= 100)
+
+create definer = root@`%` view v_user_search_like as
+select `wlgzs_official_website_api`.`user`.`id`                                     AS `userId`,
+       `wlgzs_official_website_api`.`user`.`name`                                   AS `name`,
+       `wlgzs_official_website_api`.`user`.`head_portrait`                          AS `headPortrait`,
+       `wlgzs_official_website_api`.`user`.`user_destination`                       AS `userDestination`,
+       (select count(0)
+        from `wlgzs_official_website_api`.`post`
+        where ((`wlgzs_official_website_api`.`post`.`user_id` = `wlgzs_official_website_api`.`user`.`id`) and
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0)))            AS `postCount`,
+       ifnull((select sum(`wlgzs_official_website_api`.`post`.`view_count`)
+               from `wlgzs_official_website_api`.`post`
+               where ((`wlgzs_official_website_api`.`post`.`user_id` = `wlgzs_official_website_api`.`user`.`id`) and
+                      (`wlgzs_official_website_api`.`post`.`delete_flag` = 0))), 0) AS `viewCount`
+from `wlgzs_official_website_api`.`user`
+where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0);
+
+-- comment on column v_user_search_like.userId not supported: 主键自增
+
+-- comment on column v_user_search_like.name not supported: 姓名 <= 5
+
+-- comment on column v_user_search_like.headPortrait not supported: 头像
+
+-- comment on column v_user_search_like.userDestination not supported: 个性签名
+
+create definer = root@`%` view v_user_team_able as
+select `temp`.`grade` AS `grade`, group_concat(`temp`.`group` separator ',') AS `group`
+from (select distinct `wlgzs_official_website_api`.`user`.`grade`                                                                                                                                  AS `grade`,
+                      concat(`wlgzs_official_website_api`.`user`.`group`, '$', count(0)
+                                                                                     OVER (PARTITION BY `wlgzs_official_website_api`.`user`.`grade`,`wlgzs_official_website_api`.`user`.`group` )) AS `group`
+      from `wlgzs_official_website_api`.`user`
+      where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0)
+      order by `wlgzs_official_website_api`.`user`.`grade` desc, `group`) `temp`
+group by `temp`.`grade`;
+
+-- comment on column v_user_team_able.grade not supported: 年级 <= 5
 
 
