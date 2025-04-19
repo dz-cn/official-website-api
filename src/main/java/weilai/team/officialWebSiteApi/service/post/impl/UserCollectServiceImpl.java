@@ -57,9 +57,14 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
     public ResponseResult<?> collect(Long id, HttpServletRequest request) {
         // 获取用户信息
         User userInfo = userUtil.getUserInfo(request);
+
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
+
+        // 更新用户个人中心的收藏
+        redisUtil.deleteRedis(Values.USER_COLLECT_PREFIX + userInfo.getId());
+
         // 判断帖子是否存在
         Post post = postMapper.selectPostById(id);
         if (post == null) {
@@ -104,6 +109,7 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
                 boolean success = userCollectMapper.deleteByPostId(userId, id);
                 if (success) {
                     UpdateRedisAndNotify(userId, post.getUserId(), id, false,request); // 异步更新 Redis 和发送通知
+
                     return ResponseResult.DELETE_COLLECTION_SUCCESS;
                 }
                 return ResponseResult.DELETE_COLLECTION_FAIL;
@@ -128,9 +134,6 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
                 // 发送通知
                 Message message = new Message(userId, authorId, postId, 2, null);
                 messageProducer.sendToUser(message,request);
-
-                // 更新用户个人中心的收藏
-                redisUtil.deleteRedis(Values.USER_COLLECT_PREFIX + userId);
             } catch (Exception e) {
                 log.error("异步更新 Redis 或发送通知失败", e);
             }
