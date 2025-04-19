@@ -128,6 +128,9 @@ public class UserCollectServiceImpl extends ServiceImpl<UserCollectMapper, UserC
                 // 发送通知
                 Message message = new Message(userId, authorId, postId, 2, null);
                 messageProducer.sendToUser(message,request);
+
+                // 更新用户个人中心的收藏
+                redisUtil.deleteRedis(Values.USER_COLLECT_PREFIX + userId);
             } catch (Exception e) {
                 log.error("异步更新 Redis 或发送通知失败", e);
             }
