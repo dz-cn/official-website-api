@@ -378,7 +378,7 @@ select `wlgzs_official_website_api`.`post`.`user_id`                            
                 `wlgzs_official_website_api`.`post`.`id`) and
                (`wlgzs_official_website_api`.`user_collect`.`delete_flag` = 0)))      AS `collectCount`
 from `wlgzs_official_website_api`.`post`
-where ((`wlgzs_official_website_api`.`post`.`delete_flag` = 0) and (`wlgzs_official_website_api`.`post`.`type` = 1));
+where (`wlgzs_official_website_api`.`post`.`delete_flag` = 0);
 
 -- comment on column v_user_post.userId not supported: 发帖用户id
 
