@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -192,12 +193,11 @@ public class LoginServiceImpl implements LoginService {
                 SummarizeVO.class,
                 () -> {
                     SummarizeVO temp = userMapper.selectSummarize();
-                    List<SummarizeVO.Per> java = userMapper.selectSummarizePer("后端");
-                    List<SummarizeVO.Per> html = userMapper.selectSummarizePer("前端");
                     List<SummarizeVO.Area> areas = userMapper.selectSummarizeArea();
-                    temp.setJavaPer(java);
-                    temp.setHtmlPer(html);
+                    List<SummarizeVO.Per> perByGrade = userMapper.selectSummarizePer();
+                    perByGrade.sort(Comparator.comparingInt(SummarizeVO.Per::getGrade));
                     temp.setAreas(areas);
+                    temp.setPerByGrade(perByGrade);
                     return temp;
                 },
                 2L,

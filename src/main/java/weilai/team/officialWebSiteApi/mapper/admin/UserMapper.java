@@ -172,10 +172,9 @@ public interface UserMapper extends BaseMapper<User> {
 
     /**
      * 获取前后端每届的信息
-     * @param type 前后端
      * @return 前后端每届的信息
      */
-    List<SummarizeVO.Per> selectSummarizePer(@Param("type") String type);
+    List<SummarizeVO.Per> selectSummarizePer();
 
     /**
      * 获取每个地区的人数

@@ -58,11 +58,8 @@ public class SummarizeVO {
     // 前端总人数
     private Integer htmlAll;
 
-    // 每届前端的信息
-    private List<Per> htmlPer;
-
-    // 每届后端的信息
-    private List<Per> javaPer;
+    // 每届前端、后端的信息
+    private List<Per> perByGrade;
 
     // 不同地区的人数
     private List<Area> areas;
@@ -70,11 +67,19 @@ public class SummarizeVO {
     @Data
     public static class Per {
         // 年级
-        private String grade;
-        // 平均薪资
-        private Double salaryYearPer;
-        // 人数
-        private Integer PeopleCountPer;
+        private Integer grade;
+        // 前端平均年薪
+        private Double salaryYearPerHtml;
+        // 后端平均年薪
+        private Double salaryYearPerJava;
+        // 前端人数
+        private Integer PeopleCountPerHtml;
+        // 后端人数
+        private Integer PeopleCountPerJava;
+
+        public void setGrade(String grade){
+            this.grade = Integer.parseInt(grade);
+        }
     }
 
     @Data
