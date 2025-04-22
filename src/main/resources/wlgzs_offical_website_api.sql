@@ -191,8 +191,8 @@ create table user
     name                   varchar(18)                        null comment '姓名 <= 5',
     sex                    varchar(2)                         null comment '性别',
     clazz                  varchar(15)                        null comment '班级<= 10',
-    grade                  varchar(5)                         null comment '年级 <= 5',
-    `group`                varchar(5)                         null comment '组别<= 5',
+    grade                  varchar(10)                        null comment '年级',
+    `group`                varchar(5)                         null comment '组别',
     direction              varchar(10) default '暂未分端'     null comment '方向<= 10',
     study_id               varchar(15)                        null comment '学号<= 15',
     head_portrait          varchar(150)                       null comment '头像',
@@ -327,6 +327,31 @@ select (select count(0)
         where ((`wlgzs_official_website_api`.`user`.`direction` = '前端') and
                (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `htmlAll`;
 
+create definer = root@`%` view v_user_grade_per as
+select distinct `wlgzs_official_website_api`.`user`.`grade` AS `grade`,
+                `java`.`salaryYearPerJava`                  AS `salaryYearPerJava`,
+                `java`.`PeopleCountPerJava`                 AS `PeopleCountPerJava`,
+                `html`.`salaryYearPerHtml`                  AS `salaryYearPerHtml`,
+                `html`.`PeopleCountPerHtml`                 AS `PeopleCountPerHtml`
+from ((`wlgzs_official_website_api`.`user` left join (select `wlgzs_official_website_api`.`user`.`grade`            AS `grade`,
+                                                             avg(`wlgzs_official_website_api`.`user`.`salary_year`) AS `salaryYearPerHtml`,
+                                                             count(0)                                               AS `PeopleCountPerHtml`
+                                                      from `wlgzs_official_website_api`.`user`
+                                                      where ((`wlgzs_official_website_api`.`user`.`delete_flag` = 0) and
+                                                             (`wlgzs_official_website_api`.`user`.`direction` = '前端'))
+                                                      group by `wlgzs_official_website_api`.`user`.`grade`) `html`
+       on ((`wlgzs_official_website_api`.`user`.`grade` = `html`.`grade`))) left join (select `wlgzs_official_website_api`.`user`.`grade`            AS `grade`,
+                                                                                              avg(`wlgzs_official_website_api`.`user`.`salary_year`) AS `salaryYearPerJava`,
+                                                                                              count(0)                                               AS `PeopleCountPerJava`
+                                                                                       from `wlgzs_official_website_api`.`user`
+                                                                                       where ((`wlgzs_official_website_api`.`user`.`delete_flag` = 0) and
+                                                                                              (`wlgzs_official_website_api`.`user`.`direction` = '后端'))
+                                                                                       group by `wlgzs_official_website_api`.`user`.`grade`) `java`
+      on ((`wlgzs_official_website_api`.`user`.`grade` = `java`.`grade`)))
+where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0);
+
+-- comment on column v_user_grade_per.grade not supported: 年级
+
 create definer = root@`%` view v_user_permission as
 select `wlgzs_official_website_api`.`user`.`id`                                               AS `id`,
        `wlgzs_official_website_api`.`user`.`username`                                         AS `username`,
@@ -402,8 +427,7 @@ select `wlgzs_official_website_api`.`user`.`id`                                 
        (select count(0)
         from `wlgzs_official_website_api`.`post`
         where ((`wlgzs_official_website_api`.`post`.`user_id` = `userId`) and
-               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0) and
-               (`wlgzs_official_website_api`.`post`.`type` = 1)))                                                                                   AS `allPostCount`,
+               (`wlgzs_official_website_api`.`post`.`delete_flag` = 0)))                                                                            AS `allPostCount`,
        (select count(0)
         from (`wlgzs_official_website_api`.`user_collect` left join `wlgzs_official_website_api`.`post`
               on (((`wlgzs_official_website_api`.`post`.`id` =
@@ -517,6 +541,6 @@ from (select distinct `wlgzs_official_website_api`.`user`.`grade`               
       order by `wlgzs_official_website_api`.`user`.`grade` desc, `group`) `temp`
 group by `temp`.`grade`;
 
--- comment on column v_user_team_able.grade not supported: 年级 <= 5
+-- comment on column v_user_team_able.grade not supported: 年级
 
 
