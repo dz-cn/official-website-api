@@ -5,10 +5,7 @@ import lombok.Data;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseBO;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * ClassName:UserCourseVO
@@ -54,13 +51,13 @@ public class UserCourseVO{
             allCourse.add(setUserCoursePosition(userCourse.getSunday()));
         } else {
             allCourse = new ArrayList<>();
-            allCourse.add(new ArrayList<>());
-            allCourse.add(new ArrayList<>());
-            allCourse.add(new ArrayList<>());
-            allCourse.add(new ArrayList<>());
-            allCourse.add(new ArrayList<>());
-            allCourse.add(new ArrayList<>());
-            allCourse.add(new ArrayList<>());
+            allCourse.add(new ArrayList<>(Arrays.asList(null,null,null,null,null)));
+            allCourse.add(new ArrayList<>(Arrays.asList(null,null,null,null,null)));
+            allCourse.add(new ArrayList<>(Arrays.asList(null,null,null,null,null)));
+            allCourse.add(new ArrayList<>(Arrays.asList(null,null,null,null,null)));
+            allCourse.add(new ArrayList<>(Arrays.asList(null,null,null,null,null)));
+            allCourse.add(new ArrayList<>(Arrays.asList(null,null,null,null,null)));
+            allCourse.add(new ArrayList<>(Arrays.asList(null,null,null,null,null)));
         }
     }
 
