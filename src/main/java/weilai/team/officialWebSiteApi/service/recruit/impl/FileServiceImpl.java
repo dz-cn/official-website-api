@@ -62,10 +62,12 @@ public class FileServiceImpl implements FileService {
 
     private Integer expireTime = 1;
 
-    static CustomMinioClient minioClient = new CustomMinioClient(MinioClient.builder()
-            .endpoint("http://49.232.183.67:19000")
-            .credentials("Z26YzL1k17sfxb9Axrx8", "aZ2CsUHpHa2Lge84g2ev8AFYbC8mHVmo8kkNQJYx")
-            .build());
+    /*
+     * 自定义minio客户端
+     */
+    @Resource
+    private CustomMinioClient minioClient;
+
 
     //根据md5获取信息
     @Override

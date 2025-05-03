@@ -1,5 +1,7 @@
 package weilai.team.officialWebSiteApi.service.recruit;
+import com.baomidou.mybatisplus.extension.service.IService;
 import io.swagger.models.auth.In;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ExportDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
@@ -87,4 +89,10 @@ public interface RecruitManageService {
      * @return
      */
     ResponseResult<?> getClazz(String grade);
+
+    /**
+     * 获取快捷操作的相关内容
+     * @return 返回姓名和id
+     */
+    ResponseResult<?> getName();
 }

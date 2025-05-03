@@ -6,14 +6,11 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
-import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
-import java.util.function.IntToLongFunction;
-
 /**
  * @author lzw
  * @date 2024/11/11 15:04
@@ -22,7 +19,7 @@ import java.util.function.IntToLongFunction;
 @RestController
 @RequestMapping("/recruit/manage")
 @Api(tags = "招新管理", description = " ")
-public class RecruitManageController {
+public class RecruitManageController{
 
     /*
         招新管理的service，对应管理候选人
@@ -101,6 +98,11 @@ public class RecruitManageController {
         return recruitManageService.getClazz(grade);
     }
 
+    @GetMapping("/getName")
+    @ApiOperation("获取快捷操作的相关内容")
+    public ResponseResult<?> getName() {
+        return recruitManageService.getName();
+    }
 
 
 }

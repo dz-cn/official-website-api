@@ -1,5 +1,4 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
-
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -21,10 +20,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.ExportDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.PageVO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitResultExcelVO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitUserVO;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.*;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitClassMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitGradeMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitInterviewMapper;
@@ -33,17 +29,14 @@ import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
 
 /**
@@ -52,7 +45,7 @@ import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.
  * @description 作用：招新的管理相关业务实现
  */
 @Service
-public class RecruitManageServiceImpl implements RecruitManageService {
+public class RecruitManageServiceImpl implements RecruitManageService{
 
     @Resource
     private RecruitMapper recruitMapper;
@@ -324,4 +317,22 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         return ResponseResult.OK.put(recruitClasses);
     }
 
+    @Override
+    public ResponseResult<?> getName() {
+        LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>()
+                .lambda()
+                //一次性选取多个字段，因为select()方法会覆盖之前的选择
+                .select(RecruitUser::getId, RecruitUser::getName)
+                .eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
+                .eq(RecruitUser::getStatus, STATUS_WAIT_ARRANGE);
+        List<RecruitUser> recruitUsers = recruitMapper.selectList(queryWrapper);
+        List<RecruitNameVO> result = new ArrayList<>(recruitUsers.size());
+        //对象转换
+        for (RecruitUser recruitUser : recruitUsers){
+            RecruitNameVO recruitNameVO = new RecruitNameVO();
+            BeanUtils.copyProperties(recruitUser,recruitNameVO);
+            result.add(recruitNameVO);
+        }
+        return ResponseResult.OK.put(result);
+    }
 }
