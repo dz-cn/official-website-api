@@ -15,10 +15,10 @@ spring:
       pool:
         max-active: 50
   rabbitmq:
-    host: 49.232.183.67
+    host: 123.57.144.143
     port: 5672
-    username: guest
-    password: guest
+    username: admin
+    password: admin
     virtual-host: /officialWebsite
   #设置最大的文件上传
   servlet:
