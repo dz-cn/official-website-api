@@ -72,6 +72,20 @@ public class FileServiceImpl implements FileService {
     //根据md5获取信息
     @Override
     public ResponseResult<?> getFileByMD5(String fileMd5) {
+        // 查询数据库是否上传成功
+        Files one = filesMapper.selectOne(new LambdaQueryWrapper<Files>().eq(Files::getFileMd5, fileMd5));
+        if (one != null) {
+            LogUtil.info("first  -----------------------> 查询mysql,文件已经上传过");
+            FileUploadInfo mysqlsFileUploadInfo = new FileUploadInfo();
+            BeanUtils.copyProperties(one, mysqlsFileUploadInfo);
+            return ResponseResult.FILE_FOUND.put(mysqlsFileUploadInfo);
+        }
+        //判断是否创建bucket
+        String bucketName = minioConfigProperties.getBucketName();
+        if (!minioUtil.createBucketIfNotExists(bucketName)) {
+            //创建bucket失败，返回错误
+            return ResponseResult.SERVICE_ERROR;
+        }
         // 从redis获取文件数据
         FileUploadInfo fileUploadInfo = (FileUploadInfo) redisUtil.get(fileMd5);
         //redis中不为空
@@ -83,14 +97,6 @@ public class FileServiceImpl implements FileService {
                 fileUploadInfo.setChunkUploadedList(chunkList);
             }
             return ResponseResult.FILE_UPLOADING.put(fileUploadInfo);
-        }
-        // 查询数据库是否上传成功
-        Files one = filesMapper.selectOne(new LambdaQueryWrapper<Files>().eq(Files::getFileMd5, fileMd5));
-        if (one != null) {
-            LogUtil.info("first  -----------------------> 查询mysql,文件已经上传过");
-            FileUploadInfo mysqlsFileUploadInfo = new FileUploadInfo();
-            BeanUtils.copyProperties(one, mysqlsFileUploadInfo);
-            return ResponseResult.FILE_FOUND.put(mysqlsFileUploadInfo);
         }
         return ResponseResult.FILE_NOT_FOUND;
     }
@@ -195,11 +201,10 @@ public class FileServiceImpl implements FileService {
     public String uploadFile(MultipartFile file, FileDirEnum fileDir) {
         try {
             //先判断bucket是否存在，不存在就创建一个
-            boolean bucketExists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(minioConfigProperties.getBucketName()).build());
-            if (!bucketExists) {
-                minioClient.makeBucket(MakeBucketArgs.builder().bucket(minioConfigProperties.getBucketName()).build());
+            if (!minioUtil.createBucketIfNotExists(minioConfigProperties.getBucketName())) {
+                LogUtil.Error("bucket不存在，创建bucket失败",null);
+                return null;
             }
-            LogUtil.info("bucket是否存在" + bucketExists);
             //命名为wlgzs-official-website/fileDir/theCurrentTime/uuid + 文件名
             String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
             UUID uuid = UUID.randomUUID();

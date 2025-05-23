@@ -87,20 +87,27 @@ public class MinioUtil {
         );
     }
 
-    //根据文件获取文件的objectName
-    private String getObjectName(MultipartFile file) {
-        String suffix = FileUtil.getFileSuffix(file.getOriginalFilename());
-        if (StringUtils.isBlank(suffix)){
-            return null;
-        }
-        //生成文件名，随机生成一个15位字符串
-        return RandomStringUtils.randomAlphanumeric(15) + "." + suffix;
-    }
 
     public String uploadImage(MultipartFile file, String bucketName) {
         //生成文件名，随机生成一个15位字符串
         String objectName = RandomStringUtils.randomAlphanumeric(15) + ".png";
         return uploadFile(file, bucketName,objectName);
+    }
+
+    //判断bucket是不是存在，不存在创建
+    public boolean createBucketIfNotExists(String bucketName) {
+        try {
+            boolean bucketExists = customMinioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
+            if (!bucketExists) {
+                customMinioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
+                //设置bucket为公开，默认是private
+                setBucketPolicyToPublic(bucketName);
+            }
+            return true;
+        } catch (Exception e) {
+            log.error("error message: 创建bucket失败、原因:", e);
+            return false;
+        }
     }
 
 
@@ -115,16 +122,7 @@ public class MinioUtil {
             return null;
         }
         //先判断bucket是否存在，不存在就创建一个
-        boolean bucketExists = false;
-        try {
-            bucketExists = customMinioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
-            if (!bucketExists) {
-                customMinioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
-                //设置bucket为公开，默认是private
-                setBucketPolicyToPublic(bucketName);
-            }
-        } catch (Exception e) {
-            log.error("error message: 创建bucket失败、原因:", e);
+        if (!createBucketIfNotExists(bucketName)) {
             return null;
         }
         try {
@@ -141,45 +139,6 @@ public class MinioUtil {
         return filePath;
     }
 
-
-    //上传多个文件
-    List<String> uploadMoreFile(MultipartFile[] files, String bucketName) {
-        if (files == null) {
-            return Collections.emptyList();
-        }
-        ArrayList<String> urlList = new ArrayList<>();
-        for (MultipartFile file : files) {
-            String url = uploadFile(file, minioConfigProperties.getBucketName(),getObjectName(file));
-            //地址不是null，才加入集合中去
-            if (url != null) {
-                urlList.add(url);
-            }
-        }
-        return urlList;
-    }
-
-
-    //文件下载
-    public boolean downloadFile(String bucketName, String objectName, HttpServletResponse response) {
-        try {
-            response.setContentType("application/octet-stream");
-            response.setCharacterEncoding("UTF-8");
-            response.setHeader("Content-Disposition", "attachment; filename=" + objectName);
-            GetObjectResponse inputStream = customMinioClient.getObject(GetObjectArgs.builder()
-                    .bucket(minioConfigProperties.getBucketName())
-                    .object(objectName)
-                    .build());
-            //下载bucket桶中指定的文件
-            // 将输入流的内容复制到响应的输出流中
-            IOUtils.copy(inputStream, response.getOutputStream());
-            // 确保所有内容都被发送
-            response.flushBuffer();
-            return true;
-        } catch (Exception e) {
-            LogUtil.Error("文件下载失败", e);
-            return false;
-        }
-    }
 
     //根据bucket和objectName删除文件
     public Boolean deleteFile(String bucketName, String objectName) {
@@ -264,7 +223,6 @@ public class MinioUtil {
             // 获取分片上传地址
             List<String> partList = new ArrayList<>();
             Map<String, String> reqParams = new HashMap<>();
-            reqParams.put("uploadId", uploadId);
             for (int i = 1; i <= chunkNum; i++) {
                 reqParams.put("partNumber", String.valueOf(i));
                 String uploadUrl = customMinioClient.getPresignedObjectUrl(
