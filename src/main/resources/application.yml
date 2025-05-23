@@ -1,9 +1,9 @@
 spring:
   # MySQL配置文件
   datasource:
-    url: jdbc:mysql://49.232.183.67:3307/wlgzs_official_website_api?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://123.57.144.143:3306/wlgzs_official_website_api?serverTimezone=Asia/Shanghai
     username: root
-    password: zjx123456
+    password: QAdz.cnAQ
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
     host: 123.57.144.143
@@ -61,7 +61,7 @@ server:
 
 #minio的配置
 minio:
-  secret-key: aZ2CsUHpHa2Lge84g2ev8AFYbC8mHVmo8kkNQJYx
-  access-key: Z26YzL1k17sfxb9Axrx8
+  secret-key: LRKCcLharcpMbt2wsDYcYGM3oy5j1ZlsmhCbTykc
+  access-key: 4ZC0DXGpuJcIX7BqbPgJ
   bucket-name: wlgzs-official-website
-  endpoint: http://49.232.183.67:19000
+  endpoint: http://123.57.144.143:9000

@@ -90,6 +90,10 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                         userCountShould = userMapper.getUserCountByGroup(group);
                     }
 
+                    if(dingIDByGroup == null || dingIDByGroup.isEmpty())
+                        return new CheckInfoSingleVO(0,0,0,0,
+                                new HashMap<>(),new HashMap<>());
+
                     List<String> dingUserIdList = new ArrayList<>();
                     for (DingIDDTO dingIDDTO : dingIDByGroup) {
                         dingUserIdList.add(dingIDDTO.getDingID());
