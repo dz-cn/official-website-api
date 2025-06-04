@@ -62,12 +62,6 @@ public class RecruitFormDTO {
     @NotBlank(message = "邮箱不能为空")
     private String email;
 
-    /*
-    上传的word文件报名表
-     */
-    @ApiModelProperty(value = "报名的word文件(.docx格式,大小暂未限制)", required = true,dataType = "MultipartFile")
-    @NotNull(message = "报名的word文件不能为空")
-    private MultipartFile file;
 
     /*
     验证码
@@ -75,4 +69,8 @@ public class RecruitFormDTO {
     @ApiModelProperty(value = "验证码", required = true)
     @NotBlank(message = "验证码不能为空")
     private String code;
+
+//    @ApiModelProperty(value = "年级", required = true)
+//    @NotNull
+//    private String grade;
 }

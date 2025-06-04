@@ -1,13 +1,17 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.mysql.cj.log.Log;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
+import weilai.team.officialWebSiteApi.controller.admin.LoginController;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitClass;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
@@ -59,72 +63,83 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
      */
     @Resource
     private JavaMailSender javaMailSender;
+    @Autowired
+    private MinioUtil minioUtil;
+
 
 
     @Transactional
     @Override
-    public ResponseResult<?> recruitRegister( RecruitFormDTO recruitFormDTO) {
-        LogUtil.info("前端传来数据：" + recruitFormDTO);
+    public ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO, MultipartFile file) {
         //1.先进行参数校验
         if (ObjectUtils.isEmpty(recruitFormDTO)) {
-            LogUtil.info("请求的参数为空");
             return ResponseResult.PARAM_IS_NOT_VALID;
         }
         String sex = recruitFormDTO.getSex();
         String email = recruitFormDTO.getEmail();
         String studentId = recruitFormDTO.getStudentId();
         String code = recruitFormDTO.getCode();
-        String qqNumber = recruitFormDTO.getQqNumber();
-        MultipartFile file = recruitFormDTO.getFile();
         if (!sex.matches(Values.SEX_FORMAT)) {
-            LogUtil.info("性别----请求的参数格式不对");
             return ResponseResult.SEX_IS_NOT_VALID;
         }
         if (!studentId.matches(Values.STUDENT_ID_FORMAT)) {
-            LogUtil.info("学号----请求的参数格式不对");
             return ResponseResult.STUDENT_ID_IS_NOT_VALID;
         }
         if (!email.matches(Values.EMAIL_FORMAT)) {
             return ResponseResult.EMAIL_FORMAT_ERROR;
         }
+        //判断是不是word文件
+        if (ObjectUtils.isEmpty(file) || file.isEmpty() || !FileUtil.isExpectedFileType(file, FileTypeEnum.WORD)) {
+            return ResponseResult.FILE_TYPE_ERROR;
+        }
         //判断验证码是否正确，获取redis里面的验证码
         String redisCode = redisUtil.getRedisString(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email);
         if (!StringUtils.equals(redisCode, code)) {
-            LogUtil.info("获取到的：" + redisCode + "  用户输入的：" + code);
             //返回验证码错误的信息
             return ResponseResult.EMAIL_CAPTCHA_FILE;
         }
         //2.进行对象的复制，将前端传过来的DTO复制为DO
         RecruitUser recruitUser = new RecruitUser();
         BeanUtils.copyProperties(recruitFormDTO, recruitUser);
-        LogUtil.info("复制后的对象为：" + recruitUser);
         //3.判断是不是已经报过名了
         // 3.1.构建条件
         LambdaQueryWrapper<RecruitUser> wrapper = new QueryWrapper<RecruitUser>().lambda()
-                //邮箱和学号或者qq号已经存在，说明就是报名过了
-                .eq(RecruitUser::getEmail, email)
-                .or()
+                //学号已经存在，说明就是报名过了
                 .eq(RecruitUser::getStudentId, studentId)
                 .or()
-                .eq(RecruitUser::getQqNumber, qqNumber);
+                //邮箱已经存在，说明就是报名过了
+                .eq(RecruitUser::getEmail, email);
+
+
         //3.2判断是否已经报名
         if (recruitMapper.exists(wrapper)) {
-            LogUtil.info(email + "已经报名过了");
             return ResponseResult.ALREADY_REGISTER;
         }
-        //4.判断是不是word文件,提交信息到数据库
-        if (ObjectUtils.isEmpty(file) || file.isEmpty() || !FileUtil.isExpectedFileType(file, FileTypeEnum.WORD)) {
-            LogUtil.info("文件为空或文件类型不正确");
-            return ResponseResult.FILE_TYPE_ERROR;
+
+        //判断文件的大小是不是符合要求
+        if (!FileUtil.isExpectedFileSize(file, Values.RECRUIT_FILE_MAX_SIZE)){
+            return ResponseResult.FILE_SIZE_ERROR;
         }
-        String fileUrl = fileService.uploadFile(file, FileDirEnum.RECRUIT);
+        String fileUrl = FileUtil.uploadFile(file, studentId, "docx");
         //判断是否上传成功
         if (StringUtils.isEmpty(fileUrl)) {
-            return ResponseResult.SERVICE_ERROR;
+            return ResponseResult.FILE_UPLOAD_FAIL;
         }
-        recruitUser.setFileUrl(fileUrl);
+        String pdfPath = fileUrl.substring(0, fileUrl.lastIndexOf(".")) + ".pdf";
+        FileUtil.converter(fileUrl,pdfPath);
+        //获取当前的时间错
+        long time = System.currentTimeMillis();
+        String minioUrl = minioUtil.uploadFile(pdfPath, studentId + "_" + time);
+        if(minioUrl == null){
+            return ResponseResult.FILE_UPLOAD_FAIL;
+        }
+        recruitUser.setFileUrl(minioUrl);
+        LogUtil.info(recruitUser.toString());
+
         recruitMapper.insert(recruitUser);
-        //将信息保存到数据库里面
+        LogUtil.info(pdfPath);
+        FileUtil.deleteFile(pdfPath);
+        FileUtil.deleteFile(fileUrl);
         return ResponseResult.OK;
     }
 

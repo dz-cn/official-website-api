@@ -80,9 +80,13 @@ public final class Values {
      */
     public static final String REDIS_RECRUIT_CAPTCHA_PREFIX = "recruit: ";
     /*
-     * 招新报名的验证码过期时间（毫秒）
+     * 招新报名的验证码过期时间（毫秒） 5分钟过时
      */
-    public static Long REDIS_RECRUIT_EXPIRE_TIME = 60000L;
+    public static Long REDIS_RECRUIT_EXPIRE_TIME = 5 * 60 * 1000L;
+    /*
+     * 报名文件最大大小（5MB）
+     */
+    public static final Long RECRUIT_FILE_MAX_SIZE = 1024 * 1024 * 5L;
 
 
     //帖子

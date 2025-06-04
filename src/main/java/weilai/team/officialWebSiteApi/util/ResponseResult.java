@@ -15,6 +15,7 @@ public class ResponseResult<T>{
     /*
     Http 状态码
      */
+    public static final ResponseResult<?> REQUEST_LIMIT = new ResponseResult<>(-1,"请不要频繁发起请求！","");
     public static final ResponseResult<?> OK = new ResponseResult<>(200,"请求成功","");
     public static final ResponseResult<?> Bad_Request = new ResponseResult<>(400,"请求无效或参数错误","");
     public static final ResponseResult<?> Unauthorized = new ResponseResult<>(401,"请检查token的完整性","");
@@ -135,6 +136,10 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> SEX_IS_NOT_VALID = new ResponseResult<>(3101,"性别只能是男或女","");
     public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
     public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配,或文件大小为空","");
+    public static final ResponseResult<?> FILE_SIZE_ERROR = new ResponseResult<>(3104,"文件大小不符","");
+    public static final ResponseResult<?> FILE_UPLOAD_FAIL = new ResponseResult<>(3105,"文件上传失败","");
+
+
 
     /*
     3200以上的状态码:招新名单管理的返回验证

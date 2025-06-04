@@ -2,7 +2,9 @@ package weilai.team.officialWebSiteApi.controller.recruit;
 import io.swagger.annotations.*;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
+import weilai.team.officialWebSiteApi.entity.recruit.LimitRequest;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
@@ -32,8 +34,9 @@ public class RecruitRegisterController {
 
     @PostMapping(value = "/register")
     @ApiOperation(value = "招新报名")
-    public ResponseResult<?> recruitRegister(@Validated RecruitFormDTO recruitFormDTO) {
-        return recruitRegisterService.recruitRegister(recruitFormDTO);
+    @LimitRequest(count = 2,time = 60000)
+    public ResponseResult<?> recruitRegister(@Validated RecruitFormDTO recruitFormDTO,@RequestParam MultipartFile file) {
+        return recruitRegisterService.recruitRegister(recruitFormDTO,file);
     }
 
 

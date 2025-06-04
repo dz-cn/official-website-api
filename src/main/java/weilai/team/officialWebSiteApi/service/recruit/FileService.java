@@ -33,7 +33,7 @@ public interface FileService {
      * @param fileDirEnum 文件存放的目录，枚举类
      * @return 文件的访问路径
      */
-    String uploadFile(MultipartFile file, FileDirEnum fileDirEnum);
+    String uploadFile(MultipartFile file, FileDirEnum fileDirEnum,String filePrefixName,String type);
 
 
 

@@ -195,27 +195,27 @@ public class FileServiceImpl implements FileService {
      *
      * @param fileDir 文件存放的目录
      * @param file    文件
+     * @param filePrefixName 文件前缀名
      * @return 文件的url, 返回null的话代表出现异常
      */
     @Override
-    public String uploadFile(MultipartFile file, FileDirEnum fileDir) {
+    public String uploadFile(MultipartFile file, FileDirEnum fileDir,String filePrefixName,String type) {
         try {
             //先判断bucket是否存在，不存在就创建一个
             if (!minioUtil.createBucketIfNotExists(minioConfigProperties.getBucketName())) {
                 LogUtil.Error("bucket不存在，创建bucket失败",null);
                 return null;
             }
-            //命名为wlgzs-official-website/fileDir/theCurrentTime/uuid + 文件名
+            //命名为wlgzs-official-website/fileDir/theCurrentTime/studentId + 文件名
             String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-            UUID uuid = UUID.randomUUID();
             //加一个/表示创建一个文件夹
-            String filename = fileDir.getDirName() + "/" + theCurrentTime + "/" + uuid + "." + FileUtil.getFileSuffix(file.getOriginalFilename());
+            String filename = fileDir.getDirName() + "/" + theCurrentTime + "/" + filePrefixName + "." + type;
             LogUtil.info("生成文件的名称为" + filename);
             minioClient.putObject(PutObjectArgs.builder().
                     bucket(minioConfigProperties.getBucketName())
                     .object(filename)
                     .stream(file.getInputStream(), file.getSize(), -1)
-//                    文件上传的类型，如果不指定，那么每次访问时都要先下载文件
+                    //文件上传的类型，如果不指定，那么每次访问时都要先下载文件
                     .contentType(file.getContentType())
                     .build());
             return minioConfigProperties.getEndpoint() + "/" + minioConfigProperties.getBucketName() + "/" + filename;

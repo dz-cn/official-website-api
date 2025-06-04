@@ -4,7 +4,6 @@ import io.minio.*;
 import io.minio.http.Method;
 import io.minio.messages.Part;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -13,10 +12,12 @@ import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.CustomMinioClient;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import static weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum.RECRUIT;
 /**
  * @author lzw
  * @date 2025/2/17 8:27
@@ -137,6 +138,18 @@ public class MinioUtil {
         String filePath = getFilePath(bucketName, objectName);
         log.info("文件名为：" + filePath);
         return filePath;
+    }
+
+    public String uploadFile(String filePath,String filePrefixName){
+        String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        String object =  RECRUIT.getDirName() + "/" + theCurrentTime + "/" + filePrefixName + ".pdf";
+        try {
+            customMinioClient.uploadObject(UploadObjectArgs.builder().bucket(minioConfigProperties.getBucketName()).object(object).filename(filePath).build());
+            return getFilePath(minioConfigProperties.getBucketName(), object);
+        } catch (Exception e) {
+            LogUtil.Error("文件上传失败", e);
+            return null;
+        }
     }
 
 

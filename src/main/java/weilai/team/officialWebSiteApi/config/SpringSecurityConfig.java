@@ -34,7 +34,7 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
         http.authorizeRequests()
                 // 登录
                 .antMatchers("/index/logout","/index/getSummarize").authenticated() //登出接口只允许登录访问
-                .antMatchers("/index/**").anonymous() //登录接口只允许匿名访问
+                .antMatchers("/index/**","/recruit/user/**").anonymous() //登录接口只允许匿名访问
 
                 //用户的个人信息
                 .antMatchers("/user/**").authenticated() //用户信息接口只允许登录访问
@@ -98,6 +98,7 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/swagger-ui/**")
                 .antMatchers("/webjars/**")
                 .antMatchers("/swagger-resources/**")
+                //放行报名端口
                 .antMatchers("/v2/**");
     }
 

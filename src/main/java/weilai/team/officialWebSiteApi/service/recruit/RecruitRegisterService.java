@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -16,7 +17,7 @@ public interface RecruitRegisterService {
      * @param recruitFormDTO 报名的表单
      * @return 无返回值
      */
-    ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO);
+    ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO, MultipartFile file);
 
 
     /**
