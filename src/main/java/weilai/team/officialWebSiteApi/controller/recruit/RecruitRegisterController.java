@@ -18,9 +18,30 @@ import javax.annotation.Resource;
 @RequestMapping("/recruit/user")
 @Api(tags = "招新报名", description = "")
 public class RecruitRegisterController {
+    @PostMapping(value = "/register")
+    @ApiOperation(value = "招新报名")
+    @LimitRequest(count = 2,time = 60000)
+    @ApiResponses(value = {
+            @ApiResponse(code = -1, message = "请勿频发发起请求！"),
+            @ApiResponse(code = 200, message = "报名成功"),
+            @ApiResponse(code = 500, message = "服务器内部错误，请联系管理员！"),
+            @ApiResponse(code = 1004, message = "邮箱格式错误！"),
+            @ApiResponse(code = 1008, message = "验证码错误！"),
+            @ApiResponse(code = 3002, message = "请求参数为空！"),
+            @ApiResponse(code = 3100, message = "学号应为11位！"),
+            @ApiResponse(code = 3101, message = "性别错误！"),
+            @ApiResponse(code = 3102, message = "请务重复报名！"),
+            @ApiResponse(code = 3103, message = "文件类型不符！"),
+            @ApiResponse(code = 3104, message = "文件大小超出限制！"),
+            @ApiResponse(code = 3105, message = "qq号不合法！")
+    })
+    public ResponseResult<?> recruitRegister(@Validated @RequestBody RecruitFormDTO recruitFormDTO) {
+        return recruitRegisterService.recruitRegister(recruitFormDTO);
+    }
     /*
      * 注入招新报名的service
      */
+
     @Resource
     private RecruitRegisterService recruitRegisterService;
 
@@ -32,11 +53,11 @@ public class RecruitRegisterController {
     }
 
 
-    @PostMapping(value = "/register")
-    @ApiOperation(value = "招新报名")
-    @LimitRequest(count = 2,time = 60000)
-    public ResponseResult<?> recruitRegister(@Validated RecruitFormDTO recruitFormDTO,@RequestParam MultipartFile file) {
-        return recruitRegisterService.recruitRegister(recruitFormDTO,file);
+
+    @GetMapping("/getModel")
+    @ApiOperation("获取招新报名的简历模版")
+    public ResponseResult<?> getModel() {
+        return recruitRegisterService.getModel();
     }
 
 

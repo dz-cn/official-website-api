@@ -1,7 +1,6 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.mysql.cj.log.Log;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -10,12 +9,9 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
-import weilai.team.officialWebSiteApi.controller.admin.LoginController;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitClass;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitUser;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitClassMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitMapper;
@@ -25,6 +21,9 @@ import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum.RECRUIT;
+
 /**
  * @author lzw
  * @date 2024/11/11 15:05
@@ -70,15 +69,18 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
 
     @Transactional
     @Override
-    public ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO, MultipartFile file) {
+    public ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO) {
         //1.先进行参数校验
         if (ObjectUtils.isEmpty(recruitFormDTO)) {
             return ResponseResult.PARAM_IS_NOT_VALID;
         }
-        String sex = recruitFormDTO.getSex();
-        String email = recruitFormDTO.getEmail();
-        String studentId = recruitFormDTO.getStudentId();
-        String code = recruitFormDTO.getCode();
+        String sex = recruitFormDTO.getSex().trim();
+        String email = recruitFormDTO.getEmail().trim();
+        String studentId = recruitFormDTO.getStudentId().trim();
+        String code = recruitFormDTO.getCode().trim();
+        String qqNumber = recruitFormDTO.getQqNumber().trim();
+        MultipartFile file1 = recruitFormDTO.getFile1();
+        MultipartFile file2 = recruitFormDTO.getFile2();
         if (!sex.matches(Values.SEX_FORMAT)) {
             return ResponseResult.SEX_IS_NOT_VALID;
         }
@@ -88,10 +90,22 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
         if (!email.matches(Values.EMAIL_FORMAT)) {
             return ResponseResult.EMAIL_FORMAT_ERROR;
         }
-        //判断是不是word文件
-        if (ObjectUtils.isEmpty(file) || file.isEmpty() || !FileUtil.isExpectedFileType(file, FileTypeEnum.WORD)) {
+
+        //判断qq号是不是5-10位数
+        if (!qqNumber.matches(Values.QQ_NUMBER_FORMAT)) {
+            return ResponseResult.QQ_NUMBER_IS_NOT_VALID;
+        }
+
+        //判断是不是图片文件
+        if (file1.isEmpty() || !FileUtil.isExpectedFileType(file1, FileTypeEnum.IMAGE) || file2.isEmpty() || !FileUtil.isExpectedFileType(file2, FileTypeEnum.IMAGE)) {
             return ResponseResult.FILE_TYPE_ERROR;
         }
+
+        //判断文件的大小是不是符合要求
+        if (!FileUtil.isExpectedFileSize(file1, Values.RECRUIT_FILE_MAX_SIZE) || !FileUtil.isExpectedFileSize(file2, Values.RECRUIT_FILE_MAX_SIZE)){
+            return ResponseResult.FILE_SIZE_ERROR;
+        }
+
         //判断验证码是否正确，获取redis里面的验证码
         String redisCode = redisUtil.getRedisString(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email);
         if (!StringUtils.equals(redisCode, code)) {
@@ -116,31 +130,25 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
             return ResponseResult.ALREADY_REGISTER;
         }
 
-        //判断文件的大小是不是符合要求
-        if (!FileUtil.isExpectedFileSize(file, Values.RECRUIT_FILE_MAX_SIZE)){
-            return ResponseResult.FILE_SIZE_ERROR;
-        }
-        String fileUrl = FileUtil.uploadFile(file, studentId, "docx");
-        //判断是否上传成功
-        if (StringUtils.isEmpty(fileUrl)) {
-            return ResponseResult.FILE_UPLOAD_FAIL;
-        }
-        String pdfPath = fileUrl.substring(0, fileUrl.lastIndexOf(".")) + ".pdf";
-        FileUtil.converter(fileUrl,pdfPath);
         //获取当前的时间错
         long time = System.currentTimeMillis();
-        String minioUrl = minioUtil.uploadFile(pdfPath, studentId + "_" + time);
-        if(minioUrl == null){
-            return ResponseResult.FILE_UPLOAD_FAIL;
+        String file1Url = minioUtil.uploadFile(RECRUIT.getDirName(), studentId + "_" + time + "_1." + FileUtil.getFileSuffix(file1.getOriginalFilename()),file1);
+        String file2Url = minioUtil.uploadFile(RECRUIT.getDirName(), studentId + "_" + time + "_2." + FileUtil.getFileSuffix(file2.getOriginalFilename()),file2);
+        if(file1Url == null || file2Url == null){
+            LogUtil.info("文件上传失败");
+            return ResponseResult.SERVICE_ERROR;
         }
-        recruitUser.setFileUrl(minioUrl);
-        LogUtil.info(recruitUser.toString());
+        recruitUser.setFileUrl1(file1Url);
+        recruitUser.setFileUrl2(file2Url);
 
-        recruitMapper.insert(recruitUser);
-        LogUtil.info(pdfPath);
-        FileUtil.deleteFile(pdfPath);
-        FileUtil.deleteFile(fileUrl);
-        return ResponseResult.OK;
+        int rows = recruitMapper.insert(recruitUser);
+        if (rows > 0) {
+            return ResponseResult.OK;
+        } else {
+            LogUtil.info("插入数据库失败");
+            // 数据库插入失败，返回失败信息
+            return ResponseResult.SERVICE_ERROR;
+        }
     }
 
     @Override
@@ -175,5 +183,10 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
                 .map(Object::toString)
                 .collect(Collectors.toList());
         return ResponseResult.OK.put(clazzList);
+    }
+
+    @Override
+    public ResponseResult<?> getModel() {
+        return ResponseResult.OK.put("http://123.57.144.143:9000/browser/wlgzs-official-website/static/recruit_user_model.docx");
     }
 }

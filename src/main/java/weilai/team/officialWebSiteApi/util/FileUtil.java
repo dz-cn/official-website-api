@@ -1,7 +1,4 @@
 package weilai.team.officialWebSiteApi.util;
-import com.aspose.words.Document;
-import com.aspose.words.License;
-import com.aspose.words.SaveFormat;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
@@ -162,90 +159,50 @@ public class FileUtil {
     }
 
 
-    private static boolean getLicense() {
-        boolean result = false;
-        try {
-            InputStream license = FileUtil.class.getResourceAsStream("/license.xml");
-            License aposeLic = new License();
-            aposeLic.setLicense(license);
-            result = true;
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return result;
-    }
+//    private static boolean getLicense() {
+//        boolean result = false;
+//        try {
+//            InputStream license = FileUtil.class.getResourceAsStream("/license.xml.bak");
+//            License aposeLic = new License();
+//            aposeLic.setLicense(license);
+//            result = true;
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//        return result;
+//    }
+//
+//    public static void converter(String resource, String target){
+//        // 验证License
+//        if (!getLicense()) {
+//            return;
+//        }
+//        InputStream inputStream = null;
+//        OutputStream outputStream = null;
+//
+//        try {
+//            long old = System.currentTimeMillis();
+//            File inputFile = new File(resource);
+//            inputStream = Files.newInputStream(inputFile.toPath());
+//            Document doc = new Document(inputStream);
+//            File outPut = new File(target);
+//            outputStream = Files.newOutputStream(outPut.toPath());
+//            doc.save(outputStream, SaveFormat.PDF);
+//        }catch (Exception e){
+//            LogUtil.Error("异常", e);
+//        }finally {
+//            //关闭流，不然文件被占用，无法删除
+//            try {
+//                if (inputStream != null) {
+//                    inputStream.close();
+//                }
+//                if (outputStream != null) {
+//                    outputStream.close();
+//                }
+//            } catch (IOException e) {
+//                LogUtil.Error("异常", e);
+//            }
+//        }
+//    }
 
-    public static void converter(String resource, String target){
-        // 验证License
-        if (!getLicense()) {
-            return;
-        }
-        InputStream inputStream = null;
-        OutputStream outputStream = null;
-
-        try {
-            long old = System.currentTimeMillis();
-            File inputFile = new File(resource);
-            inputStream = Files.newInputStream(inputFile.toPath());
-            Document doc = new Document(inputStream);
-            File outPut = new File(target);
-            outputStream = Files.newOutputStream(outPut.toPath());
-            doc.save(outputStream, SaveFormat.PDF);
-        }catch (Exception e){
-            LogUtil.Error("异常", e);
-        }finally {
-            //关闭流，不然文件被占用，无法删除
-            try {
-                if (inputStream != null) {
-                    inputStream.close();
-                }
-                if (outputStream != null) {
-                    outputStream.close();
-                }
-            } catch (IOException e) {
-                LogUtil.Error("异常", e);
-            }
-        }
-    }
-
-    /**
-     * 上传文件到本地
-     * @param file 要上传的文件
-     * @return 文件保存后的路径
-     * @throws IOException 文件操作异常
-     */
-    public static String uploadFile(MultipartFile file,String fileName,String type)  {
-        try {
-            // 1. 确保上传目录存在
-            Path uploadPath = Paths.get("src/main/resources/file");
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath); // 如果目录不存在，则创建
-            }
-
-            // 2. 唯一的文件名（避免重名覆盖）
-            String newFilename = fileName + "." + type;
-
-            // 3. 保存文件
-            Path filePath = uploadPath.resolve(newFilename);
-            Files.copy(file.getInputStream(), filePath);
-
-            // 4. 返回文件保存路径（可返回相对路径或绝对路径）
-            return uploadPath + "/" + newFilename;
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    //删除本地的文件
-    public static void deleteFile(String filePath) {
-        try {
-            File file = new File(filePath);
-            if (file.exists()) {
-                file.delete();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 }

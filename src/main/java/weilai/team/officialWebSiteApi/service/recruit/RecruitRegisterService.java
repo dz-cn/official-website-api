@@ -17,7 +17,7 @@ public interface RecruitRegisterService {
      * @param recruitFormDTO 报名的表单
      * @return 无返回值
      */
-    ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO, MultipartFile file);
+    ResponseResult<?> recruitRegister(RecruitFormDTO recruitFormDTO);
 
 
     /**
@@ -32,4 +32,6 @@ public interface RecruitRegisterService {
      * @return 返回所有的班级
      */
     ResponseResult<?> listAllClass();
+
+    ResponseResult<?> getModel();
 }

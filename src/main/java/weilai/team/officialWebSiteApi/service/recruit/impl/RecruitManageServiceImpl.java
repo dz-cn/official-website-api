@@ -176,16 +176,20 @@ public class RecruitManageServiceImpl implements RecruitManageService{
 
     @Override
     public ResponseResult<?> getResume(Integer id) {
-        // TO DO 可以改进为redis查询pdf
+        // 查询照片
         LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>()
                 .lambda()
                 .eq(RecruitUser::getId, id)
-                .select(RecruitUser::getFileUrl);
+                .select(RecruitUser::getFileUrl1)
+                .select(RecruitUser::getFileUrl2);
         RecruitUser recruitUser = recruitMapper.selectOne(queryWrapper);
         if (recruitUser == null) {
             return ResponseResult.NOT_FOUND_RESOURCE;
         }
-        return ResponseResult.OK.put(recruitUser.getFileUrl());
+        List<String> fileUrl = new ArrayList<>();
+        fileUrl.add(recruitUser.getFileUrl1());
+        fileUrl.add(recruitUser.getFileUrl2());
+        return ResponseResult.OK.put(fileUrl);
     }
 
     @Override

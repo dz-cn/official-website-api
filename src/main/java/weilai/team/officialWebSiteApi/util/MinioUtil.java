@@ -1,4 +1,5 @@
 package weilai.team.officialWebSiteApi.util;
+
 import com.google.common.collect.HashMultimap;
 import io.minio.*;
 import io.minio.http.Method;
@@ -11,13 +12,16 @@ import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.CustomMinioClient;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
+
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum.RECRUIT;
+
 /**
  * @author lzw
  * @date 2025/2/17 8:27
@@ -92,7 +96,7 @@ public class MinioUtil {
     public String uploadImage(MultipartFile file, String bucketName) {
         //生成文件名，随机生成一个15位字符串
         String objectName = RandomStringUtils.randomAlphanumeric(15) + ".png";
-        return uploadFile(file, bucketName,objectName);
+        return uploadFile(file, bucketName, objectName);
     }
 
     //判断bucket是不是存在，不存在创建
@@ -118,7 +122,7 @@ public class MinioUtil {
      * @param file 文件,用户指定存储桶
      * @return 文件地址, null为失败
      */
-    public String uploadFile(MultipartFile file, String bucketName,String objectName) {
+    public String uploadFile(MultipartFile file, String bucketName, String objectName) {
         if (file == null || StringUtils.isBlank(objectName)) {
             return null;
         }
@@ -140,11 +144,23 @@ public class MinioUtil {
         return filePath;
     }
 
-    public String uploadFile(String filePath,String filePrefixName){
+    /**
+     * 文件上传,业务类型+文件名
+     *
+     * @param serviceName
+     * @param object
+     * @return
+     */
+    public String uploadFile(String serviceName, String object, MultipartFile file) {
         String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        String object =  RECRUIT.getDirName() + "/" + theCurrentTime + "/" + filePrefixName + ".pdf";
+        object = serviceName + "/" + theCurrentTime + "/" + object;
         try {
-            customMinioClient.uploadObject(UploadObjectArgs.builder().bucket(minioConfigProperties.getBucketName()).object(object).filename(filePath).build());
+            customMinioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(minioConfigProperties.getBucketName())
+                            .object(object)
+                            .stream(file.getInputStream(), file.getSize(), -1)
+                            .build());
             return getFilePath(minioConfigProperties.getBucketName(), object);
         } catch (Exception e) {
             LogUtil.Error("文件上传失败", e);
@@ -262,7 +278,7 @@ public class MinioUtil {
     //根据文件的md5和filename获取文件的真实文件名
     public String getObjectName(String fileMd5, String fileName) {
         String suffix = FileUtil.getFileSuffix(fileName);
-        return fileMd5 + "." +  suffix;
+        return fileMd5 + "." + suffix;
     }
 
 
@@ -300,7 +316,7 @@ public class MinioUtil {
      * 获取文件完整的地址
      *
      * @param bucketName 桶名称
-     * @param objectName   文件名
+     * @param objectName 文件名
      * @return
      */
     public String getFilePath(String bucketName, String objectName) {

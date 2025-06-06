@@ -137,7 +137,9 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
     public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配,或文件大小为空","");
     public static final ResponseResult<?> FILE_SIZE_ERROR = new ResponseResult<>(3104,"文件大小不符","");
-    public static final ResponseResult<?> FILE_UPLOAD_FAIL = new ResponseResult<>(3105,"文件上传失败","");
+    public static final ResponseResult<?> QQ_NUMBER_IS_NOT_VALID = new ResponseResult<>(3105,"qq号不合法","");
+//    public static final ResponseResult<?> FILE_UPLOAD_FAIL = new ResponseResult<>(3105,"文件上传失败，请联系管理员处理","");
+//    public static final ResponseResult<?> REGISTER_FAIL = new ResponseResult<>(3106,"报名失败，请联系管理员解决","");
 
 
 

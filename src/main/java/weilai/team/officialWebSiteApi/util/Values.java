@@ -25,6 +25,8 @@ public final class Values {
     public static final String STUDENT_ID_FORMAT = "^\\d{11}$";
     //性别验证，男或女
     public static final String SEX_FORMAT = "^(男|女)$";
+    //qq号验证
+    public static final String QQ_NUMBER_FORMAT = "^[0-9]{5,10}$";
 
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
@@ -84,9 +86,9 @@ public final class Values {
      */
     public static Long REDIS_RECRUIT_EXPIRE_TIME = 5 * 60 * 1000L;
     /*
-     * 报名文件最大大小（5MB）
+     * 报名文件最大大小（1MB）
      */
-    public static final Long RECRUIT_FILE_MAX_SIZE = 1024 * 1024 * 5L;
+    public static final Long RECRUIT_FILE_MAX_SIZE = 1024 * 1024 * 1L;
 
 
     //帖子
