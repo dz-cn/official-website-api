@@ -3,6 +3,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jacoco.agent.rt.internal_035b120.CoverageTransformer;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -19,6 +20,8 @@ import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -46,12 +49,6 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
 
 
     /*
-         注入文件上传服务
-     */
-    @Resource
-    private FileService fileService;
-
-    /*
          注入redis的工具类
      */
     @Resource
@@ -64,6 +61,9 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
     private JavaMailSender javaMailSender;
     @Autowired
     private MinioUtil minioUtil;
+
+    @Autowired
+    private ImageToPdfConverter converter;
 
 
 
@@ -79,8 +79,7 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
         String studentId = recruitFormDTO.getStudentId().trim();
         String code = recruitFormDTO.getCode().trim();
         String qqNumber = recruitFormDTO.getQqNumber().trim();
-        MultipartFile file1 = recruitFormDTO.getFile1();
-        MultipartFile file2 = recruitFormDTO.getFile2();
+
         if (!sex.matches(Values.SEX_FORMAT)) {
             return ResponseResult.SEX_IS_NOT_VALID;
         }
@@ -95,6 +94,11 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
         if (!qqNumber.matches(Values.QQ_NUMBER_FORMAT)) {
             return ResponseResult.QQ_NUMBER_IS_NOT_VALID;
         }
+
+        // 获取文件
+        MultipartFile file1 = recruitFormDTO.getFile1();
+        MultipartFile file2 = recruitFormDTO.getFile2();
+
 
         //判断是不是图片文件
         if (file1.isEmpty() || !FileUtil.isExpectedFileType(file1, FileTypeEnum.IMAGE) || file2.isEmpty() || !FileUtil.isExpectedFileType(file2, FileTypeEnum.IMAGE)) {
@@ -132,14 +136,25 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
 
         //获取当前的时间错
         long time = System.currentTimeMillis();
-        String file1Url = minioUtil.uploadFile(RECRUIT.getDirName(), studentId + "_" + time + "_1." + FileUtil.getFileSuffix(file1.getOriginalFilename()),file1);
-        String file2Url = minioUtil.uploadFile(RECRUIT.getDirName(), studentId + "_" + time + "_2." + FileUtil.getFileSuffix(file2.getOriginalFilename()),file2);
-        if(file1Url == null || file2Url == null){
-            LogUtil.info("文件上传失败");
+//        String file1Url = minioUtil.uploadFile(RECRUIT.getDirName(), studentId + "_" + time + "_1." + FileUtil.getFileSuffix(file1.getOriginalFilename()),file1);
+//        String file2Url = minioUtil.uploadFile(RECRUIT.getDirName(), studentId + "_" + time + "_2." + FileUtil.getFileSuffix(file2.getOriginalFilename()),file2);
+
+        String url = null;
+        try {
+            ByteArrayOutputStream byteArrayOutputStream = converter.convertTwoImagesToPdf(file1.getInputStream(), file2.getInputStream());
+            url = minioUtil.uploadFileByte(RECRUIT.getDirName(), studentId + "_" + time + ".pdf", byteArrayOutputStream);
+        } catch (IOException e) {
+            LogUtil.Error("文件上传失败",e);
             return ResponseResult.SERVICE_ERROR;
         }
-        recruitUser.setFileUrl1(file1Url);
-        recruitUser.setFileUrl2(file2Url);
+
+//        if(file1Url == null || file2Url == null){
+//            LogUtil.info("文件上传失败");
+//            return ResponseResult.SERVICE_ERROR;
+//        }
+//        recruitUser.setFileUrl1(file1Url);
+//        recruitUser.setFileUrl2(file2Url);
+        recruitUser.setFileUrl(url);
 
         int rows = recruitMapper.insert(recruitUser);
         if (rows > 0) {

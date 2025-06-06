@@ -58,15 +58,19 @@ public class RecruitUser implements Serializable {
      */
     @ApiModelProperty("邮箱")
     private String email;
-    /**
-     * 报名要的word文件的地址
-     */
-    @ApiModelProperty("简历正面")
-    private String fileUrl1;
+//    /**
+//     * 报名要的word文件的地址
+//     */
+//    @ApiModelProperty("简历正面")
+//    private String fileUrl1;
+//
+//
+//    @ApiModelProperty("简历反面")
+//    private String fileUrl2;
 
+    @ApiModelProperty("简历pdf")
+    private String fileUrl;
 
-    @ApiModelProperty("简历反面")
-    private String fileUrl2;
     /**
      * 投递简历的时间
      */

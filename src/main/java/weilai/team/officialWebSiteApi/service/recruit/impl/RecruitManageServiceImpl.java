@@ -180,16 +180,12 @@ public class RecruitManageServiceImpl implements RecruitManageService{
         LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>()
                 .lambda()
                 .eq(RecruitUser::getId, id)
-                .select(RecruitUser::getFileUrl1)
-                .select(RecruitUser::getFileUrl2);
+                .select(RecruitUser::getFileUrl);
         RecruitUser recruitUser = recruitMapper.selectOne(queryWrapper);
         if (recruitUser == null) {
             return ResponseResult.NOT_FOUND_RESOURCE;
         }
-        List<String> fileUrl = new ArrayList<>();
-        fileUrl.add(recruitUser.getFileUrl1());
-        fileUrl.add(recruitUser.getFileUrl2());
-        return ResponseResult.OK.put(fileUrl);
+        return ResponseResult.OK.put(recruitUser.getFileUrl());
     }
 
     @Override

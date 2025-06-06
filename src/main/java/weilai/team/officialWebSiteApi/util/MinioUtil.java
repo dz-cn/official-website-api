@@ -14,6 +14,8 @@ import weilai.team.officialWebSiteApi.entity.recruit.DO.CustomMinioClient;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
 
 import javax.annotation.Resource;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -321,5 +323,31 @@ public class MinioUtil {
      */
     public String getFilePath(String bucketName, String objectName) {
         return minioConfigProperties.getEndpoint() + "/" + bucketName + "/" + objectName;//文件访问路径
+    }
+
+    public String uploadFileByte(String serviceName, String object, ByteArrayOutputStream byteArrayOutputStream) {
+        // 检查 byteArrayOutputStream 是否为空
+        if (byteArrayOutputStream == null || byteArrayOutputStream.size() == 0) {
+            LogUtil.Error("上传失败：byteArrayOutputStream 为空或没有数据", new Exception("byteArrayOutputStream 为空或没有数据"));
+            return null;
+        }
+        String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        object = serviceName + "/" + theCurrentTime + "/" + object;
+        // 将 ByteArrayOutputStream 转换为 ByteArrayInputStream
+        ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(byteArrayOutputStream.toByteArray());
+        try {
+            customMinioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(minioConfigProperties.getBucketName())
+                            .object(object)
+                            // 设置文件为预览
+                            .contentType("application/pdf")
+                            .stream(byteArrayInputStream, byteArrayOutputStream.size(), -1)
+                            .build());
+            return getFilePath(minioConfigProperties.getBucketName(), object);
+        } catch (Exception e) {
+            LogUtil.Error("文件上传失败", e);
+            return null;
+        }
     }
 }

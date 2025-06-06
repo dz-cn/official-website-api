@@ -18,9 +18,9 @@ import javax.annotation.Resource;
 @RequestMapping("/recruit/user")
 @Api(tags = "招新报名", description = "")
 public class RecruitRegisterController {
-    @PostMapping(value = "/register")
+    @PostMapping(value = "/register",  consumes = "multipart/form-data")
     @ApiOperation(value = "招新报名")
-    @LimitRequest(count = 2,time = 60000)
+    @LimitRequest(count = 5,time = 60000)
     @ApiResponses(value = {
             @ApiResponse(code = -1, message = "请勿频发发起请求！"),
             @ApiResponse(code = 200, message = "报名成功"),
@@ -35,7 +35,7 @@ public class RecruitRegisterController {
             @ApiResponse(code = 3104, message = "文件大小超出限制！"),
             @ApiResponse(code = 3105, message = "qq号不合法！")
     })
-    public ResponseResult<?> recruitRegister(@Validated @RequestBody RecruitFormDTO recruitFormDTO) {
+    public ResponseResult<?> recruitRegister(@Validated RecruitFormDTO recruitFormDTO) {
         return recruitRegisterService.recruitRegister(recruitFormDTO);
     }
     /*

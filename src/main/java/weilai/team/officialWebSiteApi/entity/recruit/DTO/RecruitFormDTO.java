@@ -73,10 +73,15 @@ public class RecruitFormDTO {
     @NotBlank(message = "验证码不能为空")
     private String code;
 
-    @ApiModelProperty(value = "上传的简历文件1", required = true)
-    MultipartFile file1;
-    @ApiModelProperty(value = "上传的简历文件2", required = true)
-    MultipartFile file2;
+
+    @ApiModelProperty(value = "简历正面", required = true)
+    @NotNull
+    private MultipartFile file1;
+
+    @ApiModelProperty(value = "简历反面", required = true)
+    @NotNull
+    private MultipartFile file2;
+
 
 
 //    @ApiModelProperty(value = "年级", required = true)

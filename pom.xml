@@ -240,6 +240,12 @@
             <version>0.5.8</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.antonyudin.filters.pdf</groupId>
+            <artifactId>ay-filters-pdf-itextpdf</artifactId>
+            <version>1.0</version>
+        </dependency>
+
 
 
     </dependencies>
