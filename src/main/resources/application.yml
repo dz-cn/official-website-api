@@ -1,7 +1,7 @@
 spring:
   # MySQL配置文件
   datasource:
-    url: jdbc:mysql://123.57.144.143:3306/wlgzs_official_website_api?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://49.235.191.34:3306/wlgzs_official_website_api?serverTimezone=Asia/Shanghai
     username: root
     password: QAdz.cnAQ
     driver-class-name: com.mysql.cj.jdbc.Driver

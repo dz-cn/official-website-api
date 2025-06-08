@@ -260,8 +260,6 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
             return ResponseResult.Bad_Request;
         }
 
-        rs.sort((o1,o2)-> o2.getWorkDate().compareTo(o1.getWorkDate()));
-
         return ResponseResult.OK.put(rs);
     }
 

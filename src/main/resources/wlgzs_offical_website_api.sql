@@ -122,6 +122,9 @@ create table post_comment_one
 )
     comment '帖子一级评论';
 
+create index idx_post_comment_one_post_id
+    on post_comment_one (post_id);
+
 create table recruit_class
 (
     id          bigint auto_increment comment 'ID，主键自增'
@@ -165,18 +168,18 @@ create table recruit_user
 (
     id          bigint auto_increment comment '报名用户id，主键自增'
         primary key,
-    name        varchar(10)                                null comment '姓名',
-    grade       varchar(10)                                null comment '年级',
+    name        varchar(50)                                null comment '姓名',
+    grade       varchar(50)                                null comment '年级',
     clazz       varchar(15)                                null comment '班级',
-    student_id  varchar(15)                                null comment '学号',
-    sex         varchar(2)                                 null comment '性别',
-    qq_number   varchar(15)                                null comment 'QQ',
-    email       varchar(25)                                null comment '邮箱',
-    file_url    varchar(500)                               not null comment '报名要的word文件的地址',
+    student_id  varchar(50)                                null comment '学号',
+    sex         varchar(10)                                null comment '性别',
+    qq_number   varchar(50)                                null comment 'QQ',
+    email       varchar(50)                                null comment '邮箱',
+    file_url    varchar(255)                               null comment '报名的简历pdf',
     create_time datetime         default CURRENT_TIMESTAMP null comment '投递简历的时间',
     update_time datetime         default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '上次状态修改的时间',
     is_deleted  tinyint unsigned default '0'               null comment '是否删除，0表示未删除，1表示已删除',
-    status      tinyint                                    null comment '报名用户的状态，0代表待安排；1代表待面试；2代表已录取；3代表未录取'
+    status      tinyint          default 0                 null comment '报名用户的状态，0代表待安排；1代表待面试；2代表已录取；3代表未录取'
 )
     comment '报名的用户' collate = utf8mb4_unicode_ci;
 
