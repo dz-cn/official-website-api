@@ -28,9 +28,6 @@ public class PagePostVo implements Serializable {
     @ApiModelProperty("帖子id")
     private Long id;
 
-    @ApiModelProperty("收藏数")
-    private Integer collectCount;
-
     @ApiModelProperty("点赞数")
     private Integer likeCount;
 
@@ -51,9 +48,6 @@ public class PagePostVo implements Serializable {
 
     @ApiModelProperty("是否点赞")
     private Boolean isLike;
-
-    @ApiModelProperty("是否收藏")
-    private Boolean isCollect;
 
      @ApiModelProperty("发布时间,格式为YYYY-MM-DD HH:MM:SS")
     private Date postTime;
