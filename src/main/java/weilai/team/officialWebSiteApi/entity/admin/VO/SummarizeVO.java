@@ -78,7 +78,11 @@ public class SummarizeVO {
         private Integer PeopleCountPerJava;
 
         public void setGrade(String grade){
-            this.grade = Integer.parseInt(grade);
+            if(grade == null) {
+                this.grade = 0;
+            } else {
+                this.grade = Integer.parseInt(grade);
+            }
         }
     }
 

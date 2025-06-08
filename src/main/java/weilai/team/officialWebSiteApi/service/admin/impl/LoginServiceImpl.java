@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.service.admin.impl;
 
+import com.itextpdf.styledxmlparser.jsoup.parser.ParseError;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -195,6 +196,8 @@ public class LoginServiceImpl implements LoginService {
                     SummarizeVO temp = userMapper.selectSummarize();
                     List<SummarizeVO.Area> areas = userMapper.selectSummarizeArea();
                     List<SummarizeVO.Per> perByGrade = userMapper.selectSummarizePer();
+                    // 出去null值
+                    perByGrade.removeIf(Objects::isNull);
                     perByGrade.sort(Comparator.comparingInt(SummarizeVO.Per::getGrade));
                     temp.setAreas(areas);
                     temp.setPerByGrade(perByGrade);
