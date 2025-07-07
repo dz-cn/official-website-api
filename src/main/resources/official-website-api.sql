@@ -330,6 +330,37 @@ select (select count(0)
         where ((`wlgzs_official_website_api`.`user`.`direction` = '前端') and
                (`wlgzs_official_website_api`.`user`.`delete_flag` = 0))) AS `htmlAll`;
 
+create definer = root@`%` view v_summarize_zipcode as
+select `wlgzs_official_website_api`.`china_zipcode`.`zipcode` AS `zipcode`, `info`.`people_count` AS `peopleCount`
+from ((with `parsed_address` as (select substring_index(`wlgzs_official_website_api`.`user`.`area`, ',', 2) AS `city`,
+                                        if(((length(`wlgzs_official_website_api`.`user`.`area`) -
+                                             length(replace(`wlgzs_official_website_api`.`user`.`area`, ',', ''))) >=
+                                            2), substring_index(`wlgzs_official_website_api`.`user`.`area`, ',', 3),
+                                           NULL)                                                            AS `province`,
+                                        if(((length(`wlgzs_official_website_api`.`user`.`area`) -
+                                             length(replace(`wlgzs_official_website_api`.`user`.`area`, ',', ''))) >=
+                                            3), substring_index(`wlgzs_official_website_api`.`user`.`area`, ',', 4),
+                                           NULL)                                                            AS `district`
+                                 from `wlgzs_official_website_api`.`user`
+                                 where (`wlgzs_official_website_api`.`user`.`area` is not null))
+       select `parsed_address`.`city` AS `city`, count(0) AS `people_count`
+       from `parsed_address`
+       where (`parsed_address`.`city` is not null)
+       group by `parsed_address`.`city`
+       union
+       select `parsed_address`.`province` AS `province`, count(0) AS `count(*)`
+       from `parsed_address`
+       where (`parsed_address`.`province` is not null)
+       group by `parsed_address`.`province`
+       union
+       select `parsed_address`.`district` AS `district`, count(0) AS `count(*)`
+       from `parsed_address`
+       where (`parsed_address`.`district` is not null)
+       group by `parsed_address`.`district`) `info` left join `wlgzs_official_website_api`.`china_zipcode`
+      on ((`wlgzs_official_website_api`.`china_zipcode`.`merger_name` = `info`.`city`)));
+
+-- comment on column v_summarize_zipcode.zipcode not supported: 邮政编码
+
 create definer = root@`%` view v_user_grade_per as
 select distinct `wlgzs_official_website_api`.`user`.`grade` AS `grade`,
                 `java`.`salaryYearPerJava`                  AS `salaryYearPerJava`,
@@ -540,7 +571,8 @@ from (select distinct `wlgzs_official_website_api`.`user`.`grade`               
                       concat(`wlgzs_official_website_api`.`user`.`group`, '$', count(0)
                                                                                      OVER (PARTITION BY `wlgzs_official_website_api`.`user`.`grade`,`wlgzs_official_website_api`.`user`.`group` )) AS `group`
       from `wlgzs_official_website_api`.`user`
-      where (`wlgzs_official_website_api`.`user`.`delete_flag` = 0)
+      where ((`wlgzs_official_website_api`.`user`.`delete_flag` = 0) and
+             (`wlgzs_official_website_api`.`user`.`group` is not null))
       order by `wlgzs_official_website_api`.`user`.`grade` desc, `group`) `temp`
 group by `temp`.`grade`;
 
