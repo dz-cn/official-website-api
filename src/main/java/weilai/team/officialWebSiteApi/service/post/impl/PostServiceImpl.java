@@ -306,21 +306,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (pageQueryDto.getType() != 0 && pageQueryDto.getType() != 1 && pageQueryDto.getType() != 3 && pageQueryDto.getType() != 4) {
             return ResponseResult.TYPE_NOT_EXIST;
         }
-        //缓存分页查询的结果
-        String cacheKey = Values.PAGE_KEY + pageQueryDto.getPage() + ":" + pageQueryDto.getPageSize() + ":" + pageQueryDto.getType() + ":" + pageQueryDto.getCondition() + ":" + pageQueryDto.getSort();
-        if (redisUtil.isExist(cacheKey)) {
-            Page page = redisUtil.getRedisObject(cacheKey, Page.class);
-            return ResponseResult.GET_POST_SUCCESS.put(page);
-        }
-        //加锁防止缓存穿透
-        String lockKey = Values.POST_PAGE_LOCK + cacheKey;
-        if (redisUtil.tryLock(lockKey, 1, TimeUnit.SECONDS)) {
-            try {
-                // 二次检查缓存
-                if (redisUtil.isExist(cacheKey)) {
-                    return ResponseResult.GET_POST_SUCCESS.put(redisUtil.getRedisObject(cacheKey, Page.class));
-                }
-                Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
+               Page<PagePostVo>  page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
                 //如果类型为0则不传类型为综合
                 if (pageQueryDto.getType() == 0) {
                     pageQueryDto.setType(null);
@@ -339,32 +325,17 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                     Integer commentCount = getCommentCountFromCache(postVo.getId());
                     postVo.setCommentCount(commentCount);
                     //查寻点赞数
-                    //判断是否收藏
-                    Boolean collect = redisUtil.isCollect(postVo.getId(), request);
-                    //查询收藏数
-                    Integer collectCount = redisUtil.getCollectCount(Values.IS_COLLECT__KEY + postVo.getId());
                     //判断是否点赞
                     Boolean like = redisUtil.isLike(postVo.getId(), request);
                     postVo.setIsLike(like);
-                    postVo.setCollectCount(collectCount);
-                    postVo.setIsCollect(collect);
                     //显示标签
                     //显示标签
                     List<String> tags = this.getPostTagsFromCache(postVo.getId());
                     postVo.setPostTags(tags);
                 }
                 page.setRecords(postVos);
-                //缓存分页查询的结果并设置过期时间为0.1秒钟
-                redisUtil.setRedisObjectWithOutTime(cacheKey, page, Values.PAGE_TTL);
                 return ResponseResult.GET_POST_SUCCESS.put(page);
-            } finally {
-                redisUtil.unlock(lockKey);
-            }
-        }else{
-            return ResponseResult.SYSTEM_BUSY;
-        }
     }
-
     /**
      * 对帖子进行点赞
      *
@@ -484,8 +455,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //判断是否点赞
             Boolean like = redisUtil.isLike(postVo.getId(), request);
             postVo.setIsLike(like);
-            postVo.setCollectCount(collectCount);
-            postVo.setIsCollect(collect);
             //显示标签
             //显示标签
             List<String> tags = this.getPostTagsFromCache(postVo.getId());
