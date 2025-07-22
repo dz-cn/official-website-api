@@ -171,7 +171,7 @@
     </select>
 
     <select id="selectSummarizeArea" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.SummarizeVO$Area">
-        select zipcode,peopleCount from v_summarize_zipcode;
+        select zipcode,peopleCount from v_summarize_zipcode where zipcode is not null;
     </select>
 
     <select id="getDingIDByGroup" resultType="weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO">
