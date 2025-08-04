@@ -15,7 +15,7 @@ spring:
       pool:
         max-active: 50
   rabbitmq:
-    host: 123.57.144.143
+    host: 49.235.191.34
     port: 5672
     username: admin
     password: admin
