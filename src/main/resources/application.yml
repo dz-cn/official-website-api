@@ -6,7 +6,7 @@ spring:
     password: QAdz.cnAQ
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
-    host: 123.57.144.143
+    host: 49.235.191.34
     port: 6379
     password: W-dz.cn-W
     database: 1
@@ -15,7 +15,7 @@ spring:
       pool:
         max-active: 50
   rabbitmq:
-    host: 123.57.144.143
+    host: 49.235.191.34
     port: 5672
     username: admin
     password: admin
@@ -57,11 +57,11 @@ mybatis-plus:
 
 # tomcat配置
 server:
-  port: 8080
+  port: 8087
 
 #minio的配置
 minio:
-  secret-key: LRKCcLharcpMbt2wsDYcYGM3oy5j1ZlsmhCbTykc
-  access-key: 4ZC0DXGpuJcIX7BqbPgJ
+  secret-key: minioadmin
+  access-key: minioadmin
   bucket-name: wlgzs-official-website
-  endpoint: http://123.57.144.143:9000
+  endpoint: http://49.235.191.34:9000
