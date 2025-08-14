@@ -25,6 +25,9 @@ public class PostVo implements Serializable {
     @ApiModelProperty("用户头像")
     private String headPortrait;
 
+    @ApiModelProperty("帖子分类")
+    private Integer type;
+
     @ApiModelProperty("收藏数")
     private Integer collectCount;
 
