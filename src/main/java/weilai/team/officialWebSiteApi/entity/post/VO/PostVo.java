@@ -44,6 +44,9 @@ public class PostVo implements Serializable {
     @ApiModelProperty("贴子标题(字符 <= 30)")
     private String title;
 
+    @ApiModelProperty("贴子摘要")
+    private String postAbstract;
+
 
     @ApiModelProperty("贴子文本内容(文本 <= 65535)")
     private String postTxt;

@@ -245,6 +245,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Boolean isLike = redisUtil.isLike(id, request);
         //判断是否收藏
         Boolean isCollect = redisUtil.isCollect(id, request);
+        //显示标签
+        List<String> tags = this.getPostTagsFromCache(id);
+        postVo.setPostTags(tags);
         //查询收藏数
         Integer collectCount = redisUtil.getCollectCount(Values.IS_COLLECT__KEY + id);
         postVo.setIsLike(isLike);
