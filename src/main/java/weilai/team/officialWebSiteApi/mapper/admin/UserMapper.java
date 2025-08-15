@@ -208,6 +208,13 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 影响的行数
      */
     int updateUserByDingIdByUserName(@Param("name") String name,@Param("DingId") String DingId);
+
+    /**
+     * 修改用户是否面试官
+     * @param userId 用户id
+     * @param i 是否面试官 0 不是 1 是
+     */
+    void updateIsInterview(@Param("userId") Long userId, @Param("i") int i);
 }
 
 
