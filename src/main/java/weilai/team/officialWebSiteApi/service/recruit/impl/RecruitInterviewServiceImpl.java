@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static weilai.team.officialWebSiteApi.entity.recruit.enums.InterviewStatueEnum.WAIT_ARRANGE;
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
 
 /**
@@ -59,6 +60,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
     private RecruitMapper recruitMapper;
 
 
+    @Transactional
     @Override
     public ResponseResult<?> scheduleInterviewer(ScheduleInterviewDTO scheduleInterviewDTO) {
         Long userId = scheduleInterviewDTO.getUserId();
@@ -75,10 +77,18 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         UpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<>();
         updateWrapper.lambda()
                 .eq(RecruitUser::getId, recruitInterview.getUserId())
-                .set(RecruitUser::getStatus, STATUS_WAIT_INTERVIEW)
+                .set(RecruitUser::getStatus, STATUS_WAIT_ARRANGE)
                 .set(RecruitUser::getUpdateTime, LocalDateTime.now());
         recruitMapper.update(null, updateWrapper);
         //2.增加记录
+        // 判断是不是第二次面试
+        LambdaQueryWrapper<RecruitInterview> queryWrapper = new QueryWrapper<RecruitInterview>()
+                .lambda()
+                .eq(RecruitInterview::getUserId, userId);
+        // 设置为二面
+        if (recruitInterviewMapper.exists(queryWrapper)) {
+            recruitInterview.setRound(2);
+        }
         recruitInterviewMapper.insert(recruitInterview);
         return ResponseResult.OK;
     }
@@ -105,9 +115,11 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         //构建recruit_user 表中的修改条件
         LambdaUpdateWrapper<RecruitUser> recruitWrapper = new UpdateWrapper<RecruitUser>().lambda();
         recruitWrapper.eq(RecruitUser::getId,userId).set(RecruitUser::getUpdateTime, LocalDateTime.now());
-        //待二面，相当于是一面未录取，将面试记录状态设置成未录取，recruit_user表中用户的状态还是待面试,只需要更新时间
+        //待二面，相当于是一面未录取，将面试记录状态设置成未录取，recruit_user表中用户的状态还是待安排,只需要更新时间
         if (isSecond.equals(1)){
             updateWrapper.set(RecruitInterview::getInterviewStatus, NOT_ADMIT);
+            // 将用户状态设置为待安排
+            recruitWrapper.set(RecruitUser::getStatus, WAIT_ARRANGE);
         }else if (isSecond.equals(0)){
             //未录取和录取，直接修改面试状态，recruit_user表中用户的状态也要修改为已录取或淘汰
             updateWrapper.set(RecruitInterview::getInterviewStatus, status);
