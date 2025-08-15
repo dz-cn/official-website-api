@@ -207,6 +207,6 @@
     </update>
 
     <update id="updateIsInterview">
-        update user set is_interview = #{i} where id = #{id}
+        update user set is_interview = #{i} where id = #{userId}
     </update>
 </mapper>
