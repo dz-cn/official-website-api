@@ -77,7 +77,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         UpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<>();
         updateWrapper.lambda()
                 .eq(RecruitUser::getId, recruitInterview.getUserId())
-                .set(RecruitUser::getStatus, STATUS_WAIT_ARRANGE)
+                .set(RecruitUser::getStatus, STATUS_WAIT_INTERVIEW)
                 .set(RecruitUser::getUpdateTime, LocalDateTime.now());
         recruitMapper.update(null, updateWrapper);
         //2.增加记录
@@ -119,7 +119,7 @@ public class RecruitInterviewServiceImpl implements RecruitInterviewService {
         if (isSecond.equals(1)){
             updateWrapper.set(RecruitInterview::getInterviewStatus, NOT_ADMIT);
             // 将用户状态设置为待安排
-            recruitWrapper.set(RecruitUser::getStatus, WAIT_ARRANGE);
+            recruitWrapper.set(RecruitUser::getStatus, WAIT_ARRANGE.getCode());
         }else if (isSecond.equals(0)){
             //未录取和录取，直接修改面试状态，recruit_user表中用户的状态也要修改为已录取或淘汰
             updateWrapper.set(RecruitInterview::getInterviewStatus, status);
