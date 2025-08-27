@@ -138,8 +138,8 @@ public class LoginServiceImpl implements LoginService {
         //发送并获取验证码
         String code = EmailUtil.getCode(email,javaMailSender);
 
-        //存入redis中，以 email为键，验证码为值，设置验证码为 1 分钟
-        redisUtil.setRedisStringWithOutTime(Values.REDIS_CAPTCHA_PREFIX + email,code,60000L);
+        //存入redis中，以 email为键，验证码为值，设置验证码为 5 分钟
+        redisUtil.setRedisStringWithOutTime(Values.REDIS_CAPTCHA_PREFIX + email,code,1000 * 60 * 5);
 
         return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS;
     }
