@@ -95,7 +95,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         String lockKey = Values.POST_CREATE_LOCK + userInfo.getId();
         try {
             // 使用锁防止重复提交
-            if (!redisUtil.tryLock(lockKey, 1, TimeUnit.SECONDS)) {
+            if (!redisUtil.tryLock(lockKey, 5, TimeUnit.SECONDS)) {
                 return ResponseResult.OPERATE_TOO_FREQUENT;
             }
             if (postDto.getType() != 1 && postDto.getType() != 2 && postDto.getType() != 3 && postDto.getType() != 4) {
@@ -223,7 +223,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //如果浏览量不存在可能是redis数据丢失，则查询数据库重新设置浏览量
         if(redisUtil.getViewCount(id)==0){
             int viewCountById = postMapper.selectViewCountById(id);
-            redisUtil.incrementViewCount(id,viewCountById);
+            redisUtil.incrementViewCount(id, viewCountById); // 修正参数顺序
         }
         // 更新浏览量（Redis 原子递增）
         redisUtil.incrementViewCount(id);
@@ -234,9 +234,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         postVo.setHeadPortrait(user.getHeadPortrait());
         postVo.setName(user.getName());
         updateViewCount(viewCount,id);
-        //显示标签
-        List<String> tagNames = this.getPostTagsFromCache(id);
-        postVo.setPostTags(tagNames);
         //获取评论数
         //获取评论数
         Integer commentCount = getCommentCountFromCache(id);
@@ -286,6 +283,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         //如果修改了帖子则更新一下redis缓存
         redisUtil.deleteRedis(Values.POST_TAGS_KEY + postDto.getId());
+        redisUtil.deleteRedis(Values.KEY_POST_VO + postDto.getId());
         //创建一个post对象
         Post post = new Post();
         //将postDto中的属性复制到post中
@@ -543,7 +541,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param postId
      */
     @Async
-    @Transactional
     protected void updateViewCount(Integer viewCount,Long postId){
         postMapper.updateViewCountById(viewCount,postId);
     }

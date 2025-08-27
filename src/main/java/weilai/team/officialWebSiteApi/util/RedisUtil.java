@@ -470,7 +470,7 @@ public class RedisUtil {
         redis.opsForValue().increment(key + Values.POST_VIEW_COUNT_KEY);
     }
     public void incrementViewCount(Long key,Integer count) {
-        redis.opsForValue().increment(key + "view_count:",count);
+        redis.opsForValue().increment(key +  Values.POST_VIEW_COUNT_KEY,count);
     }
     /**
      * 获取浏览量
