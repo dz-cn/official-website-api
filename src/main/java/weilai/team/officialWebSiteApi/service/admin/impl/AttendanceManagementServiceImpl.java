@@ -122,7 +122,6 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             }
                             // 用于计算已经签到的人数
                             for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                                lateUserCount += "Late".equals(r.getTimeResult()) ? 1 : 0;
                                 String groupTemp = tempMap.get(r.getUserId());
                                 if(!set.contains(r.getUserId())) {
                                     mapBiao.get(groupTemp)[1] ++;
@@ -143,10 +142,8 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     Calendar calendarTemp = Calendar.getInstance();
                     for(int j = -6;j < 0;j++) {
                         calendarTemp.setTime(time);
-                        int lateUserCountTemp = 0;
-                        int leavesUserCountTemp = 0;
                         int userCountCurrentTemp = 0;
-                        int userCountShouldTemp = 0;
+                        int userCountShouldTemp = (int) userCountShould;
                         // 向前推七天
                         calendarTemp.add(Calendar.DAY_OF_MONTH, j);
                         // 获取向前推七天后的日期
@@ -165,7 +162,6 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                 // 用于计算已经签到的人数
                                 for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
                                     set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
-                                    lateUserCountTemp += "Late".equals(r.getTimeResult()) ? 1 : 0;
                                 }
                                 i++;
                             } else {
@@ -173,11 +169,10 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             }
                         }
                         userCountCurrentTemp = set.size();
-                        leavesUserCountTemp = getUserLeavesCount(sb.toString(), dateAt00, dateAt24);
-                        userCountShouldTemp = userCountCurrentTemp + lateUserCountTemp + leavesUserCountTemp;
                         Integer[] tempAll = {userCountShouldTemp,userCountCurrentTemp};
                         mapDaw.put(dateAt00Temp,tempAll);
                     }
+                    lateUserCount = (int) (userCountShould - userCountCurrent - leavesUserCount);
 
                     return new CheckInfoSingleVO(userCountShould, userCountCurrent,
                             leavesUserCount, lateUserCount, mapBiao, mapDaw);
@@ -203,6 +198,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         }
 
         group.sort((o1,o2)->o2.hashCode()-o1.hashCode());
+
 
         List<CheckInfoVO> rs = redisCacheUtil.queryWithPassThroughByHashToList(
                 Values.ATTENDANCE_INFO_SPAN,
@@ -394,6 +390,10 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     set.add(leaveStatusVO.getUserid());
                 }
                 return set.size();
+            } else {
+                Long errcode = rsp.getErrcode();
+                String errmsg = rsp.getErrmsg();
+                log.error("获取请假人数失败，错误码：{}，错误信息：{}",errcode,errmsg);
             }
         } catch (Exception error) {
             log.error("获取请假人数失败",error);

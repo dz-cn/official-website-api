@@ -180,8 +180,8 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
         }
         //发送并获取验证码
         String code = EmailUtil.getCode(email, javaMailSender);
-        //存入redis中，以 Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email为键，验证码为值，设置验证码为 1 分钟
-        redisUtil.setRedisStringWithOutTime(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email, code, Values.REDIS_RECRUIT_EXPIRE_TIME);
+        //存入redis中，以 Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email为键，验证码为值，设置验证码为 10 分钟
+        redisUtil.setRedisStringWithOutTime(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email, code,10 * 60 * 1000L);
         LogUtil.info("验证码发送成功，为" + code);
         return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS;
     }

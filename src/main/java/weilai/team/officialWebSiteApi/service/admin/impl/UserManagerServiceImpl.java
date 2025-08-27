@@ -98,6 +98,9 @@ public class UserManagerServiceImpl implements UserManagerService {
         //删除用户以前的权限
         userPermissionMapper.deleteByUserIdIn(Collections.singletonList(userId));
 
+        // 判断是否有面试管的权限
+        boolean isInterview = false;
+
         for(String s : authority){
             boolean contains = authoritySet.contains(s);
             if(!contains)
@@ -120,6 +123,16 @@ public class UserManagerServiceImpl implements UserManagerService {
 
             //添加用户的权限
             userPermissionMapper.insert(userPermission);
+
+            if("recruit_admin".equals(s)) {
+                isInterview = true;
+            }
+        }
+
+        if(isInterview) {
+            userMapper.updateIsInterview(userId,1);
+        } else {
+            userMapper.updateIsInterview(userId,0);
         }
 
         //删除redis中的缓存

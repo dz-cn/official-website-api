@@ -205,4 +205,8 @@
     <update id="updateUserByDingIdByUserName">
         update user set ding_user_id = #{DingId} where name = #{name}
     </update>
+
+    <update id="updateIsInterview">
+        update user set is_interview = #{i} where id = #{userId}
+    </update>
 </mapper>
