@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -18,13 +19,14 @@ public class CheckInfoSingleVO {
     public CheckInfoSingleVO(long userCountShould, int userCountCurrent,
                              int leavesUserCount, int lateUserCount,
                              Map<String, Integer[]> mapBiao,
-                             Map<Date, Integer[]> mapDaw) {
+                             Map<Date, Integer[]> mapDaw,Map<String, List<String>> detail) {
         this.userCountShould = userCountShould;
         this.userCountCurrent = userCountCurrent;
         this.leavesUserCount = leavesUserCount;
         this.lateUserCount = lateUserCount;
         this.teamTable = mapBiao;
         this.lineChart = mapDaw;
+        this.detail = detail;
     }
 
     long userCountShould; // 应到人数 + 折线图的应到人数
@@ -33,4 +35,5 @@ public class CheckInfoSingleVO {
     int lateUserCount; // 迟到人数
     Map<String,Integer[]> teamTable; // 分组的表格图
     Map<Date,Integer[]> lineChart; // 折现图
+    Map<String, List<String>> detail; // 详情人名单
 }

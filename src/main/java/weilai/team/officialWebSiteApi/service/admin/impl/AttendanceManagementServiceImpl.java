@@ -49,8 +49,6 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
 
     private static String accessToken;
 
-    public static final Map<String,List<String>> DETAIL = new HashMap<>();
-
     @Override
     public ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group){
         if(group == null || group.isEmpty()){
@@ -60,7 +58,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         CheckInfoSingleVO checkInfoSingleVO = redisCacheUtil.queryWithPassThroughByHash(
                 Values.ATTENDANCE_INFO_SINGLE,
                 "",
-                time.getYear() + "-" + time.getMonth() + "-" + time.getDay() + "::" + group,
+                time + "::" + group,
                 CheckInfoSingleVO.class,
                 ()->{
                     if(checkIsOutTime()) {
@@ -78,6 +76,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     int lateUserCount = 0; // 迟到人数
                     Map<String,Integer[]> mapBiao = new HashMap<>();
                     Map<Date,Integer[]> mapDaw = new HashMap<>();
+                    Map<String,List<String>> detail = new HashMap<>();
 
 
                     List<DingIDDTO> dingIDByGroup; // 存放的是钉钉的id列表
@@ -93,7 +92,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                 userIdName.put(d.getDingID(),d.getName());
                             }
                         }
-                        DETAIL.put(USER_SHOULD_NAMES,userShouldList);
+                        detail.put(USER_SHOULD_NAMES,userShouldList);
                     } else {
                         dingIDByGroup = userMapper.getDingIDByGroup(Collections.singletonList(group));
                         userCountShould = userMapper.getUserCountByGroup(group);
@@ -104,12 +103,12 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                 userIdName.put(d.getDingID(),d.getName());
                             }
                         }
-                        DETAIL.put(USER_SHOULD_NAMES,userName);
+                        detail.put(USER_SHOULD_NAMES,userName);
                     }
 
                     if(dingIDByGroup == null || dingIDByGroup.isEmpty())
                         return new CheckInfoSingleVO(0,0,0,0,
-                                new HashMap<>(),new HashMap<>());
+                                new HashMap<>(),new HashMap<>(),new HashMap<>());
 
                     List<String> dingUserIdList = new ArrayList<>();
                     for (DingIDDTO dingIDDTO : dingIDByGroup) {
@@ -152,11 +151,11 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             return null;
                         }
                     }
-                    DETAIL.put(USER_CURRENT_NAMES,userCurrentList);
+                    detail.put(USER_CURRENT_NAMES,userCurrentList);
 
                     userCountCurrent = set.size();
                     // 获取当天请假的人数
-                    leavesUserCount = getUserLeavesCount(sb.toString(), dateAt00, dateAt24,userIdName);
+                    leavesUserCount = getUserLeavesCount(sb.toString(), dateAt00, dateAt24,userIdName,detail);
 
                     // 创建Calendar实例并设置时间为给定日期
                     Calendar calendarTemp = Calendar.getInstance();
@@ -196,19 +195,19 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     }
                     lateUserCount = (int) (userCountShould - userCountCurrent - leavesUserCount);
                     List<String> lateUserList = new ArrayList<>();
-                    List<String> should = DETAIL.get(USER_SHOULD_NAMES);
-                    List<String> current = DETAIL.get(USER_CURRENT_NAMES);
-                    List<String> leaves = DETAIL.get(USER_LEAVES_NAMES);
+                    List<String> should = detail.get(USER_SHOULD_NAMES);
+                    List<String> current = detail.get(USER_CURRENT_NAMES);
+                    List<String> leaves = detail.get(USER_LEAVES_NAMES);
                     // 求 should 集合 - current 集合 -  leaves 集合
                     for (String s : should) {
                         if(!current.contains(s) && !leaves.contains(s)) {
                             lateUserList.add(s);
                         }
                     }
-                    DETAIL.put(USER_LATE_NAMES,lateUserList);
+                    detail.put(USER_LATE_NAMES,lateUserList);
 
                     return new CheckInfoSingleVO(userCountShould, userCountCurrent,
-                            leavesUserCount, lateUserCount, mapBiao, mapDaw);
+                            leavesUserCount, lateUserCount, mapBiao, mapDaw,detail);
                 },
                 Values.ATTENDANCE_INFO_SINGLE_OUT_TIME,
                 TimeUnit.HOURS
@@ -405,7 +404,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         return null;
     }
 
-    public int getUserLeavesCount(String sb, Date from, Date to, Map<String, String> userIdName){
+    public int getUserLeavesCount(String sb, Date from, Date to, Map<String, String> userIdName,Map<String,List<String>> detail){
         try {
             // 由于请假的人数不会超过100，因此这里就没有循环获取
             DingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/attendance/getleavestatus");
@@ -427,7 +426,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     leavesUserList.add(name);
 
                 }
-                DETAIL.put(USER_LEAVES_NAMES,leavesUserList);
+                detail.put(USER_LEAVES_NAMES,leavesUserList);
                 return set.size();
             } else {
                 Long errcode = rsp.getErrcode();
@@ -437,7 +436,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         } catch (Exception error) {
             log.error("获取请假人数失败",error);
         }
-        DETAIL.put(USER_LEAVES_NAMES,new ArrayList<>());
+        detail.put(USER_LEAVES_NAMES,new ArrayList<>());
         return 0;
     }
 }
