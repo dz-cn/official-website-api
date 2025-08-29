@@ -140,12 +140,12 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             }
                             // 用于计算已经签到的人数
                             for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                                String groupTemp = tempMap.get(r.getUserId());
-                                if(!set.contains(r.getUserId())) {
+                                if(!set.contains(r.getUserId()) && "Normal".equals(r.getTimeResult())) {
+                                    String groupTemp = tempMap.get(r.getUserId());
                                     mapBiao.get(groupTemp)[1] ++;
                                     userCurrentList.add(userIdName.get(r.getUserId()));
+                                    set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
                                 }
-                                set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
                             }
                             i++;
                         } else {
@@ -181,7 +181,9 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                 }
                                 // 用于计算已经签到的人数
                                 for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                                    set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
+                                    if("Normal".equals(r.getTimeResult())) {
+                                        set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
+                                    }
                                 }
                                 i++;
                             } else {
@@ -209,7 +211,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             leavesUserCount, lateUserCount, mapBiao, mapDaw);
                 },
                 Values.ATTENDANCE_INFO_SINGLE_OUT_TIME,
-                TimeUnit.DAYS
+                TimeUnit.HOURS
         );
 
         if(checkInfoSingleVO == null) {

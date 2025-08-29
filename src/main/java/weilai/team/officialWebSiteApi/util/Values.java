@@ -139,7 +139,7 @@ public final class Values {
     public static final long ACCESS_TOKEN_OUT_TIME = 2L; // 1小时后过期(单位为小时)
 
     public static final String ATTENDANCE_INFO_SINGLE = "attendanceInfoSingle";
-    public static final long ATTENDANCE_INFO_SINGLE_OUT_TIME = 1L; // 天
+    public static final long ATTENDANCE_INFO_SINGLE_OUT_TIME = 1L; // 小时
 
     public static final String ATTENDANCE_INFO_SPAN = "attendanceInfoSpan";
     public static final long ATTENDANCE_INFO_SPAN_OUT_TIME = 1L; // 天
