@@ -9,6 +9,7 @@ import com.dingtalk.api.DingTalkClient;
 import com.dingtalk.api.request.*;
 import com.dingtalk.api.response.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.CheckInfoSingleVO;
@@ -48,6 +49,12 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
     private RedisCacheUtil redisCacheUtil;
 
     private static String accessToken;
+
+    @Value("${ding.app_key}")
+    private String DING_APP_KEY;
+
+    @Value("${ding.app_secret}")
+    private String DING_APP_SECRET;
 
     @Override
     public ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group){
@@ -349,8 +356,8 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
             config.regionId = "central";
             Client client = new Client(config);
             GetAccessTokenRequest getAccessTokenRequest = new GetAccessTokenRequest()
-                    .setAppKey("dingynxz5vodrvevmhdu")
-                    .setAppSecret("9KnHs9PMD2H8G6zdpnySjKbydAgE2cBpb0vklg25jF8vNS_nBeaA38-Kvif_0kH0");
+                    .setAppKey(DING_APP_KEY)
+                    .setAppSecret(DING_APP_SECRET);
             GetAccessTokenResponse accessTokenTemp = client.getAccessToken(getAccessTokenRequest);
             Integer statusCode = accessTokenTemp.getStatusCode();
             if(statusCode == 200) {
@@ -406,33 +413,39 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
 
     public int getUserLeavesCount(String sb, Date from, Date to, Map<String, String> userIdName,Map<String,List<String>> detail){
         try {
-            // 由于请假的人数不会超过100，因此这里就没有循环获取
             DingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/attendance/getleavestatus");
             OapiAttendanceGetleavestatusRequest req = new OapiAttendanceGetleavestatusRequest();
             req.setUseridList(sb);
             req.setStartTime(from.getTime());
             req.setEndTime(to.getTime());
             req.setOffset(0L);
-            req.setSize(100L);
-            OapiAttendanceGetleavestatusResponse rsp = client.execute(req, accessToken);
+            req.setSize(20L);
             List<String> leavesUserList = new ArrayList<>();
-            if(rsp.isSuccess()){
-                List<OapiAttendanceGetleavestatusResponse.LeaveStatusVO> leaveStatus = rsp.getResult().getLeaveStatus();
-                Set<String> set = new HashSet<>();
-                for (OapiAttendanceGetleavestatusResponse.LeaveStatusVO leaveStatusVO : leaveStatus) {
-                    String userid = leaveStatusVO.getUserid();
-                    set.add(userid);
-                    String name = userIdName.get(userid);
-                    leavesUserList.add(name);
-
+            Set<String> set = new HashSet<>();
+            boolean hasMore = true;
+            while(hasMore) {
+                OapiAttendanceGetleavestatusResponse rsp = client.execute(req, accessToken);
+                if(rsp.isSuccess()){
+                    List<OapiAttendanceGetleavestatusResponse.LeaveStatusVO> leaveStatus = rsp.getResult().getLeaveStatus();
+                    for (OapiAttendanceGetleavestatusResponse.LeaveStatusVO leaveStatusVO : leaveStatus) {
+                        String userid = leaveStatusVO.getUserid();
+                        set.add(userid);
+                        String name = userIdName.get(userid);
+                        leavesUserList.add(name);
+                    }
+                    hasMore = rsp.getResult().getHasMore();
+                    req.setOffset(req.getOffset()+20L);
+                    req.setSize(20L);
+                } else {
+                    Long errcode = rsp.getErrcode();
+                    String errmsg = rsp.getErrmsg();
+                    log.error("获取请假人数失败，错误码：{}，错误信息：{}",errcode,errmsg);
+                    detail.put(USER_LEAVES_NAMES,new ArrayList<>());
+                    return 0;
                 }
-                detail.put(USER_LEAVES_NAMES,leavesUserList);
-                return set.size();
-            } else {
-                Long errcode = rsp.getErrcode();
-                String errmsg = rsp.getErrmsg();
-                log.error("获取请假人数失败，错误码：{}，错误信息：{}",errcode,errmsg);
             }
+            detail.put(USER_LEAVES_NAMES,leavesUserList);
+            return set.size();
         } catch (Exception error) {
             log.error("获取请假人数失败",error);
         }

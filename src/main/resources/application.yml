@@ -65,3 +65,8 @@ minio:
   access-key: minioadmin
   bucket-name: wlgzs-official-website
   endpoint: http://49.235.191.34:9000
+
+# 钉钉配置
+ding:
+  app_key: dinglnukioq3xsalkwnv
+  app_secret: InMMWxIVG-_sE_Uus_MJtNW92CeFFI5qzzqsZu6QmG-HSC13n8JGaSITCEJbCRoU
