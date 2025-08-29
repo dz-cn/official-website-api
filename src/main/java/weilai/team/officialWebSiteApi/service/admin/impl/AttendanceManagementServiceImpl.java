@@ -3,13 +3,11 @@ package weilai.team.officialWebSiteApi.service.admin.impl;
 import com.aliyun.dingtalkoauth2_1_0.Client;
 import com.aliyun.dingtalkoauth2_1_0.models.GetAccessTokenRequest;
 import com.aliyun.dingtalkoauth2_1_0.models.GetAccessTokenResponse;
-import com.aliyun.tea.TeaException;
 import com.aliyun.teaopenapi.models.Config;
 import com.dingtalk.api.DefaultDingTalkClient;
 import com.dingtalk.api.DingTalkClient;
 import com.dingtalk.api.request.*;
 import com.dingtalk.api.response.*;
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO;
@@ -24,10 +22,10 @@ import weilai.team.officialWebSiteApi.util.Values;
 
 import javax.annotation.Resource;
 import java.text.SimpleDateFormat;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+
+import static weilai.team.officialWebSiteApi.util.Values.*;
 
 /**
  * ClassName:AttendanceManagementServiceImpl
@@ -50,6 +48,8 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
     private RedisCacheUtil redisCacheUtil;
 
     private static String accessToken;
+
+    public static final Map<String,List<String>> DETAIL = new HashMap<>();
 
     @Override
     public ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group){
@@ -82,12 +82,29 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
 
                     List<DingIDDTO> dingIDByGroup; // 存放的是钉钉的id列表
                     Map<String,String> tempMap = new HashMap<>(); // 存放的是钉钉的id和对应的组别之间的映射关系
+                    Map<String,String> userIdName = new HashMap<>(); // 存放的是钉钉的id和用户名之间的映射关系
                     if("全部".equals(group)){
                         dingIDByGroup = userMapper.getDingIDAll();
                         userCountShould = userMapper.getUserCountByGroup(null);
+                        ArrayList<String> userShouldList = new ArrayList<>();
+                        if(dingIDByGroup != null) {
+                            for(DingIDDTO d : dingIDByGroup) {
+                                userShouldList.add(d.getName());
+                                userIdName.put(d.getDingID(),d.getName());
+                            }
+                        }
+                        DETAIL.put(USER_SHOULD_NAMES,userShouldList);
                     } else {
                         dingIDByGroup = userMapper.getDingIDByGroup(Collections.singletonList(group));
                         userCountShould = userMapper.getUserCountByGroup(group);
+                        ArrayList<String> userName = new ArrayList<>();
+                        if(dingIDByGroup != null) {
+                            for(DingIDDTO d : dingIDByGroup) {
+                                userName.add(d.getName());
+                                userIdName.put(d.getDingID(),d.getName());
+                            }
+                        }
+                        DETAIL.put(USER_SHOULD_NAMES,userName);
                     }
 
                     if(dingIDByGroup == null || dingIDByGroup.isEmpty())
@@ -114,6 +131,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
 
                     Set<String> set = new HashSet<>();
                     long i = 1;
+                    List<String> userCurrentList = new ArrayList<>();
                     while(true) { // 死循环，一直获取到没有数据为止
                         List<OapiAttendanceListResponse.Recordresult> checkInfo = getCheckInfo(dateAt00, dateAt24, dingUserIdList, i, 50L);
                         if(checkInfo != null) {
@@ -125,6 +143,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                 String groupTemp = tempMap.get(r.getUserId());
                                 if(!set.contains(r.getUserId())) {
                                     mapBiao.get(groupTemp)[1] ++;
+                                    userCurrentList.add(userIdName.get(r.getUserId()));
                                 }
                                 set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
                             }
@@ -133,10 +152,11 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             return null;
                         }
                     }
+                    DETAIL.put(USER_CURRENT_NAMES,userCurrentList);
 
                     userCountCurrent = set.size();
                     // 获取当天请假的人数
-                    leavesUserCount = getUserLeavesCount(sb.toString(), dateAt00, dateAt24);
+                    leavesUserCount = getUserLeavesCount(sb.toString(), dateAt00, dateAt24,userIdName);
 
                     // 创建Calendar实例并设置时间为给定日期
                     Calendar calendarTemp = Calendar.getInstance();
@@ -173,6 +193,17 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                         mapDaw.put(dateAt00Temp,tempAll);
                     }
                     lateUserCount = (int) (userCountShould - userCountCurrent - leavesUserCount);
+                    List<String> lateUserList = new ArrayList<>();
+                    List<String> should = DETAIL.get(USER_SHOULD_NAMES);
+                    List<String> current = DETAIL.get(USER_CURRENT_NAMES);
+                    List<String> leaves = DETAIL.get(USER_LEAVES_NAMES);
+                    // 求 should 集合 - current 集合 -  leaves 集合
+                    for (String s : should) {
+                        if(!current.contains(s) && !leaves.contains(s)) {
+                            lateUserList.add(s);
+                        }
+                    }
+                    DETAIL.put(USER_LATE_NAMES,lateUserList);
 
                     return new CheckInfoSingleVO(userCountShould, userCountCurrent,
                             leavesUserCount, lateUserCount, mapBiao, mapDaw);
@@ -372,7 +403,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         return null;
     }
 
-    public int getUserLeavesCount(String sb,Date from,Date to){
+    public int getUserLeavesCount(String sb, Date from, Date to, Map<String, String> userIdName){
         try {
             // 由于请假的人数不会超过100，因此这里就没有循环获取
             DingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/attendance/getleavestatus");
@@ -383,12 +414,18 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
             req.setOffset(0L);
             req.setSize(100L);
             OapiAttendanceGetleavestatusResponse rsp = client.execute(req, accessToken);
+            List<String> leavesUserList = new ArrayList<>();
             if(rsp.isSuccess()){
                 List<OapiAttendanceGetleavestatusResponse.LeaveStatusVO> leaveStatus = rsp.getResult().getLeaveStatus();
                 Set<String> set = new HashSet<>();
                 for (OapiAttendanceGetleavestatusResponse.LeaveStatusVO leaveStatusVO : leaveStatus) {
-                    set.add(leaveStatusVO.getUserid());
+                    String userid = leaveStatusVO.getUserid();
+                    set.add(userid);
+                    String name = userIdName.get(userid);
+                    leavesUserList.add(name);
+
                 }
+                DETAIL.put(USER_LEAVES_NAMES,leavesUserList);
                 return set.size();
             } else {
                 Long errcode = rsp.getErrcode();
@@ -398,6 +435,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         } catch (Exception error) {
             log.error("获取请假人数失败",error);
         }
+        DETAIL.put(USER_LEAVES_NAMES,new ArrayList<>());
         return 0;
     }
 }

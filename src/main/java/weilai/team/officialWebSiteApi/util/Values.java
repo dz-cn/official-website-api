@@ -143,4 +143,14 @@ public final class Values {
 
     public static final String ATTENDANCE_INFO_SPAN = "attendanceInfoSpan";
     public static final long ATTENDANCE_INFO_SPAN_OUT_TIME = 1L; // 天
+
+    // 考勤名单类型
+    // 应到人名单
+    public static final String USER_SHOULD_NAMES = "userShouldName";
+    // 实到人名单
+    public static final String USER_CURRENT_NAMES = "userCurrentName";
+    // 请假人名单
+    public static final String USER_LEAVES_NAMES = "userLeavesName";
+    // 迟到人名单
+    public static final String USER_LATE_NAMES = "userLateName";
 }
