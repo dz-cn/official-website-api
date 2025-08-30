@@ -43,9 +43,10 @@ public class AttendanceManagement {
     @GetMapping("/getAttendanceInfoBySingleTime")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "time",value = "时间",required = true),
-            @ApiImplicitParam(name = "group",value = "组别（传入”全部“，即查询全部）",required = true)
+            @ApiImplicitParam(name = "group",value = "组别（传入”全部“，即查询全部）",required = true),
+            @ApiImplicitParam(name = "shift",value = "班次（0:当天一天，1:仅统计上午，2:仅统计下午，3:仅统计晚上  的签到情况）",required = true)
     })
-    public ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group){
-        return AMService.getAttendanceInfoBySingleTime(time,group);
+    public ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group,Integer shift){
+        return AMService.getAttendanceInfoBySingleTime(time,group,shift);
     }
 }

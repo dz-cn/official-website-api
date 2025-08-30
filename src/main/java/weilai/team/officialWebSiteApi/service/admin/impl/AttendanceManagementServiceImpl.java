@@ -20,12 +20,10 @@ import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
 import weilai.team.officialWebSiteApi.util.RedisUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.Values;
-
 import javax.annotation.Resource;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-
 import static weilai.team.officialWebSiteApi.util.Values.*;
 
 /**
@@ -57,7 +55,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
     private String DING_APP_SECRET;
 
     @Override
-    public ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group){
+    public ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group,Integer shift){
         if(group == null || group.isEmpty()){
             return ResponseResult.Bad_Request.put("group 参数错误的接收的值为：" + group);
         }
@@ -65,7 +63,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         CheckInfoSingleVO checkInfoSingleVO = redisCacheUtil.queryWithPassThroughByHash(
                 Values.ATTENDANCE_INFO_SINGLE,
                 "",
-                time + "::" + group,
+                time + "::" + group + "::" + shift,
                 CheckInfoSingleVO.class,
                 ()->{
                     if(checkIsOutTime()) {
@@ -80,7 +78,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     long userCountShould; // 应到人数
                     int userCountCurrent; // 实到人数
                     int leavesUserCount; // 请假人数
-                    int lateUserCount = 0; // 迟到人数
+                    int lateUserCount; // 迟到人数
                     Map<String,Integer[]> mapBiao = new HashMap<>();
                     Map<Date,Integer[]> mapDaw = new HashMap<>();
                     Map<String,List<String>> detail = new HashMap<>();
@@ -131,11 +129,12 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     }
                     sb.deleteCharAt(sb.length() - 1);
 
-                    Date[] dateAt00And24 = getDateAt00And24(time);
+                    Date[] dateAt00And24 = getDateByShift(time,shift);
                     Date dateAt00 = dateAt00And24[0];
                     Date dateAt24 = dateAt00And24[1];
 
                     Set<String> set = new HashSet<>();
+                    List<String> lateUserList = new ArrayList<>();
                     long i = 1;
                     List<String> userCurrentList = new ArrayList<>();
                     while(true) { // 死循环，一直获取到没有数据为止
@@ -146,11 +145,17 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             }
                             // 用于计算已经签到的人数
                             for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                                if(!set.contains(r.getUserId()) && "Normal".equals(r.getTimeResult())) {
+                                if(!set.contains(r.getUserId()) && "Normal".equals(r.getTimeResult()) && "Normal".equals(r.getLocationResult())) {
                                     String groupTemp = tempMap.get(r.getUserId());
                                     mapBiao.get(groupTemp)[1] ++;
                                     userCurrentList.add(userIdName.get(r.getUserId()));
                                     set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
+                                } else if ("Late".equals(r.getTimeResult())){
+                                    Date baseCheckTime = r.getBaseCheckTime();
+                                    Date userCheckTime = r.getUserCheckTime();
+                                    // 计算相差多少分钟
+                                    long minutes = (userCheckTime.getTime() - baseCheckTime.getTime()) / (1000 * 60);
+                                    lateUserList.add(userIdName.get(r.getUserId()) + "（迟到 " + minutes + " 分钟）");
                                 }
                             }
                             i++;
@@ -174,7 +179,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                         calendarTemp.add(Calendar.DAY_OF_MONTH, j);
                         // 获取向前推七天后的日期
                         Date dateTemp = calendarTemp.getTime();
-                        Date[] dateAt00And24Temp = getDateAt00And24(dateTemp);
+                        Date[] dateAt00And24Temp = getDateByShift(dateTemp,0);
                         Date dateAt00Temp = dateAt00And24Temp[0];
                         Date dateAt24Temp = dateAt00And24Temp[1];
                         set.clear();
@@ -187,7 +192,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                 }
                                 // 用于计算已经签到的人数
                                 for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                                    if("Normal".equals(r.getTimeResult())) {
+                                    if("Normal".equals(r.getTimeResult()) && "Normal".equals(r.getLocationResult())) {
                                         set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
                                     }
                                 }
@@ -200,19 +205,17 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                         Integer[] tempAll = {userCountShouldTemp,userCountCurrentTemp};
                         mapDaw.put(dateAt00Temp,tempAll);
                     }
-                    lateUserCount = (int) (userCountShould - userCountCurrent - leavesUserCount);
-                    List<String> lateUserList = new ArrayList<>();
                     List<String> should = detail.get(USER_SHOULD_NAMES);
                     List<String> current = detail.get(USER_CURRENT_NAMES);
                     List<String> leaves = detail.get(USER_LEAVES_NAMES);
                     // 求 should 集合 - current 集合 -  leaves 集合
                     for (String s : should) {
-                        if(!current.contains(s) && !leaves.contains(s)) {
-                            lateUserList.add(s);
+                        if(!checkNameExist(current,s)&& !checkNameExist(leaves,s) && !checkNameExist(lateUserList,s)) {
+                            lateUserList.add(s + "（未打卡）");
                         }
                     }
                     detail.put(USER_LATE_NAMES,lateUserList);
-
+                    lateUserCount = lateUserList.size();
                     return new CheckInfoSingleVO(userCountShould, userCountCurrent,
                             leavesUserCount, lateUserCount, mapBiao, mapDaw,detail);
                 },
@@ -299,21 +302,59 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
     }
 
     /*以下是类私有方法，只允许在类内使用*/
+    private boolean checkNameExist(List<String> list, String startWitchName){
+        return list.stream().anyMatch(s -> s != null && s.startsWith(startWitchName));
+    }
 
-    public Date[] getDateAt00And24(Date date) {
-        // 将时间转为为：0 点 和 24 点
+
+    private Date[] getDateByShift(Date date, int shift) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
-        // 设置为当天 0 点
+
+        // 重置时分秒毫秒，仅保留日期部分
         calendar.set(Calendar.HOUR_OF_DAY, 0);
         calendar.set(Calendar.MINUTE, 0);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
-        Date dateAt00 = calendar.getTime();
-        // 设置为当天 24 点（即次日 0 点）
-        calendar.add(Calendar.DAY_OF_MONTH, 1);
-        Date dateAt24 = calendar.getTime();
-        return new Date[]{dateAt00,dateAt24};
+
+        Date startTime;
+        Date endTime;
+
+        switch (shift) {
+            case 1:
+                // 班次1: 8:00 到 11:40
+                calendar.set(Calendar.HOUR_OF_DAY, 8);
+                startTime = calendar.getTime();
+
+                calendar.set(Calendar.HOUR_OF_DAY, 11);
+                calendar.set(Calendar.MINUTE, 40);
+                endTime = calendar.getTime();
+                break;
+            case 2:
+                // 班次2: 15:00 到 18:10 (下午3点到6点10分)
+                calendar.set(Calendar.HOUR_OF_DAY, 15);
+                startTime = calendar.getTime();
+
+                calendar.set(Calendar.HOUR_OF_DAY, 18);
+                calendar.set(Calendar.MINUTE, 10);
+                endTime = calendar.getTime();
+                break;
+            case 3:
+                // 班次3: 晚上20:00 到 22:20（晚上8点到10点20分）
+                calendar.set(Calendar.HOUR_OF_DAY, 20);  // 20点即晚上8点
+                startTime = calendar.getTime();
+                calendar.set(Calendar.HOUR_OF_DAY, 22);  // 22点即晚上10点
+                calendar.set(Calendar.MINUTE, 20);
+                endTime = calendar.getTime();
+                break;
+            default:
+                // 默认返回当天0点和24点
+                startTime = calendar.getTime();
+                calendar.add(Calendar.DAY_OF_MONTH, 1);
+                endTime = calendar.getTime();
+        }
+
+        return new Date[]{startTime, endTime};
     }
     /**
      * 获取考勤信息

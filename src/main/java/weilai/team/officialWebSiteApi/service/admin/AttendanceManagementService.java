@@ -33,6 +33,6 @@ public interface AttendanceManagementService {
      * @param group 组别
      * @return 结果集
      */
-    ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group);
+    ResponseResult<?> getAttendanceInfoBySingleTime(Date time,String group,Integer shift);
 
 }
