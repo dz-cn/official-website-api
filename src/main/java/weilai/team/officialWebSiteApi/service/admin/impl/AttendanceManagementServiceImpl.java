@@ -245,7 +245,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         List<CheckInfoVO> rs = redisCacheUtil.queryWithPassThroughByHashToList(
                 Values.ATTENDANCE_INFO_SPAN,
                 "",
-                from.getYear() + "-" + from.getMonth() + "-" + from.getDay()+ "::" + to.getYear() + "-" + to.getMonth() + "-" + to.getDay() + "::" + group + "::" + pageNumber.toString() + "::" + pageSize.toString(),
+                from + "::" + to + "::" + group + "::" + pageNumber.toString() + "::" + pageSize.toString(),
                 CheckInfoVO.class,
                 () -> {
                     if (checkIsOutTime()) {
