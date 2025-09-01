@@ -14,6 +14,7 @@
             <result property="friday" column="friday" jdbcType="VARCHAR"/>
             <result property="saturday" column="saturday" jdbcType="VARCHAR"/>
             <result property="sunday" column="sunday" jdbcType="VARCHAR"/>
+            <result property="courseHtml" column="course_html" jdbcType="LONGVARCHAR"/>
             <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
 
@@ -21,17 +22,29 @@
         <if test="true">
             id,use_id,monday,
             tuesday,wednesday,thursday,
-            friday,saturday,sunday,
+            friday,saturday,sunday,course_html,
             delete_flag
         </if>
     </sql>
 
     <select id="selectAllByUseId" resultMap="BaseResultMap">
         select
-        <include refid="Base_Column_List"/>
+            id,use_id,monday,
+            tuesday,wednesday,thursday,
+            friday,saturday,sunday,delete_flag
         from user_course
         where
         use_id = #{useId,jdbcType=NUMERIC}
+    </select>
+    <select id="getUserCourseHtml" resultType="weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseMinDTO">
+        select
+            use_id,course_html
+        from user_course
+                 left join user
+                           on user_course.use_id = user.id
+        where
+            course_html is not null and
+            grade between year(now())-4 and year(now())
     </select>
 
     <update id="updateAllByCourseId">
@@ -65,5 +78,8 @@
             and saturday is null
             and sunday is null)
            or delete_flag = 1;
+    </delete>
+    <delete id="clearUserCourse">
+        delete from user_course where use_id = #{useId,jdbcType=NUMERIC}
     </delete>
 </mapper>

@@ -59,6 +59,11 @@ public class UserCourse implements Serializable {
     private String sunday;
 
     /**
+     * 课表html
+     */
+    private String courseHtml;
+
+    /**
      * 是否删除,0:未删除,1:已删除
      */
     @TableLogic

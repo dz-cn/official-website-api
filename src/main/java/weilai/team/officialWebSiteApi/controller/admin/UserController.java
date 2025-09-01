@@ -73,16 +73,21 @@ public class UserController {
         return userService.deleteUserLifePhoto(url,request);
     }
 
+    @PostMapping("/addAutomaticUpdateUserCourse")
+    public ResponseResult<?> addAutomaticUpdateUserCourse(@RequestBody String courseHtml,HttpServletRequest request){
+        return userService.addAutomaticUpdateUserCourse(courseHtml,request);
+    }
+
     @GetMapping("/getUserCourse/{userId}")
     @ApiOperation("获取指定用户的课表")
-    public ResponseResult<?> getUserCourse(@PathVariable Long userId){
-        return userService.getUserCourse(userId);
+    public ResponseResult<?> getUserCourse(@PathVariable String userId){
+        return userService.getUserCourse(Long.parseLong(userId));
     }
 
     @PostMapping("/addUserCourse")
     @ApiOperation("添加当前用户的课表")
-    public ResponseResult<?> addUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO, HttpServletRequest request) throws MysqlDataTruncation {
-        return userService.setUserCourse(userCourseDTO,request);
+    public ResponseResult<?> addUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO, HttpServletRequest request) {
+        return userService.setUserCourse(userCourseDTO,-1L,request);
     }
 
     @DeleteMapping("/deleteUserCourse/{oneCourseId}")
@@ -94,7 +99,7 @@ public class UserController {
 
     @PutMapping("/updateUserCourse")
     @ApiOperation("更新当前用户的某个课程")
-    public ResponseResult<?> updateUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO,HttpServletRequest request) throws MysqlDataTruncation {
+    public ResponseResult<?> updateUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO,HttpServletRequest request) {
         return userService.updateUserCourse(userCourseDTO,request);
     }
 

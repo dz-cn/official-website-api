@@ -2,33 +2,36 @@ package weilai.team.officialWebSiteApi.service.admin.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
-import org.springframework.core.io.InputStreamSource;
+import lombok.Data;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.commons.CommonsMultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseBO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseMinDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.*;
-import weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
-import weilai.team.officialWebSiteApi.service.recruit.FileService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+import static weilai.team.officialWebSiteApi.service.admin.impl.UserServiceImpl.Course.*;
 
 /**
  * ClassName:UserServiceImpl
@@ -344,9 +347,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) throws MysqlDataTruncation {
-        Long userId = userUtil.getUserInfo(request).getId();
-
+    public ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO, Long userId, HttpServletRequest request) {
+        userId = userId == -1 ? userUtil.getUserInfo(request).getId() : userId;
         //通过用户id查询课程表
         UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
 
@@ -471,10 +473,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) throws MysqlDataTruncation {
+    public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) {
         ResponseResult<?> responseResult = deleteUserCourse(userCourseDTO.getOneCourseId(), request);
         if(responseResult.getCode() != 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
-        ResponseResult<?> responseResult1 = setUserCourse(userCourseDTO, request);
+        ResponseResult<?> responseResult1 = setUserCourse(userCourseDTO, -1L,request);
         if(responseResult1.getCode()!= 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
         return ResponseResult.OK;
     }
@@ -490,5 +492,326 @@ public class UserServiceImpl implements UserService {
         map.put("pageInfo", pageInfo);
         map.put("searchUsers", searchUsers);
         return ResponseResult.OK.put(map);
+    }
+
+    @Override
+    public ResponseResult<?> addAutomaticUpdateUserCourse(String course,HttpServletRequest request) {
+        User userInfo = userUtil.getUserInfo(request);
+        Long userId = userInfo.getId();
+        UserCourse userCourse = new UserCourse();
+        userCourse.setUseId(userId);
+        userCourse.setCourseHtml(course);
+        userCourse.setDeleteFlag(0);
+        UserCourse uc = userCourseMapper.selectAllByUseId(userId);
+        int res = 0;
+        if(uc == null) {
+            res = userCourseMapper.insert(userCourse);
+        } else {
+            res = userCourseMapper.updateAllByCourseId(userCourse);
+        }
+        return res >= 1 ? ResponseResult.OK : ResponseResult.USER_SET_COURSE_FILE;
+    }
+
+    @Override
+    public void AutomaticUpdateUserCourse() {
+        List<UserCourseMinDTO> userCourseHtml = userCourseMapper.getUserCourseHtml();
+        Course course = new Course();
+        for(UserCourseMinDTO info : userCourseHtml) {
+            course.Auto(info.getCourseHtml(),info.getUseId());
+        }
+    }
+
+
+    @Data
+    public class Course {
+        private String name;       // 课程名称
+        private String teacher;    // 教师
+        private String time;       // 上课节次 [1-2]
+        private String weeks;      // 上课周次 1-5,6-8,13
+        private String location;   // 上课地点
+        private Integer weekTime;    // 星期 [0-6] 一 - 日
+
+        public Course() {}
+
+        @Override
+        public String toString() {
+            return String.format("[%s] %s :: %s :: %s :: %s",
+                    weekTime, name, teacher, time, location);
+        }
+
+        void Auto(String course,Long userId){
+            // 1. 解析HTML获取课程数据
+            List<Set<Course>> weeklyCourses = parseCourseTable(course);
+            // 2.1 设置基础时间
+            Calendar calendar = Calendar.getInstance();
+            calendar.set(Calendar.YEAR,2025);
+            calendar.set(Calendar.MONTH,Calendar.SEPTEMBER);
+            calendar.set(Calendar.DAY_OF_MONTH,1);
+            Date baseTime = calendar.getTime();
+            // 2.2 设置当前时间
+            Date nowTime = new Date();
+            // 2.3 判断当前时间是基础时间的第几周，从 1 开始
+            int weekDifference = (int) ((nowTime.getTime() - baseTime.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
+            weeklyCourses.forEach(list -> {
+                list.forEach(c -> {
+                    String weeks = c.getWeeks();
+                    List<Integer> willUpWeeks = parseNumbers(weeks);
+                    if(willUpWeeks.contains(weekDifference)) {
+                        String courseTime = extractParams(c.getTime());
+                        UserCourseDTO userCourseDTO = new UserCourseDTO();
+                        userCourseDTO.setCourseName(c.getName());
+                        userCourseDTO.setCourseTime(courseTime);
+                        userCourseDTO.setCoursePlace(c.getLocation());
+                        userCourseDTO.setWeekTime(c.getWeekTime());
+                        userCourseDTO.setOneCourseId(System.currentTimeMillis());
+                        userCourseDTO.setWeeks(String.valueOf(weekDifference));
+                        setUserCourse(userCourseDTO,userId,null);
+                    }
+                });
+            });
+        }
+
+
+        /**
+         * 从 HTML 表格中解析课程信息，生成每周课表
+         * @param html 包含课程表格的 HTML 字符串
+         * @return List<List<Course>>，索引 0~6 对应周一到周六
+         */
+        List<Set<Course>> parseCourseTable(String html) {
+            // 初始化结果：7 个列表，对应周一到周日（0-6）
+            List<Set<Course>> result = new ArrayList<>();
+            for (int i = 0; i < 7; i++) {
+                result.add(new HashSet<>());
+            }
+
+            // 星期映射
+            Map<Character, Integer> dayMap = new HashMap<>();
+            dayMap.put('一', 0);
+            dayMap.put('二', 1);
+            dayMap.put('三', 2);
+            dayMap.put('四', 3);
+            dayMap.put('五', 4);
+            dayMap.put('六', 5);
+            dayMap.put('日', 6);
+
+            // 解析 HTML
+            Document doc = Jsoup.parse(html);
+            Elements rows = doc.select("table");
+            String t = null;
+            for (Element table : rows) {
+                Elements trs = table.select("tbody").select("tr");
+                for(Element tr : trs) {
+                    Elements tds = tr.select("td");
+                    if(tds.size() == 15) {
+                        String courseName = getText(tds.get(2).text());
+                        String teacherName = getText(tds.get(6).text());
+                        List<String> strings = extractCourseInfo(tds.get(9).text());
+                        for(String s : strings) {
+                            // 1-15,17-18周 二[3-4] 弘毅楼A307(98)
+                            String[] split = s.split(" ");
+
+                            // 1-4,6-15,17,18周(单)
+                            String weekTime;
+                            if(split[0].contains("单")) {
+                                weekTime = split[0].substring(0, split[0].length()-4) + split[0].charAt(split[0].length()-2);
+                            } else {
+                                weekTime = split[0].substring(0, split[0].length()-1);
+                            }
+                            String time = split[1].substring(1);
+                            Character weekDay = split[1].charAt(0);
+                            String location = split[2];
+
+                            Course courseTemp = new Course();
+                            courseTemp.setName(courseName);
+                            courseTemp.setTeacher(teacherName);
+                            courseTemp.setWeekTime(dayMap.get(weekDay));
+                            courseTemp.setTime(time);
+                            courseTemp.setLocation(location);
+                            courseTemp.setWeeks(weekTime);
+
+                            result.get(courseTemp.getWeekTime()).add(courseTemp);
+                        }
+                    } else if(tds.size() == 8) {
+                        String text = tds.get(0).text();
+                        if(!text.isEmpty()) {
+                            t = text;
+                            String courseName = getText(tds.get(0).text()) + " " + getText(tds.get(3).text());
+                            String teacherName = getText(tds.get(5).text());
+
+                            // 四[1-2节](10周)
+                            String weekTimeAndTime = tds.get(6).text();
+                            Character c = weekTimeAndTime.charAt(0);
+                            String time = weekTimeAndTime.substring(1, 5) + "]";
+                            String weekTime = weekTimeAndTime.substring(8, 10);
+                            String location = tds.get(7).text();
+
+                            Course courseTemp = new Course();
+                            courseTemp.setName(courseName);
+                            courseTemp.setTeacher(teacherName);
+                            courseTemp.setWeekTime(dayMap.get(c));
+                            courseTemp.setTime(time);
+                            courseTemp.setLocation(location);
+                            courseTemp.setWeeks(weekTime);
+
+                            result.get(courseTemp.getWeekTime()).add(courseTemp);
+                        } else {
+                            String courseName = getText(t) + " " + getText(tds.get(3).text());
+                            String teacherName = getText(tds.get(5).text());
+
+                            // 四[1-2节](10周)
+                            String weekTimeAndTime = tds.get(6).text();
+                            Character c = weekTimeAndTime.charAt(0);
+                            String time = weekTimeAndTime.substring(1, 5) + "]";
+                            String weekTime = weekTimeAndTime.substring(8, 10);
+                            String location = tds.get(7).text();
+
+                            Course courseTemp = new Course();
+                            courseTemp.setName(courseName);
+                            courseTemp.setTeacher(teacherName);
+                            courseTemp.setWeekTime(dayMap.get(c));
+                            courseTemp.setTime(time);
+                            courseTemp.setLocation(location);
+                            courseTemp.setWeeks(weekTime);
+
+                            result.get(courseTemp.getWeekTime()).add(courseTemp);
+                        }
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        /**
+         * 获取格式化后的文本
+         * @param original eg：[xxxx...xxx] 哈哈
+         * @return 哈哈
+         */
+        private String getText(String original) {
+            Pattern pattern = Pattern.compile("^\\[.*?](.*)$");
+            Matcher matcher = pattern.matcher(original);
+
+            String result = null;
+            if (matcher.find()) {
+                result = matcher.group(1);
+            }
+            return result;
+        }
+
+        /**
+         * 从课程安排字符串中提取所有信息块
+         * @param input 包含课程安排的原始字符串
+         * @return 包含各个课程信息块的List集合
+         */
+        private List<String> extractCourseInfo(String input) {
+            List<String> courseInfos = new ArrayList<>();
+
+            // 正则表达式模式：匹配完整的课程信息块
+            // 格式为：周次 星期[节次] 地点(人数)
+            String regex = "(\\d+-?\\d*,?)+周(?:\\(单\\)|\\(双\\))?\\s+[一二三四五六日]\\[\\d+-\\d+]\\s+.+?\\(\\d+\\)";
+
+            // 编译正则表达式
+            Pattern pattern = Pattern.compile(regex);
+            Matcher matcher = pattern.matcher(input);
+
+            // 查找所有匹配的信息块并添加到List中
+            while (matcher.find()) {
+                courseInfos.add(matcher.group());
+            }
+
+            return courseInfos;
+        }
+
+
+        /**
+         * 解析格式字符串，提取所有数字，并根据可能存在的"单"或"双"字段进行筛选
+         * @param input 输入的格式字符串
+         * @return 包含所有提取数字的列表（已按单双筛选）
+         */
+        List<Integer> parseNumbers(String input) {
+            // 先判断是否需要筛选单双数
+            boolean filterOdd = input.contains("单");
+            boolean filterEven = input.contains("双");
+
+            // 移除"单"、"双"字样，避免干扰数字解析
+            String processedInput = input.replace("单", "").replace("双", "");
+
+            List<Integer> numbers = new ArrayList<>();
+
+            // 分割逗号分隔的部分
+            String[] parts = processedInput.split(",");
+
+            for (String part : parts) {
+                // 处理带参数的情况，支持范围+参数的格式，如6-9[5-6]
+                String mainPart = part;
+                Matcher paramMatcher = Pattern.compile("(\\d+-?\\d*)\\[.*?]").matcher(part);
+                if (paramMatcher.matches()) {
+                    mainPart = paramMatcher.group(1);
+                }
+
+                // 处理范围，如1-5
+                if (mainPart.contains("-")) {
+                    String[] range = mainPart.split("-");
+                    try {
+                        int start = Integer.parseInt(range[0].trim());
+                        int end = Integer.parseInt(range[1].trim());
+
+                        // 添加范围内的所有数字，并根据单双进行筛选
+                        for (int i = start; i <= end; i++) {
+                            if (isNumberAccepted(i, filterOdd, filterEven)) {
+                                numbers.add(i);
+                            }
+                        }
+                    } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+                        System.err.println("无效的数字格式: " + mainPart);
+                    }
+                } else {
+                    // 处理单个数字
+                    try {
+                        int num = Integer.parseInt(mainPart.trim());
+                        if (isNumberAccepted(num, filterOdd, filterEven)) {
+                            numbers.add(num);
+                        }
+                    } catch (NumberFormatException e) {
+                        System.err.println("无效的数字格式: " + mainPart);
+                    }
+                }
+            }
+
+            return numbers;
+        }
+
+        /**
+         * 判断数字是否符合单双筛选条件
+         */
+        private boolean isNumberAccepted(int num, boolean filterOdd, boolean filterEven) {
+            // 如果没有筛选条件，全部接受
+            if (!filterOdd && !filterEven) {
+                return true;
+            }
+            // 筛选单数（奇数）
+            if (filterOdd) {
+                return num % 2 != 0;
+            }
+            // 筛选双数（偶数）
+            return num % 2 == 0;
+        }
+
+        /**
+         * 提取格式字符串中的所有参数（方括号中的内容）
+         * @param input 输入的格式字符串
+         * @return 提取到的所有参数列表
+         */
+        String extractParams(String input) {
+            String params = null;
+            Pattern pattern = Pattern.compile("\\[(.*?)]");
+            Matcher matcher = pattern.matcher(input);
+
+            while (matcher.find()) {
+                params = matcher.group(1);
+            }
+
+            return params;
+        }
     }
 }

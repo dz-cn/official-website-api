@@ -72,7 +72,7 @@ public interface UserService {
      * @param request 当前登录用户
      * @return 添加结果
      */
-    ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) throws MysqlDataTruncation;
+    ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO,Long userId, HttpServletRequest request);
 
     /**
      * 更新用户的课程信息
@@ -114,7 +114,7 @@ public interface UserService {
      * @param request 当前登录用户
      * @return 更新结果
      */
-    ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) throws MysqlDataTruncation;
+    ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request);
 
     /**
      * 搜索用户
@@ -125,4 +125,15 @@ public interface UserService {
      * @return 搜索结果
      */
     ResponseResult<?> searchUser(String content, Integer pageNumber, Integer pageSize);
+
+
+    /**
+     * 每日自动更新当前用户的课表
+     */
+    void AutomaticUpdateUserCourse();
+
+    /**
+     * 添加课表
+     */
+    ResponseResult<?> addAutomaticUpdateUserCourse(String courseHtml,HttpServletRequest request);
 }
