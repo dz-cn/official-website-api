@@ -79,7 +79,11 @@
             and sunday is null)
            or delete_flag = 1;
     </delete>
-    <delete id="clearUserCourse">
-        delete from user_course where use_id = #{useId,jdbcType=NUMERIC}
-    </delete>
+
+    <update id="clearUserCourse">
+        update
+            user_course
+        set monday = null,tuesday = null,wednesday = null,thursday = null,friday = null,saturday = null,sunday = null
+        where course_html is not null
+    </update>
 </mapper>
