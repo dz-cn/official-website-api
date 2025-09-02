@@ -3,6 +3,8 @@ package weilai.team.officialWebSiteApi.entity.admin.DO;
 import com.baomidou.mybatisplus.annotation.*;
 
 import java.io.Serializable;
+import java.util.Date;
+
 import lombok.Data;
 
 /**
@@ -62,6 +64,11 @@ public class UserCourse implements Serializable {
      * 课表html
      */
     private String courseHtml;
+
+    /**
+     * 第一周的星期一的日期
+     */
+    private Date startTime;
 
     /**
      * 是否删除,0:未删除,1:已删除

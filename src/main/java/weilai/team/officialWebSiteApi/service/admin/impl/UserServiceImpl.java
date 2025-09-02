@@ -8,10 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseBO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
-import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseMinDTO;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.*;
 import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
@@ -495,30 +492,37 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseResult<?> addAutomaticUpdateUserCourse(String course,HttpServletRequest request) {
+    public ResponseResult<?> addAutomaticUpdateUserCourse(AutomaticUserCourseDTO automaticUserCourseDTO, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         Long userId = userInfo.getId();
-        UserCourse userCourse = new UserCourse();
-        userCourse.setUseId(userId);
-        userCourse.setCourseHtml(course);
-        userCourse.setDeleteFlag(0);
+        String course = automaticUserCourseDTO.getCourseHtml();
+        Date startTime = automaticUserCourseDTO.getStartTime();
         UserCourse uc = userCourseMapper.selectAllByUseId(userId);
-        int res = 0;
+
+        int res;
         if(uc == null) {
+            UserCourse userCourse = new UserCourse();
+            userCourse.setUseId(userId);
+            userCourse.setCourseHtml(course);
+            userCourse.setStartTime(startTime);
+            userCourse.setDeleteFlag(0);
             res = userCourseMapper.insert(userCourse);
         } else {
-            res = userCourseMapper.updateAllByCourseId(userCourse);
+            uc.setCourseHtml(course);
+            uc.setStartTime(startTime);
+            res = userCourseMapper.updateById(uc);
         }
         return res >= 1 ? ResponseResult.OK : ResponseResult.USER_SET_COURSE_FILE;
     }
 
     @Override
-    public void AutomaticUpdateUserCourse() {
+    public int AutomaticUpdateUserCourse() {
         List<UserCourseMinDTO> userCourseHtml = userCourseMapper.getUserCourseHtml();
         Course course = new Course();
         for(UserCourseMinDTO info : userCourseHtml) {
-            course.Auto(info.getCourseHtml(),info.getUseId());
+            course.Auto(info.getCourseHtml(),info.getUseId(),info.getStartTime());
         }
+        return userCourseHtml.size();
     }
 
 
@@ -539,15 +543,11 @@ public class UserServiceImpl implements UserService {
                     weekTime, name, teacher, time, location);
         }
 
-        void Auto(String course,Long userId){
+        void Auto(String course,Long userId,Date startTime){
             // 1. 解析HTML获取课程数据
             List<Set<Course>> weeklyCourses = parseCourseTable(course);
             // 2.1 设置基础时间
-            Calendar calendar = Calendar.getInstance();
-            calendar.set(Calendar.YEAR,2025);
-            calendar.set(Calendar.MONTH,Calendar.SEPTEMBER);
-            calendar.set(Calendar.DAY_OF_MONTH,1);
-            Date baseTime = calendar.getTime();
+            Date baseTime = startTime;
             // 2.2 设置当前时间
             Date nowTime = new Date();
             // 2.3 判断当前时间是基础时间的第几周，从 1 开始

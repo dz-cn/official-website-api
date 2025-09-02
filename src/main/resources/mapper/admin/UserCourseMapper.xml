@@ -15,6 +15,7 @@
             <result property="saturday" column="saturday" jdbcType="VARCHAR"/>
             <result property="sunday" column="sunday" jdbcType="VARCHAR"/>
             <result property="courseHtml" column="course_html" jdbcType="LONGVARCHAR"/>
+            <result property="startTime" column="start_time" jdbcType="DATE"/>
             <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
     </resultMap>
 
@@ -22,7 +23,7 @@
         <if test="true">
             id,use_id,monday,
             tuesday,wednesday,thursday,
-            friday,saturday,sunday,course_html,
+            friday,saturday,sunday,course_html,start_time,
             delete_flag
         </if>
     </sql>
@@ -38,7 +39,7 @@
     </select>
     <select id="getUserCourseHtml" resultType="weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseMinDTO">
         select
-            use_id,course_html
+            use_id,course_html,start_time
         from user_course
                  left join user
                            on user_course.use_id = user.id

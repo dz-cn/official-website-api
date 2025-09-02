@@ -1,9 +1,9 @@
 package weilai.team.officialWebSiteApi.controller.admin;
 
-import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import io.swagger.annotations.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.AutomaticUserCourseDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
@@ -11,6 +11,7 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -74,8 +75,12 @@ public class UserController {
     }
 
     @PostMapping("/addAutomaticUpdateUserCourse")
-    public ResponseResult<?> addAutomaticUpdateUserCourse(@RequestBody String courseHtml,HttpServletRequest request){
-        return userService.addAutomaticUpdateUserCourse(courseHtml,request);
+    @ApiOperation("添加当前用户的自动更新课表")
+    public ResponseResult<?> addAutomaticUpdateUserCourse(Date startTime, @RequestBody String courseHtml, HttpServletRequest request){
+        if(startTime == null || courseHtml == null || courseHtml.isEmpty()) {
+            return ResponseResult.Bad_Request;
+        }
+        return userService.addAutomaticUpdateUserCourse(new AutomaticUserCourseDTO(courseHtml,startTime),request);
     }
 
     @GetMapping("/getUserCourse/{userId}")

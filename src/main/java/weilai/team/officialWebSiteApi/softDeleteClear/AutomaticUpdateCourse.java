@@ -33,7 +33,7 @@ public class AutomaticUpdateCourse {
         int i = userCourseMapper.clearUserCourse();
         log.info("定时任务结束！清理 {} 个用户课程",i);
         log.info("定时任务开始执！自动更新用户课程表");
-        userService.AutomaticUpdateUserCourse();
-        log.info("定时任务结束！自动更新用户课程表成功！");
+        int i1 = userService.AutomaticUpdateUserCourse();
+        log.info("定时任务结束！已自动更新 {} 个用户课程",i1);
     }
 }

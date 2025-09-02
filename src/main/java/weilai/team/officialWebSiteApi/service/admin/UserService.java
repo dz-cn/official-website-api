@@ -2,6 +2,7 @@ package weilai.team.officialWebSiteApi.service.admin;
 
 import com.mysql.cj.jdbc.exceptions.MysqlDataTruncation;
 import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.AutomaticUserCourseDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
@@ -130,10 +131,10 @@ public interface UserService {
     /**
      * 每日自动更新当前用户的课表
      */
-    void AutomaticUpdateUserCourse();
+    int AutomaticUpdateUserCourse();
 
     /**
      * 添加课表
      */
-    ResponseResult<?> addAutomaticUpdateUserCourse(String courseHtml,HttpServletRequest request);
+    ResponseResult<?> addAutomaticUpdateUserCourse(AutomaticUserCourseDTO automaticUserCourseDTO, HttpServletRequest request);
 }

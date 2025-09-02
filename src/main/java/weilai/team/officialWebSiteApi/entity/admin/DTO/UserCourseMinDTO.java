@@ -2,6 +2,8 @@ package weilai.team.officialWebSiteApi.entity.admin.DTO;
 
 import lombok.Data;
 
+import java.util.Date;
+
 /**
  * ClassName:UserCourseMinDTO
  * Description:
@@ -12,5 +14,8 @@ import lombok.Data;
 @Data
 public class UserCourseMinDTO {
     Long useId;
+
     String courseHtml;
+
+    Date startTime;
 }
