@@ -512,7 +512,12 @@ public class UserServiceImpl implements UserService {
             uc.setStartTime(startTime);
             res = userCourseMapper.updateById(uc);
         }
-        return res >= 1 ? ResponseResult.OK : ResponseResult.USER_SET_COURSE_FILE;
+        if(res >= 1) {
+            new Course().Auto(course,userId,startTime);
+            return ResponseResult.OK;
+        } else {
+            return ResponseResult.USER_SET_COURSE_FILE;
+        }
     }
 
     @Override
