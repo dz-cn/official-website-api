@@ -617,7 +617,7 @@ public class UserServiceImpl implements UserService {
 
                             // 1-4,6-15,17,18周(单)
                             String weekTime;
-                            if(split[0].contains("单")) {
+                            if(split[0].contains("单") || split[0].contains("双")) {
                                 weekTime = split[0].substring(0, split[0].length()-4) + split[0].charAt(split[0].length()-2);
                             } else {
                                 weekTime = split[0].substring(0, split[0].length()-1);
@@ -638,53 +638,58 @@ public class UserServiceImpl implements UserService {
                         }
                     } else if(tds.size() == 8) {
                         String text = tds.get(0).text();
+                        Course course;
                         if(!text.isEmpty()) {
                             t = text;
                             String courseName = getText(tds.get(0).text()) + " " + getText(tds.get(3).text());
-                            String teacherName = getText(tds.get(5).text());
-
-                            // 四[1-2节](10周)
-                            String weekTimeAndTime = tds.get(6).text();
-                            Character c = weekTimeAndTime.charAt(0);
-                            String time = weekTimeAndTime.substring(1, 5) + "]";
-                            String weekTime = weekTimeAndTime.substring(8, 10);
-                            String location = tds.get(7).text();
-
-                            Course courseTemp = new Course();
-                            courseTemp.setName(courseName);
-                            courseTemp.setTeacher(teacherName);
-                            courseTemp.setWeekTime(dayMap.get(c));
-                            courseTemp.setTime(time);
-                            courseTemp.setLocation(location);
-                            courseTemp.setWeeks(weekTime);
-
-                            result.get(courseTemp.getWeekTime()).add(courseTemp);
+                            course = getCourse(tds, courseName, dayMap);
                         } else {
                             String courseName = getText(t) + " " + getText(tds.get(3).text());
-                            String teacherName = getText(tds.get(5).text());
-
-                            // 四[1-2节](10周)
-                            String weekTimeAndTime = tds.get(6).text();
-                            Character c = weekTimeAndTime.charAt(0);
-                            String time = weekTimeAndTime.substring(1, 5) + "]";
-                            String weekTime = weekTimeAndTime.substring(8, 10);
-                            String location = tds.get(7).text();
-
-                            Course courseTemp = new Course();
-                            courseTemp.setName(courseName);
-                            courseTemp.setTeacher(teacherName);
-                            courseTemp.setWeekTime(dayMap.get(c));
-                            courseTemp.setTime(time);
-                            courseTemp.setLocation(location);
-                            courseTemp.setWeeks(weekTime);
-
-                            result.get(courseTemp.getWeekTime()).add(courseTemp);
+                            course = getCourse(tds, courseName, dayMap);
                         }
+                        result.get(course.getWeekTime()).add(course);
                     }
                 }
             }
 
             return result;
+        }
+
+        private Course getCourse(Elements tds,String courseName,Map<Character, Integer> dayMap){
+            String teacherName = getText(tds.get(5).text());
+            // 四[1-2节](10周)
+            String weekTimeAndTime = tds.get(6).text();
+            Character c = weekTimeAndTime.charAt(0);
+            String time = getTime(weekTimeAndTime);
+            String weekTime = weekTimeAndTime.substring(weekTimeAndTime.length()-4, weekTimeAndTime.length()-2);
+            String location = tds.get(7).text();
+            Course courseTemp = new Course();
+            courseTemp.setName(courseName);
+            courseTemp.setTeacher(teacherName);
+            courseTemp.setWeekTime(dayMap.get(c));
+            courseTemp.setTime(time);
+            courseTemp.setLocation(location);
+            courseTemp.setWeeks(weekTime);
+            return courseTemp;
+        }
+
+        private String getTime(String weekTimeAndTime) {
+            String time = weekTimeAndTime.substring(1, 5) + "]";
+            if("[9-1]".equals(time)) time = "[9-10]";
+            else if(time.contains("节")) {
+                if(time.contains("1") || time.contains("2")) {
+                    time = "[1-2]";
+                } else if(time.contains("3") || time.contains("4")) {
+                    time = "[3-4]";
+                } else if(time.contains("5") || time.contains("6")) {
+                    time = "[5-6]";
+                } else if(time.contains("7") || time.contains("8")) {
+                    time = "[7-8]";
+                } else if(time.contains("9") || time.contains("10")) {
+                    time = "[9-10]";
+                }
+            }
+            return time;
         }
 
         /**

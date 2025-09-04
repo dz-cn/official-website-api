@@ -186,7 +186,7 @@
     </select>
 
     <select id="getDingIDAll" resultType="weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO">
-        select ding_user_id as dingID,name,`group` from user
+        select ding_user_id as dingID,name,`group`,id as userId from user
         where ding_user_id is not null
           and grade between year(now())-1 and year(now())
           and delete_flag = 0

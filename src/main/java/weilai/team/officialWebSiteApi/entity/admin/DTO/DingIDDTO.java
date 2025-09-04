@@ -25,4 +25,9 @@ public class DingIDDTO {
      * 用户所属的组别
      */
     private String group;
+
+    /**
+     * 用户id
+     */
+    private Long userId;
 }

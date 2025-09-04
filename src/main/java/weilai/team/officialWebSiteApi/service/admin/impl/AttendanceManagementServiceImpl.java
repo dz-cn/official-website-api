@@ -11,9 +11,11 @@ import com.dingtalk.api.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.CheckInfoSingleVO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.CheckInfoVO;
+import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
 import weilai.team.officialWebSiteApi.service.admin.AttendanceManagementService;
 import weilai.team.officialWebSiteApi.util.RedisCacheUtil;
@@ -22,6 +24,9 @@ import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.Values;
 import javax.annotation.Resource;
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import static weilai.team.officialWebSiteApi.util.Values.*;
@@ -45,6 +50,9 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
 
     @Resource
     private RedisCacheUtil redisCacheUtil;
+
+    @Resource
+    private UserCourseMapper userCourseMapper;
 
     private static String accessToken;
 
@@ -87,6 +95,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     List<DingIDDTO> dingIDByGroup; // 存放的是钉钉的id列表
                     Map<String,String> tempMap = new HashMap<>(); // 存放的是钉钉的id和对应的组别之间的映射关系
                     Map<String,String> userIdName = new HashMap<>(); // 存放的是钉钉的id和用户名之间的映射关系
+                    Map<String,Long> userIdsWithName = new HashMap<>(); // 存放姓名和用户id的映射
                     if("全部".equals(group)){
                         dingIDByGroup = userMapper.getDingIDAll();
                         userCountShould = userMapper.getUserCountByGroup(null);
@@ -95,6 +104,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             for(DingIDDTO d : dingIDByGroup) {
                                 userShouldList.add(d.getName());
                                 userIdName.put(d.getDingID(),d.getName());
+                                userIdsWithName.put(d.getName(),d.getUserId());
                             }
                         }
                         detail.put(USER_SHOULD_NAMES,userShouldList);
@@ -145,17 +155,21 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             }
                             // 用于计算已经签到的人数
                             for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                                if(!set.contains(r.getUserId()) && "Normal".equals(r.getTimeResult()) && "Normal".equals(r.getLocationResult())) {
-                                    String groupTemp = tempMap.get(r.getUserId());
-                                    mapBiao.get(groupTemp)[1] ++;
-                                    userCurrentList.add(userIdName.get(r.getUserId()));
-                                    set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
-                                } else if ("Late".equals(r.getTimeResult())){
-                                    Date baseCheckTime = r.getBaseCheckTime();
-                                    Date userCheckTime = r.getUserCheckTime();
-                                    // 计算相差多少分钟
-                                    long minutes = (userCheckTime.getTime() - baseCheckTime.getTime()) / (1000 * 60);
-                                    lateUserList.add(userIdName.get(r.getUserId()) + "（迟到 " + minutes + " 分钟）");
+                                Date base = r.getBaseCheckTime();
+                                if(base.after(dateAt00) && base.before(dateAt24)) {
+                                    if(!set.contains(r.getUserId()) && "Normal".equals(r.getTimeResult()) && "Normal".equals(r.getLocationResult())) {
+                                        String groupTemp = tempMap.get(r.getUserId());
+                                        mapBiao.get(groupTemp)[1] ++;
+                                        userCurrentList.add(userIdName.get(r.getUserId()));
+                                        set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
+                                    } else if (!set.contains(r.getUserId()) && "Late".equals(r.getTimeResult())){
+                                        Date baseCheckTime = r.getBaseCheckTime();
+                                        Date userCheckTime = r.getUserCheckTime();
+                                        // 计算相差多少分钟
+                                        long minutes = (userCheckTime.getTime() - baseCheckTime.getTime()) / (1000 * 60);
+                                        userCurrentList.add(userIdName.get(r.getUserId()) + "（迟到 " + minutes + " 分钟）");
+                                        set.add(r.getUserId());
+                                    }
                                 }
                             }
                             i++;
@@ -192,7 +206,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                 }
                                 // 用于计算已经签到的人数
                                 for (OapiAttendanceListResponse.Recordresult r : checkInfo) {
-                                    if("Normal".equals(r.getTimeResult()) && "Normal".equals(r.getLocationResult())) {
+                                    if(("Normal".equals(r.getTimeResult()) && "Normal".equals(r.getLocationResult())) || "Late".equals(r.getTimeResult())) {
                                         set.add(r.getUserId()); // 通过set去重机制，获取已经签到的人数
                                     }
                                 }
@@ -209,9 +223,62 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                     List<String> current = detail.get(USER_CURRENT_NAMES);
                     List<String> leaves = detail.get(USER_LEAVES_NAMES);
                     // 求 should 集合 - current 集合 -  leaves 集合
+                    Date currentTime = new Date();
                     for (String s : should) {
-                        if(!checkNameExist(current,s)&& !checkNameExist(leaves,s) && !checkNameExist(lateUserList,s)) {
-                            lateUserList.add(s + "（未打卡）");
+                        if(!checkNameExist(current,s) && !checkNameExist(leaves,s) && !checkNameExist(lateUserList,s)) {
+                            if(isSameDate(time,currentTime)) {
+                                // 判断未打卡的人当前时间是否有课
+                                String isCourse = "未知";
+                                Long userId = userIdsWithName.get(s);
+                                UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
+                                if(userCourse != null) {
+                                    // 根据时间判断当前是星期几
+                                    LocalDate localDate = currentTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+                                    int dayOfWeek = localDate.getDayOfWeek().getValue();
+                                    String timeSlot = getTimeSlot(currentTime);
+
+                                    switch (dayOfWeek) {
+                                        case 1:
+                                            String monday = userCourse.getMonday();
+                                            if(monday.contains(timeSlot)) isCourse = "⭐有课";
+                                            else isCourse = "无课";
+                                            break;
+                                        case 2:
+                                            String tuesday = userCourse.getTuesday();
+                                            if(tuesday.contains(timeSlot)) isCourse = "⭐有课";
+                                            else isCourse = "无课";
+                                            break;
+                                        case 3:
+                                            String wednesday = userCourse.getWednesday();
+                                            if(wednesday.contains(timeSlot)) isCourse = "⭐有课";
+                                            else isCourse = "无课";
+                                            break;
+                                        case 4:
+                                            String thursday = userCourse.getThursday();
+                                            if(thursday.contains(timeSlot)) isCourse = "⭐有课";
+                                            else isCourse = "无课";
+                                            break;
+                                        case 5:
+                                            String friday = userCourse.getFriday();
+                                            if(friday.contains(timeSlot)) isCourse = "⭐有课";
+                                            else isCourse = "无课";
+                                            break;
+                                        case 6:
+                                            String saturday = userCourse.getSaturday();
+                                            if(saturday.contains(timeSlot)) isCourse = "⭐有课";
+                                            else isCourse = "无课";
+                                            break;
+                                        case 7:
+                                            String sunday = userCourse.getSunday();
+                                            if(sunday.contains(timeSlot)) isCourse = "⭐有课";
+                                            else isCourse = "无课";
+                                            break;
+                                    }
+                                }
+                                lateUserList.add(s + "（未打卡 " + isCourse + "）");
+                            } else {
+                                lateUserList.add(s + "（未打卡）");
+                            }
                         }
                     }
                     detail.put(USER_LATE_NAMES,lateUserList);
@@ -304,6 +371,67 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
     /*以下是类私有方法，只允许在类内使用*/
     private boolean checkNameExist(List<String> list, String startWitchName){
         return list.stream().anyMatch(s -> s != null && s.startsWith(startWitchName));
+    }
+
+    /**
+     * 判断两个Date对象的年月日是否相同（忽略时分秒）
+     * @param date1 第一个日期
+     * @param date2 第二个日期
+     * @return 如果年月日相同返回true，否则返回false（包括空值情况）
+     */
+    public static boolean isSameDate(Date date1, Date date2) {
+        // 处理空值情况
+        if (date1 == null || date2 == null) {
+            return false;
+        }
+
+        // 将Date转换为LocalDate（只包含年月日）
+        LocalDate localDate1 = date1.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate localDate2 = date2.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+        // 比较两个LocalDate是否相同
+        return localDate1.equals(localDate2);
+    }
+
+    /**
+     * 根据时间判断属于哪个时段并返回对应输出
+     * @param date 要判断的时间
+     * @return 对应的时段字符串，如"1-2"、"3-4"等，不在范围内返回"未定义时段"
+     */
+    public static String getTimeSlot(Date date) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+
+        // 获取小时和分钟
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        int minute = calendar.get(Calendar.MINUTE);
+        // 转换为分钟数，便于比较
+        int totalMinutes = hour * 60 + minute;
+
+        // 定义各个时间段的起始分钟数
+        int morningStart1 = 8 * 60;        // 8:00
+        int morningEnd1 = 9 * 60 + 40;     // 9:40
+        int morningEnd2 = 12 * 60;         // 12:00
+        int afternoonStart1 = 14 * 60 + 30;// 14:30 (下午2:30)
+        int afternoonEnd1 = 16 * 60 + 20;  // 16:20 (下午4:20)
+        int afternoonEnd2 = 18 * 60;       // 18:00 (下午6:00)
+        int eveningStart = 20 * 60;        // 20:00 (晚上8:00)
+        int eveningEnd = 21 * 60 + 40;     // 21:40 (晚上9:40)
+
+        // 判断属于哪个时间段
+        if (totalMinutes >= morningStart1 && totalMinutes < morningEnd1) {
+            return "1-2";
+        } else if (totalMinutes >= morningEnd1 && totalMinutes < morningEnd2) {
+            return "3-4";
+        } else if (totalMinutes >= afternoonStart1 && totalMinutes < afternoonEnd1) {
+            return "5-6";
+        } else if (totalMinutes >= afternoonEnd1 && totalMinutes < afternoonEnd2) {
+            return "7-8";
+        } else if (totalMinutes >= eveningStart && totalMinutes < eveningEnd) {
+            return "9-10";
+        } else {
+            return "未定义时段";
+        }
     }
 
 
