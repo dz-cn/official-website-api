@@ -283,6 +283,11 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                             }
                         }
                     }
+                    lateUserList.sort((o1,o2)->{
+                        char c1 = o1.charAt(o1.length() - 4);
+                        char c2 = o2.charAt(o2.length() - 4);
+                        return c1 - c2;
+                    });
                     detail.put(USER_LATE_NAMES,lateUserList);
                     lateUserCount = lateUserList.size();
                     return new CheckInfoSingleVO(userCountShould, userCountCurrent,
