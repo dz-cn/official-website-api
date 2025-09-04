@@ -237,6 +237,8 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                     int dayOfWeek = localDate.getDayOfWeek().getValue();
                                     String timeSlot = getTimeSlot(currentTime);
 
+                                    log.info(s + "::" + dayOfWeek + "::" + timeSlot + "::" + currentTime);
+
                                     switch (dayOfWeek) {
                                         case 1:
                                             String monday = userCourse.getMonday();
@@ -295,6 +297,8 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                 return ResponseResult.DING_ERROR_DING_LONG;
             return ResponseResult.Bad_Request;
         }
+
+        log.info(checkInfoSingleVO.toString());
 
         return ResponseResult.OK.put(checkInfoSingleVO);
 
@@ -416,7 +420,7 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
         int afternoonEnd1 = 16 * 60 + 20;  // 16:20 (下午4:20)
         int afternoonEnd2 = 18 * 60;       // 18:00 (下午6:00)
         int eveningStart = 20 * 60;        // 20:00 (晚上8:00)
-        int eveningEnd = 21 * 60 + 40;     // 21:40 (晚上9:40)
+        int eveningEnd = 22 * 60 + 40;     // 22:40 (晚上10:40)
 
         // 判断属于哪个时间段
         if (totalMinutes >= morningStart1 && totalMinutes < morningEnd1) {
