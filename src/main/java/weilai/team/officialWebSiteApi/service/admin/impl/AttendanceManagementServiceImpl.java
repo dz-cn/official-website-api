@@ -242,37 +242,37 @@ public class AttendanceManagementServiceImpl implements AttendanceManagementServ
                                     switch (dayOfWeek) {
                                         case 1:
                                             String monday = userCourse.getMonday();
-                                            if(monday.contains(timeSlot)) isCourse = "⭐有课";
+                                            if(monday != null && monday.contains(timeSlot)) isCourse = "⭐有课";
                                             else isCourse = "无课";
                                             break;
                                         case 2:
                                             String tuesday = userCourse.getTuesday();
-                                            if(tuesday.contains(timeSlot)) isCourse = "⭐有课";
+                                            if(tuesday != null && tuesday.contains(timeSlot)) isCourse = "⭐有课";
                                             else isCourse = "无课";
                                             break;
                                         case 3:
                                             String wednesday = userCourse.getWednesday();
-                                            if(wednesday.contains(timeSlot)) isCourse = "⭐有课";
+                                            if(wednesday != null && wednesday.contains(timeSlot)) isCourse = "⭐有课";
                                             else isCourse = "无课";
                                             break;
                                         case 4:
                                             String thursday = userCourse.getThursday();
-                                            if(thursday.contains(timeSlot)) isCourse = "⭐有课";
+                                            if(thursday != null && thursday.contains(timeSlot)) isCourse = "⭐有课";
                                             else isCourse = "无课";
                                             break;
                                         case 5:
                                             String friday = userCourse.getFriday();
-                                            if(friday.contains(timeSlot)) isCourse = "⭐有课";
+                                            if(friday != null && friday.contains(timeSlot)) isCourse = "⭐有课";
                                             else isCourse = "无课";
                                             break;
                                         case 6:
                                             String saturday = userCourse.getSaturday();
-                                            if(saturday.contains(timeSlot)) isCourse = "⭐有课";
+                                            if(saturday != null && saturday.contains(timeSlot)) isCourse = "⭐有课";
                                             else isCourse = "无课";
                                             break;
                                         case 7:
                                             String sunday = userCourse.getSunday();
-                                            if(sunday.contains(timeSlot)) isCourse = "⭐有课";
+                                            if(sunday != null && sunday.contains(timeSlot)) isCourse = "⭐有课";
                                             else isCourse = "无课";
                                             break;
                                     }

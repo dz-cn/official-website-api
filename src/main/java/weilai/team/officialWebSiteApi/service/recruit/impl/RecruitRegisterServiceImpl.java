@@ -1,6 +1,8 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import lombok.Synchronized;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jacoco.agent.rt.internal_035b120.CoverageTransformer;
@@ -32,6 +34,7 @@ import static weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum.RE
  * @date 2024/11/11 15:05
  * @description 作用：招新的报名相关业务实现
  */
+@Slf4j
 @Service
 public class RecruitRegisterServiceImpl implements RecruitRegisterService {
 
@@ -104,11 +107,13 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
         if (file1.isEmpty() || !FileUtil.isExpectedFileType(file1, FileTypeEnum.IMAGE) || file2.isEmpty() || !FileUtil.isExpectedFileType(file2, FileTypeEnum.IMAGE)) {
             return ResponseResult.FILE_TYPE_ERROR;
         }
+        log.info(email + "：图片识别正确！");
 
         //判断文件的大小是不是符合要求
         if (!FileUtil.isExpectedFileSize(file1, Values.RECRUIT_FILE_MAX_SIZE) || !FileUtil.isExpectedFileSize(file2, Values.RECRUIT_FILE_MAX_SIZE)){
             return ResponseResult.FILE_SIZE_ERROR;
         }
+        log.info(email + "：文件大小正确！");
 
         //判断验证码是否正确，获取redis里面的验证码
         String redisCode = redisUtil.getRedisString(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email);
@@ -116,6 +121,9 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
             //返回验证码错误的信息
             return ResponseResult.EMAIL_CAPTCHA_FILE;
         }
+
+        log.info(email + "：验证码识别正确！");
+
         //2.进行对象的复制，将前端传过来的DTO复制为DO
         RecruitUser recruitUser = new RecruitUser();
         BeanUtils.copyProperties(recruitFormDTO, recruitUser);
@@ -126,13 +134,16 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
                 .eq(RecruitUser::getStudentId, studentId)
                 .or()
                 //邮箱已经存在，说明就是报名过了
-                .eq(RecruitUser::getEmail, email);
+                .eq(RecruitUser::getEmail, email)
+                .eq(RecruitUser::getIsDeleted,0);
 
 
         //3.2判断是否已经报名
         if (recruitMapper.exists(wrapper)) {
             return ResponseResult.ALREADY_REGISTER;
         }
+
+        log.info(email + "：没有报名过正确！");
 
         //获取当前的时间错
         long time = System.currentTimeMillis();
@@ -148,6 +159,8 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
             return ResponseResult.SERVICE_ERROR;
         }
 
+        log.info(email + "：文件上传成功 " + url);
+
 //        if(file1Url == null || file2Url == null){
 //            LogUtil.info("文件上传失败");
 //            return ResponseResult.SERVICE_ERROR;
@@ -158,6 +171,7 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
 
         int rows = recruitMapper.insert(recruitUser);
         if (rows > 0) {
+            log.info(email + "：插入数据库成功！");
             return ResponseResult.OK;
         } else {
             LogUtil.info("插入数据库失败");
@@ -167,23 +181,27 @@ public class RecruitRegisterServiceImpl implements RecruitRegisterService {
     }
 
     @Override
+    @Synchronized
     public ResponseResult<?> sendCaptcha(String email) {
         //1.判断邮箱是否为空,是不是合法的邮箱
         if (StringUtils.isEmpty(email) || !email.matches(Values.EMAIL_FORMAT)) {
             LogUtil.info("邮箱为空 或 邮箱格式不正确");
             return ResponseResult.EMAIL_FORMAT_ERROR;
         }
-        //判断验证码是否过期
-        String isExistenceCode = redisUtil.getRedisString(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email);
-        if (StringUtils.isNotEmpty(isExistenceCode)) {
-            return ResponseResult.EMAIL_CAPTCHA_FOUND;
+
+        synchronized (RecruitRegisterServiceImpl.class) {
+            //判断验证码是否过期
+            String isExistenceCode = redisUtil.getRedisString(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email);
+            if (StringUtils.isNotEmpty(isExistenceCode)) {
+                return ResponseResult.EMAIL_CAPTCHA_FOUND;
+            }
+            //发送并获取验证码
+            String code = EmailUtil.getCode(email, javaMailSender);
+            //存入redis中，以 Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email为键，验证码为值，设置验证码为 10 分钟
+            redisUtil.setRedisStringWithOutTime(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email, code,10 * 60 * 1000L);
+            log.info(email + "：验证码发送成功！" +  code);
+            return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS;
         }
-        //发送并获取验证码
-        String code = EmailUtil.getCode(email, javaMailSender);
-        //存入redis中，以 Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email为键，验证码为值，设置验证码为 10 分钟
-        redisUtil.setRedisStringWithOutTime(Values.REDIS_RECRUIT_CAPTCHA_PREFIX + email, code,10 * 60 * 1000L);
-        LogUtil.info("验证码发送成功，为" + code);
-        return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS;
     }
 
     @Override

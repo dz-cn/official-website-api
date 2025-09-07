@@ -88,7 +88,7 @@ public final class Values {
     /*
      * 报名文件最大大小（1MB）
      */
-    public static final Long RECRUIT_FILE_MAX_SIZE = 1024 * 1024 * 1L;
+    public static final Long RECRUIT_FILE_MAX_SIZE = 1024 * 1024 * 20L;
 
 
     //帖子
