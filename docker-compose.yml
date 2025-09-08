@@ -42,6 +42,7 @@ services:
       MINIO_ROOT_PASSWORD: minioadmin
     volumes:
       - minio_9000_9002:/data
+      - ./certs:/root/.minio/certs
     command: server /data --console-address ":9002"
     restart: always
 
@@ -67,6 +68,7 @@ services:
       - "8087:8087"
     volumes: # 注意这里是直接在服务器上运行（即：这个docker-compose文件要在服务器运行）
       - ./official-website-api-V1.0.jar:/app.jar
+      - ./ssl:/ssl  # 挂载存放SSL证书的目录
     # 运行
     command: java -Duser.timezone=Asia/Shanghai -jar /app.jar
     restart: always

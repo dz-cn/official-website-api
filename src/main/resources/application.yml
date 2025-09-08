@@ -58,13 +58,19 @@ mybatis-plus:
 # tomcat配置
 server:
   port: 8087
+  ssl:
+    enabled: true
+    key-store: /ssl/api.weilai.team.pfx
+    key-store-password: oxumerg8
+    key-store-type: PKCS12
+
 
 #minio的配置
 minio:
   secret-key: minioadmin
   access-key: minioadmin
   bucket-name: wlgzs-official-website
-  endpoint: http://49.235.191.34:9000
+  endpoint: https://api.weilai.team:9000
 
 # 钉钉配置
 ding:
