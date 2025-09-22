@@ -7,6 +7,7 @@ import weilai.team.officialWebSiteApi.entity.admin.DTO.AutomaticUserCourseDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UpdateUserInfoDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseDTO;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
+import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -29,6 +30,7 @@ public class UserController {
     @Resource
     private UserService userService;
 
+    @AutoLog
     @GetMapping("/getUserInfoByUserId/{userId}")
     @ApiOperation("获取指定用户基本信息")
     @ApiImplicitParams(value = {
@@ -38,6 +40,7 @@ public class UserController {
         return userService.getUserInfoByUserId(userId);
     }
 
+    @AutoLog
     @GetMapping("/getUserLifePhotoByUserId/{userId}")
     @ApiOperation("获取指定用户的生活照片")
     @ApiImplicitParams(value = {
@@ -47,12 +50,14 @@ public class UserController {
         return userService.getUserLifePhotoByUserId(userId);
     }
 
+    @AutoLog
     @PutMapping("/updateUserInfo")
     @ApiOperation("更新当前用户信息")
     public ResponseResult<?> updateUserInfo(@RequestBody UpdateUserInfoDTO updateUserInfoDTO, HttpServletRequest request){
         return userService.updateUserInfo(updateUserInfoDTO,request);
     }
 
+    @AutoLog
     @PutMapping("/updateUserHeadPortrait")
     @ApiOperation("更新当前用户头像")
     @ApiImplicitParam(name = "headPortrait",value = "头像文件",required = true)
@@ -60,6 +65,7 @@ public class UserController {
         return userService.updateUserHeadPortrait(headPortrait,request);
     }
 
+    @AutoLog
     @PostMapping("/addUserLifePhoto")
     @ApiOperation("增加当前用户生活照片")
     @ApiImplicitParam(name = "lifePhoto",value = "生活照片文件",required = true)
@@ -67,6 +73,7 @@ public class UserController {
         return userService.addUserLifePhoto(lifePhoto,request);
     }
 
+    @AutoLog
     @DeleteMapping("/deleteUserLifePhoto")
     @ApiOperation("删除当前用户生活照片")
     @ApiImplicitParam(name = "url",value = "生活照片文件的url",required = true)
@@ -74,6 +81,7 @@ public class UserController {
         return userService.deleteUserLifePhoto(url,request);
     }
 
+    @AutoLog
     @PostMapping("/addAutomaticUpdateUserCourse")
     @ApiOperation("添加当前用户的自动更新课表")
     public ResponseResult<?> addAutomaticUpdateUserCourse(Date startTime, @RequestBody String courseHtml, HttpServletRequest request){
@@ -83,18 +91,21 @@ public class UserController {
         return userService.addAutomaticUpdateUserCourse(new AutomaticUserCourseDTO(courseHtml,startTime),request);
     }
 
+    @AutoLog
     @GetMapping("/getUserCourse/{userId}")
     @ApiOperation("获取指定用户的课表")
     public ResponseResult<?> getUserCourse(@PathVariable String userId){
         return userService.getUserCourse(Long.parseLong(userId));
     }
 
+    @AutoLog
     @PostMapping("/addUserCourse")
     @ApiOperation("添加当前用户的课表")
     public ResponseResult<?> addUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO, HttpServletRequest request) {
         return userService.setUserCourse(userCourseDTO,-1L,request);
     }
 
+    @AutoLog
     @DeleteMapping("/deleteUserCourse/{oneCourseId}")
     @ApiOperation("删除当前用户的某个课程")
     @ApiImplicitParam(name = "oneCourseId",value = "课程id",required = true)
@@ -102,12 +113,14 @@ public class UserController {
         return userService.deleteUserCourse(oneCourseId,request);
     }
 
+    @AutoLog
     @PutMapping("/updateUserCourse")
     @ApiOperation("更新当前用户的某个课程")
     public ResponseResult<?> updateUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO,HttpServletRequest request) {
         return userService.updateUserCourse(userCourseDTO,request);
     }
 
+    @AutoLog
     @GetMapping("/getUserPost")
     @ApiOperation("获取指定用户的贴子")
     @ApiImplicitParams({
@@ -119,6 +132,7 @@ public class UserController {
         return userService.getUserPost(userId,pageNumber,pageSize);
     }
 
+    @AutoLog
     @GetMapping("/getUserCollect")
     @ApiOperation("获取指定用户的收藏")
     @ApiImplicitParams({
@@ -130,6 +144,7 @@ public class UserController {
         return userService.getUserCollect(userId,pageNumber,pageSize);
     }
 
+    @AutoLog
     @GetMapping("/searchUser")
     @ApiOperation("模糊查询用户信息")
     @ApiImplicitParams({

@@ -153,4 +153,10 @@ public final class Values {
     public static final String USER_LEAVES_NAMES = "userLeavesName";
     // 迟到人名单
     public static final String USER_LATE_NAMES = "userLateName";
+
+    // 权限缓存
+    public static final String USER_PERMISSION = "user_permission";
+    // 1 小时
+    public static final long USER_PERMISSION_OUT_TIME = 1L;
+
 }

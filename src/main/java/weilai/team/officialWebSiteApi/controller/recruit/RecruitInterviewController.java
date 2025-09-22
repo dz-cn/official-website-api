@@ -6,6 +6,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitCommentDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitInterviewDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.ScheduleInterviewDTO;
+import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitInterviewService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
@@ -24,6 +25,7 @@ public class RecruitInterviewController {
     @Resource
     private RecruitInterviewService recruitInterviewService;
 
+    @AutoLog
     @PostMapping("/scheduleInterviewer")
     @ApiOperation("安排面试官")
     public ResponseResult<?> scheduleInterviewer(@RequestBody @Valid ScheduleInterviewDTO scheduleInterviewDTO){
@@ -31,6 +33,7 @@ public class RecruitInterviewController {
     }
 
 
+    @AutoLog
     @GetMapping("/listAllInterview")
     @ApiOperation("获取面试的人员，或按照条件筛选")
     public ResponseResult<?> listAllInterview(@Valid RecruitInterviewDTO interviewDTO, HttpServletRequest request) {
@@ -38,6 +41,7 @@ public class RecruitInterviewController {
     }
 
 
+    @AutoLog
     @PostMapping("/comment")
     @ApiOperation("面试官评价")
     public ResponseResult<?> insertComment(@Valid @RequestBody RecruitCommentDTO recordDTO){
@@ -45,6 +49,7 @@ public class RecruitInterviewController {
     }
 
 
+    @AutoLog
     @GetMapping("/listAllHr")
     @ApiOperation("获取所有面试官")
     @ApiImplicitParam(name = "name",value = "面试官的名字(查询)",dataType = "String")
@@ -53,6 +58,7 @@ public class RecruitInterviewController {
     }
 
 
+    @AutoLog
     @GetMapping("/getComment/{id}")
     @ApiOperation("根据面试记录的id获取面评")
     @ApiImplicitParam(name = "id",value = "根据id查询",dataType = "Integer")

@@ -7,6 +7,7 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.message.DTO.UpdateNoticeDTO;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
+import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
 import weilai.team.officialWebSiteApi.service.message.MessageUserNoticeService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -22,6 +23,7 @@ public class MessageNoticeController {
     @Resource
     MessageUserNoticeService messageUserNoticeService;
 
+    @AutoLog
     @ApiOperation("获取公告列表")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "pageNumber",value = "显示页码",required = true,dataType = "String"),
@@ -32,12 +34,14 @@ public class MessageNoticeController {
         return messageUserNoticeService.getNotice(pageNumber,pageSize,request);
     }
 
+    @AutoLog
     @ApiOperation("修改公告")
     @PutMapping("/updateNotice")
     public ResponseResult<?> updateNotice(UpdateNoticeDTO updateNoticeDTO, HttpServletRequest request){
         return messageUserNoticeService.updateNotice(updateNoticeDTO,request);
     }
 
+    @AutoLog
     @ApiOperation("将单个公告标记已读")
     @ApiImplicitParam(name = "noticeId" ,value = "公告ID",required = true,dataType = "String")
     @PutMapping("/markUnReadNoticeAsRead/{noticeId}")
@@ -45,12 +49,14 @@ public class MessageNoticeController {
         return messageUserNoticeService.markUnReadNoticeAsRead(noticeId,request);
     }
 
+    @AutoLog
     @ApiOperation("将所有公告标记已读")
     @PutMapping("/markAllUnReadNoticeAsRead")
     public ResponseResult<?> markAllUnReadNoticeAsRead(HttpServletRequest request){
         return messageUserNoticeService.markAllUnReadNoticeAsRead(request);
     }
 
+    @AutoLog
     @ApiOperation("删除公告")
     @ApiImplicitParam(name = "noticeId" ,value = "公告ID",required = true,dataType = "String")
     @DeleteMapping ("/deleteNotice/{noticeId}")
@@ -58,18 +64,21 @@ public class MessageNoticeController {
         return messageUserNoticeService.deleteNotice(noticeId,request);
     }
 
+    @AutoLog
     @ApiOperation("批量删除公告")
     @DeleteMapping ("/batchDeleteNotices")
     public ResponseResult<?> batchDeleteNotices(@PathVariable List<Long> noticeIds, HttpServletRequest request){
         return messageUserNoticeService.batchDeleteNotices(noticeIds,request);
     }
 
+    @AutoLog
     @ApiOperation("获取未读公告数量")
     @GetMapping("/getNotReadCount")
     public ResponseResult<?> getNotReadCount(HttpServletRequest request){
         return messageUserNoticeService.getNotReadNoticeCount(request);
     }
 
+    @AutoLog
     @ApiOperation("根据公告ID获取公告")
     @ApiImplicitParam(name = "noticeId" ,value = "公告ID",required = true,dataType = "String")
     @GetMapping ("/getNoticeById/{noticeId}")
@@ -77,6 +86,7 @@ public class MessageNoticeController {
         return messageUserNoticeService.getNoticeById(noticeId,request);
     }
 
+    @AutoLog
     @ApiOperation("获取总公告数量")
     @GetMapping("/getAllNoticeCount")
     public ResponseResult<?> getAllNoticeCount(HttpServletRequest request){

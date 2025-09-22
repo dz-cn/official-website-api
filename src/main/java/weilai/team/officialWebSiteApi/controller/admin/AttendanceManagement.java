@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import weilai.team.officialWebSiteApi.service.admin.AttendanceManagementService;
+import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import java.util.Arrays;
@@ -27,6 +28,7 @@ public class AttendanceManagement {
     @Resource
     private AttendanceManagementService AMService;
 
+    @AutoLog
     @ApiOperation("获取考勤信息 -- 一段时间")
     @GetMapping("/getCheckInfoByTimeSpan")
     @ApiImplicitParams({
@@ -39,6 +41,7 @@ public class AttendanceManagement {
         return AMService.getAttendanceInfoByTimeSpan(from,to,Arrays.asList(group),pageNumber,pageSize);
     }
 
+    @AutoLog
     @ApiOperation("获取考勤信息 -- 单个时间")
     @GetMapping("/getAttendanceInfoBySingleTime")
     @ApiImplicitParams({

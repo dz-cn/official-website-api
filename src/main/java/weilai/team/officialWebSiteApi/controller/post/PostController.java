@@ -8,6 +8,7 @@ import weilai.team.officialWebSiteApi.entity.post.DTO.PageDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
+import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
@@ -25,6 +26,8 @@ public class PostController {
     @Resource
     private UserCollectService collectService;
 
+
+    @AutoLog
     @ApiOperation("发表帖子")
     @PostMapping("/put")
     public ResponseResult<?> put(@RequestBody PostDto postDto, HttpServletRequest request) {
@@ -33,6 +36,7 @@ public class PostController {
     }
 
 
+    @AutoLog
      @ApiOperation("删除帖子")
     @PutMapping("/delete/{id}")
     public ResponseResult<?> deleteById(@PathVariable Long id, HttpServletRequest request) {
@@ -40,6 +44,7 @@ public class PostController {
         return postService.deletePostById(id, request);
     }
 
+    @AutoLog
     @ApiOperation("查询单个帖子的详细信息")
     @GetMapping("/selectOne/{id}")
     public ResponseResult<?> selectOne(@PathVariable Long id, HttpServletRequest request) {
@@ -47,6 +52,7 @@ public class PostController {
         return postService.getOnePost(id, request);
     }
 
+    @AutoLog
     @ApiOperation("修改帖子")
     @PutMapping("/updatePost/{id}")
     public ResponseResult<?> updatePostById(@RequestBody UpdatePostDto postDto, HttpServletRequest request) {
@@ -54,6 +60,7 @@ public class PostController {
         return postService.updatePostById(postDto, request);
     }
 
+    @AutoLog
     @ApiOperation("分页查询帖子")
     @GetMapping("/selectAll")
     public ResponseResult<?> selectAll(PageQueryDto pageQueryDto, HttpServletRequest request) {
@@ -61,6 +68,7 @@ public class PostController {
         return postService.pageQuery(pageQueryDto, request);
     }
 
+    @AutoLog
     @ApiOperation("对帖子进行点赞")
     @PutMapping("/like/{id}")
     public ResponseResult<?> like(@PathVariable Long id, HttpServletRequest request) {
@@ -68,12 +76,15 @@ public class PostController {
         return postService.like(id, request);
     }
 
+    @AutoLog
     @ApiOperation("对帖子收藏")
     @PostMapping("/collect/{id}")
     public ResponseResult<?> collect(@PathVariable Long id, HttpServletRequest request) {
         log.info("收藏帖子，帖子的id为：{}", id);
         return collectService.collect(id, request);
     }
+
+    @AutoLog
     @ApiOperation("根据id集合查询帖子")
     @GetMapping("/selectPosts")
     public void selectPostByIds(PageDto pageQueryDto, HttpServletRequest request){

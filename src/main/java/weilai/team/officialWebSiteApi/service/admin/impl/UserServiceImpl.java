@@ -13,6 +13,7 @@ import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
 import weilai.team.officialWebSiteApi.mapper.admin.UserCourseMapper;
 import weilai.team.officialWebSiteApi.mapper.admin.UserMapper;
+import weilai.team.officialWebSiteApi.mapper.admin.UserPermissionMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagMapper;
 import weilai.team.officialWebSiteApi.mapper.community.CommunityTagPostRelationsMapper;
 import weilai.team.officialWebSiteApi.service.admin.UserService;
@@ -67,6 +68,9 @@ public class UserServiceImpl implements UserService {
     @Resource
     private CommunityTagPostRelationsMapper communityTagPostRelationsMapper;
 
+    @Resource
+    private UserPermissionMapper userPermissionMapper;
+
     @Override
     public ResponseResult<?> getUserInfoByUserId(Long userId) {
         //利用Redis进行缓存
@@ -79,6 +83,15 @@ public class UserServiceImpl implements UserService {
         );
         if(user == null)
             return ResponseResult.USER_NOT_FOUND;
+        List<String> authority = redisCacheUtil.queryWithPassThroughByString(
+                Values.USER_PERMISSION,
+                userId,
+                List.class,
+                () -> userPermissionMapper.getAuthorityByUserId(userId),
+                Values.USER_PERMISSION_OUT_TIME,
+                TimeUnit.HOURS
+        );
+        user.setAuth(authority);
         return ResponseResult.OK.put(new UserInfoVO(user));
     }
 

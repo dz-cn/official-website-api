@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
 import weilai.team.officialWebSiteApi.service.admin.LoginService;
+import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -20,12 +21,14 @@ public class LoginController {
     @Resource
     private LoginService loginService;
 
+    @AutoLog
     @ApiOperation("登录")
     @PostMapping("/login")
     public synchronized ResponseResult<?> login(@Valid @RequestBody AccountPasswordDTO accountPasswordDTO){
         return loginService.login(accountPasswordDTO);
     }
 
+    @AutoLog
     @ApiOperation("获取验证码")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "email",value = "邮箱",dataType = "String",paramType = "path")
@@ -36,17 +39,21 @@ public class LoginController {
         return loginService.sendEmailCode(email);
     }
 
+    @AutoLog
     @ApiOperation("找回密码")
     @PutMapping("/findPassword")
     public synchronized ResponseResult<?> findPassword(@Valid @RequestBody FindPasswordDTO findPasswordDTO){
         return loginService.findPassword(findPasswordDTO);
     }
 
+    @AutoLog
     @ApiOperation("注销登录")
     @DeleteMapping("/logout")
     public ResponseResult<?> logout(HttpServletRequest request){
         return loginService.logout(request);
     }
+
+    @AutoLog
     @ApiOperation("获取概况信息")
     @GetMapping("/getSummarize")
     public ResponseResult<?> getSummarize(){

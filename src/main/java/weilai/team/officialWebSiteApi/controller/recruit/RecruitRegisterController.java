@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.LimitRequest;
+import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
 import weilai.team.officialWebSiteApi.service.recruit.RecruitRegisterService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
@@ -18,6 +19,9 @@ import javax.annotation.Resource;
 @RequestMapping("/recruit/user")
 @Api(tags = "招新报名", description = "")
 public class RecruitRegisterController {
+
+
+    @AutoLog
     @PostMapping(value = "/register",  consumes = "multipart/form-data")
     @ApiOperation(value = "招新报名")
     @LimitRequest(count = 5,time = 60000)
@@ -46,6 +50,7 @@ public class RecruitRegisterController {
     private RecruitRegisterService recruitRegisterService;
 
 
+    @AutoLog
     @GetMapping("/listAllClass")
     @ApiOperation("获取所有支持报名的班级")
     public ResponseResult<?> listAllClass() {
@@ -54,6 +59,7 @@ public class RecruitRegisterController {
 
 
 
+    @AutoLog
     @GetMapping("/getModel")
     @ApiOperation("获取招新报名的简历模版")
     public ResponseResult<?> getModel() {
@@ -61,6 +67,7 @@ public class RecruitRegisterController {
     }
 
 
+    @AutoLog
     @GetMapping("/sendEmailCode/{email}")
     @ApiOperation("报名发送验证码")
     @ApiImplicitParam(name = "email", value = "邮箱地址", required = true, dataType = "String")
