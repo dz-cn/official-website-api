@@ -63,12 +63,14 @@ public class LogAspect {
         long startTime = System.currentTimeMillis();
 
         // 执行目标方法（业务逻辑）
-        ResponseResult<?> result = (ResponseResult<?>)joinPoint.proceed();
+        Object result = joinPoint.proceed();
 
         // 执行后置增强（如记录结束时间）
         long endTime = System.currentTimeMillis();
 
-        String message = result.getMessage();
+        String message = "";
+        if(result instanceof ResponseResult<?>)
+            message = ((ResponseResult<?>) result).getMessage();
 
         // 修改后的输出代码
         bw.write(ANSI_BLUE + time + ANSI_RESET + " ======= 【"
