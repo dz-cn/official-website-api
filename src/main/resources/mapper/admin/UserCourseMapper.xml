@@ -87,4 +87,11 @@
         set monday = null,tuesday = null,wednesday = null,thursday = null,friday = null,saturday = null,sunday = null
         where course_html is not null
     </update>
+
+    <update id="clearUserCourseById">
+        update
+            user_course
+        set monday = null,tuesday = null,wednesday = null,thursday = null,friday = null,saturday = null,sunday = null
+        where course_html is not null and use_id = #{userId}
+    </update>
 </mapper>

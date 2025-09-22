@@ -103,7 +103,7 @@ public class UserController {
     @PostMapping("/addUserCourse")
     @ApiOperation("添加当前用户的课表")
     public ResponseResult<?> addUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO, HttpServletRequest request) {
-        return userService.setUserCourse(userCourseDTO,-1L,false,request);
+        return userService.setUserCourse(userCourseDTO,-1L,request);
     }
 
     @AutoLog

@@ -56,6 +56,8 @@ public interface UserCourseMapper extends BaseMapper<UserCourse> {
      * 清理课表
      */
     int clearUserCourse();
+
+    int clearUserCourseById(Long userId);
 }
 
 
