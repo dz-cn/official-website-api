@@ -3,6 +3,7 @@ package weilai.team.officialWebSiteApi.service.admin.impl;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
@@ -20,6 +21,10 @@ import weilai.team.officialWebSiteApi.service.admin.UserService;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -38,6 +43,7 @@ import static weilai.team.officialWebSiteApi.service.admin.impl.UserServiceImpl.
  * @Author:独酌
  * @Create:2024/11/12 11:45
  */
+@Slf4j
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -357,7 +363,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO, Long userId, HttpServletRequest request) {
+    public ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO, Long userId, boolean isAuto,HttpServletRequest request) {
         userId = userId == -1 ? userUtil.getUserInfo(request).getId() : userId;
         //通过用户id查询课程表
         UserCourse userCourse = userCourseMapper.selectAllByUseId(userId);
@@ -392,13 +398,13 @@ public class UserServiceImpl implements UserService {
             userCourse.setMonday(courseJson);
             */
             switch (weekTime) {
-                case 0: userCourse.setMonday(getCourseJson(userCourse.getMonday(), userCourseDTO)); break;
-                case 1: userCourse.setTuesday(getCourseJson(userCourse.getTuesday(), userCourseDTO)); break;
-                case 2: userCourse.setWednesday(getCourseJson(userCourse.getWednesday(), userCourseDTO)); break;
-                case 3: userCourse.setThursday(getCourseJson(userCourse.getThursday(), userCourseDTO));break;
-                case 4: userCourse.setFriday(getCourseJson(userCourse.getFriday(), userCourseDTO));break;
-                case 5: userCourse.setSaturday(getCourseJson(userCourse.getSaturday(), userCourseDTO));break;
-                case 6: userCourse.setSunday(getCourseJson(userCourse.getSunday(), userCourseDTO));break;
+                case 0: userCourse.setMonday(getCourseJson(userCourse.getMonday(), userCourseDTO,isAuto)); break;
+                case 1: userCourse.setTuesday(getCourseJson(userCourse.getTuesday(), userCourseDTO,isAuto)); break;
+                case 2: userCourse.setWednesday(getCourseJson(userCourse.getWednesday(), userCourseDTO,isAuto)); break;
+                case 3: userCourse.setThursday(getCourseJson(userCourse.getThursday(), userCourseDTO,isAuto));break;
+                case 4: userCourse.setFriday(getCourseJson(userCourse.getFriday(), userCourseDTO,isAuto));break;
+                case 5: userCourse.setSaturday(getCourseJson(userCourse.getSaturday(), userCourseDTO,isAuto));break;
+                case 6: userCourse.setSunday(getCourseJson(userCourse.getSunday(), userCourseDTO,isAuto));break;
             }
             int i = userCourseMapper.updateById(userCourse);
             //删除缓存
@@ -407,9 +413,9 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    private String getCourseJson(String course, UserCourseDTO userCourseDTO){
+    private String getCourseJson(String course, UserCourseDTO userCourseDTO,boolean isAuto){
         String jsonString;
-        if(MyString.isNull(course)){
+        if(MyString.isNull(course) || isAuto){
             //星期还未添加
             List<UserCourseBO> temp = new ArrayList<>();
             temp.add(new UserCourseBO(userCourseDTO));
@@ -486,7 +492,7 @@ public class UserServiceImpl implements UserService {
     public ResponseResult<?> updateUserCourse(UserCourseDTO userCourseDTO, HttpServletRequest request) {
         ResponseResult<?> responseResult = deleteUserCourse(userCourseDTO.getOneCourseId(), request);
         if(responseResult.getCode() != 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
-        ResponseResult<?> responseResult1 = setUserCourse(userCourseDTO, -1L,request);
+        ResponseResult<?> responseResult1 = setUserCourse(userCourseDTO, -1L,false,request);
         if(responseResult1.getCode()!= 200) return ResponseResult.USER_UPDATE_COURSE_FILE;
         return ResponseResult.OK;
     }
@@ -508,7 +514,11 @@ public class UserServiceImpl implements UserService {
     public ResponseResult<?> addAutomaticUpdateUserCourse(AutomaticUserCourseDTO automaticUserCourseDTO, HttpServletRequest request) {
         User userInfo = userUtil.getUserInfo(request);
         Long userId = userInfo.getId();
-        String course = automaticUserCourseDTO.getCourseHtml();
+        Course courseUtil = new Course();
+        String course = courseUtil.readMultipartFileAsString(automaticUserCourseDTO.getCourseHtml());
+        if(course == null) {
+            return ResponseResult.Bad_Request;
+        }
         Date startTime = automaticUserCourseDTO.getStartTime();
         UserCourse uc = userCourseMapper.selectAllByUseId(userId);
 
@@ -526,7 +536,7 @@ public class UserServiceImpl implements UserService {
             res = userCourseMapper.updateById(uc);
         }
         if(res >= 1) {
-            new Course().Auto(course,userId,startTime);
+            courseUtil.Auto(course,userId,startTime);
             return ResponseResult.OK;
         } else {
             return ResponseResult.USER_SET_COURSE_FILE;
@@ -583,7 +593,7 @@ public class UserServiceImpl implements UserService {
                         userCourseDTO.setWeekTime(c.getWeekTime());
                         userCourseDTO.setOneCourseId(System.currentTimeMillis());
                         userCourseDTO.setWeeks(String.valueOf(weekDifference));
-                        setUserCourse(userCourseDTO,userId,null);
+                        setUserCourse(userCourseDTO,userId,true,null);
                     }
                 });
             });
@@ -666,6 +676,32 @@ public class UserServiceImpl implements UserService {
             }
 
             return result;
+        }
+
+        String readMultipartFileAsString(MultipartFile courseHtml) {
+            // 检查文件是否为空
+            if (courseHtml.isEmpty()) {
+                return null;
+            }
+
+            // 使用BufferedReader读取输入流，指定字符集为UTF-8
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(courseHtml.getInputStream(), StandardCharsets.UTF_8))) {
+
+                StringBuilder content = new StringBuilder();
+                String line;
+                // 逐行读取内容并拼接
+                while ((line = reader.readLine()) != null) {
+                    content.append(line);
+                    // 如果需要保留换行符，可以添加：content.append(System.lineSeparator());
+                }
+                return content.toString();
+            } catch (IOException e) {
+                // 3. 捕获IO异常，打印日志（关键：不抛出，仅记录问题）
+                log.error("读取MultipartFile内容失败！文件名：{}", courseHtml.getOriginalFilename(), e);
+                // 返回默认值（空字符串，也可根据业务返回null，但需注意后续判空）
+                return null;
+            }
         }
 
         private Course getCourse(Elements tds,String courseName,Map<Character, Integer> dayMap){

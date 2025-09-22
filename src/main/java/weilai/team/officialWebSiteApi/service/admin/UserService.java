@@ -73,7 +73,7 @@ public interface UserService {
      * @param request 当前登录用户
      * @return 添加结果
      */
-    ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO,Long userId, HttpServletRequest request);
+    ResponseResult<?> setUserCourse(UserCourseDTO userCourseDTO,Long userId, boolean isAuto,HttpServletRequest request);
 
     /**
      * 更新用户的课程信息

@@ -3,6 +3,8 @@ package weilai.team.officialWebSiteApi.entity.admin.DTO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
+
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
@@ -18,7 +20,7 @@ import java.util.Date;
 @AllArgsConstructor
 public class AutomaticUserCourseDTO {
 
-    private String courseHtml;
+    private MultipartFile courseHtml;
 
     private Date startTime;
 }

@@ -84,10 +84,11 @@ public class UserController {
     @AutoLog
     @PostMapping("/addAutomaticUpdateUserCourse")
     @ApiOperation("添加当前用户的自动更新课表")
-    public ResponseResult<?> addAutomaticUpdateUserCourse(Date startTime, @RequestBody String courseHtml, HttpServletRequest request){
+    public ResponseResult<?> addAutomaticUpdateUserCourse(Date startTime, MultipartFile courseHtml, HttpServletRequest request){
         if(startTime == null || courseHtml == null || courseHtml.isEmpty()) {
             return ResponseResult.Bad_Request;
         }
+
         return userService.addAutomaticUpdateUserCourse(new AutomaticUserCourseDTO(courseHtml,startTime),request);
     }
 
@@ -102,7 +103,7 @@ public class UserController {
     @PostMapping("/addUserCourse")
     @ApiOperation("添加当前用户的课表")
     public ResponseResult<?> addUserCourse(@Valid @RequestBody UserCourseDTO userCourseDTO, HttpServletRequest request) {
-        return userService.setUserCourse(userCourseDTO,-1L,request);
+        return userService.setUserCourse(userCourseDTO,-1L,false,request);
     }
 
     @AutoLog
