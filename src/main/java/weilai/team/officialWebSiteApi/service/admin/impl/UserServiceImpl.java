@@ -91,10 +91,10 @@ public class UserServiceImpl implements UserService {
         );
         if(user == null)
             return ResponseResult.USER_NOT_FOUND;
-        List<String> authority = redisCacheUtil.queryWithPassThroughByString(
+        List<String> authority = redisCacheUtil.queryWithPassThroughToList(
                 Values.USER_PERMISSION,
                 userId,
-                List.class,
+                String.class,
                 () -> userPermissionMapper.getAuthorityByUserId(userId),
                 Values.USER_PERMISSION_OUT_TIME,
                 TimeUnit.HOURS
