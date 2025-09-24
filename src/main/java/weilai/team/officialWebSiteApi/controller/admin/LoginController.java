@@ -7,6 +7,7 @@ import weilai.team.officialWebSiteApi.entity.admin.DTO.AccountPasswordDTO;
 import weilai.team.officialWebSiteApi.entity.admin.DTO.FindPasswordDTO;
 import weilai.team.officialWebSiteApi.service.admin.LoginService;
 import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
+import weilai.team.officialWebSiteApi.service.admin.annotation.CurrentLimiting;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -22,6 +23,7 @@ public class LoginController {
     private LoginService loginService;
 
     @AutoLog
+    @CurrentLimiting
     @ApiOperation("登录")
     @PostMapping("/login")
     public synchronized ResponseResult<?> login(@Valid @RequestBody AccountPasswordDTO accountPasswordDTO){

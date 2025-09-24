@@ -9,6 +9,7 @@ import weilai.team.officialWebSiteApi.entity.post.DTO.PageQueryDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.PostDto;
 import weilai.team.officialWebSiteApi.entity.post.DTO.UpdatePostDto;
 import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
+import weilai.team.officialWebSiteApi.service.admin.annotation.CurrentLimiting;
 import weilai.team.officialWebSiteApi.service.post.PostService;
 import weilai.team.officialWebSiteApi.service.post.UserCollectService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
@@ -28,6 +29,7 @@ public class PostController {
 
 
     @AutoLog
+    @CurrentLimiting
     @ApiOperation("发表帖子")
     @PostMapping("/put")
     public ResponseResult<?> put(@RequestBody PostDto postDto, HttpServletRequest request) {

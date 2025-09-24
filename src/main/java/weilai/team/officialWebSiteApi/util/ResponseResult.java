@@ -22,6 +22,7 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> FORBIDDEN = new ResponseResult<>(403,"禁止访问","");
     public static final ResponseResult<?> NOT_FOUND = new ResponseResult<>(404,"资源未找到","");
     public static final ResponseResult<?> SERVICE_ERROR = new ResponseResult<>(500,"服务器内部错误","");
+    public static final ResponseResult<?> SERVICE_BUSY = new ResponseResult<>(429,"服务器繁忙，请稍后重试","");
 
     /*
     登录修改密码逻辑状态码

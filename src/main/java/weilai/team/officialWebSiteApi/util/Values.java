@@ -159,4 +159,6 @@ public final class Values {
     // 1 小时
     public static final long USER_PERMISSION_OUT_TIME = 1L;
 
+    // 限流
+    public static final String LIMITING_PREFIX = "CURRENT_LIMITING: ";
 }

@@ -6,6 +6,7 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -15,6 +16,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 @Aspect
+@Order(2)
 @Component
 public class LogAspect {
 
@@ -44,16 +46,16 @@ public class LogAspect {
         Object[] parameters = joinPoint.getArgs();
 
         // 修改后的开始执行日志代码
-        bw.write(ANSI_BLUE + time + ANSI_RESET + " ======= 【"
-                + ANSI_GREEN + name + ANSI_RESET + "】 开始执行，参数：");
+        bw.write(ANSI_BLUE + time + ANSI_RESET + "【"
+                + ANSI_GREEN + name + ANSI_RESET + "】 参数：");
 
         for(int i = 0; i < parameters.length; i++) {
             bw.write(ANSI_CYAN + parameterNames[i] + ANSI_RESET + ": "
                     + ANSI_PURPLE + parameters[i] + ANSI_RESET);
             if(i != parameters.length - 1) bw.write(", ");
         }
-        // 加一个换行
-        bw.write("\n");
+
+        bw.write(" ");
 
         // 获取 @AutoLog 注解的属性（如操作描述）
         // Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
@@ -73,8 +75,7 @@ public class LogAspect {
             message = ((ResponseResult<?>) result).getMessage();
 
         // 修改后的输出代码
-        bw.write(ANSI_BLUE + time + ANSI_RESET + " ======= 【"
-                + ANSI_GREEN + name + ANSI_RESET + "】 执行结束，耗时："
+        bw.write(" 耗时："
                 + ANSI_YELLOW + (endTime - startTime) + "ms" + ANSI_RESET + ANSI_RESET
                 + "，返回结果：" + ANSI_CYAN + message + ANSI_RESET);
 
