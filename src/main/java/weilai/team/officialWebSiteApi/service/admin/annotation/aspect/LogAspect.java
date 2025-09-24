@@ -45,18 +45,6 @@ public class LogAspect {
         String[] parameterNames = signature.getParameterNames();
         Object[] parameters = joinPoint.getArgs();
 
-        // 修改后的开始执行日志代码
-        bw.write(ANSI_BLUE + time + ANSI_RESET + "【"
-                + ANSI_GREEN + name + ANSI_RESET + "】 参数：");
-
-        for(int i = 0; i < parameters.length; i++) {
-            bw.write(ANSI_CYAN + parameterNames[i] + ANSI_RESET + ": "
-                    + ANSI_PURPLE + parameters[i] + ANSI_RESET);
-            if(i != parameters.length - 1) bw.write(", ");
-        }
-
-        bw.write(" ");
-
         // 获取 @AutoLog 注解的属性（如操作描述）
         // Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
         // AutoLog autoLog = method.getAnnotation(AutoLog.class);
@@ -75,9 +63,22 @@ public class LogAspect {
             message = ((ResponseResult<?>) result).getMessage();
 
         // 修改后的输出代码
-        bw.write(" 耗时："
+        bw.write(ANSI_BLUE + time + ANSI_RESET + "【"
+                + ANSI_GREEN + name + ANSI_RESET + "】 耗时："
                 + ANSI_YELLOW + (endTime - startTime) + "ms" + ANSI_RESET + ANSI_RESET
                 + "，返回结果：" + ANSI_CYAN + message + ANSI_RESET);
+
+
+        bw.write(" ");
+
+        // 修改后的开始执行日志代码
+        bw.write(" 参数：");
+
+        for(int i = 0; i < parameters.length; i++) {
+            bw.write(ANSI_CYAN + parameterNames[i] + ANSI_RESET + ": "
+                    + ANSI_PURPLE + parameters[i] + ANSI_RESET);
+            if(i != parameters.length - 1) bw.write(", ");
+        }
 
         // 加一个换行
         bw.write("\n");
