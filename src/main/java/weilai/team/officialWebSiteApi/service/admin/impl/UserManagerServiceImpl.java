@@ -233,6 +233,10 @@ public class UserManagerServiceImpl implements UserManagerService {
 
                     //查询团队的概况
                     List<TeamAbleVO> teamAble = userMapper.getTeamAble();
+                    teamAble.forEach(t -> {
+                        List<String> group = t.getGroup();
+                        group.sort(Comparator.comparingInt(o -> Integer.parseInt(o.split("\\$")[0])));
+                    });
 
                     //查询团队的用户
                     Page<User> pageInfo = new Page<>(pageNumber, pageSize);

@@ -53,6 +53,11 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
 
         //根据解析的内容，继续解析分离出信息
         String[] split = info.split("\\$");
+        if(split.length != 2) {
+            //如果信息错误，直接放行
+            filterChain.doFilter(request, response);
+            return;
+        }
         String username = split[0];
         String currentTokenId = split[1];
 
