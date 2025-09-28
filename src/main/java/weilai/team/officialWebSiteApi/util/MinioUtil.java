@@ -256,6 +256,8 @@ public class MinioUtil {
             Map<String, String> reqParams = new HashMap<>();
             for (int i = 1; i <= chunkNum; i++) {
                 reqParams.put("partNumber", String.valueOf(i));
+                // 加入uploadId
+                reqParams.put("uploadId", uploadId);
                 String uploadUrl = customMinioClient.getPresignedObjectUrl(
                         GetPresignedObjectUrlArgs.builder()
                                 .method(Method.PUT)
