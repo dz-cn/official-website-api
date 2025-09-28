@@ -60,8 +60,8 @@ server:
   port: 8087
   ssl:
     enabled: true
-#    key-store: classpath:ssl/api.weilai.team.pfx # 用于本地运行
-    key-store: /ssl/api.weilai.team.pfx
+    key-store: classpath:ssl/api.weilai.team.pfx # 用于本地运行
+#    key-store: /ssl/api.weilai.team.pfx
     key-store-password: oxumerg8
     key-store-type: PKCS12
 

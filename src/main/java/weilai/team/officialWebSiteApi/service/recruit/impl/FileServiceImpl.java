@@ -3,6 +3,8 @@ package weilai.team.officialWebSiteApi.service.recruit.impl;
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.minio.*;
+import io.minio.messages.ListMultipartUploadsResult;
+import io.minio.messages.Part;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -112,13 +114,13 @@ public class FileServiceImpl implements FileService {
     public ResponseResult<?> initMultiPartUpload(FileUploadInfo fileUploadInfo) {
         FileUploadInfo redisFileUploadInfo = (FileUploadInfo) redisUtil.get(fileUploadInfo.getFileMd5());
         if (redisFileUploadInfo != null) {
-            LogUtil.info("second --------------------->  从redis中获取到分片上传信息：" + redisFileUploadInfo);
+            LogUtil.info("从redis中获取到分片上传信息：" + redisFileUploadInfo);
             fileUploadInfo = redisFileUploadInfo;
         }
-        LogUtil.info("second --------------------->  开始初始化分片上传任务" + fileUploadInfo);
+        log.info("开始初始化分片上传任务:{}",fileUploadInfo);
         // 分片上传
         Integer chunkNum = fileUploadInfo.getChunkNum();
-        LogUtil.info("分片数量 : -----------》" + chunkNum);
+        log.info("分片数量:{}",chunkNum);
         //就一个分片，直接上传整个文件
         if (chunkNum.equals(1)) {
             Files files = saveFileToDB(fileUploadInfo);
@@ -146,17 +148,28 @@ public class FileServiceImpl implements FileService {
      */
     @Override
     public ResponseResult<?> mergeMultipartUpload(MergerFileDTO mergerFileDTO) {
-        LogUtil.info("tip message: 通过 <{}> 开始合并<分片上传>任务" + mergerFileDTO);
+
+
+        log.info("tip message: 通过 <{}> 开始合并<分片上传>任务",mergerFileDTO);
         //redis中获取文件的fileName
         FileUploadInfo redisFileUploadInfo = (FileUploadInfo) redisUtil.get(mergerFileDTO.getFileMd5());
         if (redisFileUploadInfo == null) {
             LogUtil.info("message--------------redis中获取不到文件信息，返回失败");
             return ResponseResult.FILE_MERGER_ERROR;
         }
-        //根据文件的fileName和uploadId和bucketName上传
-        String objectName = minioUtil.getObjectName(mergerFileDTO.getFileMd5(), mergerFileDTO.getFileName());
-        boolean result = minioUtil.mergeMultipartUpload(objectName, mergerFileDTO.getUploadId(), minioConfigProperties.getBucketName());
 
+        // 添加分片验证逻辑
+        String objectName = minioUtil.getObjectName(mergerFileDTO.getFileMd5(), mergerFileDTO.getFileName());
+        List<Integer> chunkList = minioUtil.getChunkByFileMD5(objectName, mergerFileDTO.getUploadId(), minioConfigProperties.getBucketName());
+        if (chunkList == null || chunkList.isEmpty()) {
+            LogUtil.info("message--------------没有找到有效的分片信息，无法合并");
+            redisUtil.del(redisFileUploadInfo.getFileMd5());
+            return ResponseResult.FILE_MERGER_ERROR;
+        }
+
+        //根据文件的fileName和uploadId和bucketName上传
+        boolean result = minioUtil.mergeMultipartUpload(objectName, mergerFileDTO.getUploadId(), minioConfigProperties.getBucketName());
+        log.info("合并结果：" + result);
         //合并成功
         if (result) {
             //存入数据库
@@ -166,6 +179,7 @@ public class FileServiceImpl implements FileService {
         }
         return ResponseResult.FILE_MERGER_ERROR;
     }
+
 
 
     // 保存文件到数据库,为文件设置url和文件名

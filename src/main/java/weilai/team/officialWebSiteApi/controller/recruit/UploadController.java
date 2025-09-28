@@ -1,9 +1,12 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
+import io.minio.SetBucketPolicyArgs;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.CustomMinioClient;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.MergerFileDTO;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
@@ -33,7 +36,6 @@ public class UploadController {
 
     @Resource
     private FileService fileService;
-
 
 
     /**
@@ -71,4 +73,6 @@ public class UploadController {
         //合并文件
         return fileService.mergeMultipartUpload(mergerFileDTO);
     }
+
+
 }
