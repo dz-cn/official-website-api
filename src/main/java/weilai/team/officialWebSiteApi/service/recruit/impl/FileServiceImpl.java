@@ -114,13 +114,13 @@ public class FileServiceImpl implements FileService {
     public ResponseResult<?> initMultiPartUpload(FileUploadInfo fileUploadInfo) {
         FileUploadInfo redisFileUploadInfo = (FileUploadInfo) redisUtil.get(fileUploadInfo.getFileMd5());
         if (redisFileUploadInfo != null) {
-            LogUtil.info("second --------------------->  从redis中获取到分片上传信息：" + redisFileUploadInfo);
+            LogUtil.info("从redis中获取到分片上传信息：" + redisFileUploadInfo);
             fileUploadInfo = redisFileUploadInfo;
         }
-        LogUtil.info("second --------------------->  开始初始化分片上传任务" + fileUploadInfo);
+        log.info("开始初始化分片上传任务:{}",fileUploadInfo);
         // 分片上传
         Integer chunkNum = fileUploadInfo.getChunkNum();
-        LogUtil.info("分片数量 : -----------》" + chunkNum);
+        log.info("分片数量:{}",chunkNum);
         //就一个分片，直接上传整个文件
         if (chunkNum.equals(1)) {
             Files files = saveFileToDB(fileUploadInfo);
@@ -163,6 +163,7 @@ public class FileServiceImpl implements FileService {
         List<Integer> chunkList = minioUtil.getChunkByFileMD5(objectName, mergerFileDTO.getUploadId(), minioConfigProperties.getBucketName());
         if (chunkList == null || chunkList.isEmpty()) {
             LogUtil.info("message--------------没有找到有效的分片信息，无法合并");
+            redisUtil.del(redisFileUploadInfo.getFileMd5());
             return ResponseResult.FILE_MERGER_ERROR;
         }
 

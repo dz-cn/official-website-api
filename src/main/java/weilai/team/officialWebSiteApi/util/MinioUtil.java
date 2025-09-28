@@ -268,7 +268,7 @@ public class MinioUtil {
                                 .build());
                 partList.add(uploadUrl);
             }
-            log.info("tip message: 文件初始化<分片上传>成功");
+            log.info("tip message: 文件初始化成功");
             resMap.put("urlList", partList);
             resMap.put("code", 200);
             return resMap;
