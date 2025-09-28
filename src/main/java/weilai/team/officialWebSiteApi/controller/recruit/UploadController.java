@@ -36,8 +36,6 @@ public class UploadController {
 
     @Resource
     private FileService fileService;
-    @Autowired
-    private CustomMinioClient customMinioClient;
 
 
     /**

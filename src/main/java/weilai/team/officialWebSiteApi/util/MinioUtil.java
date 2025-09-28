@@ -208,9 +208,9 @@ public class MinioUtil {
         try {
             // 查询上传后的分片数据
             ListPartsResponse partResult = customMinioClient.listMultipart(bucketName, null, objectName, 1000, 0, uploadId, null, null);
-            log.info("查询上传后的分片数据:{}" + partResult);
+            log.info("查询上传后的分片数据:{}",partResult);
             List<Integer> collect = partResult.result().partList().stream().map(Part::partNumber).collect(Collectors.toList());
-            LogUtil.info("查询上传后的分片索引:{}" + collect);
+            log.info("查询上传后的分片索引:{}",collect);
             return collect;
         } catch (Exception e) {
             log.error("error message: 查询上传后的分片信息失败、原因:", e);
@@ -282,6 +282,7 @@ public class MinioUtil {
     //根据文件的md5和filename获取文件的真实文件名
     public String getObjectName(String fileMd5, String fileName) {
         String suffix = FileUtil.getFileSuffix(fileName);
+        log.info("object为：{}", fileMd5 + "." + suffix);
         return fileMd5 + "." + suffix;
     }
 
@@ -297,24 +298,37 @@ public class MinioUtil {
     public boolean mergeMultipartUpload(String objectName, String uploadId, String bucketName) {
         try {
             log.info("tip message: 通过 <{}-{}-{}> 合并<分片上传>数据", objectName, uploadId, bucketName);
-            //最大1000分片
-            Part[] parts = new Part[1000];
+
             // 查询上传后的分片数据
             ListPartsResponse partResult = customMinioClient.listMultipart(bucketName, null, objectName, 1000, 0, uploadId, null, null);
-            int partNumber = 1;
-            for (Part part : partResult.result().partList()) {
-                parts[partNumber - 1] = new Part(partNumber, part.etag());
-                partNumber++;
+            log.info("查询上传后的分片数据:{}", partResult);
+
+            if (partResult.result().partList() == null || partResult.result().partList().isEmpty()) {
+                log.error("未找到任何分片数据，uploadId: {}", uploadId);
+                return false;
             }
+
+            // 根据实际分片数量创建Part数组
+            List<Part> partList = partResult.result().partList();
+            Part[] parts = new Part[partList.size()];
+
+            // 使用原始分片编号
+            for (int i = 0; i < partList.size(); i++) {
+                Part part = partList.get(i);
+                parts[i] = new Part(part.partNumber(), part.etag());
+            }
+
+            log.info("分片信息：{},分片数量：{}", parts, parts.length);
             // 合并分片
             customMinioClient.mergeMultipartUpload(bucketName, null, objectName, uploadId, parts, null, null);
+            return true;
 
         } catch (Exception e) {
             log.error("error message: 合并失败、原因:", e);
             return false;
         }
-        return true;
     }
+
 
     /**
      * 获取文件完整的地址

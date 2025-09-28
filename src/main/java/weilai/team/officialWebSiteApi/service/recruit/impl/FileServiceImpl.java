@@ -150,7 +150,7 @@ public class FileServiceImpl implements FileService {
     public ResponseResult<?> mergeMultipartUpload(MergerFileDTO mergerFileDTO) {
 
 
-        LogUtil.info("tip message: 通过 <{}> 开始合并<分片上传>任务" + mergerFileDTO);
+        log.info("tip message: 通过 <{}> 开始合并<分片上传>任务",mergerFileDTO);
         //redis中获取文件的fileName
         FileUploadInfo redisFileUploadInfo = (FileUploadInfo) redisUtil.get(mergerFileDTO.getFileMd5());
         if (redisFileUploadInfo == null) {
