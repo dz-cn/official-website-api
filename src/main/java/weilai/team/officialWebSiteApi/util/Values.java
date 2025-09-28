@@ -126,6 +126,10 @@ public final class Values {
 
     public static final String TEAM_GROUP_PREFIX = "teamGroup: "; //查询通讯录的用户缓存
     public static final long TEAM_GROUP_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+    public static final String TEAM_USER_PREFIX = "teamUser: "; //查询通讯录的用户缓存
+    public static final long TEAM_USER_OUT_TIME = 5L; // 5 分钟后过期
+
+
 
     public static final String TEAM_SEARCH_PREFIX="teamSearch"; //模糊查询团队用户
     public static final long TEAM_SEARCH_OUT_TIME = 1L; // 1小时后过期(单位为小时)
