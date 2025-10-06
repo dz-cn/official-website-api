@@ -34,12 +34,14 @@ public class CurrentLimitingAspect {
         int count = currentLimiting.limitingPolicy();
         int time = currentLimiting.timePolicy();
         String name = method.getName();
-        Boolean absent = redisUtilPlus.STRING.setIfAbsent(LIMITING_PREFIX + name, String.valueOf(count),time, TimeUnit.SECONDS);
-        if(Boolean.FALSE.equals(absent)) {
-            // 说明已经存在了,因此这里判断是否能正常请求
-            Long increment = redisUtilPlus.STRING.increment(LIMITING_PREFIX + name, -1);
-            if(increment == null || increment < 0) {
-                return ResponseResult.SERVICE_BUSY;
+        synchronized(CurrentLimitingAspect.class) {
+            Boolean absent = redisUtilPlus.STRING.setIfAbsent(LIMITING_PREFIX + name, String.valueOf(count),time, TimeUnit.SECONDS);
+            if(Boolean.FALSE.equals(absent)) {
+                // 说明已经存在了,因此这里判断是否能正常请求
+                Long increment = redisUtilPlus.STRING.increment(LIMITING_PREFIX + name, -1);
+                if(increment == null || increment < 0) {
+                    return ResponseResult.SERVICE_BUSY;
+                }
             }
         }
         // 实际方法的执行并返回结果
