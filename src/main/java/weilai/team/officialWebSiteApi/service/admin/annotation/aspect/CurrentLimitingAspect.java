@@ -34,7 +34,7 @@ public class CurrentLimitingAspect {
         int count = currentLimiting.limitingPolicy();
         int time = currentLimiting.timePolicy();
         String name = method.getName();
-        synchronized(CurrentLimitingAspect.class) {
+        synchronized(LIMITING_PREFIX + name) {
             Boolean absent = redisUtilPlus.STRING.setIfAbsent(LIMITING_PREFIX + name, String.valueOf(count),time, TimeUnit.SECONDS);
             if(Boolean.FALSE.equals(absent)) {
                 // 说明已经存在了,因此这里判断是否能正常请求
