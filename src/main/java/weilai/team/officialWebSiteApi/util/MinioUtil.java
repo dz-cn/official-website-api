@@ -235,6 +235,7 @@ public class MinioUtil {
         Map<String, Object> resMap = new HashMap<>();
         try {
             if (StringUtils.isBlank(contentType)) {
+                // 没有文件类型，默认是application/octet-stream,默认是下载
                 contentType = "application/octet-stream";
             }
             HashMultimap<String, String> headers = HashMultimap.create();
