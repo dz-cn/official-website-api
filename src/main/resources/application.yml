@@ -1,24 +1,24 @@
 spring:
   # MySQL配置文件
   datasource:
-    url: jdbc:mysql://49.235.191.34:3306/wlgzs_official_website_api?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/wlgzs_official_website_api?serverTimezone=Asia/Shanghai
     username: root
-    password: QAdz.cnAQ
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
   redis:
-    host: 49.235.191.34
+    host: localhost
     port: 6379
-    password: W-dz.cn-W
+    password: root
     database: 1
     timeout: 10000
     jedis:
       pool:
         max-active: 50
   rabbitmq:
-    host: 49.235.191.34
+    host: localhost
     port: 5672
-    username: admin
-    password: admin
+    username: root
+    password: root
     virtual-host: /officialWebsite
   #设置最大的文件上传
   servlet:
@@ -32,15 +32,15 @@ spring:
   mail:
     host: smtp.163.com
     port: 465
-    password: FOAPSFOUQBZBYMXN
-    username: wkldzwq@163.com
+    password: root
+    username: root
     default-encoding: UTF-8
     properties:
       mail:
         smtp:
           auth: true
           enable: true
-          from: wkldzwq@163.com
+          from: root@root
           ssl:
             enable: true
           socketFactoryClass: javax.net.ssl.SSLSocketFactory
@@ -68,12 +68,12 @@ server:
 
 #minio的配置
 minio:
-  secret-key: minioadmin
-  access-key: minioadmin
+  secret-key: root
+  access-key: root
   bucket-name: wlgzs-official-website
   endpoint: https://api.weilai.team:9000
 
 # 钉钉配置
 ding:
-  app_key: dinglnukioq3xsalkwnv
-  app_secret: InMMWxIVG-_sE_Uus_MJtNW92CeFFI5qzzqsZu6QmG-HSC13n8JGaSITCEJbCRoU
+  app_key: root
+  app_secret: root
