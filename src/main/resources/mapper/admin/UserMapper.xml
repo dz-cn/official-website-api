@@ -75,7 +75,7 @@
     </select>
 
     <select id="searchUserLike" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.SearchUserVO">
-        select userId, name, headPortrait, userDestination, postCount, viewCount from v_user_search_like where name like #{content} or userDestination like #{content};
+        select userId, name, headPortrait, userDestination, postCount, viewCount from v_user_search_like where name like #{content} or userDestination like #{content}
     </select>
 
     <select id="getUserList" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.UserListVO">
@@ -83,13 +83,13 @@
     </select>
 
     <select id="getTeamAble" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.TeamAbleVO">
-        select grade, `group` from v_user_team_able order by grade desc;
+        select grade, `group` from v_user_team_able order by grade desc
     </select>
 
     <select id="getUserCount" resultType="long">
         select count(*) as userCount
         from user
-        where delete_flag = 0
+        where delete_flag = 0 and `group` is not null
     </select>
 
     <select id="selectAll" resultMap="BaseResultMap">
@@ -127,13 +127,13 @@
     </select>
     
     <select id="searchUserByNameLike" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.TeamSearchUserVO">
-        select id,name
+        select id,name,head_portrait
         from user
         where delete_flag = 0 and name like #{content}
     </select>
 
     <select id="getGroupByGrade" resultType="integer">
-        select distinct `group` from user where delete_flag = 0 and grade = 2023
+        select distinct `group` from user where delete_flag = 0 and grade = #{grade}
     </select>
 
     <select id="getUsersByGrade" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.TeamSearchUserVO">
@@ -167,10 +167,46 @@
     </select>
 
     <select id="selectSummarizePer" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.SummarizeVO$Per">
-        select grade,avg(salary_year) as salaryYearPer,count(*) as PeopleCountPer from user where direction = #{type} and delete_flag = 0 group by grade
+        select grade, salaryYearPerJava, PeopleCountPerJava, salaryYearPerHtml, PeopleCountPerHtml from v_user_grade_per
     </select>
 
     <select id="selectSummarizeArea" resultType="weilai.team.officialWebSiteApi.entity.admin.VO.SummarizeVO$Area">
-        select area,count(*) as peopleCount from user where delete_flag = 0 and area is not null group by area
+        select zipcode,peopleCount from v_summarize_zipcode where zipcode is not null;
     </select>
+
+    <select id="getDingIDByGroup" resultType="weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO">
+        select ding_user_id as dingID,name,`group` from user
+        where `group` in
+              <foreach collection="group" open="(" close=")" separator="," item="item">
+                #{item,jdbcType=BIGINT}
+              </foreach>
+          and ding_user_id is not null
+          and grade between year(now())-1 and year(now())
+          and delete_flag = 0
+    </select>
+
+    <select id="getDingIDAll" resultType="weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO">
+        select ding_user_id as dingID,name,`group`,id as userId from user
+        where ding_user_id is not null
+          and grade between year(now())-1 and year(now())
+          and delete_flag = 0
+    </select>
+
+    <select id="getUserCountByGroup" resultType="long">
+        select count(*) from user
+        where ding_user_id is not null
+          <if test="group != null">
+            and `group` = #{group}
+          </if>
+          and grade between year(now())-1 and year(now())
+          and delete_flag = 0
+    </select>
+
+    <update id="updateUserByDingIdByUserName">
+        update user set ding_user_id = #{DingId} where name = #{name}
+    </update>
+
+    <update id="updateIsInterview">
+        update user set is_interview = #{i} where id = #{userId}
+    </update>
 </mapper>

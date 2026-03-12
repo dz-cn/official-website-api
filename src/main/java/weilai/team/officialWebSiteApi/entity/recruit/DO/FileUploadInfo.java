@@ -47,6 +47,9 @@ public class FileUploadInfo {
     @ApiModelProperty(value = "文件的类型，可以为null")
     private String fileType;
 
+    @ApiModelProperty(value = "文件url")
+    private String url;
+
     //已上传的分片索引+1
     @ApiModelProperty(value = "分片上传的索引，可以为null")
     private List<Integer> chunkUploadedList;

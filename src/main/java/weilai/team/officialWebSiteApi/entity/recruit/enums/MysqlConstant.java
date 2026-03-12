@@ -24,7 +24,7 @@ public class MysqlConstant {
 
 
     /*
-    面试的状态：-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取）
+    面试的状态：-1查询全部，0查询待我面试，1待反馈；2已录取；3未录取;4待二面）
      */
     public static final Integer ALL_INTERVIEW = -1;
     public static final Integer WAIT_MY_INTERVIEW = 0;

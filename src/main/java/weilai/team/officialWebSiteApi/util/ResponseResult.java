@@ -15,12 +15,14 @@ public class ResponseResult<T>{
     /*
     Http 状态码
      */
+    public static final ResponseResult<?> REQUEST_LIMIT = new ResponseResult<>(-1,"请不要频繁发起请求！","");
     public static final ResponseResult<?> OK = new ResponseResult<>(200,"请求成功","");
     public static final ResponseResult<?> Bad_Request = new ResponseResult<>(400,"请求无效或参数错误","");
     public static final ResponseResult<?> Unauthorized = new ResponseResult<>(401,"请检查token的完整性","");
     public static final ResponseResult<?> FORBIDDEN = new ResponseResult<>(403,"禁止访问","");
     public static final ResponseResult<?> NOT_FOUND = new ResponseResult<>(404,"资源未找到","");
     public static final ResponseResult<?> SERVICE_ERROR = new ResponseResult<>(500,"服务器内部错误","");
+    public static final ResponseResult<?> SERVICE_BUSY = new ResponseResult<>(429,"服务器繁忙，请稍后重试","");
 
     /*
     登录修改密码逻辑状态码
@@ -135,6 +137,12 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> SEX_IS_NOT_VALID = new ResponseResult<>(3101,"性别只能是男或女","");
     public static final ResponseResult<?> ALREADY_REGISTER = new ResponseResult<>(3102,"已经报过名了","");
     public static final ResponseResult<?> FILE_TYPE_ERROR = new ResponseResult<>(3103,"文件的类型不匹配,或文件大小为空","");
+    public static final ResponseResult<?> FILE_SIZE_ERROR = new ResponseResult<>(3104,"文件大小不符","");
+    public static final ResponseResult<?> QQ_NUMBER_IS_NOT_VALID = new ResponseResult<>(3105,"qq号不合法","");
+//    public static final ResponseResult<?> FILE_UPLOAD_FAIL = new ResponseResult<>(3105,"文件上传失败，请联系管理员处理","");
+//    public static final ResponseResult<?> REGISTER_FAIL = new ResponseResult<>(3106,"报名失败，请联系管理员解决","");
+
+
 
     /*
     3200以上的状态码:招新名单管理的返回验证
@@ -171,6 +179,13 @@ public class ResponseResult<T>{
     public static final ResponseResult<?> FILE_MERGER_ERROR = new ResponseResult<>(3411,"文件合并失败","");
     public static final ResponseResult<?> FILE_INIT_FAIL = new ResponseResult<>(3412,"分片上传初始化失败","");
     public static final ResponseResult<?> FILE_NOT_INIT = new ResponseResult<>(3413,"文件还未初始化","");
+    public static final ResponseResult<?> FILE_DATA_ERROR = new ResponseResult<>(3414,"excel文件表头不合法或内容包含空字段","");
+    public static final ResponseResult<?> ERROR_INSERT = new ResponseResult<>(3415,"数据插入失败，请确保索引的唯一性","");
+    public static final ResponseResult<?> FILE_LOAD_ERROR = new ResponseResult<>(3416,"文件读取失败","");
+
+    /*钉钉状态码*/
+    public static final ResponseResult<?> DING_ERROR_DING_LONG = new ResponseResult<>(7000,"钉钉accessToken获取失败","");
+
 
 
 

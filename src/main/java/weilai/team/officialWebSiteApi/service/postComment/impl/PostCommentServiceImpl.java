@@ -96,9 +96,6 @@ public class PostCommentServiceImpl implements PostCommentService {
                 new Message(userId,post.getUserId(),writePostCommentDTO.getPostId(),3,writePostCommentDTO.getCommentTxt());
         messageProducer.sendToUser(message, request);
 
-        //更新一级评论的缓存
-        redisUtil.deleteRedis(Values.COMMENT_ONE_PREFIX + writePostCommentDTO.getPostId());
-
         return ResponseResult.OK;
     }
 
@@ -134,9 +131,6 @@ public class PostCommentServiceImpl implements PostCommentService {
         Message message =
                 new Message(userId,replyCommentDTO.getUserId(),Long.valueOf(postId),4,replyCommentDTO.getCommentTxt());
         messageProducer.sendToUser(message, request);
-
-        //更新二级评论的缓存
-        redisUtil.deleteRedis(Values.COMMENT_ALL_PREFIX + replyCommentDTO.getCommentId());
 
         return ResponseResult.OK;
     }
@@ -174,8 +168,6 @@ public class PostCommentServiceImpl implements PostCommentService {
             //删除一级评论下的所有二级评论
             postCommentAllMapper.updateDeleteFlagByCommentId(1,commentId);
 
-            //更新一级评论的缓存，一级评论下的二级评论不需要更新，让它们自然消亡就好了（自动过期）
-            redisCacheUtil.deleteRedis(Values.COMMENT_ONE_PREFIX + postId);
 
         } else { //小于0，表示多级评论
             //如果当前登录用户id和评论用户id不一致，说明不是自己的评论
@@ -185,8 +177,6 @@ public class PostCommentServiceImpl implements PostCommentService {
             postCommentAll.setDeleteFlag(1);
             i = postCommentAllMapper.updateById(postCommentAll);
 
-            //更新二级评论的缓存
-            redisCacheUtil.deleteRedis(Values.COMMENT_ALL_PREFIX + postCommentAll.getCommentId());
         }
 
         //删除点赞数
@@ -221,96 +211,56 @@ public class PostCommentServiceImpl implements PostCommentService {
             else postCommentAllMapper.updateLikeCountById(size,-commentId);
         }
 
-        //更新评论的缓存
-        if(commentId > 0){
-            Integer postId = postCommentOneMapper.selectPostId(commentId);
-            //更新一级评论的缓存
-            redisCacheUtil.deleteRedis(Values.COMMENT_ONE_PREFIX + postId);
-        } else {
-            PostCommentAll postCommentAll = postCommentAllMapper.selectById(-commentId);
-            //更新二级评论的缓存
-            redisCacheUtil.deleteRedis(Values.COMMENT_ALL_PREFIX + postCommentAll.getCommentId());
-        }
-
-
         //返回数据
         return ResponseResult.OK;
     }
 
     @Override
     public ResponseResult<?> getCommentOne(Long postId, Integer pageNumber, Integer pageSize, HttpServletRequest request) {
-        Map<?,?> resMap = redisCacheUtil.queryWithPassThroughByHash(
-                Values.COMMENT_ONE_PREFIX,
-                postId,
-                pageNumber + "." + pageSize,
-                Map.class,
-                () -> {
-                    //分页信息
-                    Page<CommentOneVO> pageInfo = new Page<>(pageNumber, pageSize);
+        //分页信息
+        Page<CommentOneVO> pageInfo = new Page<>(pageNumber, pageSize);
 
-                    //获取当前登录用户id
-                    Long userId = userUtil.getUserInfo(request).getId();
+        //获取当前登录用户id
+        Long userId = userUtil.getUserInfo(request).getId();
 
-                    //查询一级评论
-                    List<CommentOneVO> postCommentOnes = postCommentOneMapper.selectAllByPostId(pageInfo, postId, userId);
+        //查询一级评论
+        List<CommentOneVO> postCommentOnes = postCommentOneMapper.selectAllByPostId(pageInfo, postId, userId);
 
-                    //判断是否为空
-                    if (postCommentOnes.isEmpty()) return null;
+        //判断是否为空
+        if (postCommentOnes.isEmpty()) return ResponseResult.COMMENT_NOT_FOUND;
 
-                    //填充isLike字段
-                    postCommentOnes.forEach((p) -> p.setIsLike(isLike(Values.LIKE_COMMENTS_PREFIX + p.getCommentId(), userId)));
+        //填充isLike字段
+        postCommentOnes.forEach((p) -> p.setIsLike(isLike(Values.LIKE_COMMENTS_PREFIX + p.getCommentId(), userId)));
 
-                    //返回数据
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("pageInfo", pageInfo);
-                    map.put("postCommentOne", postCommentOnes);
-                    return map;
-                }, Values.COMMENT_ONE_OUT_TIME, TimeUnit.HOURS
-        );
-
-        if(resMap == null)
-            return ResponseResult.COMMENT_NOT_FOUND;
-
+        //返回数据
+        Map<String, Object> resMap = new HashMap<>();
+        resMap.put("pageInfo", pageInfo);
+        resMap.put("postCommentOne", postCommentOnes);
 
         return ResponseResult.OK.put(resMap);
     }
 
     @Override
     public ResponseResult<?> getCommentTow(Long commentId, Integer pageNumber, Integer pageSize, HttpServletRequest request) {
+        //分页信息
+        Page<CommentAllVO> pageInfo = new Page<>(pageNumber, pageSize);
 
-        Map<?,?> resMap = redisCacheUtil.queryWithPassThroughByHash(
-                Values.COMMENT_ALL_PREFIX,
-                commentId,
-                pageNumber + "." + pageSize,
-                Map.class,
-                () -> {
-                    //分页信息
-                    Page<CommentAllVO> pageInfo = new Page<>(pageNumber, pageSize);
+        //获取当前登录用户id
+        Long userId = userUtil.getUserInfo(request).getId();
 
-                    //获取当前登录用户id
-                    Long userId = userUtil.getUserInfo(request).getId();
+        //查询二级评论
+        List<CommentAllVO> postCommentAll = postCommentAllMapper.selectAllByCommentId(pageInfo, commentId, userId);
 
-                    //查询二级评论
-                    List<CommentAllVO> postCommentAll = postCommentAllMapper.selectAllByCommentId(pageInfo, commentId, userId);
+        //判断是否为空
+        if (postCommentAll.isEmpty()) return ResponseResult.COMMENT_NOT_FOUND;
 
-                    //判断是否为空
-                    if (postCommentAll.isEmpty()) return null;
+        //填充isLike字段
+        postCommentAll.forEach((p) -> p.setIsLike(isLike(Values.LIKE_COMMENTS_PREFIX + -p.getCommentId(), userId)));
 
-                    //填充isLike字段
-                    postCommentAll.forEach((p) -> p.setIsLike(isLike(Values.LIKE_COMMENTS_PREFIX + -p.getCommentId(), userId)));
-
-                    //返回数据
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("pageInfo", pageInfo);
-                    map.put("postCommentAll", postCommentAll);
-                    return map;
-                },
-                Values.COMMENT_ALL_OUT_TIME,
-                TimeUnit.HOURS
-        );
-
-        if(resMap == null)
-            return ResponseResult.NOT_FOUND;
+        //返回数据
+        Map<String, Object> resMap = new HashMap<>();
+        resMap.put("pageInfo", pageInfo);
+        resMap.put("postCommentAll", postCommentAll);
 
         return ResponseResult.OK.put(resMap);
     }

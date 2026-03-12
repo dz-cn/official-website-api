@@ -4,8 +4,8 @@ import com.alibaba.excel.util.BooleanUtils;
 import com.alibaba.excel.util.StringUtils;
 import com.alibaba.fastjson2.JSON;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.*;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
@@ -16,6 +16,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -42,34 +43,37 @@ public class RedisUtil {
 
     /**
      * 储存 String 类型的数据
-     * @param key 键
+     *
+     * @param key   键
      * @param value String 类型的值
      * @return true 储存成功
      */
-    public boolean setRedisString(String key,String value){
+    public boolean setRedisString(String key, String value, Long outTime, TimeUnit timeUnit) {
         ValueOperations<String, String> str = redis.opsForValue();
-        str.set(key,value);
+        str.set(key, value, outTime, timeUnit);
         return true;
     }
 
     /**
      * 储存 String 类型的值，并设置有效时间
-     * @param key 键
-     * @param value String 类型的值
+     *
+     * @param key     键
+     * @param value   String 类型的值
      * @param outTime 有效时间（毫秒）
      */
-    public boolean setRedisStringWithOutTime (String key,String value,long outTime){
+    public boolean setRedisStringWithOutTime(String key, String value, long outTime) {
         ValueOperations<String, String> str = redis.opsForValue();
-        str.set(key,value, Duration.ofMillis(outTime));
+        str.set(key, value, Duration.ofMillis(outTime));
         return true;
     }
 
     /**
      * 通过键获取 String 类型的值
+     *
      * @param key 键
      * @return 该 String 类型的值
      */
-    public String getRedisString (String key){
+    public String getRedisString(String key) {
         ValueOperations<String, String> str = redis.opsForValue();
         return str.get(key);
     }
@@ -77,70 +81,76 @@ public class RedisUtil {
     /**
      * 储存 Object 类型的值。
      * 注意：如果是自定义类，则该类的所有属性的值
-     *      不能为 null否则不能被序列化！
+     * 不能为 null否则不能被序列化！
+     *
      * @param key 键
      * @param obj 值
      */
-    public boolean setRedisObject (String key,Object obj){
+    public boolean setRedisObject(String key, Object obj) {
         ValueOperations<String, String> str = redis.opsForValue();
         String jsonString = JSON.toJSONString(obj);
-        str.set(key,jsonString);
+        str.set(key, jsonString);
         return true;
     }
 
     /**
      * 储存 Object 类型的值。
      * 注意：如果是自定义类，则该类的所有属性的值
-     *      不能为 null否则不能被序列化！
-     * @param key 键
-     * @param obj 值
+     * 不能为 null否则不能被序列化！
+     *
+     * @param key     键
+     * @param obj     值
      * @param outTime 有效时间（毫秒）
      * @return true 储存成功
      */
-    public boolean setRedisObjectWithOutTime (String key,Object obj,long outTime){
+    public boolean setRedisObjectWithOutTime(String key, Object obj, long outTime) {
         ValueOperations<String, String> str = redis.opsForValue();
         String jsonString = JSON.toJSONString(obj);
-        str.set(key,jsonString,Duration.ofMillis(outTime));
+        str.set(key, jsonString, Duration.ofMillis(outTime));
         return true;
     }
 
     /**
      * 通过键获取指定对象类型的值
-     * @param key 键
+     *
+     * @param key   键
      * @param clazz 指定对象的 <class>
+     * @param <K>   表示泛型，用于指定任意类型的对象
      * @return 返回指定 <class> 的对象
-     * @param <K> 表示泛型，用于指定任意类型的对象
      */
-    public <K> K getRedisObject(String key,Class<K> clazz){
+    public <K> K getRedisObject(String key, Class<K> clazz) {
         ValueOperations<String, String> str = redis.opsForValue();
         String jsonString = str.get(key);
-        return JSON.parseObject(jsonString,clazz);
+        return JSON.parseObject(jsonString, clazz);
     }
 
     /**
      * 根据键判断是否存在该值
+     *
      * @param key 键
      * @return true 存在
-     *         false 不存在
+     * false 不存在
      */
-    public boolean isExist(String key){
+    public boolean isExist(String key) {
         return Boolean.TRUE.equals(redisTemplate.hasKey(key));
     }
 
     /**
      * 删除指定键值对
+     *
      * @param key 键
      * @return true 删除成功
-     *         false 删除失败
+     * false 删除失败
      */
-    public boolean deleteRedis(String key){
+    public boolean deleteRedis(String key) {
         return Boolean.TRUE.equals(redis.delete(key));
     }
 
     /**
      * 在指定set集合中添加元素
+     *
      * @param ZSetName 表名
-     * @param obj 值
+     * @param obj      值
      * @return true 储存成功
      */
     public boolean setRedisZSetWithOutTime(String ZSetName, Long score, Object obj) {
@@ -165,83 +175,83 @@ public class RedisUtil {
     }
 
 
-
-
-
-
     /**
      * 判断是否已读
+     *
      * @param setName 名
-     * @param id 用户ID
+     * @param id      用户ID
      * @return
      */
-    public boolean isReadNotice(String setName, Long id){
-        SetOperations<String,String > setOps = redis.opsForSet();
+    public boolean isReadNotice(String setName, Long id) {
+        SetOperations<String, String> setOps = redis.opsForSet();
         return setOps.isMember(setName, String.valueOf(id));
     }
 
     /**
      * 存储关于某个公告的已读人员
+     *
      * @param setName
-     * @param id 用户ID
+     * @param id      用户ID
      */
-    public void setRedisSet(String setName, Long id){
-        SetOperations<String, String> setOps=redis.opsForSet();
+    public void setRedisSet(String setName, Long id) {
+        SetOperations<String, String> setOps = redis.opsForSet();
         setOps.add(setName, String.valueOf(id));
     }
 
-    public void deleteUserNoticeSet(String setName){
+    public void deleteUserNoticeSet(String setName) {
         redis.delete(setName);
     }
 
 
-
     /**
      * 删除ZSet
+     *
      * @param ZSetName ZSet名字
      */
-    public void deleteAllMessageFromRedis(String ZSetName){
+    public void deleteAllMessageFromRedis(String ZSetName) {
         redis.delete(ZSetName);
     }
 
     /**
      * 从redis中删除一条信息
+     *
      * @param ZSetName 名字
-     * @param score ID充当分数
+     * @param score    ID充当分数
      */
-    public void deleteOneMessage(String ZSetName,Long score){
+    public void deleteOneMessage(String ZSetName, Long score) {
         // 获取 Redis 的 Sorted Set 操作接口
         ZSetOperations<String, String> zSetOps = redis.opsForZSet();
         // 从 Sorted Set 中移除该成员
-        zSetOps.removeRangeByScore(ZSetName,score,score);
+        zSetOps.removeRangeByScore(ZSetName, score, score);
     }
 
     /**
      * 信息数量增加
+     *
      * @param stringName 名字
      */
-    public void incrementMessageCount(String stringName,int messageType,Long receiverId) {
+    public void incrementMessageCount(String stringName, int messageType, Long receiverId) {
         ValueOperations<String, String> str = redis.opsForValue();
-        String countStr=str.get(stringName);
-        if(countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)){
+        String countStr = str.get(stringName);
+        if (countStr == null || countStr.isEmpty() || !StringUtils.isNumeric(countStr)) {
             int count = 0;
-            switch (messageType){
+            switch (messageType) {
                 case 1:
                 case 3:
                 case 5:
-                    count =messageMapper.getMessageCountByMessageType(receiverId,messageType);
+                    count = messageMapper.getMessageCountByMessageType(receiverId, messageType);
                     break;
                 case 2:
                 case 6:
                 case 10:
-                    count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType/2);
+                    count = messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType / 2);
                     break;
                 case 11:
-                    count=messageUserNoticeMapper.getAllNoticeCount();
+                    count = messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
-            str.set(stringName,count+"",60L, TimeUnit.MINUTES);
-        }else {
+            str.set(stringName, count + "", 60L, TimeUnit.MINUTES);
+        } else {
             str.increment(stringName, 1);
         }
 
@@ -249,9 +259,10 @@ public class RedisUtil {
 
     /**
      * 信息数量减少
+     *
      * @param stringName 名字
      */
-    public void decreaseMessageCount(String stringName,int counts) {
+    public void decreaseMessageCount(String stringName, int counts) {
         //如果键不存在就不做操作了
         if (redis.hasKey(stringName)) {
             Long currentValue = Long.valueOf(redis.opsForValue().get(stringName));
@@ -265,33 +276,36 @@ public class RedisUtil {
 
     /**
      * 设置信息数量
+     *
      * @param stringName 名字
-     * @param count 数量
+     * @param count      数量
      */
-    public void setMessageCount(String stringName,int count){
+    public void setMessageCount(String stringName, int count) {
         redis.opsForValue().set(stringName, String.valueOf(count));
     }
 
     /**
      * 将未读数量变为0
+     *
      * @param stringName 名字
      */
-    public void markMessageAsRead(String stringName){
+    public void markMessageAsRead(String stringName) {
         // 使用 getAndSet 方法，原子性地获取当前值并设置为 0
-         redis.opsForValue().getAndSet(stringName, "0");
+        redis.opsForValue().getAndSet(stringName, "0");
     }
 
     /**
      * 获取信息数量
+     *
      * @param stringName 名字
      * @return
      */
-    public int getMessageCount(String stringName,int messageType,Long receiverId){
+    public int getMessageCount(String stringName, int messageType, Long receiverId) {
         ValueOperations<String, String> str = redis.opsForValue();
 
         // 从Redis中获取消息数量
         String countStr = str.get(stringName);
-        if( countStr==null||countStr.isEmpty() || !StringUtils.isNumeric(countStr)) {
+        if (countStr == null || countStr.isEmpty() || !StringUtils.isNumeric(countStr)) {
             int count = 0;
             switch (messageType) {
                 case 1:
@@ -302,22 +316,23 @@ public class RedisUtil {
                 case 2:
                 case 6:
                 case 10:
-                    count=messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType/2);
+                    count = messageMapper.getNotReadMessageCountByMessageType(receiverId, messageType / 2);
                     break;
                 case 11:
                     count = messageUserNoticeMapper.getAllNoticeCount();
                     break;
             }
             //60分钟后过期
-            str.set(stringName,count+"", 60L, TimeUnit.MINUTES);
+            str.set(stringName, count + "", 60L, TimeUnit.MINUTES);
             return count;
-        }else {
+        } else {
             return Integer.parseInt(countStr);
         }
     }
 
     /**
      * 获取最后一条信息
+     *
      * @param ZSetName
      * @return
      */
@@ -337,6 +352,7 @@ public class RedisUtil {
 
         return null;  // 如果数据为空，返回 null
     }
+
     /**
      * 判断是否点赞
      *
@@ -366,27 +382,30 @@ public class RedisUtil {
         Boolean isCollect = redis.opsForSet().isMember(Values.IS_COLLECT__KEY + id, userInfo.getId().toString());
         return BooleanUtils.isTrue(isCollect);
     }
+
     /**
-     *  添加点赞
+     * 添加点赞
      */
 
-    public void addLike(String key,String userIdStr){
+    public void addLike(String key, String userIdStr) {
         SetOperations<String, String> set = redis.opsForSet();
         //判断用户是否点过赞
         set.add(key, userIdStr);
     }
 
     /**
-     *  添加收藏
+     * 添加收藏
      */
 
-    public void addCollect(String key,String userIdStr){
+    public void addCollect(String key, String userIdStr) {
         SetOperations<String, String> set = redis.opsForSet();
         //判断用户是否点过赞
         set.add(key, userIdStr);
     }
+
     /**
      * 删除点赞
+     *
      * @param userIdStr
      * @param key
      */
@@ -397,6 +416,7 @@ public class RedisUtil {
 
     /**
      * 删除收藏
+     *
      * @param userIdStr
      * @param key
      */
@@ -407,47 +427,45 @@ public class RedisUtil {
 
     /**
      * 查询收藏数量
+     *
      * @param key
      * @return
      */
-    public int getCollectCount(String key){
+    public int getCollectCount(String key) {
         SetOperations<String, String> set = redis.opsForSet();
         Long size = set.size(key);
-        if (size == null){
+        if (size == null) {
             size = 0L;
         }
         return size.intValue();
     }
+
     /**
      * 删除所有收藏
      *
      * @param key
      */
     public void removeAllCollect(String key) {
-        SetOperations<String, String> set = redis.opsForSet();
-        // 获取集合中的所有成员
-        Set<String> members = set.members(key);
-        if (members != null && !members.isEmpty()) {
-            // 将所有成员移除
-        set.remove(key);}
+        redisTemplate.delete(key);
     }
 
 
     /**
-     *  重置过期时间
+     * 重置过期时间
      */
-    public void reSetOutTime(String key,long time,TimeUnit timeUnit){
-        redis.expire(key,time,timeUnit);
+    public void reSetOutTime(String key, long time, TimeUnit timeUnit) {
+        redis.expire(key, time, timeUnit);
     }
 
     /**
      * 利用Redis的性质加锁
+     *
      * @param key
      * @param time
      * @param timeUnit
      * @return
      */
-    public boolean tryLock(String key, int time, TimeUnit timeUnit){
+    public boolean tryLock(String key, int time, TimeUnit timeUnit) {
         //setIfAbsent() ：String的一个方法，如果key不存在，则设置value，返回true；
         //               如果key已经存在，则不做任何操作，返回false。
         Boolean b = redis.opsForValue().setIfAbsent(key, "post_lock", time, timeUnit);
@@ -456,6 +474,7 @@ public class RedisUtil {
 
     /**
      * 删除 key
+     *
      * @param key 锁的id
      */
     public void unlock(String key) {
@@ -465,22 +484,25 @@ public class RedisUtil {
 
     /**
      * 原子性的增加浏览量
+     *
      * @param key
      * @return
      */
-
     public void incrementViewCount(Long key) {
         redis.opsForValue().increment(key + Values.POST_VIEW_COUNT_KEY);
     }
-    public void incrementViewCount(Long key,Integer count) {
-        redis.opsForValue().increment(key + "view_count:",count);
+
+    public void incrementViewCount(Long key, Integer count) {
+        redis.opsForValue().increment(key + Values.POST_VIEW_COUNT_KEY, count);
     }
+
     /**
      * 获取浏览量
+     *
      * @param key
      * @return
      */
-    public Integer getViewCount(Long key){
+    public Integer getViewCount(Long key) {
         String viewCountStr = redis.opsForValue().get(key + Values.POST_VIEW_COUNT_KEY);
         if (viewCountStr == null || viewCountStr.isEmpty()) {
             return 0;
@@ -493,6 +515,7 @@ public class RedisUtil {
 
     /**
      * 普通缓存获取
+     *
      * @param key 键
      * @return 值
      */
@@ -502,6 +525,7 @@ public class RedisUtil {
 
     /**
      * 删除缓存
+     *
      * @param key 可以传一个值 或多个
      */
     @SuppressWarnings("unchecked")
@@ -517,9 +541,10 @@ public class RedisUtil {
 
     /**
      * 普通缓存放入并设置时间
-     * @param key 键
+     *
+     * @param key   键
      * @param value 值
-     * @param time 时间(秒) time要大于0 如果time小于等于0 将设置无限期
+     * @param time  时间(秒) time要大于0 如果time小于等于0 将设置无限期
      * @return true成功 false 失败
      */
     public boolean set(String key, Object value, long time) {
@@ -538,7 +563,8 @@ public class RedisUtil {
 
     /**
      * 普通缓存放入
-     * @param key 键
+     *
+     * @param key   键
      * @param value 值
      * @return true成功 false失败
      */
@@ -552,11 +578,36 @@ public class RedisUtil {
         }
     }
 
-    public void updateUserAuth(User user){
+    public void updateUserAuth(User user) {
         String s = Values.REDIS_TOKEN_PREFIX + user.getUsername();
         Long expire = redisTemplate.getExpire(s);
-        if(expire != null && expire != -2) {
-            setRedisObjectWithOutTime(s,user,expire * 1000);
+        if (expire != null && expire != -2) {
+            setRedisObjectWithOutTime(s, user, expire * 1000);
+        }
+    }
+
+    /**
+     * 执行 Lua 脚本
+     *
+     * @param luaScript Lua 脚本内容
+     * @param keys      Redis 键列表
+     * @param args      参数列表
+     * @return Lua 脚本的返回值
+     */
+    public Object executeLua(String luaScript, List<String> keys, List<String> args) {
+        if (keys == null || args == null) {
+            throw new IllegalArgumentException("Lua 脚本的 keys 和 args 参数不能为空");
+        }
+        try {
+            // 使用 DefaultRedisScript 封装 Lua 脚本
+            DefaultRedisScript<Long> redisScript = new DefaultRedisScript<>();
+            redisScript.setScriptText(luaScript);
+            redisScript.setResultType(Long.class); // 设置返回值类型
+            // 执行脚本
+            return redis.execute(redisScript, keys, args.toArray());
+        } catch (Exception e) {
+            log.error("执行 Lua 脚本失败", e);
+            throw new RuntimeException("Redis Lua 脚本执行失败", e);
         }
     }
 }

@@ -34,7 +34,23 @@ public class TeamUserVO {
 
     private List<Integer> allGroup;
 
-    public TeamUserVO(User user,User ladeleUser,List<Integer> allGroup){
+    public TeamUserVO(Long id, String name, String group,
+                      String grade, String studyId, String clazz,
+                      Long ladleUserId, String ladleName,
+                      String ladleGrade, List<Integer> allGroup) {
+        this.id = id;
+        this.name = name;
+        this.group = group;
+        this.grade = grade;
+        this.studyId = studyId;
+        this.clazz = clazz;
+        this.ladleUserId = ladleUserId;
+        this.ladleName = ladleName;
+        this.ladleGrade = ladleGrade;
+        this.allGroup = allGroup;
+    }
+
+    public TeamUserVO(User user, User ladeleUser, List<Integer> allGroup){
         this.id = user.getId();
         this.studyId = user.getStudyId();
         this.name = user.getName();

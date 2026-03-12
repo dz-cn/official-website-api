@@ -1,10 +1,10 @@
 package weilai.team.officialWebSiteApi.util;
+
 import com.google.common.collect.HashMultimap;
 import io.minio.*;
 import io.minio.http.Method;
 import io.minio.messages.Part;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -12,11 +12,18 @@ import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.config.MinioConfigProperties;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.CustomMinioClient;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
+
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+
+import static weilai.team.officialWebSiteApi.entity.recruit.enums.FileDirEnum.RECRUIT;
+
 /**
  * @author lzw
  * @date 2025/2/17 8:27
@@ -88,35 +95,43 @@ public class MinioUtil {
     }
 
 
+    public String uploadImage(MultipartFile file, String bucketName) {
+        //生成文件名，随机生成一个15位字符串
+        String objectName = RandomStringUtils.randomAlphanumeric(15) + ".png";
+        return uploadFile(file, bucketName, objectName);
+    }
+
+    //判断bucket是不是存在，不存在创建
+    public boolean createBucketIfNotExists(String bucketName) {
+        try {
+            boolean bucketExists = customMinioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
+            if (!bucketExists) {
+                customMinioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
+                //设置bucket为公开，默认是private
+                setBucketPolicyToPublic(bucketName);
+            }
+            return true;
+        } catch (Exception e) {
+            log.error("error message: 创建bucket失败、原因:", e);
+            return false;
+        }
+    }
+
+
     /**
      * 文件上传
      *
      * @param file 文件,用户指定存储桶
      * @return 文件地址, null为失败
      */
-    public String uploadFile(MultipartFile file, String bucketName) {
+    public String uploadFile(MultipartFile file, String bucketName, String objectName) {
+        if (file == null || StringUtils.isBlank(objectName)) {
+            return null;
+        }
         //先判断bucket是否存在，不存在就创建一个
-        boolean bucketExists = false;
-        try {
-            bucketExists = customMinioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
-            if (!bucketExists) {
-                customMinioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
-                //设置bucket为公开，默认是private
-                setBucketPolicyToPublic(bucketName);
-            }
-        } catch (Exception e) {
-            log.error("error message: 创建bucket失败、原因:", e);
+        if (!createBucketIfNotExists(bucketName)) {
             return null;
         }
-        String originalFilename = file.getOriginalFilename();
-        if (StringUtils.isBlank(originalFilename)) {
-            log.error("error message: 文件名称为空、请检查");
-            return null;
-        }
-        String suffix = FileUtil.getFileSuffix(originalFilename);
-        //生成文件名，随机生成一个15位字符串
-        String objectName = RandomStringUtils.randomAlphanumeric(15) + "." + suffix;
-
         try {
             PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(bucketName).object(objectName)
                     .stream(file.getInputStream(), file.getSize(), -1).contentType(file.getContentType()).build();
@@ -126,48 +141,35 @@ public class MinioUtil {
             return null;
         }
         //返回文件路径
-        return getFilePath(bucketName,objectName);
+        String filePath = getFilePath(bucketName, objectName);
+        log.info("文件名为：" + filePath);
+        return filePath;
     }
 
-
-    //上传多个文件
-    List<String> uploadMoreFile(MultipartFile[] files, String bucketName) {
-        if (files == null) {
-            return Collections.emptyList();
-        }
-        ArrayList<String> urlList = new ArrayList<>();
-        for (MultipartFile file : files) {
-            String url = uploadFile(file, minioConfigProperties.getBucketName());
-            //地址不是null，才加入集合中去
-            if (url != null) {
-                urlList.add(url);
-            }
-        }
-        return urlList;
-    }
-
-
-    //文件下载
-    public boolean downloadFile(String bucketName, String objectName, HttpServletResponse response) {
+    /**
+     * 文件上传,业务类型+文件名
+     *
+     * @param serviceName
+     * @param object
+     * @return
+     */
+    public String uploadFile(String serviceName, String object, MultipartFile file) {
+        String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        object = serviceName + "/" + theCurrentTime + "/" + object;
         try {
-            response.setContentType("application/octet-stream");
-            response.setCharacterEncoding("UTF-8");
-            response.setHeader("Content-Disposition", "attachment; filename=" + objectName);
-            GetObjectResponse inputStream = customMinioClient.getObject(GetObjectArgs.builder()
-                    .bucket(minioConfigProperties.getBucketName())
-                    .object(objectName)
-                    .build());
-            //下载bucket桶中指定的文件
-            // 将输入流的内容复制到响应的输出流中
-            IOUtils.copy(inputStream, response.getOutputStream());
-            // 确保所有内容都被发送
-            response.flushBuffer();
-            return true;
+            customMinioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(minioConfigProperties.getBucketName())
+                            .object(object)
+                            .stream(file.getInputStream(), file.getSize(), -1)
+                            .build());
+            return getFilePath(minioConfigProperties.getBucketName(), object);
         } catch (Exception e) {
-            LogUtil.Error("文件下载失败", e);
-            return false;
+            LogUtil.Error("文件上传失败", e);
+            return null;
         }
     }
+
 
     //根据bucket和objectName删除文件
     public Boolean deleteFile(String bucketName, String objectName) {
@@ -206,9 +208,9 @@ public class MinioUtil {
         try {
             // 查询上传后的分片数据
             ListPartsResponse partResult = customMinioClient.listMultipart(bucketName, null, objectName, 1000, 0, uploadId, null, null);
-            log.info("查询上传后的分片数据:{}" + partResult);
+            log.info("查询上传后的分片数据:{}",partResult);
             List<Integer> collect = partResult.result().partList().stream().map(Part::partNumber).collect(Collectors.toList());
-            LogUtil.info("查询上传后的分片索引:{}" + collect);
+            log.info("查询上传后的分片索引:{}",collect);
             return collect;
         } catch (Exception e) {
             log.error("error message: 查询上传后的分片信息失败、原因:", e);
@@ -233,6 +235,7 @@ public class MinioUtil {
         Map<String, Object> resMap = new HashMap<>();
         try {
             if (StringUtils.isBlank(contentType)) {
+                // 没有文件类型，默认是application/octet-stream,默认是下载
                 contentType = "application/octet-stream";
             }
             HashMultimap<String, String> headers = HashMultimap.create();
@@ -252,9 +255,10 @@ public class MinioUtil {
             // 获取分片上传地址
             List<String> partList = new ArrayList<>();
             Map<String, String> reqParams = new HashMap<>();
-            reqParams.put("uploadId", uploadId);
             for (int i = 1; i <= chunkNum; i++) {
                 reqParams.put("partNumber", String.valueOf(i));
+                // 加入uploadId
+                reqParams.put("uploadId", uploadId);
                 String uploadUrl = customMinioClient.getPresignedObjectUrl(
                         GetPresignedObjectUrlArgs.builder()
                                 .method(Method.PUT)
@@ -265,7 +269,7 @@ public class MinioUtil {
                                 .build());
                 partList.add(uploadUrl);
             }
-            log.info("tip message: 文件初始化<分片上传>成功");
+            log.info("tip message: 文件初始化成功");
             resMap.put("urlList", partList);
             resMap.put("code", 200);
             return resMap;
@@ -279,7 +283,8 @@ public class MinioUtil {
     //根据文件的md5和filename获取文件的真实文件名
     public String getObjectName(String fileMd5, String fileName) {
         String suffix = FileUtil.getFileSuffix(fileName);
-        return fileMd5 + "." +  suffix;
+        log.info("object为：{}", fileMd5 + "." + suffix);
+        return fileMd5 + "." + suffix;
     }
 
 
@@ -294,33 +299,72 @@ public class MinioUtil {
     public boolean mergeMultipartUpload(String objectName, String uploadId, String bucketName) {
         try {
             log.info("tip message: 通过 <{}-{}-{}> 合并<分片上传>数据", objectName, uploadId, bucketName);
-            //最大1000分片
-            Part[] parts = new Part[1000];
+
             // 查询上传后的分片数据
             ListPartsResponse partResult = customMinioClient.listMultipart(bucketName, null, objectName, 1000, 0, uploadId, null, null);
-            int partNumber = 1;
-            for (Part part : partResult.result().partList()) {
-                parts[partNumber - 1] = new Part(partNumber, part.etag());
-                partNumber++;
+            log.info("查询上传后的分片数据:{}", partResult);
+
+            if (partResult.result().partList() == null || partResult.result().partList().isEmpty()) {
+                log.error("未找到任何分片数据，uploadId: {}", uploadId);
+                return false;
             }
+
+            // 根据实际分片数量创建Part数组
+            List<Part> partList = partResult.result().partList();
+            Part[] parts = new Part[partList.size()];
+
+            // 使用原始分片编号
+            for (int i = 0; i < partList.size(); i++) {
+                Part part = partList.get(i);
+                parts[i] = new Part(part.partNumber(), part.etag());
+            }
+
+            log.info("分片信息：{},分片数量：{}", parts, parts.length);
             // 合并分片
             customMinioClient.mergeMultipartUpload(bucketName, null, objectName, uploadId, parts, null, null);
+            return true;
 
         } catch (Exception e) {
             log.error("error message: 合并失败、原因:", e);
             return false;
         }
-        return true;
     }
+
 
     /**
      * 获取文件完整的地址
      *
      * @param bucketName 桶名称
-     * @param objectName   文件名
+     * @param objectName 文件名
      * @return
      */
     public String getFilePath(String bucketName, String objectName) {
         return minioConfigProperties.getEndpoint() + "/" + bucketName + "/" + objectName;//文件访问路径
+    }
+
+    public String uploadFileByte(String serviceName, String object, ByteArrayOutputStream byteArrayOutputStream) {
+        // 检查 byteArrayOutputStream 是否为空
+        if (byteArrayOutputStream == null || byteArrayOutputStream.size() == 0) {
+            LogUtil.Error("上传失败：byteArrayOutputStream 为空或没有数据", new Exception("byteArrayOutputStream 为空或没有数据"));
+            return null;
+        }
+        String theCurrentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        object = serviceName + "/" + theCurrentTime + "/" + object;
+        // 将 ByteArrayOutputStream 转换为 ByteArrayInputStream
+        ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(byteArrayOutputStream.toByteArray());
+        try {
+            customMinioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(minioConfigProperties.getBucketName())
+                            .object(object)
+                            // 设置文件为预览
+                            .contentType("application/pdf")
+                            .stream(byteArrayInputStream, byteArrayOutputStream.size(), -1)
+                            .build());
+            return getFilePath(minioConfigProperties.getBucketName(), object);
+        } catch (Exception e) {
+            LogUtil.Error("文件上传失败", e);
+            return null;
+        }
     }
 }

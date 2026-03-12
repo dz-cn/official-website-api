@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Mapper;
 import weilai.team.officialWebSiteApi.entity.admin.DO.UserCourse;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.UserCourseMinDTO;
 
 /**
 * @author 王科林
@@ -44,6 +45,19 @@ public interface UserCourseMapper extends BaseMapper<UserCourse> {
      * @return 影响数据库的行数
      */
     int softDeleteClear();
+
+    /**
+     * 获取前 4 届的课表信息
+     * @return 课表信息
+     */
+    List<UserCourseMinDTO> getUserCourseHtml();
+
+    /**
+     * 清理课表
+     */
+    int clearUserCourse();
+
+    int clearUserCourseById(Long userId);
 }
 
 

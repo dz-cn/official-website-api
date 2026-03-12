@@ -1,10 +1,12 @@
 package weilai.team.officialWebSiteApi.controller.recruit;
+import io.minio.SetBucketPolicyArgs;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+import weilai.team.officialWebSiteApi.entity.recruit.DO.CustomMinioClient;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.FileUploadInfo;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.MergerFileDTO;
 import weilai.team.officialWebSiteApi.service.recruit.FileService;
@@ -35,19 +37,15 @@ public class UploadController {
     @Resource
     private FileService fileService;
 
-    @Resource
-    private MinioUtil minioUtil;
-
 
     /**
      * 校验文件是否存在
      * @param fileMd5 String
-     * @return ResponseResult<Object>
+     * @return true：存在  false：不存在
      */
     @GetMapping("/multipart/check/{fileMd5}")
     @ApiOperation("第一步：判断数据库或redis中是不是已经存在，是否要进行上传")
     public ResponseResult<?> checkFile(@PathVariable("fileMd5") String fileMd5) {
-        LogUtil.info("first ------------------------------------------>   查询文件是否存在、入参：" + fileMd5);
         return fileService.getFileByMD5(fileMd5);
     }
 
@@ -75,4 +73,6 @@ public class UploadController {
         //合并文件
         return fileService.mergeMultipartUpload(mergerFileDTO);
     }
+
+
 }

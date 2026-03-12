@@ -7,6 +7,7 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import weilai.team.officialWebSiteApi.service.admin.annotation.AutoLog;
 import weilai.team.officialWebSiteApi.service.message.MessageService;
 import weilai.team.officialWebSiteApi.service.message.sendMessage.SseService;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
@@ -32,12 +33,14 @@ public class MessageController {
 //        return sseService.addClient(userId);
 //    }
 
+    @AutoLog
     @ApiOperation("连接sse")
     @GetMapping(value = "sse/addClient", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter addClient(HttpServletRequest request){
         return sseService.addClient(request);
     }
 
+    @AutoLog
     @ApiOperation("获取信息列表")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，3评论  5系统通知",required = true,dataType = "String"),
@@ -49,6 +52,7 @@ public class MessageController {
         return messageService.getMessageInfoByType(messageType,pageNumber,pageSize,request);
     }
 
+    @AutoLog
     @ApiOperation("将所有信息标记为已读")
     @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，3评论  5系统通知",required = true,dataType = "String")
     @PutMapping("/markUnreadAsReadByMessageType")
@@ -56,6 +60,7 @@ public class MessageController {
         return messageService.markUnreadAsReadByMessageType(messageType,request);
     }
 
+    @AutoLog
     @ApiOperation("删除所有信息")
     @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，3评论  5系统通知",required = true,dataType = "String")
     @DeleteMapping("/deleteAllMessages")
@@ -63,6 +68,7 @@ public class MessageController {
         return messageService.deleteAllMessages(messageType,request);
     }
 
+    @AutoLog
     @ApiOperation("删除单个信息")
     @ApiImplicitParam(name = "messageId" ,value = "信息ID",required = true,dataType = "String")
     @DeleteMapping("/deleteOneMessage/{messageId}")
@@ -70,6 +76,7 @@ public class MessageController {
         return messageService.deleteMessageByMessageId(messageId,request);
     }
 
+    @AutoLog
     @ApiOperation("获取未读信息数量")
     @ApiImplicitParam(name = "messageType",value = "信息类型 1 点赞/收藏，3评论  5系统通知",required = true,dataType = "String")
     @GetMapping("/ getNotReadCount")

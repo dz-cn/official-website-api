@@ -21,8 +21,12 @@
     <update id="updateViewCountById">
         update post set view_count=#{viewCount} where id=#{id}
     </update>
-
-
+    <update id="incrementLikeCount" parameterType="java.lang.Long">
+        update post set like_count = like_count + 1 where id = #{id}
+    </update>
+    <update id="descrementLikeCount" parameterType="java.lang.Long">
+        update post set like_count = like_count - 1 where id = #{id}
+    </update>
 
 
     <select id="selectPostIdsByUid" resultType="java.lang.Long">

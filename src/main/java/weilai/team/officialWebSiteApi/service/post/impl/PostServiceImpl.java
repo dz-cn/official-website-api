@@ -36,6 +36,7 @@ import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 
@@ -94,7 +95,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         String lockKey = Values.POST_CREATE_LOCK + userInfo.getId();
         try {
             // 使用锁防止重复提交
-            if (!redisUtil.tryLock(lockKey, 1, TimeUnit.SECONDS)) {
+            if (!redisUtil.tryLock(lockKey, 5, TimeUnit.SECONDS)) {
                 return ResponseResult.OPERATE_TOO_FREQUENT;
             }
             if (postDto.getType() != 1 && postDto.getType() != 2 && postDto.getType() != 3 && postDto.getType() != 4) {
@@ -198,39 +199,41 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      */
     @Override
     public ResponseResult<?> getOnePost(Long id, HttpServletRequest request) {
-        PostVo postVo = null;
-        boolean isExist = redisUtil.isExist(Values.KEY_POST_VO + id);
+        // 从 Redis 获取帖子详情
+        PostVo postVo = redisUtil.getRedisObject(Values.KEY_POST_VO + id, PostVo.class);
         //如果不存在就查询数据库
-        if (!isExist) {
-            //获取一条帖子的详细信息
-            postVo = postMapper.getById(id);
-            if (postVo == null) {
-                return ResponseResult.POST_ID_ISNULL;
+        if (postVo==null) {
+            boolean tryLock = redisUtil.tryLock(Values.POST_LIKE_LOCK + id, 5, TimeUnit.SECONDS);
+            try {
+                if(tryLock){
+                    //获取一条帖子的详细信息
+                    postVo = postMapper.getById(id);
+                    if (postVo == null) {
+                        // 缓存空结果，防止缓存穿透
+                        redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, null, Values.NULL_CACHE_EXPIRE_TIME);
+                        return ResponseResult.POST_ID_ISNULL;
+                    }
+                    //设置有效期为3天
+                    redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, postVo, Values.POST_OUT_TIME);
+                }
+            } finally{
+            redisUtil.unlock(Values.POST_LIKE_LOCK + id);
             }
-            redisUtil.incrementViewCount(id); // 在Redis中原子递增
-            //设置有效期为3天
-            redisUtil.setRedisObjectWithOutTime(Values.KEY_POST_VO + id, postVo, Values.POST_OUT_TIME);
-        } else {
-            //如果浏览量不存在可能是redis数据丢失，则查询数据库重新设置浏览量
-            if(redisUtil.getViewCount(id)==0){
-                int viewCountById = postMapper.selectViewCountById(id);
-                redisUtil.incrementViewCount(id,viewCountById);
-            }
-            //如果存在就直接从redis中获取数据
-            postVo = (PostVo) redisUtil.getRedisObject(Values.KEY_POST_VO + id, PostVo.class);
-             redisUtil.incrementViewCount(id);// 在Redis中原子递增
         }
-        //设置浏览量
+        //如果浏览量不存在可能是redis数据丢失，则查询数据库重新设置浏览量
+        if(redisUtil.getViewCount(id)==0){
+            int viewCountById = postMapper.selectViewCountById(id);
+            redisUtil.incrementViewCount(id, viewCountById); // 修正参数顺序
+        }
+        // 更新浏览量（Redis 原子递增）
+        redisUtil.incrementViewCount(id);
         Integer viewCount = redisUtil.getViewCount(id);
         postVo.setViewCount(viewCount);
-        updateViewCount(viewCount,id);
         //添加用户头像和昵称
-        User user = userMapper.selectById(postVo.getUserId());
+       User user = userMapper.selectById(postVo.getUserId());
         postVo.setHeadPortrait(user.getHeadPortrait());
         postVo.setName(user.getName());
-        //显示标签
-        List<String> tagNames = this.getPostTagsFromCache(id);
-        postVo.setPostTags(tagNames);
+        updateViewCount(viewCount,id);
         //获取评论数
         //获取评论数
         Integer commentCount = getCommentCountFromCache(id);
@@ -239,6 +242,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Boolean isLike = redisUtil.isLike(id, request);
         //判断是否收藏
         Boolean isCollect = redisUtil.isCollect(id, request);
+        //显示标签
+        List<String> tags = this.getPostTagsFromCache(id);
+        postVo.setPostTags(tags);
         //查询收藏数
         Integer collectCount = redisUtil.getCollectCount(Values.IS_COLLECT__KEY + id);
         postVo.setIsLike(isLike);
@@ -277,6 +283,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         //如果修改了帖子则更新一下redis缓存
         redisUtil.deleteRedis(Values.POST_TAGS_KEY + postDto.getId());
+        redisUtil.deleteRedis(Values.KEY_POST_VO + postDto.getId());
         //创建一个post对象
         Post post = new Post();
         //将postDto中的属性复制到post中
@@ -300,21 +307,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if (pageQueryDto.getType() != 0 && pageQueryDto.getType() != 1 && pageQueryDto.getType() != 3 && pageQueryDto.getType() != 4) {
             return ResponseResult.TYPE_NOT_EXIST;
         }
-        //缓存分页查询的结果
-        String cacheKey = Values.PAGE_KEY + pageQueryDto.getPage() + ":" + pageQueryDto.getPageSize() + ":" + pageQueryDto.getType() + ":" + pageQueryDto.getCondition() + ":" + pageQueryDto.getSort();
-        if (redisUtil.isExist(cacheKey)) {
-            Page page = redisUtil.getRedisObject(cacheKey, Page.class);
-            return ResponseResult.GET_POST_SUCCESS.put(page);
-        }
-        //加锁防止缓存穿透
-        String lockKey = Values.POST_PAGE_LOCK + cacheKey;
-        if (redisUtil.tryLock(lockKey, 1, TimeUnit.SECONDS)) {
-            try {
-                // 二次检查缓存
-                if (redisUtil.isExist(cacheKey)) {
-                    return ResponseResult.GET_POST_SUCCESS.put(redisUtil.getRedisObject(cacheKey, Page.class));
-                }
-                Page<PagePostVo> page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
+               Page<PagePostVo>  page = new Page<>(pageQueryDto.getPage(), pageQueryDto.getPageSize());
                 //如果类型为0则不传类型为综合
                 if (pageQueryDto.getType() == 0) {
                     pageQueryDto.setType(null);
@@ -333,32 +326,17 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
                     Integer commentCount = getCommentCountFromCache(postVo.getId());
                     postVo.setCommentCount(commentCount);
                     //查寻点赞数
-                    //判断是否收藏
-                    Boolean collect = redisUtil.isCollect(postVo.getId(), request);
-                    //查询收藏数
-                    Integer collectCount = redisUtil.getCollectCount(Values.IS_COLLECT__KEY + postVo.getId());
                     //判断是否点赞
                     Boolean like = redisUtil.isLike(postVo.getId(), request);
                     postVo.setIsLike(like);
-                    postVo.setCollectCount(collectCount);
-                    postVo.setIsCollect(collect);
                     //显示标签
                     //显示标签
                     List<String> tags = this.getPostTagsFromCache(postVo.getId());
                     postVo.setPostTags(tags);
                 }
                 page.setRecords(postVos);
-                //缓存分页查询的结果并设置过期时间为0.1秒钟
-                redisUtil.setRedisObjectWithOutTime(cacheKey, page, Values.PAGE_TTL);
                 return ResponseResult.GET_POST_SUCCESS.put(page);
-            } finally {
-                redisUtil.unlock(lockKey);
-            }
-        }else{
-            return ResponseResult.SYSTEM_BUSY;
-        }
     }
-
     /**
      * 对帖子进行点赞
      *
@@ -366,44 +344,54 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      */
     @Override
     public ResponseResult<?> like(Long id, HttpServletRequest request) {
+        // 获取用户信息
         User userInfo = userUtil.getUserInfo(request);
-        //如果用户为空则返回未登录
         if (userInfo == null) {
             return ResponseResult.Unauthorized;
         }
-        if (redisUtil.isExist(Values.KEY_POST_VO + id)) {
-            redisUtil.deleteRedis(Values.KEY_POST_VO + id);
-        }
-        //判断是否有该帖子
+        // 判断帖子是否存在
         Post post = postMapper.selectPostById(id);
-        //如果帖子为空则返回帖子为空
         if (post == null) {
             return ResponseResult.POST_ID_ISNULL;
         }
-        //如果未点赞则点赞
-        if (!redisUtil.isLike(id, request)) {
-            //点赞数+1
-            int row = asyncUpdateLikeCount(post, true);
-            //如果点赞成功则将用户id放入redis的set集合
-            if (row > 0) {
-                Message message = new Message(userInfo.getId(), post.getUserId(), id, 1, null);
-                messageProducer.sendToUser(message, request);
-                redisUtil.addLike(Values.KEY_LIKED + id, userInfo.getId().toString());
-                return ResponseResult.POST_LIKE_SUCCESS;
+        // 获取 Redis 中的点赞集合 Key
+        String likedKey = Values.KEY_LIKED + id;
+        // 使用 Lua 脚本实现原子性操作
+        String luaScript = "local isLiked = redis.call('SISMEMBER', KEYS[1], ARGV[1])\n" +
+                "if isLiked == 0 then\n" +
+                "    redis.call('SADD', KEYS[1], ARGV[1])\n" +
+                "    redis.call('INCR', KEYS[2])\n" +
+                "    return 1\n" +
+                "else\n" +
+                "    redis.call('SREM', KEYS[1], ARGV[1])\n" +
+                "    redis.call('DECR', KEYS[2])\n" +
+                "    return 0\n" +
+                "end";
+        Long userId = userInfo.getId();
+        List<String> keys = Arrays.asList(likedKey, Values.LIKE_COUNT + id);
+        // 执行 Lua 脚本
+        Object result = redisUtil.executeLua(luaScript, keys, Collections.singletonList(userId.toString()));
+        try {
+            if(redisUtil.isExist(Values.KEY_POST_VO+id)){
+                redisUtil.deleteRedis(Values.KEY_POST_VO+id);
             }
-            return ResponseResult.POST_LIKE_FAIL;
-        } else {
-            //点赞数-1
-            int row = asyncUpdateLikeCount(post, false);
-            //如果取消点赞成功则将用户id从redis的set集合中删除
-            if (row > 0) {
-                redisUtil.removeLike(Values.KEY_LIKED + id, userInfo.getId().toString());
+            if ((Long) result == 1) {
+                // 点赞成功
+                asyncUpdateLikeCount(post, true); // 异步更新数据库
+                // 发送点赞通知
+                Message message = new Message(userId, post.getUserId(), id, 1, null);
+                messageProducer.sendToUser(message, request); // 异步发送消息
+                return ResponseResult.POST_LIKE_SUCCESS;
+            } else {
+                // 取消点赞成功
+                asyncUpdateLikeCount(post, false); // 异步更新数据库
                 return ResponseResult.UN_LIKE_SUCCESS;
             }
-            return ResponseResult.UN_LIKE_FAIL;
+        } catch (Exception e) {
+            log.error("点赞操作失败", e);
+            return ResponseResult.SERVICE_ERROR;
         }
     }
-
     /**
      * 删除单个帖子
      *
@@ -468,8 +456,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             //判断是否点赞
             Boolean like = redisUtil.isLike(postVo.getId(), request);
             postVo.setIsLike(like);
-            postVo.setCollectCount(collectCount);
-            postVo.setIsCollect(collect);
             //显示标签
             //显示标签
             List<String> tags = this.getPostTagsFromCache(postVo.getId());
@@ -555,7 +541,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param postId
      */
     @Async
-    @Transactional
     protected void updateViewCount(Integer viewCount,Long postId){
         postMapper.updateViewCountById(viewCount,postId);
     }
@@ -566,15 +551,25 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
      * @param isLike
      * @return
      */
-    @Async
-    public int asyncUpdateLikeCount(Post post, boolean isLike){
-        if (isLike) {
-            post.setLikeCount(post.getLikeCount() + 1);
-
-        } else {
-           post.setLikeCount(post.getLikeCount() - 1);
-        }
-       return postMapper.updateById(post);
+    private void asyncUpdateLikeCount(Post post, boolean isLike) {
+        CompletableFuture.runAsync(() -> {
+            int retryCount = 3; // 最大重试次数
+            while (retryCount > 0) {
+                try {
+                    if (isLike) {
+                        postMapper.incrementLikeCount(post.getId());
+                        break;
+                    } else {
+                        postMapper.descrementLikeCount(post.getId());
+                        break;
+                    }
+                } catch (Exception e) {
+                    retryCount--;
+                    if (retryCount == 0) {
+                        log.error("更新数据库失败，已达到最大重试次数", e);
+                    }
+                }
+            }
+        });
     }
-
 }

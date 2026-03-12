@@ -39,6 +39,7 @@ public class UserInfoVO {
         copyrightCount = user.getCopyrightCount();
         salaryYear = user.getSalaryYear();
         area = user.getArea();
+        auth = user.getAuth();
     }
     private Long userId;
     private String email;
@@ -60,4 +61,5 @@ public class UserInfoVO {
     private Integer copyrightCount;
     private Integer salaryYear;
     private String area;
+    private List<String> auth;
 }

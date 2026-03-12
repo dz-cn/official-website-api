@@ -1,5 +1,4 @@
 package weilai.team.officialWebSiteApi.service.recruit.impl;
-
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -11,6 +10,7 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitClass;
 import weilai.team.officialWebSiteApi.entity.recruit.DO.RecruitGrade;
@@ -20,10 +20,7 @@ import weilai.team.officialWebSiteApi.entity.recruit.DTO.ExportDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.PageDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitQueryDTO;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.UpdateInfoDTO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.PageVO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitInterviewVO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitResultExcelVO;
-import weilai.team.officialWebSiteApi.entity.recruit.VO.RecruitUserVO;
+import weilai.team.officialWebSiteApi.entity.recruit.VO.*;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitClassMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitGradeMapper;
 import weilai.team.officialWebSiteApi.mapper.recruit.RecruitInterviewMapper;
@@ -32,17 +29,14 @@ import weilai.team.officialWebSiteApi.service.recruit.RecruitManageService;
 import weilai.team.officialWebSiteApi.util.LogUtil;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 import weilai.team.officialWebSiteApi.util.UserUtil;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.*;
 
 /**
@@ -51,7 +45,7 @@ import static weilai.team.officialWebSiteApi.entity.recruit.enums.MysqlConstant.
  * @description 作用：招新的管理相关业务实现
  */
 @Service
-public class RecruitManageServiceImpl implements RecruitManageService {
+public class RecruitManageServiceImpl implements RecruitManageService{
 
     @Resource
     private RecruitMapper recruitMapper;
@@ -115,20 +109,20 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         return ResponseResult.OK.put(pageVO);
     }
 
+    @Transactional
     @Override
     public ResponseResult<?> updateRecruitUserStatus(Integer[] ids, Integer interviewStatus) {
         //不是0-3的状态，直接返回错误
         if (interviewStatus < 0 || interviewStatus > 3) {
             return ResponseResult.INTERVIEW_STATUS_ERROR;
         }
+        //如果是修改为待面试，要将数据插入到面试表中
         LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>().lambda()
                 .eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
                 .in(RecruitUser::getId, ids);
         if (interviewStatus.equals(STATUS_WAIT_INTERVIEW)) {
-            //如果是修改为待面试，将数据插入到面试表中
             List<RecruitInterview> insertList = recruitMapper.selectIdAndNameList(queryWrapper);
             for (RecruitInterview recruitInterview : insertList) {
-                // TO DO 插入数据的优化,改为使用mp批量插入
                 recruitInterviewMapper.insertInterviewUser(recruitInterview.getId(), recruitInterview.getName(), recruitInterview.getGrade());
             }
         }
@@ -139,7 +133,6 @@ public class RecruitManageServiceImpl implements RecruitManageService {
                 .eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
                 .set(RecruitUser::getStatus, interviewStatus)
                 .set(RecruitUser::getUpdateTime, LocalDateTime.now());
-        //第一个参数可以不写，因为update方法第一个参数是实体类，第二个参数是条件
         recruitMapper.update(null, updateWrapper);
         return ResponseResult.OK;
     }
@@ -183,7 +176,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
 
     @Override
     public ResponseResult<?> getResume(Integer id) {
-        // TO DO 可以改进为redis查询pdf
+        // 查询照片
         LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>()
                 .lambda()
                 .eq(RecruitUser::getId, id)
@@ -223,6 +216,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         return ResponseResult.OK.put(recruitGradePageVO);
     }
 
+    @Transactional
     @Override
     public ResponseResult<?> updateInfo(UpdateInfoDTO updateInfoDTO) {
         if (ObjectUtils.isEmpty(updateInfoDTO) || updateInfoDTO.getId() == null) {
@@ -235,6 +229,7 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         String qq = updateInfoDTO.getQq();
         String email = updateInfoDTO.getEmail();
         String name = updateInfoDTO.getName();
+        //1. Recruit_User表中的信息修改
         LambdaUpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<RecruitUser>()
                 .lambda()
                 .eq(RecruitUser::getId, updateInfoDTO.getId())
@@ -244,18 +239,33 @@ public class RecruitManageServiceImpl implements RecruitManageService {
                 .set(StringUtils.isNotBlank(clazz), RecruitUser::getClazz, clazz)
                 .set(StringUtils.isNotBlank(sex), RecruitUser::getSex, sex)
                 .set(StringUtils.isNotBlank(qq), RecruitUser::getQqNumber, qq)
-                .set(StringUtils.isNotBlank(name), RecruitUser::getName, name);
+                .set(StringUtils.isNotBlank(name), RecruitUser::getName, name)
+                .set(RecruitUser::getUpdateTime, LocalDateTime.now());
         recruitMapper.update(null, updateWrapper);
+
+        //2. recruit_interview 表中的信息修改(修改name和grade)
+        LambdaUpdateWrapper<RecruitInterview> updateInterviewWrapper = new UpdateWrapper<RecruitInterview>()
+                .lambda()
+                .eq(RecruitInterview::getUserId, updateInfoDTO.getId())
+                .set(StringUtils.isNotBlank(grade), RecruitInterview::getGrade, grade)
+                .set(StringUtils.isNotBlank(name), RecruitInterview::getName, name);
         return ResponseResult.OK;
     }
 
+    @Transactional
     @Override
     public ResponseResult<?> deleteRecruitUser(Integer id) {
         LambdaUpdateWrapper<RecruitUser> updateWrapper = new UpdateWrapper<RecruitUser>()
                 .lambda()
                 .eq(RecruitUser::getId, id)
-                .set(RecruitUser::getIsDeleted, IS_DELETED);
+                .set(RecruitUser::getIsDeleted, IS_DELETED)
+                .set(RecruitUser::getUpdateTime, LocalDateTime.now());
         recruitMapper.update(null, updateWrapper);
+        //如果有面试的记录，删除对应的面试记录，硬删除
+        LambdaUpdateWrapper<RecruitInterview> deleteWrapper = new UpdateWrapper<RecruitInterview>()
+                .lambda()
+                .eq(RecruitInterview::getUserId, id);
+        recruitInterviewMapper.delete(deleteWrapper);
         return ResponseResult.OK;
     }
 
@@ -307,4 +317,22 @@ public class RecruitManageServiceImpl implements RecruitManageService {
         return ResponseResult.OK.put(recruitClasses);
     }
 
+    @Override
+    public ResponseResult<?> getName() {
+        LambdaQueryWrapper<RecruitUser> queryWrapper = new QueryWrapper<RecruitUser>()
+                .lambda()
+                //一次性选取多个字段，因为select()方法会覆盖之前的选择
+                .select(RecruitUser::getId, RecruitUser::getName)
+                .eq(RecruitUser::getIsDeleted, IS_NOT_DELETED)
+                .eq(RecruitUser::getStatus, STATUS_WAIT_ARRANGE);
+        List<RecruitUser> recruitUsers = recruitMapper.selectList(queryWrapper);
+        List<RecruitNameVO> result = new ArrayList<>(recruitUsers.size());
+        //对象转换
+        for (RecruitUser recruitUser : recruitUsers){
+            RecruitNameVO recruitNameVO = new RecruitNameVO();
+            BeanUtils.copyProperties(recruitUser,recruitNameVO);
+            result.add(recruitNameVO);
+        }
+        return ResponseResult.OK.put(result);
+    }
 }

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import weilai.team.officialWebSiteApi.util.*;
-
 import javax.annotation.Resource;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -27,9 +26,6 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         //获取token
         String token = request.getHeader(Values.TOKEN_PARAM_NAME);
-
-        LogUtil.info("----------------------------前端传来token:" + token);
-
 
         //判断是否携带token
         if(MyString.isNull(token)){
@@ -57,6 +53,11 @@ public class DIYJwtAuthenticationTokenFilter extends OncePerRequestFilter {
 
         //根据解析的内容，继续解析分离出信息
         String[] split = info.split("\\$");
+        if(split.length != 2) {
+            //如果信息错误，直接放行
+            filterChain.doFilter(request, response);
+            return;
+        }
         String username = split[0];
         String currentTokenId = split[1];
 

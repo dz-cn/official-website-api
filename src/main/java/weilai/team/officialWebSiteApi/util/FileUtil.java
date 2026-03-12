@@ -1,13 +1,5 @@
 package weilai.team.officialWebSiteApi.util;
-
-import fr.opensagres.poi.xwpf.converter.pdf.PdfConverter;
-import fr.opensagres.poi.xwpf.converter.pdf.PdfOptions;
-import org.apache.commons.fileupload.FileItem;
-import org.apache.commons.fileupload.disk.DiskFileItemFactory;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.xwpf.usermodel.*;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaMetadataKeys;
@@ -15,29 +7,29 @@ import org.apache.tika.mime.MediaType;
 import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.commons.CommonsMultipartFile;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 import weilai.team.officialWebSiteApi.entity.recruit.VO.MockMultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.enums.FileTypeEnum;
-
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.regex.Matcher;
-
 /**
  * @author lzw
  * @date 2024/11/11 10:38
  * @description 支持上传的文件的类型
  */
 public class FileUtil {
+
+    private static final Logger log = LoggerFactory.getLogger(FileUtil.class);
 
     /**
      * 获取文件对应的mime类型
@@ -70,6 +62,23 @@ public class FileUtil {
         }
         return metadata.get(HttpHeaders.CONTENT_TYPE);
     }
+
+    //获取文件的大小
+    public static long getFileSize(File file) {
+        return file.length();
+    }
+
+    //获取multipartFile文件的大小
+    public static long getFileSize(MultipartFile multipartFile) {
+        return multipartFile.getSize();
+    }
+
+    //判断文件的大小是不是符合要求
+    public static boolean isExpectedFileSize(MultipartFile multipartFile, long maxSize) {
+        return getFileSize(multipartFile) <= maxSize;
+    }
+
+
 
 
     /**
@@ -117,7 +126,6 @@ public class FileUtil {
         }
         int dotIndex = fileName.lastIndexOf('.');
         if (dotIndex == -1 || dotIndex == fileName.length() - 1) {
-            // 没有找到点，或者点是字符串的最后一个字符（例如 ".txt" 这样的文件名是不合法的，但 "." 是）
             return "";
         }
         return fileName.substring(dotIndex + 1);
@@ -151,36 +159,50 @@ public class FileUtil {
     }
 
 
-    /**
-     * 将word转化为pdf
-     *
-     * @param file 文件
-     * @return 返回转化后的文件，返回null代表转化失败
-     */
-    public static MultipartFile wordToPdf(MultipartFile file) {
-        if (ObjectUtils.isEmpty(file)) {
-            return null;
-        }
-        File pdfFile = null;
-        try {
-            InputStream fileInputStream = file.getInputStream();
-            XWPFDocument xwpfDocument = new XWPFDocument(fileInputStream);
-            PdfOptions pdfOptions = PdfOptions.create();
-            //将word文件转化为pdf文件
-            FileOutputStream fileOutputStream = new FileOutputStream("报名文件.pdf");
-            PdfConverter.getInstance().convert(xwpfDocument, fileOutputStream, pdfOptions);
-            pdfFile = new File("报名文件.pdf");
-            //将pdf文件转化为multipartFile
-            return new MockMultipartFile(pdfFile.getName(), Files.readAllBytes(pdfFile.toPath()), pdfFile.getName(), "application/pdf");
-        } catch (Exception e) {
-            LogUtil.Error("word转化为pdf失败！", e);
-            return null;
-        }finally {
-            try {
-                Files.deleteIfExists(pdfFile.toPath());
-            } catch (IOException e) {
-                LogUtil.Error("文件删除失败", e);
-            }
-        }
-    }
+//    private static boolean getLicense() {
+//        boolean result = false;
+//        try {
+//            InputStream license = FileUtil.class.getResourceAsStream("/license.xml.bak");
+//            License aposeLic = new License();
+//            aposeLic.setLicense(license);
+//            result = true;
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//        return result;
+//    }
+//
+//    public static void converter(String resource, String target){
+//        // 验证License
+//        if (!getLicense()) {
+//            return;
+//        }
+//        InputStream inputStream = null;
+//        OutputStream outputStream = null;
+//
+//        try {
+//            long old = System.currentTimeMillis();
+//            File inputFile = new File(resource);
+//            inputStream = Files.newInputStream(inputFile.toPath());
+//            Document doc = new Document(inputStream);
+//            File outPut = new File(target);
+//            outputStream = Files.newOutputStream(outPut.toPath());
+//            doc.save(outputStream, SaveFormat.PDF);
+//        }catch (Exception e){
+//            LogUtil.Error("异常", e);
+//        }finally {
+//            //关闭流，不然文件被占用，无法删除
+//            try {
+//                if (inputStream != null) {
+//                    inputStream.close();
+//                }
+//                if (outputStream != null) {
+//                    outputStream.close();
+//                }
+//            } catch (IOException e) {
+//                LogUtil.Error("异常", e);
+//            }
+//        }
+//    }
+
 }

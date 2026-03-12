@@ -22,7 +22,7 @@ public interface FileService {
     /**
      *  通过 md5 获取已上传的数据
      * @param fileMd5 String
-     * @return Mono<Map<String, Object>>
+     * @return 返回
      */
     ResponseResult<?> getFileByMD5(String fileMd5);
 
@@ -33,7 +33,7 @@ public interface FileService {
      * @param fileDirEnum 文件存放的目录，枚举类
      * @return 文件的访问路径
      */
-    String uploadFile(MultipartFile file, FileDirEnum fileDirEnum);
+    String uploadFile(MultipartFile file, FileDirEnum fileDirEnum,String filePrefixName,String type);
 
 
 

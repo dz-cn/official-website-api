@@ -38,390 +38,393 @@ public class EmailUtil {
             helper.setSubject("未来软件工作室");
             //设置是 HTML 格式
             helper.setText("<!DOCTYPE html>\n" +
-                    "<html lang=\"en\">\n" +
-                    "<head>\n" +
-                    "    <meta charset=\"UTF-8\">\n" +
-                    "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
-                    "    <title>Email Verification</title>\n" +
+                    "<html lang=\"zh\">\n" +
+                    "  <head>\n" +
+                    "    <meta charset=\"UTF-8\" />\n" +
+                    "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n" +
+                    "    <title>邮箱验证码</title>\n" +
                     "    <style>\n" +
-                    "        body {\n" +
-                    "            font-family: Arial, sans-serif;\n" +
-                    "            background-color: #f4f4f4;\n" +
-                    "            margin: 0;\n" +
-                    "            padding: 0;\n" +
+                    "      * {\n" +
+                    "        margin: 0;\n" +
+                    "        padding: 0;\n" +
+                    "        box-sizing: border-box;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      body {\n" +
+                    "        font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto,\n" +
+                    "          sans-serif;\n" +
+                    "        min-height: 100vh;\n" +
+                    "        max-width: 100vw;\n" +
+                    "        overflow: hidden;\n" +
+                    "        position: relative;\n" +
+                    "        display: flex;\n" +
+                    "        align-items: center;\n" +
+                    "        justify-content: center;\n" +
+                    "      }\n" +
+                    "      .container {\n" +
+                    "        /* 绝对定位 */\n" +
+                    "        position: absolute;\n" +
+                    "        top: 0;\n" +
+                    "        left: 0;\n" +
+                    "        width: 100%;\n" +
+                    "        height: 100%;\n" +
+                    "        overflow: hidden;\n" +
+                    "      }\n" +
+                    "      .meteor {\n" +
+                    "        position: absolute;\n" +
+                    "        top: 50%;\n" +
+                    "        left: 50%;\n" +
+                    "        width: 4px;\n" +
+                    "        height: 4px;\n" +
+                    "        background-color: #fff;\n" +
+                    "        border-radius: 50%;\n" +
+                    "        /* 发光效果 */\n" +
+                    "        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1),\n" +
+                    "          0 0 0 8px rgba(255, 255, 255, 0.1), 0 0 20px rgba(255, 255, 255, 1);\n" +
+                    "        /* 执行动画 */\n" +
+                    "        animation: animate 3s linear infinite;\n" +
+                    "        z-index: 99;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      /* 拖尾效果 */\n" +
+                    "      .meteor::before {\n" +
+                    "        content: \"\";\n" +
+                    "        position: absolute;\n" +
+                    "        top: 50%;\n" +
+                    "        transform: translateY(-50%);\n" +
+                    "        width: 300px;\n" +
+                    "        height: 3px;\n" +
+                    "        background: linear-gradient(90deg, #fff, transparent);\n" +
+                    "      }\n" +
+                    "      /* 接下来分别为每一个流星设置位置、动画延迟时间、动画时长 */\n" +
+                    "      .meteor:nth-child(1) {\n" +
+                    "        top: 0;\n" +
+                    "        right: 0;\n" +
+                    "        /* initial关键字用于设置CSS属性为它的默认值 */\n" +
+                    "        left: initial;\n" +
+                    "        /* 动画延迟时间 */\n" +
+                    "        animation-delay: 0s;\n" +
+                    "        /* 动画时长 */\n" +
+                    "        animation-duration: 1s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(2) {\n" +
+                    "        top: 0;\n" +
+                    "        right: 80px;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 0.2s;\n" +
+                    "        animation-duration: 3s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(3) {\n" +
+                    "        top: 80px;\n" +
+                    "        right: 0;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 0.4s;\n" +
+                    "        animation-duration: 2s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(4) {\n" +
+                    "        top: 0;\n" +
+                    "        right: 180px;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 0.6s;\n" +
+                    "        animation-duration: 1.5s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(5) {\n" +
+                    "        top: 0;\n" +
+                    "        right: 400px;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 0.8s;\n" +
+                    "        animation-duration: 2.5s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(6) {\n" +
+                    "        top: 0;\n" +
+                    "        right: 600px;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 1s;\n" +
+                    "        animation-duration: 3s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(7) {\n" +
+                    "        top: 300px;\n" +
+                    "        right: 0;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 1.2s;\n" +
+                    "        animation-duration: 1.75s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(8) {\n" +
+                    "        top: 0;\n" +
+                    "        right: 700px;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 1.4s;\n" +
+                    "        animation-duration: 1.25s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(9) {\n" +
+                    "        top: 0;\n" +
+                    "        right: 1000px;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 0.75s;\n" +
+                    "        animation-duration: 2.25s;\n" +
+                    "      }\n" +
+                    "      .meteor:nth-child(10) {\n" +
+                    "        top: 0;\n" +
+                    "        right: 450px;\n" +
+                    "        left: initial;\n" +
+                    "        animation-delay: 2.75s;\n" +
+                    "        animation-duration: 2.25s;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      /* 定义动画 */\n" +
+                    "      /* 流星划过动画 */\n" +
+                    "      @keyframes animate {\n" +
+                    "        0% {\n" +
+                    "          transform: rotate(315deg) translateX(0);\n" +
+                    "          opacity: 1;\n" +
                     "        }\n" +
-                    "        .container {\n" +
-                    "            width: 600px;\n" +
-                    "            margin: 20px auto;\n" +
-                    "            background-color: #ffffff;\n" +
-                    "            border-radius: 8px;\n" +
-                    "            box-shadow: 0 0 10px rgba(0,0,0,0.1);\n" +
-                    "            padding: 20px;\n" +
-                    "            text-align: center;\n" +
+                    "        90% {\n" +
+                    "          opacity: 1;\n" +
                     "        }\n" +
-                    "        .logo {\n" +
-                    "            max-width: 150px;\n" +
-                    "            margin: 20px 0;\n" +
+                    "        100% {\n" +
+                    "          transform: rotate(315deg) translateX(-1000px);\n" +
+                    "          opacity: 0;\n" +
                     "        }\n" +
-                    "        .header {\n" +
-                    "            font-size: 30px;\n" +
-                    "            font-weight: bold;\n" +
-                    "            color: black;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      /* 主要内容卡片 */\n" +
+                    "      .verification-card {\n" +
+                    "        background: rgba(30, 41, 59, 0.9);\n" +
+                    "        backdrop-filter: blur(20px);\n" +
+                    "        border: 1px solid rgba(255, 255, 255, 0.1);\n" +
+                    "        border-radius: 20px;\n" +
+                    "        padding: 40px;\n" +
+                    "        width: 90%;\n" +
+                    "        max-width: 500px;\n" +
+                    "        text-align: center;\n" +
+                    "        color: white;\n" +
+                    "        position: relative;\n" +
+                    "        z-index: 10;\n" +
+                    "        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .title {\n" +
+                    "        font-size: 36px;\n" +
+                    "        font-weight: bold;\n" +
+                    "        margin-bottom: 20px;\n" +
+                    "        background: linear-gradient(135deg, #fff, #a0aec0);\n" +
+                    "        -webkit-background-clip: text;\n" +
+                    "        -webkit-text-fill-color: transparent;\n" +
+                    "        background-clip: text;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .description {\n" +
+                    "        color: rgba(255, 255, 255, 0.7);\n" +
+                    "        font-size: 16px;\n" +
+                    "        line-height: 1.6;\n" +
+                    "        margin-bottom: 30px;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .email-info {\n" +
+                    "        background: rgba(0, 0, 0, 0.2);\n" +
+                    "        border-radius: 10px;\n" +
+                    "        padding: 20px;\n" +
+                    "        margin-bottom: 30px;\n" +
+                    "        border: 1px solid rgba(255, 255, 255, 0.1);\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .email-label {\n" +
+                    "        color: rgba(255, 255, 255, 0.6);\n" +
+                    "        font-size: 14px;\n" +
+                    "        margin-bottom: 5px;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .email-address {\n" +
+                    "        color: #60a5fa;\n" +
+                    "        font-size: 18px;\n" +
+                    "        font-weight: 500;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .verification-code {\n" +
+                    "        background: rgba(96, 165, 250, 0.1);\n" +
+                    "        border: 2px solid #60a5fa;\n" +
+                    "        border-radius: 12px;\n" +
+                    "        padding: 20px;\n" +
+                    "        margin-bottom: 30px;\n" +
+                    "        position: relative;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .code-label {\n" +
+                    "        color: rgba(255, 255, 255, 0.6);\n" +
+                    "        font-size: 14px;\n" +
+                    "        margin-bottom: 10px;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .code-value {\n" +
+                    "        font-size: 28px;\n" +
+                    "        font-weight: bold;\n" +
+                    "        letter-spacing: 3px;\n" +
+                    "        color: #60a5fa;\n" +
+                    "        font-family: \"Courier New\", monospace;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .copy-button {\n" +
+                    "        position: absolute;\n" +
+                    "        top: 50%;\n" +
+                    "        right: 15px;\n" +
+                    "        transform: translateY(-50%);\n" +
+                    "        background: rgba(96, 165, 250, 0.2);\n" +
+                    "        border: 1px solid #60a5fa;\n" +
+                    "        color: #60a5fa;\n" +
+                    "        padding: 8px 12px;\n" +
+                    "        border-radius: 6px;\n" +
+                    "        cursor: pointer;\n" +
+                    "        font-size: 12px;\n" +
+                    "        transition: all 0.3s ease;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      .time-info {\n" +
+                    "        color: rgba(255, 255, 255, 0.5);\n" +
+                    "        font-size: 14px;\n" +
+                    "        margin-bottom: 30px;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "/*========================*/\n" +
+                    "      /* 卡片内部的星空背景 - 更随机的效果 */\n" +
+                    "      .card-stars {\n" +
+                    "        position: absolute;\n" +
+                    "        top: 0;\n" +
+                    "        left: 0;\n" +
+                    "        width: 100%;\n" +
+                    "        height: 100%;\n" +
+                    "        z-index: -1;\n" +
+                    "        /* 增加更多层次的星星，使用不同大小和透明度 */\n" +
+                    "        background-image:\n" +
+                    "                radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1.5px),\n" +
+                    "                radial-gradient(circle, rgba(255,255,255,0.7) 0.5px, transparent 2px),\n" +
+                    "                radial-gradient(circle, rgba(220,240,255,0.8) 1px, transparent 3px),\n" +
+                    "                radial-gradient(circle, rgba(255,255,255,0.6) 0.8px, transparent 2.5px),\n" +
+                    "                radial-gradient(circle, rgba(200,230,255,0.5) 0.7px, transparent 2px);\n" +
+                    "\n" +
+                    "        /* 不同的背景尺寸，创造随机性 */\n" +
+                    "        background-size: 450px 450px, 300px 300px, 250px 250px, 180px 180px, 120px 120px;\n" +
+                    "\n" +
+                    "        /* 错开的背景位置，避免规律性排列 */\n" +
+                    "        background-position:\n" +
+                    "                calc(50% + 123px) calc(50% + 45px),\n" +
+                    "                calc(50% - 87px) calc(50% - 124px),\n" +
+                    "                calc(50% + 65px) calc(50% - 176px),\n" +
+                    "                calc(50% - 132px) calc(50% + 98px),\n" +
+                    "                calc(50% + 145px) calc(50% - 67px);\n" +
+                    "\n" +
+                    "        /* 更复杂的闪烁动画，每个层次有不同延迟 */\n" +
+                    "        animation: starTwinkle 8s ease-in-out infinite;\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      /* 改进的星星闪烁动画 */\n" +
+                    "      @keyframes starTwinkle {\n" +
+                    "        0%, 100% {\n" +
+                    "          opacity: 0;\n" +
+                    "          background-position:\n" +
+                    "                  calc(50% + 123px) calc(50% + 45px),\n" +
+                    "                  calc(50% - 87px) calc(50% - 124px),\n" +
+                    "                  calc(50% + 65px) calc(50% - 176px),\n" +
+                    "                  calc(50% - 132px) calc(50% + 98px),\n" +
+                    "                  calc(50% + 145px) calc(50% - 67px);\n" +
                     "        }\n" +
-                    "        .verification-code {\n" +
-                    "            font-size: 28px;\n" +
-                    "            font-weight: bold;\n" +
-                    "            color: #4A90E2;\n" +
-                    "            background: #f0f8ff;\n" +
-                    "            padding: 15px;\n" +
-                    "            border-radius: 8px;\n" +
-                    "            margin-top: 50px;\n" +
-                    "            margin-bottom: 30px;\n" +
+                    "        25% {\n" +
+                    "          opacity: 1;\n" +
+                    "          background-position:\n" +
+                    "                  calc(50% + 133px) calc(50% + 50px),\n" +
+                    "                  calc(50% - 77px) calc(50% - 114px),\n" +
+                    "                  calc(50% + 75px) calc(50% - 186px),\n" +
+                    "                  calc(50% - 122px) calc(50% + 108px),\n" +
+                    "                  calc(50% + 155px) calc(50% - 57px);\n" +
+                    "        }\n" +
+                    "        50% {\n" +
+                    "          opacity: 0.3;\n" +
+                    "          background-position:\n" +
+                    "                  calc(50% + 113px) calc(50% + 40px),\n" +
+                    "                  calc(50% - 97px) calc(50% - 134px),\n" +
+                    "                  calc(50% + 55px) calc(50% - 166px),\n" +
+                    "                  calc(50% - 142px) calc(50% + 88px),\n" +
+                    "                  calc(50% + 135px) calc(50% - 77px);\n" +
+                    "        }\n" +
+                    "        75% {\n" +
+                    "          opacity: 0.6;\n" +
+                    "          background-position:\n" +
+                    "                  calc(50% + 143px) calc(50% + 60px),\n" +
+                    "                  calc(50% - 67px) calc(50% - 104px),\n" +
+                    "                  calc(50% + 85px) calc(50% - 196px),\n" +
+                    "                  calc(50% - 112px) calc(50% + 118px),\n" +
+                    "                  calc(50% + 165px) calc(50% - 47px);\n" +
+                    "        }\n" +
+                    "      }\n" +
+                    "/*=========================*/\n" +
+                    "\n" +
+                    "      @keyframes pulse {\n" +
+                    "        0% {\n" +
+                    "          opacity: 1;\n" +
+                    "          transform: scale(1);\n" +
+                    "        }\n" +
+                    "        50% {\n" +
+                    "          opacity: 0.5;\n" +
+                    "          transform: scale(1.2);\n" +
+                    "        }\n" +
+                    "        100% {\n" +
+                    "          opacity: 1;\n" +
+                    "          transform: scale(1);\n" +
+                    "        }\n" +
+                    "      }\n" +
+                    "\n" +
+                    "      /* 响应式设计 */\n" +
+                    "      @media (max-width: 768px) {\n" +
+                    "        .verification-card {\n" +
+                    "          padding: 30px 20px;\n" +
+                    "          margin: 20px;\n" +
                     "        }\n" +
                     "\n" +
-                    "        /* 定义轻微跳动动画 */\n" +
-                    "        @keyframes gentleBounce {\n" +
-                    "            0%, 100% {\n" +
-                    "                transform: translateY(0);\n" +
-                    "            }\n" +
-                    "            50% {\n" +
-                    "                transform: translateY(-5px); /* 减小跳动幅度 */\n" +
-                    "            }\n" +
+                    "        .title {\n" +
+                    "          font-size: 28px;\n" +
                     "        }\n" +
                     "\n" +
-                    "        /* 应用轻微跳动动画到验证码 */\n" +
-                    "        .verification-code {\n" +
-                    "            animation: gentleBounce 2s infinite; /* 使用新的轻微跳动动画 */\n" +
+                    "        .code-value {\n" +
+                    "          font-size: 24px;\n" +
                     "        }\n" +
-                    "\n" +
-                    "        .details {\n" +
-                    "            font-size: 14px;\n" +
-                    "            color: #666;\n" +
-                    "            line-height: 1.6;\n" +
-                    "        }\n" +
-                    "        .details ul {\n" +
-                    "            list-style-type: none; /* 移除默认的项目符号 */\n" +
-                    "            padding: 0; /* 移除内边距 */\n" +
-                    "            margin: 0; /* 移除外边距 */\n" +
-                    "        }\n" +
-                    "        .details li {\n" +
-                    "            margin-bottom: 10px; /* 给列表项增加间距 */\n" +
-                    "        }\n" +
-                    "        .footer {\n" +
-                    "            margin-top: 20px;\n" +
-                    "            font-size: 12px;\n" +
-                    "            color: #999;\n" +
-                    "            line-height: 1.4;\n" +
-                    "        }\n" +
-                    "        .footer a {\n" +
-                    "            color: #4A90E2;\n" +
-                    "            text-decoration: none;\n" +
-                    "        }\n" +
-                    "        .footer a:hover {\n" +
-                    "            text-decoration: underline;\n" +
-                    "        }\n" +
-                    "        .date {\n" +
-                    "            font-style: italic;\n" +
-                    "            margin-bottom: 20px;\n" +
-                    "        }\n" +
-                    "\n" +
-                    "        .timer .item{\n" +
-                    "            font-size: 24px;\n" +
-                    "            font-weight: bold;\n" +
-                    "            color: #067d17;\n" +
-                    "            position: absolute;\n" +
-                    "            opacity: 0;\n" +
-                    "            animation:flash 1s;\n" +
-                    "        }\n" +
-                    "\n" +
-                    "        .timer .item:nth-child(2){\n" +
-                    "            animation-delay: 1s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(3) {\n" +
-                    "            animation-delay: 2s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(4){\n" +
-                    "            animation-delay: 3s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(5){\n" +
-                    "            animation-delay: 4s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(6){\n" +
-                    "            animation-delay: 5s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(7){\n" +
-                    "            animation-delay: 6s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(8){\n" +
-                    "            animation-delay: 7s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(9){\n" +
-                    "            animation-delay: 8s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(10){\n" +
-                    "            animation-delay: 9s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(11){\n" +
-                    "            animation-delay: 10s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(12){\n" +
-                    "            animation-delay: 11s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(13){\n" +
-                    "            animation-delay: 12s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(14){\n" +
-                    "            animation-delay: 13s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(15){\n" +
-                    "            animation-delay: 14s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(16){\n" +
-                    "            animation-delay: 15s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(17){\n" +
-                    "            animation-delay: 16s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(18){\n" +
-                    "            animation-delay: 17s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(19){\n" +
-                    "            animation-delay: 18s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(20){\n" +
-                    "            animation-delay: 19s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(21){\n" +
-                    "            animation-delay: 20s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(22){\n" +
-                    "            animation-delay: 21s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(23){\n" +
-                    "            animation-delay: 22s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(24){\n" +
-                    "            animation-delay: 23s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(25){\n" +
-                    "            animation-delay: 24s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(26){\n" +
-                    "            animation-delay: 25s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(27){\n" +
-                    "            animation-delay: 26s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(28){\n" +
-                    "            animation-delay: 27s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(29){\n" +
-                    "            animation-delay: 28s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(30){\n" +
-                    "            animation-delay: 29s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(31){\n" +
-                    "            animation-delay: 30s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(32){\n" +
-                    "            animation-delay: 31s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(33){\n" +
-                    "            animation-delay: 32s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(34){\n" +
-                    "            animation-delay: 33s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(35){\n" +
-                    "            animation-delay: 34s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(36){\n" +
-                    "            animation-delay: 35s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(37){\n" +
-                    "            animation-delay: 36s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(38){\n" +
-                    "            animation-delay: 37s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(39){\n" +
-                    "            animation-delay: 38s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(40){\n" +
-                    "            animation-delay: 39s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(41){\n" +
-                    "            animation-delay: 40s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(42){\n" +
-                    "            animation-delay: 41s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(43){\n" +
-                    "            animation-delay: 42s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(44){\n" +
-                    "            animation-delay: 43s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(45){\n" +
-                    "            animation-delay: 44s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(46){\n" +
-                    "            animation-delay: 45s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(47){\n" +
-                    "            animation-delay: 46s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(48){\n" +
-                    "            animation-delay: 47s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(49){\n" +
-                    "            animation-delay: 48s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(50){\n" +
-                    "            animation-delay: 49s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(51){\n" +
-                    "            animation-delay: 50s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(52){\n" +
-                    "            animation-delay: 51s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(53){\n" +
-                    "            animation-delay: 52s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(54){\n" +
-                    "            animation-delay: 53s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(55){\n" +
-                    "            animation-delay: 54s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(56){\n" +
-                    "            animation-delay: 55s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(57){\n" +
-                    "            animation-delay: 56s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(58){\n" +
-                    "            animation-delay: 57s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(59){\n" +
-                    "            animation-delay: 58s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(60){\n" +
-                    "            animation-delay: 59s;\n" +
-                    "        }\n" +
-                    "        .timer .item:nth-child(61){\n" +
-                    "            animation-duration: 3155760000s;\n" +
-                    "            animation-delay: 60s;\n" +
-                    "        }\n" +
-                    "        /* 计时器样式 */\n" +
-                    "        .timer {\n" +
-                    "            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;\n" +
-                    "            background-color: #f0f8ff;\n" +
-                    "            padding: 12px 14px;\n" +
-                    "            border-radius: 30px;\n" +
-                    "            border: 2px solid #f0f8ff;\n" +
-                    "            width: 168px;\n" +
-                    "            height: 35px;\n" +
-                    "            text-align: center;\n" +
-                    "            margin-left: 200px;\n" +
-                    "            margin-top: 0;\n" +
-                    "            margin-bottom: 70px;\n" +
-                    "            animation: flash 1s; /* 应用闪烁动画，持续时间1秒，无限循环 */\n" +
-                    "        }\n" +
-                    "        /* 定义闪烁动画 */\n" +
-                    "        @keyframes flash {\n" +
-                    "            0%, 100% { opacity: 1; }\n" +
-                    "            50% { opacity: 0.5; }\n" +
-                    "        }\n" +
+                    "      }\n" +
                     "    </style>\n" +
-                    "</head>\n" +
-                    "<body>\n" +
-                    "<div class=\"container\">\n" +
-                    "    <img src=\"" + logo + "\" alt=\"Company Logo\" class=\"logo\">\n" +
-                    "    <div class=\"header\">您的验证码为</div>\n" +
-                    "    <div class=\"verification-code\">"+ code +"</div>\n" +
-                    "    <div class=\"timer\">\n" +
-                    "        <div class=\"item\">有效时间：1:00</div>\n" +
-                    "        <div class=\"item\">有效时间：0:59</div>\n" +
-                    "        <div class=\"item\">有效时间：0:58</div>\n" +
-                    "        <div class=\"item\">有效时间：0:57</div>\n" +
-                    "        <div class=\"item\">有效时间：0:56</div>\n" +
-                    "        <div class=\"item\">有效时间：0:55</div>\n" +
-                    "        <div class=\"item\">有效时间：0:54</div>\n" +
-                    "        <div class=\"item\">有效时间：0:53</div>\n" +
-                    "        <div class=\"item\">有效时间：0:52</div>\n" +
-                    "        <div class=\"item\">有效时间：0:51</div>\n" +
-                    "        <div class=\"item\">有效时间：0:50</div>\n" +
-                    "        <div class=\"item\">有效时间：0:49</div>\n" +
-                    "        <div class=\"item\">有效时间：0:48</div>\n" +
-                    "        <div class=\"item\">有效时间：0:47</div>\n" +
-                    "        <div class=\"item\">有效时间：0:46</div>\n" +
-                    "        <div class=\"item\">有效时间：0:45</div>\n" +
-                    "        <div class=\"item\">有效时间：0:44</div>\n" +
-                    "        <div class=\"item\">有效时间：0:43</div>\n" +
-                    "        <div class=\"item\">有效时间：0:42</div>\n" +
-                    "        <div class=\"item\">有效时间：0:41</div>\n" +
-                    "        <div class=\"item\">有效时间：0:40</div>\n" +
-                    "        <div class=\"item\">有效时间：0:39</div>\n" +
-                    "        <div class=\"item\">有效时间：0:38</div>\n" +
-                    "        <div class=\"item\">有效时间：0:37</div>\n" +
-                    "        <div class=\"item\">有效时间：0:36</div>\n" +
-                    "        <div class=\"item\">有效时间：0:35</div>\n" +
-                    "        <div class=\"item\">有效时间：0:34</div>\n" +
-                    "        <div class=\"item\">有效时间：0:33</div>\n" +
-                    "        <div class=\"item\">有效时间：0:32</div>\n" +
-                    "        <div class=\"item\">有效时间：0:31</div>\n" +
-                    "        <div class=\"item\">有效时间：0:30</div>\n" +
-                    "        <div class=\"item\">有效时间：0:29</div>\n" +
-                    "        <div class=\"item\">有效时间：0:28</div>\n" +
-                    "        <div class=\"item\">有效时间：0:27</div>\n" +
-                    "        <div class=\"item\">有效时间：0:26</div>\n" +
-                    "        <div class=\"item\">有效时间：0:25</div>\n" +
-                    "        <div class=\"item\">有效时间：0:24</div>\n" +
-                    "        <div class=\"item\">有效时间：0:23</div>\n" +
-                    "        <div class=\"item\">有效时间：0:22</div>\n" +
-                    "        <div class=\"item\">有效时间：0:21</div>\n" +
-                    "        <div class=\"item\">有效时间：0:20</div>\n" +
-                    "        <div class=\"item\">有效时间：0:19</div>\n" +
-                    "        <div class=\"item\">有效时间：0:18</div>\n" +
-                    "        <div class=\"item\">有效时间：0:17</div>\n" +
-                    "        <div class=\"item\">有效时间：0:16</div>\n" +
-                    "        <div class=\"item\">有效时间：0:15</div>\n" +
-                    "        <div class=\"item\">有效时间：0:14</div>\n" +
-                    "        <div class=\"item\">有效时间：0:13</div>\n" +
-                    "        <div class=\"item\">有效时间：0:12</div>\n" +
-                    "        <div class=\"item\">有效时间：0:11</div>\n" +
-                    "        <div class=\"item\">有效时间：0:10</div>\n" +
-                    "        <div class=\"item\">有效时间：0:09</div>\n" +
-                    "        <div class=\"item\">有效时间：0:08</div>\n" +
-                    "        <div class=\"item\">有效时间：0:07</div>\n" +
-                    "        <div class=\"item\">有效时间：0:06</div>\n" +
-                    "        <div class=\"item\">有效时间：0:05</div>\n" +
-                    "        <div class=\"item\">有效时间：0:04</div>\n" +
-                    "        <div class=\"item\">有效时间：0:03</div>\n" +
-                    "        <div class=\"item\">有效时间：0:02</div>\n" +
-                    "        <div class=\"item\">有效时间：0:01</div>\n" +
-                    "        <div class=\"item\" style=\"margin-left: 50px;color: red\">已过期</div>\n" +
+                    "  </head>\n" +
+                    "  <body>\n" +
+                    "    <!-- 星空背景 -->\n" +
+                    "    <div class=\"container\">\n" +
+                    "      <!-- 10个span -->\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
+                    "      <span class=\"meteor\"></span>\n" +
                     "    </div>\n" +
-                    "    <div class=\"details\">\n" +
-                    "        <p>为了验证您的电子邮件地址，请使用上面的验证码完成此过程</p>\n" +
-                    "        <p><strong>注意:</strong></p>\n" +
-                    "        <ul>\n" +
-                    "            <li>验证码有效时间为 1 分钟</li>\n" +
-                    "            <li>如果您没有进行此操作，请忽略此电子邮件</li>\n" +
-                    "            <li>出于安全考虑，请勿泄露验证码</li>\n" +
-                    "        </ul>\n" +
-                    "        <p class=\"date\">发送于: "+ LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) +"</p>\n" +
+                    "\n" +
+                    "    <!-- 主要内容 -->\n" +
+                    "    <div class=\"verification-card\">\n" +
+                    "      <!-- 卡片内部的星空背景 -->\n" +
+                    "      <div class=\"card-stars\"></div>\n" +
+                    "\n" +
+                    "      <h1 class=\"title\">未来软件工作室</h1>\n" +
+                    "      <p class=\"description\">\n" +
+                    "        为了验证您的电子邮件地址，请使用下面的验证码完成此过程。注意：验证码有效期为<em style=\"color: darkorange\">5分钟</em>，请及时使用。\n" +
+                    "      </p>\n" +
+                    "\n" +
+                    "      <div class=\"verification-code\">\n" +
+                    "        <div class=\"code-label\">验证码</div>\n" +
+                    "        <div class=\"code-value\" id=\"verificationCode\">"+ code +"</div>\n" +
+                    "      </div>\n" +
+                    "\n" +
+                    "      <div class=\"time-info\">\n" +
+                    "        如果您没有进行此操作，请忽略此电子邮件。出于安全考虑，请勿泄露验证码\n" +
+                    "      </div>\n" +
                     "    </div>\n" +
-                    "    <div class=\"footer\">\n" +
-                    "        <p>感谢使用</p>\n" +
-                    "        <p><a href=\"http://49.232.183.67\" target=\"_blank\">未来软件工作室</a></p>\n" +
-                    "        <p>我们致力于为您提供卓越的体验</p>\n" +
-                    "    </div>\n" +
-                    "</div>\n" +
-                    "</body>\n" +
+                    "  </body>\n" +
                     "</html>\n",true);
             javaMailSender.send(mimeMessage);
         } catch (MessagingException e) {

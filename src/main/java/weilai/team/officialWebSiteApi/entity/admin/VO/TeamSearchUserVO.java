@@ -15,4 +15,6 @@ public class TeamSearchUserVO {
     private Long id;
 
     private String name;
+
+    private String headPortrait;
 }

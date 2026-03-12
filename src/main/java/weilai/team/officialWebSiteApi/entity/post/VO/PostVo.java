@@ -25,6 +25,9 @@ public class PostVo implements Serializable {
     @ApiModelProperty("用户头像")
     private String headPortrait;
 
+    @ApiModelProperty("帖子分类")
+    private Integer type;
+
     @ApiModelProperty("收藏数")
     private Integer collectCount;
 
@@ -43,6 +46,9 @@ public class PostVo implements Serializable {
 
     @ApiModelProperty("贴子标题(字符 <= 30)")
     private String title;
+
+    @ApiModelProperty("贴子摘要")
+    private String postAbstract;
 
 
     @ApiModelProperty("贴子文本内容(文本 <= 65535)")

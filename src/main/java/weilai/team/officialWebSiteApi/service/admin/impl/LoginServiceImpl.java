@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.service.admin.impl;
 
+import com.itextpdf.styledxmlparser.jsoup.parser.ParseError;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import weilai.team.officialWebSiteApi.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -108,7 +110,7 @@ public class LoginServiceImpl implements LoginService {
 
 
         //封装返回数据信息
-        TokenVO tokenVO = new TokenVO(token,user.getId());
+        TokenVO tokenVO = new TokenVO(token,user.getId(),user.getAuth());
 
         return a && b ? ResponseResult.LOGIN_SUCCESS.put(tokenVO) : ResponseResult.SERVICE_ERROR;
     }
@@ -136,8 +138,8 @@ public class LoginServiceImpl implements LoginService {
         //发送并获取验证码
         String code = EmailUtil.getCode(email,javaMailSender);
 
-        //存入redis中，以 email为键，验证码为值，设置验证码为 1 分钟
-        redisUtil.setRedisStringWithOutTime(Values.REDIS_CAPTCHA_PREFIX + email,code,60000L);
+        //存入redis中，以 email为键，验证码为值，设置验证码为 5 分钟
+        redisUtil.setRedisStringWithOutTime(Values.REDIS_CAPTCHA_PREFIX + email,code,1000 * 60 * 5);
 
         return ResponseResult.EMAIL_CAPTCHA_SEND_SUCCESS;
     }
@@ -192,12 +194,13 @@ public class LoginServiceImpl implements LoginService {
                 SummarizeVO.class,
                 () -> {
                     SummarizeVO temp = userMapper.selectSummarize();
-                    List<SummarizeVO.Per> java = userMapper.selectSummarizePer("后端");
-                    List<SummarizeVO.Per> html = userMapper.selectSummarizePer("前端");
                     List<SummarizeVO.Area> areas = userMapper.selectSummarizeArea();
-                    temp.setJavaPer(java);
-                    temp.setHtmlPer(html);
+                    List<SummarizeVO.Per> perByGrade = userMapper.selectSummarizePer();
+                    // 出去null值
+                    perByGrade.removeIf(Objects::isNull);
+                    perByGrade.sort(Comparator.comparingInt(SummarizeVO.Per::getGrade));
                     temp.setAreas(areas);
+                    temp.setPerByGrade(perByGrade);
                     return temp;
                 },
                 2L,

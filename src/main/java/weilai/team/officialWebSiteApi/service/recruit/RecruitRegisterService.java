@@ -1,5 +1,6 @@
 package weilai.team.officialWebSiteApi.service.recruit;
 
+import org.springframework.web.multipart.MultipartFile;
 import weilai.team.officialWebSiteApi.entity.recruit.DTO.RecruitFormDTO;
 import weilai.team.officialWebSiteApi.util.ResponseResult;
 
@@ -31,4 +32,6 @@ public interface RecruitRegisterService {
      * @return 返回所有的班级
      */
     ResponseResult<?> listAllClass();
+
+    ResponseResult<?> getModel();
 }

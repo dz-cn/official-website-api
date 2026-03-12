@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import weilai.team.officialWebSiteApi.entity.admin.DO.User;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import weilai.team.officialWebSiteApi.entity.admin.DTO.DingIDDTO;
 import weilai.team.officialWebSiteApi.entity.admin.VO.*;
 
 /**
@@ -171,16 +172,49 @@ public interface UserMapper extends BaseMapper<User> {
 
     /**
      * 获取前后端每届的信息
-     * @param type 前后端
      * @return 前后端每届的信息
      */
-    List<SummarizeVO.Per> selectSummarizePer(@Param("type") String type);
+    List<SummarizeVO.Per> selectSummarizePer();
 
     /**
      * 获取每个地区的人数
      * @return 每个地区的人数
      */
     List<SummarizeVO.Area> selectSummarizeArea();
+
+    /**
+     * 获取每组的用户id、姓名、钉钉id
+     * @return 每组的用户id、姓名、钉钉id
+     */
+    List<DingIDDTO> getDingIDByGroup(@Param("group") List<String> group);
+
+    /**
+     * 获取每组的用户id、姓名、钉钉id
+     * @return 每组的用户id、姓名、钉钉id
+     */
+    List<DingIDDTO> getDingIDAll();
+
+    /**
+     *  根据组别查询用户数量
+     * @param group 组别
+     * @return 用户数量
+     */
+    Long getUserCountByGroup(@Param("group") String group);
+
+    /**
+     * 根据用户姓名修改钉钉id
+     * @param name 用户姓名
+     * @param DingId 钉钉id
+     * @return 影响的行数
+     */
+    int updateUserByDingIdByUserName(@Param("name") String name,@Param("DingId") String DingId);
+
+    /**
+     * 修改用户是否面试官
+     * @param userId 用户id
+     * @param i 是否面试官 0 不是 1 是
+     */
+    void updateIsInterview(@Param("userId") Long userId, @Param("i") int i);
 }
 
 

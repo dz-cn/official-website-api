@@ -25,6 +25,8 @@ public final class Values {
     public static final String STUDENT_ID_FORMAT = "^\\d{11}$";
     //性别验证，男或女
     public static final String SEX_FORMAT = "^(男|女)$";
+    //qq号验证
+    public static final String QQ_NUMBER_FORMAT = "^[0-9]{5,10}$";
 
     //邮箱验证码前缀
     public static final String REDIS_CAPTCHA_PREFIX = "captcha: ";
@@ -80,14 +82,18 @@ public final class Values {
      */
     public static final String REDIS_RECRUIT_CAPTCHA_PREFIX = "recruit: ";
     /*
-     * 招新报名的验证码过期时间（毫秒）
+     * 招新报名的验证码过期时间（毫秒） 5分钟过时
      */
-    public static Long REDIS_RECRUIT_EXPIRE_TIME = 60000L;
+    public static Long REDIS_RECRUIT_EXPIRE_TIME = 5 * 60 * 1000L;
+    /*
+     * 报名文件最大大小（1MB）
+     */
+    public static final Long RECRUIT_FILE_MAX_SIZE = 1024 * 1024 * 20L;
 
 
     //帖子
     public static final Long POST_OUT_TIME=60*60*1000L; //1小时后过期
-    public static final Long PAGE_TTL=100L;//分页缓存时间为0.1秒
+    public static final Long PAGE_TTL=24*60*60*1000L;//分页缓存时间为一天
     public static final String KEY_POST_VO="postVo:";
     public static final String COLLECT_COUNT_KEY="post:collectCount:";
     public static final String KEY_LIKED="post:isLike:";
@@ -98,7 +104,9 @@ public final class Values {
     public static final String COMMENT_COUNT_KEY="commentCount:";
     public static final String POST_VIEW_COUNT_KEY="view_count:";
     public static final String POST_PAGE_LOCK="page_lock:";
-
+    public static final Long NULL_CACHE_EXPIRE_TIME=1000*5L;
+    public static final String LIKE_COUNT="like:count:";
+    public static final String POST_LIKE_LOCK="like_lock: ";
     //用户
     public static final String USER_INFO_PREFIX="userInfo: ";  //用户的个人信息前缀
     public static final long USER_INFO_OUT_TIME = 1L; // 1小时后过期(单位为小时)
@@ -118,6 +126,10 @@ public final class Values {
 
     public static final String TEAM_GROUP_PREFIX = "teamGroup: "; //查询通讯录的用户缓存
     public static final long TEAM_GROUP_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+    public static final String TEAM_USER_PREFIX = "teamUser: "; //查询通讯录的用户缓存
+    public static final long TEAM_USER_OUT_TIME = 5L; // 5 分钟后过期
+
+
 
     public static final String TEAM_SEARCH_PREFIX="teamSearch"; //模糊查询团队用户
     public static final long TEAM_SEARCH_OUT_TIME = 1L; // 1小时后过期(单位为小时)
@@ -127,10 +139,30 @@ public final class Values {
 
     public static final String DEFAULT_PASSWORD = "$2a$10$diEHiLoxOssiYcYdvbb0XOwc2fmy0y.WRx2IH/rlcTxnutI1kqMLe"; //默认密码
 
-    //评论的Redis缓存
-    public static final String COMMENT_ONE_PREFIX="commentOne: ";
-    public static final long COMMENT_ONE_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+    public static final String ACCESS_TOKEN="accessToken";
+    public static final long ACCESS_TOKEN_OUT_TIME = 2L; // 1小时后过期(单位为小时)
 
-    public static final String COMMENT_ALL_PREFIX="commentAll: ";
-    public static final long COMMENT_ALL_OUT_TIME = 1L; // 1小时后过期(单位为小时)
+    public static final String ATTENDANCE_INFO_SINGLE = "attendanceInfoSingle";
+    public static final long ATTENDANCE_INFO_SINGLE_OUT_TIME = 1L; // 小时
+
+    public static final String ATTENDANCE_INFO_SPAN = "attendanceInfoSpan";
+    public static final long ATTENDANCE_INFO_SPAN_OUT_TIME = 1L; // 天
+
+    // 考勤名单类型
+    // 应到人名单
+    public static final String USER_SHOULD_NAMES = "userShouldName";
+    // 实到人名单
+    public static final String USER_CURRENT_NAMES = "userCurrentName";
+    // 请假人名单
+    public static final String USER_LEAVES_NAMES = "userLeavesName";
+    // 迟到人名单
+    public static final String USER_LATE_NAMES = "userLateName";
+
+    // 权限缓存
+    public static final String USER_PERMISSION = "user_permission";
+    // 1 小时
+    public static final long USER_PERMISSION_OUT_TIME = 1L;
+
+    // 限流
+    public static final String LIMITING_PREFIX = "CURRENT_LIMITING: ";
 }

@@ -29,7 +29,7 @@ public interface PostMapper extends BaseMapper<Post> {
      * @param id
      * @return
      */
-    @Select("select user_id,view_count,like_count,post_time,title,post_txt from post where id=#{id} and delete_flag=0 ")
+    @Select("select user_id,view_count,like_count,post_time,title,post_txt,post_abstract,type from post where id=#{id} and delete_flag=0 ")
     PostVo getById(Long id);
 
     /**
@@ -122,6 +122,18 @@ public interface PostMapper extends BaseMapper<Post> {
      * @return
      */
     int clearPost();
+
+    /**
+     * 点赞
+     * @param id
+     */
+    void incrementLikeCount(Long id);
+
+    /**
+     * 取消点赞
+     * @param id
+     */
+    void descrementLikeCount(Long id);
 }
 
 
