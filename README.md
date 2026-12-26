@@ -1,4 +1,4 @@
-# 未来软件工作室数字化平台-API
+# 团队数字化运营管理平台-API
 技术栈：SpringBoot、SpringMVC、MyBatis、Redis、MySQL、RabbitMQ、Minio、SpringSecurity
 
 ## 简介
